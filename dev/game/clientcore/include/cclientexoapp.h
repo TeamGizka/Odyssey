@@ -6,6 +6,8 @@
 #include "../SmartData/Attribute.h"
 #include "../SmartData/SmartObject.h"
 
+typedef int BOOL;
+
 class CGameObject;
 class CCArea;
 class CCItem;
@@ -122,8 +124,8 @@ public:
     bool IsCreatureInParty(unsigned int nId);
     int GetGameMode();
     void SetGameSpeed(float fSpeed, float fDuration, unsigned int nSource);
-    int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage, unsigned long nSize, int bGuaranteed);
-    void ShutDownToMainMenu(int bShowMainMenu);
+    int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage, unsigned long nSize, BOOL bGuaranteed);
+    void ShutDownToMainMenu(BOOL bShowMainMenu);
 
     unsigned char  m_aState[196];
     CAIMaster*     m_pAIMaster;
@@ -143,7 +145,7 @@ public:
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;
     unsigned char  m_aWorldState[56];
-    int            m_bApplicationIdsMatch;
+    BOOL            m_bApplicationIdsMatch;
     unsigned char  m_aNetworkState[36];
     int            m_nConversationEntryParameter;
     bool           m_bConversationAmbient;

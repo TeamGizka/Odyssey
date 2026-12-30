@@ -5,6 +5,7 @@
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
+#include "cgameobject.h"
 #include "DirtyFlaggable.h"
 #include "Money.h"
 
@@ -131,7 +132,7 @@ public:
     }
     unsigned int GetItemId() const
     {
-        return m_pImpl != 0 ? m_pImpl->GetItemId() : 0xFFFFFFFF;
+        return m_pImpl != 0 ? m_pImpl->GetItemId() : INVALID_OBJECT_ID;
     }
     ItemPosition GetPosition() const;
 

@@ -323,7 +323,7 @@ public:
     virtual BOOL IsImmortal() const;
     virtual void SetPlot(bool bPlot);
     virtual void SetPlotDestination(bool a_bPlotDestination);
-    virtual void SetImmortal(int bImmortal);
+    virtual void SetImmortal(BOOL bImmortal);
     virtual int GetCurrentHealth() const;
     virtual int GetMaxHealth() const;
     virtual void ForceCurrentHealth(int nHealth);
@@ -449,7 +449,7 @@ public:
     unsigned char m_aSoundSetState[256];
     bool          m_bInteractiveState;
     unsigned char m_aCommandData[123];
-    int           m_bMoving;
+    BOOL           m_bMoving;
     unsigned char m_aMovingState[28];
     bool          m_bTurnStateSet;
     bool          m_bTurning;
@@ -580,11 +580,11 @@ public:
     unsigned char m_aKeyState[40];
     TlkString     m_sPopupText;
     int           m_nPickLockLevel;
-    int           m_bKeyRequired;
-    int           m_bAutoRemoveKey;
-    int           m_bHighlightAlways;
+    BOOL           m_bKeyRequired;
+    BOOL           m_bAutoRemoveKey;
+    BOOL           m_bHighlightAlways;
     unsigned char m_aPlaceableData2[16];
-    int           m_bLinked;
+    BOOL           m_bLinked;
     unsigned char m_aLinkState[52];
     unsigned char m_nBaseType;
     unsigned char m_aBaseTypeState[31];

@@ -919,7 +919,7 @@ void CVirtualMachineCommands::InitializeCommands()
 int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
 {
     int nValue;
-    int bPrintToLog;
+    BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopInteger(&nValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -935,7 +935,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
-    int bPrintToLog;
+    BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopString(&sValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -951,7 +951,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nParameters)
 {
     unsigned long oidValue;
-    int bPrintToLog;
+    BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopObject(&oidValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -967,7 +967,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
-    int bPrintToLog;
+    BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -2281,7 +2281,7 @@ int CVirtualMachineCommands::ExecuteCommandIsDead(int nCommandId, int nParameter
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bDead = FALSE;
+    BOOL bDead = FALSE;
     CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
     if (pObject != NULL)
     {
@@ -2335,7 +2335,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFollowerApproval(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetPlaceableAutoRemoveKey(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bAutoRemoveKey = FALSE;
+    BOOL bAutoRemoveKey = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -2356,7 +2356,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlaceableAutoRemoveKey(int nComman
 int CVirtualMachineCommands::ExecuteCommandGetPlaceableKeyRequired(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bKeyRequired = FALSE;
+    BOOL bKeyRequired = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -2691,7 +2691,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFollowerSubState(int nCommandId, i
 // PC 0x00660CF0
 int CVirtualMachineCommands::ExecuteCommandIsFollower(int nCommandId, int nParameters)
 {
-    int bFollower = FALSE;
+    BOOL bFollower = FALSE;
     unsigned long oidFollower;
     if (!g_pVirtualMachine->StackPopObject(&oidFollower))
     {
@@ -2713,7 +2713,7 @@ int CVirtualMachineCommands::ExecuteCommandIsFollower(int nCommandId, int nParam
 int CVirtualMachineCommands::ExecuteCommandAddNonPartyFollower(int nCommandId, int nParameters)
 {
     unsigned long oidFollower = VM_OBJECT_INVALID;
-    int bAdded = FALSE;
+    BOOL bAdded = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidFollower))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -2780,7 +2780,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandSetPlot(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bPlot;
+    BOOL bPlot;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -2801,7 +2801,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPlot(int nCommandId, int nParamete
 int CVirtualMachineCommands::ExecuteCommandSetPlotGiver(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bPlotGiver;
+    BOOL bPlotGiver;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3001,8 +3001,8 @@ int CVirtualMachineCommands::ExecuteCommandResetReaction(int nCommandId, int nPa
     CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
     if (pObject != NULL)
     {
-        pObject->m_bGroupOverridden = 0;
-        pObject->m_bGroupForceHostile = 0;
+        pObject->m_bGroupOverridden = FALSE;
+        pObject->m_bGroupForceHostile = FALSE;
     }
     return VM_SUCCESS;
 }
@@ -3311,7 +3311,7 @@ int CVirtualMachineCommands::ExecuteCommandSwitchWeaponSet(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandSetDestroyable(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bDestroyable;
+    BOOL bDestroyable;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3332,7 +3332,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDestroyable(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetControllable(int nCommandId, int nParameters)
 {
     unsigned long oidFollower;
-    int bControllable;
+    BOOL bControllable;
     if (!g_pVirtualMachine->StackPopObject(&oidFollower))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3437,7 +3437,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPlaceableHealth(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandSetObjectAlwaysVisible(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bAlwaysVisible = 0;
+    BOOL bAlwaysVisible = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3542,7 +3542,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemValue(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandIsItemIndestructible(int nCommandId, int nParameters)
 {
     unsigned long oidItem;
-    int bIndestructible = FALSE;
+    BOOL bIndestructible = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidItem))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3563,7 +3563,7 @@ int CVirtualMachineCommands::ExecuteCommandIsItemIndestructible(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandIsItemIrremovable(int nCommandId, int nParameters)
 {
     unsigned long oidItem;
-    int bIrremovable = FALSE;
+    BOOL bIrremovable = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidItem))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3626,7 +3626,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatantType(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandIsImmortal(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bImmortal = FALSE;
+    BOOL bImmortal = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3777,7 +3777,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCanLevelUp(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_OVERFLOW;
     }
-    int bCanLevelUp = FALSE;
+    BOOL bCanLevelUp = FALSE;
     CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
     if (pCreature != NULL)
     {
@@ -3815,7 +3815,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPartySize(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSetFollowerApprovalEnabled(int nCommandId, int nParameters)
 {
     unsigned long oidFollower;
-    int bEnabled;
+    BOOL bEnabled;
     if (!g_pVirtualMachine->StackPopObject(&oidFollower))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3836,7 +3836,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFollowerApprovalEnabled(int nComma
 int CVirtualMachineCommands::ExecuteCommandSetReactionOverride(int nCommandId, int nParameters)
 {
     unsigned long oidObject;
-    int bHostile;
+    BOOL bHostile;
     if (!g_pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -3909,7 +3909,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCanChangeEquipment(int nCommandId,
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bCanChange = FALSE;
+    BOOL bCanChange = FALSE;
     if (!g_pVirtualMachine->StackPopInteger(&bCanChange))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -4076,7 +4076,7 @@ int CVirtualMachineCommands::ExecuteCommandSetStoreMarkUp(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandEnableWeaponTrail(int nCommandId, int nParameters)
 {
     unsigned long oidCreature = VM_OBJECT_INVALID;
-    int bEnable = 0;
+    BOOL bEnable = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidCreature))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -4139,7 +4139,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCreatureMoney(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetFollowerLocked(int nCommandId, int nParameters)
 {
     unsigned long oidCreature = VM_OBJECT_INVALID;
-    int bLocked = FALSE;
+    BOOL bLocked = FALSE;
     if (!g_pVirtualMachine->StackPopObject(&oidCreature))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -4186,7 +4186,7 @@ int CVirtualMachineCommands::ExecuteCommandShowAsAllyOnMap(int nCommandId, int n
         return VM_ERROR_STACK_UNDERFLOW;
     }
     CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
-    int bEnable = FALSE;
+    BOOL bEnable = FALSE;
     if (!g_pVirtualMachine->StackPopInteger(&bEnable))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -4786,7 +4786,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintToLogWindow(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandPrintResource(int nCommandId, int nParameters)
 {
     ECBase::ECString sResource;
-    int bPrepend;
+    BOOL bPrepend;
     if (!g_pVirtualMachine->StackPopResource(&sResource))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6383,8 +6383,8 @@ int CVirtualMachineCommands::ExecuteCommandCommandDeathBlow(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandCommandMoveToLocation(int nCommandId, int nParameters)
 {
     CSAICommand* pCommand = NULL;
-    int bRunToLocation = TRUE;
-    int bDeactivateAtEnd = FALSE;
+    BOOL bRunToLocation = TRUE;
+    BOOL bDeactivateAtEnd = FALSE;
     CScriptLocation* pLocation;
     if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
     {
@@ -6436,9 +6436,9 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToObject(int nCommandId, i
 {
     CSAICommand* pCommand = NULL;
     unsigned long oidTarget;
-    int bRunToLocation;
+    BOOL bRunToLocation;
     float fMinRange;
-    int bUseOriginalPosition;
+    BOOL bUseOriginalPosition;
     if (!g_pVirtualMachine->StackPopObject(&oidTarget))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6489,7 +6489,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToObject(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandCommandMoveAwayFromObject(int nCommandId, int nParameters)
 {
     unsigned long oidTarget;
-    int bRunToLocation;
+    BOOL bRunToLocation;
     if (!g_pVirtualMachine->StackPopObject(&oidTarget))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6535,7 +6535,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandFly(int nCommandId, int nParam
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bIgnorePathing = FALSE;
+    BOOL bIgnorePathing = FALSE;
     if (nParameters > 1 && !g_pVirtualMachine->StackPopInteger(&bIgnorePathing))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6708,12 +6708,12 @@ int CVirtualMachineCommands::ExecuteCommandCommandPlayAnimation(int nCommandId, 
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bPlayNext = FALSE;
+    BOOL bPlayNext = FALSE;
     if (nParameters > 2 && !g_pVirtualMachine->StackPopInteger(&bPlayNext))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bBlendIn = TRUE;
+    BOOL bBlendIn = TRUE;
     if (nParameters > 3 && !g_pVirtualMachine->StackPopInteger(&bBlendIn))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6965,7 +6965,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations(int nComm
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bRunToLocation;
+    BOOL bRunToLocation;
     if (!g_pVirtualMachine->StackPopInteger(&bRunToLocation))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -6975,7 +6975,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations(int nComm
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    int bLoop = FALSE;
+    BOOL bLoop = FALSE;
     if (!g_pVirtualMachine->StackPopInteger(&bLoop))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -7885,7 +7885,7 @@ int CVirtualMachineCommands::ExecuteCommandSetWorldMapLocationLocName(int nComma
 // PC 0x0066DC90
 int CVirtualMachineCommands::ExecuteCommandSetWorldMapLocationStatus(int nCommandId, int nParameters)
 {
-    int bSuppressActiveFlash;
+    BOOL bSuppressActiveFlash;
     unsigned long oidLocation;
     int nStatus;
     if (!g_pVirtualMachine->StackPopObject(&oidLocation))
@@ -8578,7 +8578,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
     {
         nDecimals = 9;
     }
-    int bPrintToLog;
+    BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopInteger(&bPrintToLog))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -8753,7 +8753,7 @@ int CVirtualMachineCommands::ExecuteCommandScreenshot(int nCommandId, int nParam
 {
     ECBase::ECString sFileName;
     ECBase::ECString sPath;
-    int bHideConsole = FALSE;
+    BOOL bHideConsole = FALSE;
     if (!g_pVirtualMachine->StackPopString(&sFileName))
     {
         return VM_ERROR_STACK_UNDERFLOW;

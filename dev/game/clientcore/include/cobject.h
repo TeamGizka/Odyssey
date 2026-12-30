@@ -209,7 +209,7 @@ public:
     virtual void OnAppearanceLoaded(int nAppearance) {}
     virtual void SetPlot(bool bPlot);
     virtual BOOL IsImmortal() const { return m_bImmortal; }
-    virtual void SetImmortal(int bImmortal);
+    virtual void SetImmortal(BOOL bImmortal);
     virtual void SetGroupId(int nGroupId);
     virtual bool IsHostile() const { return false; }
     virtual void ClearAnimatePosition();
@@ -399,11 +399,11 @@ public:
     CScriptEvent*    m_pCurrentEvent;
     CScriptEvent*    m_pCurrentItemEvent;
     int              m_nAILevel;
-    int              m_bAILevelOverridden;
+    BOOL              m_bAILevelOverridden;
     void*            m_pEffectContext;
     bool             m_bDestroyOnRemove;
     bool             m_bDestroyQueued;
-    int              m_bImmortal;
+    BOOL              m_bImmortal;
     bool             m_bPlot;
     bool             m_bActive;
     bool             m_bForceVisible;
@@ -412,8 +412,8 @@ public:
     void*            m_pMovementData;
     CScriptVarTable  m_ScriptVars;
     unsigned int     m_nLastHostileActor;
-    int              m_bGroupOverridden;
-    int              m_bGroupForceHostile;
+    BOOL              m_bGroupOverridden;
+    BOOL              m_bGroupForceHostile;
     int              m_nGroupId;
     int              m_nTeamId;
     int              m_nOriginalTeamId;

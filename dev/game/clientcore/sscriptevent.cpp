@@ -14,8 +14,8 @@ void CScriptEvent::InitializeStatics()
 // PC 0x0069BAC0
 CScriptEvent::CScriptEvent()
     : m_nEventType(0)
-    , m_nCaller(0xFFFFFFFF)
-    , m_nTarget(0xFFFFFFFF)
+    , m_nCaller(INVALID_OBJECT_ID)
+    , m_nTarget(INVALID_OBJECT_ID)
     , m_pParamResource(NULL)
     , m_pParamDataPointer(NULL)
 {

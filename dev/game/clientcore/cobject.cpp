@@ -1177,16 +1177,16 @@ void CCObject::RefreshInWorld()
 void CCObject::AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason)
 {
     CCArea* pModule = GetCurrentArea();
-    int bNewArea = 0;
+    BOOL bNewArea = FALSE;
     if (pModule == 0 || pModule != pArea || nReason == 1)
     {
-        bNewArea = 1;
+        bNewArea = TRUE;
         RemoveFromArea();
     }
     if (pArea)
     {
         SetPos(vPosition, true);
-        if (bNewArea == 1)
+        if (bNewArea == TRUE)
         {
             m_nAreaId = pArea->m_idSelf.GetValue();
             if (nReason == 1)
@@ -1331,13 +1331,13 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
             if (g_pAppManager->m_pObjectArray->GetGameObject(nId, (CGameObject**)&pObject) == GameObjectArray::SUCCESS)
             {
                 Vector3 vObject = pObject->m_vPosition;
-                int bActive = pObject->IsActive();
+                BOOL bActive = pObject->IsActive();
                 if (bActive || bInactive)
                 {
-                    bActive = 1;
+                    bActive = TRUE;
                 }
                 bool bMatch = false;
-                if (bActive == 1 && pObject->m_nAreaId == pModule->m_idSelf.GetValue() && pObject->m_sTag == sTag.CStr())
+                if (bActive == TRUE && pObject->m_nAreaId == pModule->m_idSelf.GetValue() && pObject->m_sTag == sTag.CStr())
                 {
                     bMatch = true;
                 }
@@ -1395,10 +1395,10 @@ void CCObject::OnEffectApplied(CGameEffect* pEffect)
     if (m_pEffectsList)
     {
         CGameEffect* pCurrent = GetCurrentVisualEffect();
-        int bReplace;
-        if (pCurrent == 0 || (bReplace = 1, pEffect->m_nDurationType != EFFECT_DURATION_TYPE_INSTANT) || pEffect->GetPriority() < pCurrent->GetPriority())
+        BOOL bReplace;
+        if (pCurrent == 0 || (bReplace = TRUE, pEffect->m_nDurationType != EFFECT_DURATION_TYPE_INSTANT) || pEffect->GetPriority() < pCurrent->GetPriority())
         {
-            bReplace = 0;
+            bReplace = FALSE;
         }
         if (pEffect->GetPriority() > 0 && (!CGameEffect::IsEffectTypeActive(32) || bReplace))
         {
@@ -1789,7 +1789,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
         return;
     }
     CScriptEvent* pCreated = 0;
-    int bScripted = IsEventScripted((*ppEvent)->m_nEventType);
+    BOOL bScripted = IsEventScripted((*ppEvent)->m_nEventType);
     CScriptEvent* pEvent = *ppEvent;
     if (bScripted && !sScript.IsEmpty())
     {
@@ -2130,7 +2130,7 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
     }
     if (gff.HasField(GFF_FIELD_SCRIPT))
     {
-        int bFound = 0;
+        BOOL bFound = FALSE;
         ECBase::ECString sScript = gff.ReadString(GFF_FIELD_SCRIPT, bFound);
         if (!sScript.IsEmpty() && m_sScript != sScript)
         {
@@ -2163,11 +2163,11 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
     ECBase::ECString sTag;
     if (gff.HasField(GFF_FIELD_TAG_LIST))
     {
-        int bFound = 0;
+        BOOL bFound = FALSE;
         sTag = gff.ReadString(GFF_FIELD_TAG_LIST, bFound);
     }
     sTag = m_sTag;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     ECBase::ECString sGFFTag = gff.ReadString(GFF_FIELD_TAG, bFound);
     if (sGFFTag.IsEmpty())
     {
@@ -2284,17 +2284,17 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_bDestroyOnRemove = true;
     m_bDestroyQueued = false;
     m_nAILevel = -1;
-    m_bAILevelOverridden = 0;
+    m_bAILevelOverridden = FALSE;
     m_nLastHostileActor = (unsigned int)-1;
     m_bPlot = false;
     m_pCurrentEvent = 0;
     m_pCurrentItemEvent = 0;
-    m_bGroupOverridden = 0;
-    m_bGroupForceHostile = 0;
+    m_bGroupOverridden = FALSE;
+    m_bGroupForceHostile = FALSE;
     m_nGroupId = -1;
     m_nTeamId = -1;
     m_nOriginalTeamId = -1;
-    m_bImmortal = 0;
+    m_bImmortal = FALSE;
     m_pMovementData = new CMovementData();
     m_nCommandResult = 0x80000000;
     m_bActive = true;
@@ -2373,7 +2373,7 @@ void CCObject::SetPlot(bool bPlot)
 }
 
 // PC 0x00699FE0
-void CCObject::SetImmortal(int bImmortal)
+void CCObject::SetImmortal(BOOL bImmortal)
 {
     m_bImmortal = bImmortal;
 }
@@ -2701,10 +2701,10 @@ void CCObject::SetInteractive(bool bInteractive)
 // PC 0x0069AAD0
 bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
 {
-    int bSuccess;
+    BOOL bSuccess;
     Vector3 vPosition(0.0f, 0.0f, 0.0f);
     vPosition.x = pGFF->ReadFieldFLOAT(pStruct, "XPosition", bSuccess, m_vPosition.x);
-    int bResult = bSuccess & 1;
+    BOOL bResult = bSuccess & 1;
     vPosition.y = pGFF->ReadFieldFLOAT(pStruct, "YPosition", bSuccess, m_vPosition.y);
     bResult &= bSuccess;
     vPosition.z = pGFF->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess, m_vPosition.z);
@@ -2777,7 +2777,7 @@ bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
     if (bSuccess)
     {
         SetAILevel(nAILevel);
-        m_bAILevelOverridden = 1;
+        m_bAILevelOverridden = TRUE;
     }
     m_fInteractRadius = pGFF->ReadFieldFLOAT(pStruct, "InteractRadius", bSuccess, m_fInteractRadius);
     int aEffectData[3] = { 0, 0, 0 };

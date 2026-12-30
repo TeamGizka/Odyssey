@@ -5,6 +5,7 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
 #include "../Shared/Script/scriptvm.h"
+#include "cgameobject.h"
 
 enum
 {
@@ -67,7 +68,7 @@ struct AttackImpactData
     AttackImpactData()
     {
         m_nAttackResult = 0;
-        m_nTargetId = 0xFFFFFFFF;
+        m_nTargetId = INVALID_OBJECT_ID;
         m_nHand = -1;
     }
 
@@ -86,7 +87,7 @@ public:
         m_nCommandType = 0;
         m_nTarget = -1;
         m_nTargetObject = 0x80000000;
-        m_bValid = 1;
+        m_bValid = TRUE;
         m_vPosition = Vector3(0.0f, 0.0f, 0.0f);
         m_sTarget = L"";
         m_nTargetId = -1;
@@ -96,7 +97,7 @@ public:
     int              m_nCommandType;
     int              m_nTarget;
     unsigned int     m_nTargetObject;
-    int              m_bValid;
+    BOOL              m_bValid;
     Vector3          m_vPosition;
     ECBase::ECString m_sTarget;
     int              m_nTargetId;
@@ -126,7 +127,7 @@ public:
 
     void SetInteger(unsigned int nIndex, int nValue);
     void SetFloat(unsigned int nIndex, float fValue);
-    void SetBool(unsigned int nIndex, int bValue);
+    void SetBool(unsigned int nIndex, BOOL bValue);
     void SetObjectID(unsigned int nIndex, unsigned int oidObject);
     void SetString(unsigned int nIndex, const ECBase::ECString& sValue);
     void SetVector(unsigned int nIndex, const Vector3& vValue);

@@ -543,7 +543,7 @@ BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const
 {
     bool bApplyAppearance = m_bApplyAppearance;
     m_bApplyAppearance = false;
-    int bLoaded = LoadFromTemplate(a_resTemplate, false, a_pTag);
+    BOOL bLoaded = LoadFromTemplate(a_resTemplate, false, a_pTag);
     m_bApplyAppearance = bApplyAppearance;
     if (bLoaded)
     {
@@ -655,7 +655,7 @@ BOOL CCCreature::CanBleed() const
 {
     C2DASource* pAppearance = g_pRules->m_p2DArrays->Get2DA(TWODA_APPEARANCE);
     unsigned short nAppearanceType = m_pAppearance->m_nAppearanceType;
-    int bCanBleed = TRUE;
+    BOOL bCanBleed = TRUE;
     pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_CAN_BLEED, bCanBleed);
     return bCanBleed != FALSE;
 }
@@ -895,7 +895,7 @@ void CCCreature::ForceCurrentHealth(int nHealth)
 }
 
 // PC 0x006AD130
-void CCCreature::SetImmortal(int bImmortal)
+void CCCreature::SetImmortal(BOOL bImmortal)
 {
     m_bImmortal = bImmortal;
     m_attrStats.GetValue()->m_Properties.SetMinimumValue(PROPERTY_DEPLETABLE_HEALTH, bImmortal ? 1.0f : 0.0f);
