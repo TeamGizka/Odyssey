@@ -269,7 +269,7 @@ public:
     virtual ~CGuiImage();
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct,
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct,
                       const CExoString& sName);
 
     void Initialize(const CGuiExtent& cExtent,
@@ -291,7 +291,7 @@ public:
     virtual ~CGuiText();
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct,
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct,
                       const CExoString& sName);
     virtual CGuiText* AsCGuiText()
     {

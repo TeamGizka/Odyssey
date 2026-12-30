@@ -2,8 +2,8 @@
 //
 //
 //
-//
 
+#include <assert.h>
 #include "cguicontrol.h"
 #include "resgff.h"
 #include "../Aurora/aurora.h"
@@ -20,13 +20,6 @@ float CGuiListBox::m_fArrowAlpha = 1.0f;
 float CGuiListBox::m_fArrowAlphaPulseTime = 0.75f;
 bool CGuiListBox::m_bArrowAlphaPulseUp;
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -474,23 +467,24 @@ CGuiControl* CGuiNavigable::GetNextValidControl(int nDirection)
     return pControl;
 }
 // PC 0x00520750
-void CGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiNavigable::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     CResStruct cMoveTo;
     BOOL bSuccess;
 
-    if (pGFF->GetStructFromStruct(&cMoveTo, &cStruct, "MOVETO"))
+    if (pRes->GetStructFromStruct(&cMoveTo, &cStruct, "MOVETO"))
     {
         m_apMoveToControl[GUI_NAVIGATE_LEFT] =
-            (CGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "LEFT", bSuccess);
+            (CGuiControl*)pRes->ReadFieldINT(&cMoveTo, "LEFT", bSuccess);
         m_apMoveToControl[GUI_NAVIGATE_RIGHT] =
-            (CGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "RIGHT", bSuccess);
+            (CGuiControl*)pRes->ReadFieldINT(&cMoveTo, "RIGHT", bSuccess);
         m_apMoveToControl[GUI_NAVIGATE_UP] =
-            (CGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "UP", bSuccess);
+            (CGuiControl*)pRes->ReadFieldINT(&cMoveTo, "UP", bSuccess);
         m_apMoveToControl[GUI_NAVIGATE_DOWN] =
-            (CGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "DOWN", bSuccess);
+            (CGuiControl*)pRes->ReadFieldINT(&cMoveTo, "DOWN", bSuccess);
     }
-    CGuiControl::Load(pGFF, cStruct);
+    CGuiControl::Load(pRes, cStruct);
 }
 
 // PC 0x00521E70
@@ -753,48 +747,51 @@ CGuiObject* CGuiControl::HitCheckMouse(int nX, int nY)
     return CGuiObject::HitCheckMouse(nX, nY);
 }
 // PC 0x0051E900
-void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
+void CGuiControl::Load(CGuiObject* pParent, CResGFF* pRes,
                        CResStruct& cStruct, const CExoString& sName)
 {
+    assert(pRes);
     CResStruct cChild;
 
     m_pParent = pParent;
-    if (pGFF->GetStructFromStruct(&cChild, &cStruct, sName.CStr()))
+    if (pRes->GetStructFromStruct(&cChild, &cStruct, sName.CStr()))
     {
-        Load(pGFF, cChild);
+        Load(pRes, cChild);
     }
 }
 // PC 0x0051E950
-void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
+void CGuiControl::Load(CGuiObject* pParent, CResGFF* pRes,
                        CResList& lControls, const CExoString& sName)
 {
+    assert(pRes);
     CResStruct cStruct;
     BOOL bSuccess;
 
     m_pParent = pParent;
-    int nCount = pGFF->GetListCount(&lControls);
+    int nCount = pRes->GetListCount(&lControls);
     CExoString sTag;
     for (int i = 0; i < nCount; i++)
     {
-        pGFF->GetListElement(&cStruct, &lControls, i);
-        sTag = pGFF->ReadFieldCExoString(&cStruct, "TAG", bSuccess);
+        pRes->GetListElement(&cStruct, &lControls, i);
+        sTag = pRes->ReadFieldCExoString(&cStruct, "TAG", bSuccess);
         if (sTag == sName)
         {
-            Load(pGFF, cStruct);
+            Load(pRes, cStruct);
             break;
         }
     }
 }
 
 // PC 0x0051EA70
-void CGuiControl::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiControl::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
 
-    m_cExtent.Load(pGFF, cStruct);
+    m_cExtent.Load(pRes, cStruct);
     SetExtent(m_cExtent);
-    m_nID = pGFF->ReadFieldINT(&cStruct, "ID", bSuccess, -1);
-    m_b6VertexPoly = pGFF->ReadFieldBYTE(&cStruct, "Obj_6VertexPoly", bSuccess);
+    m_nID = pRes->ReadFieldINT(&cStruct, "ID", bSuccess, -1);
+    m_b6VertexPoly = pRes->ReadFieldBYTE(&cStruct, "Obj_6VertexPoly", bSuccess);
 }
 
 // PC 0x0051EAD0
@@ -824,11 +821,12 @@ void CGuiLabel::Draw(float fElapsed)
     m_cText.Draw(fElapsed);
 }
 // PC 0x0051EBA0
-void CGuiLabel::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiLabel::Load(CResGFF* pRes, CResStruct& cStruct)
 {
-    m_cText.Load(pGFF, cStruct, "TEXT");
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    CGuiControl::Load(pGFF, cStruct);
+    assert(pRes);
+    m_cText.Load(pRes, cStruct, "TEXT");
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    CGuiControl::Load(pRes, cStruct);
 }
 // PC 0x0051EC60
 void CGuiLabel::SetExtent(const CGuiExtent& cExtent)
@@ -887,10 +885,11 @@ void CGuiLabelHilight::SetExtent(const CGuiExtent& cExtent)
     m_cText.SetExtent(cInner);
 }
 // PC 0x0051EDF0
-void CGuiLabelHilight::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiLabelHilight::Load(CResGFF* pRes, CResStruct& cStruct)
 {
-    m_cHilite.Load(pGFF, cStruct, "HILIGHT");
-    CGuiLabel::Load(pGFF, cStruct);
+    assert(pRes);
+    m_cHilite.Load(pRes, cStruct, "HILIGHT");
+    CGuiLabel::Load(pRes, cStruct);
 }
 // PC 0x0051EE70
 void CGuiButton::Initialize(const CGuiExtent& cExtent,
@@ -923,12 +922,13 @@ void CGuiButton::SetExtent(const CGuiExtent& cExtent)
                                                m_cHilite.GetInnerExtent()));
 }
 // PC 0x00520950
-void CGuiButton::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiButton::Load(CResGFF* pRes, CResStruct& cStruct)
 {
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    m_cHilite.Load(pGFF, cStruct, "HILIGHT");
-    m_cText.Load(pGFF, cStruct, "TEXT");
-    CGuiNavigable::Load(pGFF, cStruct);
+    assert(pRes);
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    m_cHilite.Load(pRes, cStruct, "HILIGHT");
+    m_cText.Load(pRes, cStruct, "TEXT");
+    CGuiNavigable::Load(pRes, cStruct);
 }
 // PC 0x0051EFE0
 void CGuiButton::Draw(float fElapsed)
@@ -1047,14 +1047,15 @@ void CGuiButtonToggle::SetExtent(const CGuiExtent& cExtent)
     m_cText.SetExtent(cExtent);
 }
 // PC 0x00520A50
-void CGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiButtonToggle::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
 
-    m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
-    m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
-    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess);
-    CGuiButton::Load(pGFF, cStruct);
+    m_cToggleBorder.Load(pRes, cStruct, "SELECTED");
+    m_cToggleHilite.Load(pRes, cStruct, "HILIGHTSELECTED");
+    m_bIsSelected = pRes->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess);
+    CGuiButton::Load(pRes, cStruct);
 }
 // PC 0x0051F1E0
 void CGuiButtonToggle::Initialize(const CGuiExtent& cExtent,
@@ -1195,16 +1196,17 @@ void CGuiSlider::Draw(float fElapsed)
 }
 
 // PC 0x00520B30
-void CGuiSlider::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiSlider::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
 
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    m_cHilite.Load(pGFF, cStruct, "HILIGHT");
-    m_cThumb.Load(pGFF, cStruct, "THUMB");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
-    CGuiNavigable::Load(pGFF, cStruct);
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    m_cHilite.Load(pRes, cStruct, "HILIGHT");
+    m_cThumb.Load(pRes, cStruct, "THUMB");
+    SetMaxValue(pRes->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
+    SetCurValue(pRes->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
+    CGuiNavigable::Load(pRes, cStruct);
 }
 
 // PC 0x0051F5B0
@@ -1479,16 +1481,17 @@ void CGuiProgressBar::Draw(float fElapsed)
 }
 
 // PC 0x00520CA0
-void CGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiProgressBar::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
 
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    m_cFill.Load(pGFF, cStruct, "PROGRESS");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess), 0.0f);
-    SetStartFromLeft(pGFF->ReadFieldBYTE(&cStruct, "STARTFROMLEFT", bSuccess, 1));
-    CGuiControl::Load(pGFF, cStruct);
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    m_cFill.Load(pRes, cStruct, "PROGRESS");
+    SetMaxValue(pRes->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
+    SetCurValue(pRes->ReadFieldINT(&cStruct, "CURVALUE", bSuccess), 0.0f);
+    SetStartFromLeft(pRes->ReadFieldBYTE(&cStruct, "STARTFROMLEFT", bSuccess, 1));
+    CGuiControl::Load(pRes, cStruct);
 }
 
 // PC 0x0051F8F0
@@ -1754,7 +1757,6 @@ void CGuiScrollBar::Draw(float fElapsed)
     }
 }
 
-//
 // PC 0x0051FDE0
 void CGuiScrollBar::SetMaxValue(int nMaxValue, unsigned char bScrollOnly)
 {
@@ -1797,18 +1799,19 @@ void CGuiScrollBar::SetVisibleValue(int nValue)
     SetExtent(m_cExtent);
 }
 // PC 0x0051FE90
-void CGuiScrollBar::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiScrollBar::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
 
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    m_cArrow.Load(pGFF, cStruct, "DIR");
-    m_cThumb.Load(pGFF, cStruct, "THUMB");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
-    SetVisibleValue(pGFF->ReadFieldINT(&cStruct, "VISIBLEVALUE", bSuccess));
-    m_bDrawMode = pGFF->ReadFieldBYTE(&cStruct, "DRAWMODE", bSuccess);
-    CGuiControl::Load(pGFF, cStruct);
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    m_cArrow.Load(pRes, cStruct, "DIR");
+    m_cThumb.Load(pRes, cStruct, "THUMB");
+    SetMaxValue(pRes->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
+    SetCurValue(pRes->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
+    SetVisibleValue(pRes->ReadFieldINT(&cStruct, "VISIBLEVALUE", bSuccess));
+    m_bDrawMode = pRes->ReadFieldBYTE(&cStruct, "DRAWMODE", bSuccess);
+    CGuiControl::Load(pRes, cStruct);
 }
 // PC 0x00520060
 void CGuiScrollBar::Initialize(const CGuiExtent& cExtent,
@@ -2192,9 +2195,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
-//
-//
-//
 //
 //
 //
@@ -4433,18 +4433,19 @@ void CGuiListBox::SetActive(BOOL bActive)
 }
 
 // PC 0x005252E0
-void CGuiListBox::Load(CResGFF* pGFF, CResStruct& cStruct)
+void CGuiListBox::Load(CResGFF* pRes, CResStruct& cStruct)
 {
+    assert(pRes);
     BOOL bSuccess;
-    m_cBorder.Load(pGFF, cStruct, "BORDER");
-    m_cScrollBar.CGuiControl::Load(this, pGFF, cStruct, "SCROLLBAR");
-    SetScrollBarOnLeft(pGFF->ReadFieldBYTE(&cStruct, "LEFTSCROLLBAR", bSuccess, 1));
-    SetPadding(pGFF->ReadFieldINT(&cStruct, "PADDING", bSuccess));
-    m_vColor = pGFF->ReadFieldVector(&cStruct, "COLOR", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    BOOL bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess);
+    m_cBorder.Load(pRes, cStruct, "BORDER");
+    m_cScrollBar.CGuiControl::Load(this, pRes, cStruct, "SCROLLBAR");
+    SetScrollBarOnLeft(pRes->ReadFieldBYTE(&cStruct, "LEFTSCROLLBAR", bSuccess, 1));
+    SetPadding(pRes->ReadFieldINT(&cStruct, "PADDING", bSuccess));
+    m_vColor = pRes->ReadFieldVector(&cStruct, "COLOR", bSuccess, Vector(0.0f, 0.0f, 0.0f));
+    BOOL bLooping = pRes->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess);
     m_bLooping = bLooping;
-    CGuiNavigable::Load(pGFF, cStruct);
-    LoadProtoItem(pGFF, cStruct);
+    CGuiNavigable::Load(pRes, cStruct);
+    LoadProtoItem(pRes, cStruct);
 }
 
 // PC 0x005203B0
@@ -4489,7 +4490,6 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
     return cInfo;
 }
 
-//
 //
 //
 //

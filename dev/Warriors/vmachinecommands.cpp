@@ -1159,6 +1159,17 @@ void* CVirtualMachineCommands::CreateGameDefinedStructure(int nEngineStructure)
 
 void CVirtualMachineCommands::ReportError(CExoString& sFileName, int nError)
 {
+#ifdef _XBOX
+    if (-nError != STRREF_CSCRIPTCOMPILER_ERROR_REPORTED)
+    {
+        CExoString sMessage("Error Running Script ");
+        sMessage = sMessage + sFileName;
+        sMessage = sMessage + ", ";
+        sMessage = sMessage + g_pExoBase->GetTlkTable()->GetSimpleString(nError);
+        sMessage = sMessage + "\n";
+        EXOASSERTMSG(FALSE, sMessage.CStr());
+    }
+#endif
 }
 
 void CVirtualMachineCommands::RunScriptCallback(CExoString& sScript)
@@ -3022,17 +3033,6 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -2,8 +2,8 @@
 //
 //
 //
-//
 
+#include <assert.h>
 #include "cguicontrol.h"
 #include "resgff.h"
 #include "exotlktable.h"
@@ -875,7 +875,6 @@ CGuiImageParams& CGuiImageParams::operator=(const CGuiImageParams& cParams)
     return *this;
 }
 //
-//
 // PC 0x005271C0
 void CGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {
@@ -1034,23 +1033,24 @@ void CGuiImage::SetExtent(const CGuiExtent& cExtent)
     }
 }
 // PC 0x005290A0
-void CGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
+void CGuiImage::Load(CResGFF* pRes, CResStruct& cStruct,
                      const CExoString& sName)
 {
     CResStruct cImage;
 
-    if (pGFF->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
+    assert(pRes);
+    if (pRes->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
     {
         BOOL bSuccess;
-        m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
+        m_cParams.SetImage(pRes->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
                                                 ""));
-        m_cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
+        m_cParams.SetDrawStyle(pRes->ReadFieldINT(&cImage, "DRAWSTYLE",
                                                 bSuccess));
-        m_cParams.SetFlipStyle(pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
+        m_cParams.SetFlipStyle(pRes->ReadFieldINT(&cImage, "FLIPSTYLE",
                                                   bSuccess));
-        m_cParams.m_fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess,
+        m_cParams.m_fRotation = pRes->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess,
                                                    0.0f);
-        m_cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
+        m_cParams.SetAlignment(pRes->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
                                                 CGuiImageParams::ALIGNMENT_DEFAULT));
     }
 }
@@ -1205,7 +1205,6 @@ void CGuiTextParams::SetStrRef(STRREF nStrRef)
     }
 }
 
-//
 // PC 0x005293C0
 void CGuiTextParams::SetAlignment(int nAlignment)
 {
@@ -1293,24 +1292,25 @@ void CGuiText::Initialize(const CGuiExtent& cExtent,
     }
 }
 // PC 0x00529560
-void CGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
+void CGuiText::Load(CResGFF* pRes, CResStruct& cStruct,
                     const CExoString& sName)
 {
     CResStruct cText;
 
-    if (pGFF->GetStructFromStruct(&cText, &cStruct, sName.CStr()))
+    assert(pRes);
+    if (pRes->GetStructFromStruct(&cText, &cStruct, sName.CStr()))
     {
         BOOL bSuccess;
-        m_cParams.SetFont(pGFF->ReadFieldCResRef(&cText, "FONT", bSuccess,
+        m_cParams.SetFont(pRes->ReadFieldCResRef(&cText, "FONT", bSuccess,
                                                  "fnt_console"));
         CGuiTextParams& cParams = m_cParams;
-        cParams.SetColor(pGFF->ReadFieldVector(&cText, "COLOR", bSuccess,
+        cParams.SetColor(pRes->ReadFieldVector(&cText, "COLOR", bSuccess,
                                                Vector(1.0f, 1.0f, 1.0f)));
-        cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess));
-        cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
-        cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess,
+        cParams.SetText(pRes->ReadFieldCExoString(&cText, "TEXT", bSuccess));
+        cParams.SetStrRef(pRes->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
+        cParams.SetAlignment(pRes->ReadFieldINT(&cText, "ALIGNMENT", bSuccess,
                                                 GUI_TEXT_ALIGNMENT_DEFAULT));
-        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess);
+        BOOL bPulsing = pRes->ReadFieldBYTE(&cText, "PULSING", bSuccess);
         cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {

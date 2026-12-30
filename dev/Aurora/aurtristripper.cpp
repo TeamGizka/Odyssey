@@ -1,22 +1,20 @@
+#include <assert.h>
 #include <windows.h>
 #include <limits.h>
 #include <string.h>
 #include <new>
 #include "../Math3D/math3d.h"
 
-//
 #define STRIP_CACHE_SIZE 18
 
 #define MAX_STRIP_TRIANGLES 1024
 #define NO_NEIGHBOR -1
 #define NO_CACHE_ENTRY 0xFFFF
 
-//
 #define ISOLATED_NEIGHBOR_COUNT 4
 
 #define STRIP_CACHE_MISS_COST 10
 
-//
 #define STRIPIFY_KEEP_WINDING 1
 #define STRIPIFY_TRIANGLE_LIST 2
 
@@ -561,7 +559,7 @@ int TriStripper::CreateLongStrip(StripList* pList, unsigned short** ppIndices)
     }
     unsigned short* pIndices = new unsigned short[nMaxIndices];
 
-    unsigned int nIndices = 0;
+    unsigned int dwNumStripIndices = 0;
     StripVertexCache cCache;
     while (pPieces->m_nCount)
     {
@@ -569,34 +567,35 @@ int TriStripper::CreateLongStrip(StripList* pList, unsigned short** ppIndices)
         StripInfo* pStrip = *ppStrip;
         unsigned short nFirst = pStrip->m_pIndices[0];
         unsigned int nStart = 0;
-        if (nIndices > 0)
+        if (dwNumStripIndices > 0)
         {
-            unsigned short nLast = pIndices[nIndices - 1];
-            if (nLast == pStrip->m_pIndices[1] && pIndices[nIndices - 2] == nFirst &&
-                pStrip->m_bStartCW == !(nIndices & 1))
+            unsigned short nLast = pIndices[dwNumStripIndices - 1];
+            assert(dwNumStripIndices > 2);
+            if (nLast == pStrip->m_pIndices[1] && pIndices[dwNumStripIndices - 2] == nFirst &&
+                pStrip->m_bStartCW == !(dwNumStripIndices & 1))
             {
                 nStart = 2;
             }
             else if (nFirst != nLast)
             {
-                pIndices[nIndices++] = nLast;
-                pIndices[nIndices++] = nFirst;
+                pIndices[dwNumStripIndices++] = nLast;
+                pIndices[dwNumStripIndices++] = nFirst;
             }
         }
-        if (pStrip->m_bStartCW != !(nIndices & 1))
+        if (pStrip->m_bStartCW != !(dwNumStripIndices & 1))
         {
-            pIndices[nIndices++] = nFirst;
+            pIndices[dwNumStripIndices++] = nFirst;
         }
-        for (; nStart < pStrip->m_nIndices; nStart++, nIndices++)
+        for (; nStart < pStrip->m_nIndices; nStart++, dwNumStripIndices++)
         {
-            pIndices[nIndices] = pStrip->m_pIndices[nStart];
+            pIndices[dwNumStripIndices] = pStrip->m_pIndices[nStart];
             cCache.AddEntry(1, pStrip->m_pIndices[nStart]);
         }
         pPieces->Remove(ppStrip);
     }
     delete pPieces;
     *ppIndices = pIndices;
-    return nIndices;
+    return dwNumStripIndices;
 }
 
 // PC 0x0064E5B0
@@ -825,19 +824,19 @@ int CreateTriangleListFromStrip(unsigned int nStripIndices, const unsigned short
 }
 
 // PC 0x0064F740
-unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsigned int* pnStripIndices,
+unsigned int AurStripifyIndices(int dwNumTriangles, const unsigned short* pIndices, unsigned int* pnStripIndices,
                                 unsigned short** ppStripIndices, int nFlags)
 {
-    if (!nFaces || !pIndices)
+    if (!dwNumTriangles || !pIndices)
     {
         return 0;
     }
 
     *ppStripIndices = NULL;
-    TriStripper cStripper(nFaces, (const StripTriangle*)pIndices);
+    TriStripper cStripper(dwNumTriangles, (const StripTriangle*)pIndices);
 
     unsigned int nBestCost = UINT_MAX;
-    unsigned int nBestIndices = 0;
+    unsigned int dwBestIndexCount = 0;
 
     struct StripPass
     {
@@ -854,7 +853,7 @@ unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsi
 
     for (int i = 0; i < 3; i++)
     {
-        StripList* pList = new StripList(nFaces);
+        StripList* pList = new StripList(dwNumTriangles);
         cStripper.BuildStrips(pList, aPasses[i].m_nMaxLength, aPasses[i].m_bLookAhead, aPasses[i].m_bAllowSwaps,
                               nFlags & STRIPIFY_KEEP_WINDING);
 
@@ -876,7 +875,7 @@ unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsi
             }
             else
             {
-                nCost = nMisses * STRIP_CACHE_MISS_COST + (nNewIndices - 2 - nFaces) * 2;
+                nCost = nMisses * STRIP_CACHE_MISS_COST + (nNewIndices - 2 - dwNumTriangles) * 2;
             }
         }
 
@@ -888,7 +887,7 @@ unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsi
             }
             *ppStripIndices = pNewIndices;
             nBestCost = nCost;
-            nBestIndices = nNewIndices;
+            dwBestIndexCount = nNewIndices;
         }
         else
         {
@@ -899,15 +898,16 @@ unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsi
 
     if (nFlags & STRIPIFY_TRIANGLE_LIST)
     {
-        unsigned short* pListIndices = new unsigned short[nFaces * 3];
-        nBestIndices = CreateTriangleListFromStrip(nBestIndices, *ppStripIndices, pListIndices);
+        unsigned short* pListIndices = new unsigned short[dwNumTriangles * 3];
+        dwBestIndexCount = CreateTriangleListFromStrip(dwBestIndexCount, *ppStripIndices, pListIndices);
+        assert(dwBestIndexCount <= dwNumTriangles * 3);
         delete[] *ppStripIndices;
         *ppStripIndices = pListIndices;
     }
 
     if (pnStripIndices)
     {
-        *pnStripIndices = nBestIndices;
+        *pnStripIndices = dwBestIndexCount;
     }
-    return nBestIndices;
+    return dwBestIndexCount;
 }

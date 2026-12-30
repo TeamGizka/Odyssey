@@ -3,8 +3,8 @@
 //
 //
 //
-//
 
+#include <assert.h>
 #include <math.h>
 #include "ccombatstyles.h"
 #include "aimaster.h"
@@ -82,8 +82,6 @@
 
 #define STYLESUPERLIST_COLUMN_STYLEDATA 4
 
-//
-//
 //
 //
 //
@@ -1531,10 +1529,11 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
 }
 
 // PC 0x0044AE80
-int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature)
+int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pPlayer)
 {
-    unsigned int nStyle = pCreature->GetCurrentStyle();
-    pCreature->GetCurrentStyleLevel();
+    assert(pPlayer != NULL);
+    unsigned int nStyle = pPlayer->GetCurrentStyle();
+    pPlayer->GetCurrentStyleLevel();
     if (m_cStyleTree.GetStyleStorage(nStyle) == NULL)
     {
         return MOVE_NONE;
@@ -1545,7 +1544,7 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
         unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
         int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
         unsigned long nPrereqChoices = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nPrereqChoices;
-        CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
+        CStyleAdvanceInfo* pAdvanceInfo = &pPlayer->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
         nMovesLearned = pAdvanceInfo->m_nMovesLearned;
         if (nPrevious != nPreviousMove && nPrevious != MOVE_ANY && nPrevious != MOVE_NONE)
         {
@@ -1581,26 +1580,26 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
             }
             if (*pnAnimation >= 0)
             {
-                BOOL bFailed = (nHealthCost > 0 && (int)pCreature->m_fHealth < nHealthCost) || (nChiCost > 0 && (int)pCreature->m_fChi <= 0) || (nDrunkCost > 0 && (int)pCreature->m_fDrunk < nDrunkCost);
+                BOOL bFailed = (nHealthCost > 0 && (int)pPlayer->m_fHealth < nHealthCost) || (nChiCost > 0 && (int)pPlayer->m_fChi <= 0) || (nDrunkCost > 0 && (int)pPlayer->m_fDrunk < nDrunkCost);
                 if (bFailed)
                 {
-                    if (nChiCost > 0 && (int)pCreature->m_fChi <= 0)
+                    if (nChiCost > 0 && (int)pPlayer->m_fChi <= 0)
                     {
-                        if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUSTEFFECT_NO_CHI))
+                        if (!CCrustEffect::IsEffectActive(pPlayer->GetId(), CRUSTEFFECT_NO_CHI))
                         {
-                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pCreature->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION);
+                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pPlayer->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION);
                         }
                     }
                 }
-                else if (pCreature->m_nChiMode == CHI_MODE_STRIKE)
+                else if (pPlayer->m_nChiMode == CHI_MODE_STRIKE)
                 {
-                    if (!pCreature->GetStatus(STATUS_CHI_MODE) &&
+                    if (!pPlayer->GetStatus(STATUS_CHI_MODE) &&
                         nChiQuantaCost * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta > 0)
                     {
                         bFailed = TRUE;
                     }
                 }
-                else if ((int)pCreature->m_fChiCharge < nChiQuantaCost * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
+                else if ((int)pPlayer->m_fChiCharge < nChiQuantaCost * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
                 {
                     bFailed = TRUE;
                 }
@@ -1621,10 +1620,11 @@ BOOL CCombatStyles::DoPreBoundMove()
 }
 
 // PC 0x0044B3B0
-int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature)
+int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* caller)
 {
-    unsigned int nStyle = pCreature->GetCurrentStyle();
-    unsigned char nStyleLevel = pCreature->GetCurrentStyleLevel();
+    assert(caller != NULL);
+    unsigned int nStyle = caller->GetCurrentStyle();
+    unsigned char nStyleLevel = caller->GetCurrentStyleLevel();
     int anMoves[MOVE_MAX_CHAIN];
     int nNumMoves = 0;
 
@@ -1663,7 +1663,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
         cElement.m_nStyleLevel = nStyleLevel;
         cElement.m_nInput = 0;
         cElement.m_bCombo = bCombo;
-        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement);
+        caller->GetCombatAnimation()->QueueCombatAnimation(cElement);
     }
     return nAnimation;
 }
@@ -1889,14 +1889,15 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x0044B790
-void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, BOOL bInstant)
+void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* caller, BOOL bInstant)
 {
-    if (pCreature->GetCombatAnimation()->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1)
+    assert(caller != NULL);
+    if (caller->GetCombatAnimation()->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1)
     {
-        pCreature->GetCombatAnimation()->ResetAndRemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK);
-        pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
+        caller->GetCombatAnimation()->ResetAndRemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK);
+        caller->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
-    pCreature->EndBlockEffects();
+    caller->EndBlockEffects();
 }
 
 // PC 0x0044C0D0
@@ -2042,7 +2043,6 @@ int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned long nStyle)
     return nContinue;
 }
 
-//
 //
 //
 //

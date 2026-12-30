@@ -2,7 +2,7 @@
 //
 //
 //
-//
+#include <assert.h>
 #include <float.h>
 #include <math.h>
 #include <windows.h>
@@ -1045,8 +1045,8 @@ void CCameraCombat::UpdateAngle(int nMethod, BOOL bInstant, BOOL bLimit)
         }
         else if (m_oidTarget1 != CObjectId::INVALID_OID && m_oidTarget2 != CObjectId::INVALID_OID)
         {
-            Vector vEdge1 = m_pMoveCamera->m_vEdges[0];
-            Vector vEdge2 = m_pMoveCamera->m_vEdges[1];
+            Vector vEdge1 = m_pMoveCamera->m_vPos[0];
+            Vector vEdge2 = m_pMoveCamera->m_vPos[1];
             vDirection = vEdge2 - vEdge1;
             vDirection.m_fZ = 0.0f;
             vDirection.Normalize();
@@ -1458,7 +1458,6 @@ BOOL CCameraCombat::SetCameraPosition(float fTimeStep)
     return TRUE;
 }
 
-//
 // PC 0x00413880
 void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float fTimeStep, CPlayerCreature* pPlayer)
 {
@@ -2101,7 +2100,6 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     return m_bOrbiting;
 }
 
-//
 // PC 0x00412970
 Vector CCameraCombat::Rotate2D(Vector& vDirection, float fDegrees)
 {
@@ -2409,7 +2407,6 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
     return OneTargetRect(oidTarget1);
 }
 
-//
 // PC 0x00416450
 Vector* CCombatMoveCamera::TwoTargetRect()
 {
@@ -2455,15 +2452,15 @@ Vector* CCombatMoveCamera::TwoTargetRect()
     else
     {
         Vector vPosition = GetCameraHookPosition(pPlayer, TRUE);
-        Vector vDirection = vPosition - m_vEdges[1];
+        Vector vDirection = vPosition - m_vPos[1];
         vDirection.Normalize();
         vPlayer = vPosition + vDirection * 0.5f;
     }
-    Vector vMove = vPlayer - m_vEdges[0];
-    float fDistance = fastmag(vMove);
-    if (fDistance > fEdgeDistance + 0.0001f)
+    Vector target_diff = vPlayer - m_vPos[0];
+    float target_dist = fastmag(target_diff);
+    if (target_dist > fEdgeDistance + 0.0001f)
     {
-        vMove.Normalize();
+        target_diff.Normalize();
         if (m_pCombatCamera->m_nOrbitAngle)
         {
             if (m_pCombatCamera->m_fDefaultAngle == -1.0f)
@@ -2471,34 +2468,37 @@ Vector* CCombatMoveCamera::TwoTargetRect()
                 Vector vOrientation = pPlayer->GetOrientation();
                 vOrientation.m_fZ = 0.0f;
                 Vector vSide = cross(zaxis, vOrientation);
-                m_vEdges[0] = vPlayer - vSide * 0.2f;
+                m_vPos[0] = vPlayer - vSide * 0.2f;
             }
             else if (m_pCombatCamera->m_fDefaultAngle == 1.0f)
             {
                 Vector vOrientation = pPlayer->GetOrientation();
                 vOrientation.m_fZ = 0.0f;
                 Vector vSide = cross(zaxis, vOrientation) * -1.0f;
-                m_vEdges[0] = vPlayer - vSide * 0.2f;
+                m_vPos[0] = vPlayer - vSide * 0.2f;
             }
             else
             {
-                m_vEdges[0] = m_vEdges[0] + vMove * (fDistance - fEdgeDistance);
+                m_vPos[0] = m_vPos[0] + target_diff * (target_dist - fEdgeDistance);
             }
         }
         else if (!m_pCombatCamera->m_nOrbitAngle)
         {
-            m_vEdges[0] = m_vEdges[0] + vMove * (fDistance - fEdgeDistance);
+            m_vPos[0] = m_vPos[0] + target_diff * (target_dist - fEdgeDistance);
         }
         m_pCombatCamera->m_bEdgesMoved = 1;
     }
 
     //
-    vMove = GetCameraHookPosition(pOpponent, TRUE) - m_vEdges[1];
-    fDistance = fastmag(vMove);
-    if (fDistance > COMBAT_CAMERA_EDGE_DISTANCE + 0.0001f)
+    target_diff = GetCameraHookPosition(pOpponent, TRUE) - m_vPos[1];
+    target_dist = fastmag(target_diff);
+    assert(!_isnan(target_dist) && _finite(target_dist) && !_isnan(target_diff.m_fX) && _finite(target_diff.m_fX) && !_isnan(target_diff.m_fY) && _finite(target_diff.m_fY));
+    if (target_dist > COMBAT_CAMERA_EDGE_DISTANCE + 0.0001f)
     {
-        vMove.Normalize();
-        m_vEdges[1] = m_vEdges[1] + vMove * (fDistance - COMBAT_CAMERA_EDGE_DISTANCE);
+        target_diff.Normalize();
+        assert(!_isnan(target_diff.m_fX) && _finite(target_diff.m_fX) && !_isnan(target_diff.m_fY) && _finite(target_diff.m_fY));
+        m_vPos[1] = m_vPos[1] + target_diff * (target_dist - COMBAT_CAMERA_EDGE_DISTANCE);
+        assert(!_isnan(m_vPos[1].m_fX) && _finite(m_vPos[1].m_fX) && !_isnan(m_vPos[1].m_fY) && _finite(m_vPos[1].m_fY));
         m_pCombatCamera->m_bEdgesMoved = 1;
     }
     RepositionEdge();
@@ -2623,8 +2623,8 @@ Vector* CCombatMoveCamera::OneTargetRectFollowPlayer(CObjectId oidTarget)
         Vector vLast = m_vLastOpponentPosition;
         Vector vDirection = vLast - GetCameraHookPosition(pTarget, TRUE);
         vDirection.Normalize();
-        m_vEdges[0] = GetCameraHookPosition(pTarget, TRUE);
-        m_vEdges[1] = vDirection * 2.0f + GetCameraHookPosition(pTarget, TRUE);
+        m_vPos[0] = GetCameraHookPosition(pTarget, TRUE);
+        m_vPos[1] = vDirection * 2.0f + GetCameraHookPosition(pTarget, TRUE);
         m_pCombatCamera->m_bEdgesMoved = 1;
         if (pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
@@ -2656,13 +2656,13 @@ Vector* CCombatMoveCamera::OneTargetRect(CObjectId oidTarget)
         Vector vDirection = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetOrientation().ydir();
         vDirection.Normalize();
         vDirection = vDirection * 5.0f + GetCameraHookPosition(pTarget, TRUE);
-        float fSpeed = fastmag(m_vEdges[0] - GetCameraHookPosition(pTarget, TRUE));
+        float fSpeed = fastmag(m_vPos[0] - GetCameraHookPosition(pTarget, TRUE));
         if (!(fSpeed < 0.1f))
         {
             fSpeed = 0.1f;
         }
-        m_vEdges[0] = GetCameraHookPosition(pTarget, TRUE);
-        m_vEdges[1] = (vDirection - m_vEdges[1]) * fSpeed + m_vEdges[1];
+        m_vPos[0] = GetCameraHookPosition(pTarget, TRUE);
+        m_vPos[1] = (vDirection - m_vPos[1]) * fSpeed + m_vPos[1];
         m_pCombatCamera->m_bEdgesMoved = 1;
         if (pTarget->AsCCreature()->GetAppearance())
         {
@@ -2691,25 +2691,25 @@ void CCombatMoveCamera::RepositionEdge()
     float fAngle;
     if (fCameraAngle > 0.0f)
     {
-        m_vRectangle[0] = m_vEdges[0];
-        m_vRectangle[1] = m_vEdges[0];
-        m_vRectangle[2] = m_vEdges[1];
-        m_vRectangle[3] = m_vEdges[1];
+        m_vRectangle[0] = m_vPos[0];
+        m_vRectangle[1] = m_vPos[0];
+        m_vRectangle[2] = m_vPos[1];
+        m_vRectangle[3] = m_vPos[1];
         m_bPositiveAngle = 1;
         fAngle = fCameraAngle;
     }
     else
     {
-        m_vRectangle[0] = m_vEdges[1];
-        m_vRectangle[1] = m_vEdges[1];
-        m_vRectangle[2] = m_vEdges[0];
-        m_vRectangle[3] = m_vEdges[0];
+        m_vRectangle[0] = m_vPos[1];
+        m_vRectangle[1] = m_vPos[1];
+        m_vRectangle[2] = m_vPos[0];
+        m_vRectangle[3] = m_vPos[0];
         m_bPositiveAngle = 0;
         fAngle = fCameraAngle + 180.0f;
     }
-    Vector vDirection = m_pCombatCamera->Rotate2D(m_vEdges[1] - m_vEdges[0], fAngle);
-    Vector vCorner = m_vEdges[1];
-    if (m_pCombatCamera->LineIntersect2D(m_vEdges[1], -vDirection, m_vEdges[0], m_pCombatCamera->Rotate2D(vDirection, -90.0f), vCorner) == TRUE)
+    Vector vDirection = m_pCombatCamera->Rotate2D(m_vPos[1] - m_vPos[0], fAngle);
+    Vector vCorner = m_vPos[1];
+    if (m_pCombatCamera->LineIntersect2D(m_vPos[1], -vDirection, m_vPos[0], m_pCombatCamera->Rotate2D(vDirection, -90.0f), vCorner) == TRUE)
     {
         float fHeight;
         if (fabs(m_pCombatCamera->GetAngle()) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget1->AsCPlayerCreature())
@@ -2790,8 +2790,8 @@ void CCombatMoveCamera::SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObje
         Vector vTarget2 = GetCameraHookPosition(pTarget2, TRUE);
         Vector vDirection = vTarget1 - vTarget2;
         vDirection.Normalize();
-        m_vEdges[0] = vTarget1 + vDirection;
-        m_vEdges[1] = vTarget2 + vDirection * -1.0f;
+        m_vPos[0] = vTarget1 + vDirection;
+        m_vPos[1] = vTarget2 + vDirection * -1.0f;
         if (!pTarget2->AsCCreature())
         {
             m_fHeight = pTarget1->AsCCreature()->GetAppearance()->GetHeight();

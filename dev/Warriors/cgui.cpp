@@ -2,8 +2,8 @@
 //
 //
 //
-//
 
+#include <assert.h>
 #include <windows.h>
 #include "cguicontrol.h"
 #include "resgff.h"
@@ -282,7 +282,6 @@ extern float g_ScrYScale;
 //
 //
 //
-//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -292,20 +291,21 @@ static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiCon
 }
 
 // PC 0x0051B610
-int CGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
+int CGuiExtent::Load(CResGFF* pRes, CResStruct& cStruct)
 {
     CResStruct cExtent;
     BOOL bSuccess;
     int nResult;
 
-    nResult = pGFF->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
+    assert(pRes);
+    nResult = pRes->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
     if (nResult != 0)
     {
-        m_nLeft = pGFF->ReadFieldINT(&cExtent, "LEFT", bSuccess);
-        m_nTop = pGFF->ReadFieldINT(&cExtent, "TOP", bSuccess);
-        m_nWidth = pGFF->ReadFieldINT(&cExtent, "WIDTH", bSuccess);
+        m_nLeft = pRes->ReadFieldINT(&cExtent, "LEFT", bSuccess);
+        m_nTop = pRes->ReadFieldINT(&cExtent, "TOP", bSuccess);
+        m_nWidth = pRes->ReadFieldINT(&cExtent, "WIDTH", bSuccess);
         nResult = m_nHeight =
-            pGFF->ReadFieldINT(&cExtent, "HEIGHT", bSuccess);
+            pRes->ReadFieldINT(&cExtent, "HEIGHT", bSuccess);
     }
     return nResult;
 }

@@ -1,9 +1,8 @@
 //
 //
 //
-//
-//
 
+#include <assert.h>
 #include <windows.h>
 #include <stdio.h>
 #include <math.h>
@@ -74,6 +73,7 @@
 #define DIALOGSHOT_CONSTRAINT_MEDFUL    2048
 #define DIALOGSHOT_CONSTRAINT_FULL      4096
 #define DIALOGSHOT_CONSTRAINT_LONG      8192
+#define SAVED_GAME_IMAGE_SIZE           256
 #define STRREF_OLD_SAVE_VERSION         17481
 #define STRREF_SKIP_CUTSCENE            34145
 #define STRREF_JADE_MASTER_UNLOCKED     130646
@@ -877,7 +877,7 @@ CCampaign::CCampaign()
     m_nProgressType = 0;
     m_fLoadProgress = 1.0f;
     m_pPathEngine = new CPathEngine();
-    m_bAutoSavePending = 0;
+    m_pGameImageTexture = NULL;
     m_bAutoSavePlotPoint = FALSE;
     m_bAutoSave = FALSE;
     m_bPendingNewArea = FALSE;
@@ -2477,6 +2477,23 @@ void CCampaign::CreateStaticCResObjects(unsigned long nObjectType)
 // Dead code: not in the PC executable
 void CCampaign::PrepareSavedGameImage()
 {
+#ifdef _XBOX
+    D3DSurface* pBackBuffer;
+    D3DSURFACE_DESC cDesc;
+    D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    pBackBuffer->GetDesc(&cDesc);
+    pBackBuffer->Release();
+
+    D3DTexture* pTexture;
+    HRESULT hr = D3DDevice_CreateTexture(SAVED_GAME_IMAGE_SIZE, SAVED_GAME_IMAGE_SIZE, 1, 0, cDesc.Format, 0, &pTexture);
+    if (m_pGameImageTexture)
+    {
+        ((D3DTexture*)m_pGameImageTexture)->Release();
+        m_pGameImageTexture = NULL;
+    }
+    m_pGameImageTexture = pTexture;
+    assert(SUCCEEDED(hr));
+#endif
 }
 
 // Dead code: not in the PC executable
@@ -2701,23 +2718,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5111,6 +5111,40 @@ BOOL CCampaign::SaveGameExists(const wchar_t* sName)
 // PC 0x0059F580
 void CCampaign::GetSavedGameImage(BOOL bFullScreen, BOOL bNow)
 {
+#ifdef _XBOX
+    if (!bFullScreen && !m_cAutoSaveImage.IsValid())
+    {
+        GetSavedGameImage(TRUE, bNow);
+    }
+    assert(m_pGameImageTexture != NULL);
+
+    D3DSurface* pSurface;
+    HRESULT hr = ((D3DTexture*)m_pGameImageTexture)->GetSurfaceLevel(0, &pSurface);
+    assert(SUCCEEDED(hr));
+
+    RECT cSourceRect = { 192, 112, 192 + SAVED_GAME_IMAGE_SIZE, 112 + SAVED_GAME_IMAGE_SIZE };
+    POINT cDestPoint = { 0, 0 };
+    D3DSurface* pBackBuffer;
+    if (bFullScreen)
+    {
+        D3DDevice_GetBackBuffer(bNow ? 0 : -1, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+        D3DDevice_CopyRects(pBackBuffer, &cSourceRect, 1, pSurface, &cDestPoint);
+        pBackBuffer->Release();
+    }
+    else
+    {
+        CExoString sFileName;
+        sFileName.Format("D:\\%s\\%s%s", "OVERRIDE", m_cAutoSaveImage.GetResRefStr(), ".tga");
+        D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+        if (FAILED(D3DXLoadSurfaceFromFile(pBackBuffer, NULL, NULL, sFileName.CStr(), NULL, D3DX_DEFAULT, 0, NULL)))
+        {
+            GetSavedGameImage(TRUE, bNow);
+        }
+        D3DDevice_CopyRects(pBackBuffer, &cSourceRect, 1, pSurface, &cDestPoint);
+        pBackBuffer->Release();
+    }
+    pSurface->Release();
+#endif
 }
 
 // PC 0x0042B750
@@ -5182,40 +5216,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

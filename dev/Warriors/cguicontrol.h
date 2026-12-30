@@ -179,7 +179,7 @@ public:
     {
         m_bActive = bActive;
     }
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiNavigable* AsNavigable()
     {
         return NULL;
@@ -247,9 +247,9 @@ public:
 
     void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);
     int GetEvent(int nEvent, CGuiObject** ppObject, PFNGUIEVENT* ppHandler);
-    void Load(CGuiObject* pParent, CResGFF* pGFF, CResStruct& cStruct,
+    void Load(CGuiObject* pParent, CResGFF* pRes, CResStruct& cStruct,
               const CExoString& sName);
-    void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
+    void Load(CGuiObject* pParent, CResGFF* pRes, CResList& lControls,
               const CExoString& sName);
     BOOL GetVisible() { return m_bVisible; }
     void SetVisible(BOOL bVisible) { m_bVisible = bVisible; }
@@ -370,7 +370,7 @@ public:
 //
 //
     virtual void HandleInputEvent(int nEvent, long nParam);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiNavigable* AsNavigable()
     {
         return this;
@@ -397,7 +397,7 @@ public:
     CGuiText* GetText() { return &m_cText; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiLabel* AsLabel()
     {
         return this;
@@ -423,7 +423,7 @@ public:
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiLabelHilight* AsLabelHilight()
     {
         return this;
@@ -450,7 +450,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiButton* AsButton()
     {
         return this;
@@ -506,7 +506,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiButtonToggle* AsButtonToggle()
     {
         return this;
@@ -538,7 +538,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiSlider* AsSlider()
     {
         return this;
@@ -583,7 +583,7 @@ public:
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiProgressBar* AsProgressBar()
     {
         return this;
@@ -648,7 +648,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiScrollBar* AsScrollBar()
     {
         return this;
@@ -721,7 +721,7 @@ public:
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
     virtual void Draw(float fElapsed);
     virtual void SetActive(BOOL bActive);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiListBox* AsListBox()
     {
         return this;
@@ -958,7 +958,7 @@ public:
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
     virtual void SetActive(BOOL bActive);
-    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual void Load(CResGFF* pRes, CResStruct& cStruct);
     virtual CGuiTreeView* AsTreeView()
     {
         return this;

@@ -1,7 +1,7 @@
 //
 //
-//
 
+#include <assert.h>
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
@@ -30,9 +30,7 @@
 #include "cguicontrol.h"
 #include "Lti/RenderSystem.h"
 
-//
 
-//
 #define CUTSCENE_HEAD_RADIUS            0.15f
 #define CREATURE_HEAD_HEIGHT            1.5f
 #define CUTSCENE_BODY_HEADS             3.0f
@@ -59,10 +57,11 @@
 #define MICROSECONDS_PER_SECOND         1000000
 
 // PC 0x0041BC80
-CCutsceneCamera::CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner)
-    : CBehaviourCamera(pCamera)
+CCutsceneCamera::CCutsceneCamera(CAurObject* pAurObject, CObjectId oidOwner)
+    : CBehaviourCamera(pAurObject)
 {
-    m_pCamera = pCamera->AsCAurCamera();
+    assert(pAurObject);
+    m_pCamera = pAurObject->AsCAurCamera();
     m_fViewAngle = m_pCamera->GetViewAngle();
     m_oidMoveTarget = CObjectId::INVALID_OID;
     m_oidTarget = CObjectId::INVALID_OID;
@@ -116,9 +115,10 @@ CCutsceneCamera::~CCutsceneCamera()
 }
 
 // PC 0x00419800
-void CCutsceneCamera::Reset(CAurObject* pCamera, CObjectId oidOwner)
+void CCutsceneCamera::Reset(CAurObject* pAurObject, CObjectId oidOwner)
 {
-    m_pCamera = pCamera->AsCAurCamera();
+    assert(pAurObject);
+    m_pCamera = pAurObject->AsCAurCamera();
     m_fViewAngle = m_pCamera->GetViewAngle();
     m_oidMoveTarget = CObjectId::INVALID_OID;
     m_oidTarget = CObjectId::INVALID_OID;

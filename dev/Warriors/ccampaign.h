@@ -263,7 +263,7 @@ public:
     const CExoString& GetPendingWayPoint() { return m_sPendingWayPoint; }
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
-    BOOL m_bAutoSavePending;                // +364
+    void* m_pGameImageTexture;              // +364
     BOOL m_bAutoSavePlotPoint;              // +368
     BOOL m_bAutoSave;                       // +372
     BOOL m_bPendingNewArea;                 // +376

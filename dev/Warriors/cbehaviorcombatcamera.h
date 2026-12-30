@@ -39,7 +39,7 @@ public:
     void RepositionEdge();
     int GetBehavior() { return m_nBehavior; }
     BOOL IsFreeBehavior() { return m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULT || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULTCLOSE || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULTFAR; }
-    Vector GetEdge(int nEdge) { return m_vEdges[nEdge]; }
+    Vector GetEdge(int nEdge) { return m_vPos[nEdge]; }
     void SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObject* pTarget2);
     Vector* TwoTargetRect();
     Vector* OneTargetRectFollowPlayer(CObjectId oidTarget);
@@ -53,7 +53,7 @@ public:
     CObjectId m_oidTarget2;                 // +20
     CGameObject* m_pTarget1;                // +24
     CGameObject* m_pTarget2;                // +28
-    Vector m_vEdges[2];                     // +32
+    Vector m_vPos[2];                     // +32
     Vector m_vRectangle[COMBAT_CAMERA_RECTANGLE_POINTS]; // +56
     float m_fHeight;                        // +104
     BOOL m_bPositiveAngle;                  // +108

@@ -21,7 +21,7 @@ class CCombatStyles
 {
 public:
     CCombatStyles(CCombat* pCombat);
-    int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
+    int ExecuteMoveByLineNumber(int nLineNumber, CCreature* caller);
     int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bMoveToTarget);
 
     // PC 0x00436740
@@ -342,10 +342,10 @@ public:
     CResRef& GetStyleWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cWeapon : m_cDefaultResRef; }
     int GetStyleSecondaryWeaponCount(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nSecondaryWeaponCount : 0; }
     CResRef& GetStyleSecondaryWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cSecondaryWeaponModel : m_cDefaultResRef; }
-    int DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature);
+    int DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pPlayer);
     void UpdateCombo(int nButton);
     void ActivateBlocking(int nAnimation, CCreature* pCreature);
-    void DeactivateBlocking(int nAnimation, CCreature* pCreature, BOOL bInstant);
+    void DeactivateBlocking(int nAnimation, CCreature* caller, BOOL bInstant);
     void FireMonitoredButtonEvent(int nEvent);
     int GetContinuingAnimation(int nAnimation, unsigned long nStyle);
     void ExecuteMovement(float fSideways, float fForward, CPlayerCreature* pCreature);

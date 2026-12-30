@@ -140,7 +140,7 @@ public:
 class CCutsceneCamera : public CBehaviourCamera
 {
 public:
-    CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner);
+    CCutsceneCamera(CAurObject* pAurObject, CObjectId oidOwner);
     virtual ~CCutsceneCamera();
 
     virtual int Control(float fTimeStep);
@@ -162,7 +162,7 @@ public:
     void SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, BOOL bNewConversation, CGameObject* pListener);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget);
     BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, BOOL bAnimated, int nCheck);
-    void Reset(CAurObject* pCamera, CObjectId oidOwner);
+    void Reset(CAurObject* pAurObject, CObjectId oidOwner);
     void SetState(unsigned int nState)
     {
         m_nLastState = m_nState;

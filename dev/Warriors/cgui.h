@@ -114,7 +114,7 @@ public:
         m_nHeight = nHeight;
     }
 
-    int Load(CResGFF* pGFF, CResStruct& cStruct);
+    int Load(CResGFF* pRes, CResStruct& cStruct);
 
     static CGuiExtent Intersection(const CGuiExtent& extentFirst,
                                    const CGuiExtent& extentSecond);
