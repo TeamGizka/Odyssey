@@ -37,13 +37,6 @@ public:
     void GetEvents(unsigned int nObject, ECBase::ECDynArray<AnimationEvent*>& aEvents, bool bClear);
 };
 
-class CMovementData
-{
-public:
-    CMovementData();
-
-    unsigned char m_aMovementData[28];
-};
 
 class CEffectsList
 {
@@ -101,6 +94,8 @@ enum
 
 class CScriptEvent;
 class CGameEffect;
+class CSAISubAction;
+class CSAISubActionQueue;
 class ECLinkedList;
 class MutableGFFStructInstance;
 class GFFStructDefinitionReader;
@@ -177,7 +172,7 @@ public:
     virtual bool HandleEmitterDetonateEvent(AnimationEvent* pEvent);
     virtual bool HandleGameSpeedEvent(AnimationEvent* pEvent);
     virtual bool HandleVFXInstantEvent(AnimationEvent* pEvent);
-    virtual void HandleFootstepEvent(AnimationEvent* pEvent) {}
+    virtual void OnCommandStarted(int nCommandType) {}
     virtual void HandleImpactEvent() {}
     virtual void OnProjectileFired() {}
     virtual void AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason);
@@ -281,9 +276,25 @@ public:
     void PushPreConversationLevelOfDetail();
     void PopPreConversationLevelOfDetail();
     BOOL IsDead() const;
+    CSAICommand* GetCurrentCommand();
     int GetCurrentCommandType() const;
-    void RemoveCommand(unsigned short nCommandId);
-    void ClearCommands(bool bClearCombat, bool bKeepCurrent);
+    bool HasCommand(int nCommandType);
+    CSAICommand* GetCommandByIndex(unsigned short nIndex);
+    void ClearCurrentCommand(int nResult, BOOL bImmediate, bool bWithCore, bool bIncludeStatic);
+    int GetCurrentSubActionType();
+    void StartNextCommand();
+    void ClearAllCommands(bool bWithCore, bool bIncludeStatic);
+    void RemoveCommand(unsigned short nId);
+    void RemoveCommandByIndex(unsigned short nIndex);
+    void SetLastCommand(CSAICommand* pCommand);
+    int RunSubActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned int nElapsedTime);
+    BOOL AddCommand(CSAICommand* pCommand, BOOL bAddToFront, int nAddBehavior);
+    void InsertSubAction(CSAISubAction* pSubAction, BOOL bAddToFront);
+    BOOL AddCommand(unsigned char nCommandId, CDataArrays* pParameters, BOOL bAddToFront, BOOL bStatic, BOOL bPlayerIssued, int nAddBehavior, bool bCommandComplete);
+    BOOL AddCommand(unsigned char nCommandId, CDataArrays* pParameters, BOOL bAddToFront);
+    BOOL AddJumpToLocationCommand(const Vector3& vPosition, unsigned int oidArea, BOOL bInstant, BOOL bAddToFront, BOOL bStatic);
+    void AIUpdate(unsigned long nCalendarDay, unsigned long nTimeOfDay);
+    void AddSubAction(int nSubActionId, CDataArrays* pParameters, BOOL bAddToFront, bool bCore, int nDuration);
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;
     void UpdateGroundData();
@@ -399,21 +410,21 @@ public:
     CScriptEvent*    m_pCurrentEvent;
     CScriptEvent*    m_pCurrentItemEvent;
     int              m_nAILevel;
-    BOOL              m_bAILevelOverridden;
+    BOOL             m_bAILevelOverridden;
     void*            m_pEffectContext;
     bool             m_bDestroyOnRemove;
     bool             m_bDestroyQueued;
-    BOOL              m_bImmortal;
+    BOOL             m_bImmortal;
     bool             m_bPlot;
     bool             m_bActive;
     bool             m_bForceVisible;
-    void*            m_pCommandOwner;
+    CSAICommand*     m_pLastCommand;
     ECBase::ECLinkedList<CSAICommand*> m_lstCommands;
-    void*            m_pMovementData;
+    CSAISubActionQueue* m_pSubActionQueue;
     CScriptVarTable  m_ScriptVars;
     unsigned int     m_nLastHostileActor;
-    BOOL              m_bGroupOverridden;
-    BOOL              m_bGroupForceHostile;
+    BOOL             m_bGroupOverridden;
+    BOOL             m_bGroupForceHostile;
     int              m_nGroupId;
     int              m_nTeamId;
     int              m_nOriginalTeamId;

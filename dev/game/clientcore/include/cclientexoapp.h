@@ -27,7 +27,9 @@ class MapLocation;
 class CJournal;
 class CAIMaster;
 class CSAIMaster;
+class CSAICommand;
 class CSCommandHandler;
+class CSSubActionHandler;
 class CCVisualEffectsManager;
 class CCPlayerList;
 class GameObjectArray;
@@ -47,8 +49,12 @@ class WorldTimer;
 class CSAIMaster
 {
 public:
-    unsigned char m_aMasterState[108];
-    CSCommandHandler* m_pCommandHandler;
+    BOOL ExecuteCommand(CCObject* pObject, CSAICommand* pCommand);
+    BOOL ClearCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, BOOL bImmediate);
+
+    unsigned char       m_aMasterState[108];
+    CSCommandHandler*   m_pCommandHandler;
+    CSSubActionHandler* m_pSubActionHandler;
 
     void RemoveObject(CCObject* pObject);
     void AddEvent(unsigned int nSource, unsigned int nTarget, int nEventType, void* pEvent);

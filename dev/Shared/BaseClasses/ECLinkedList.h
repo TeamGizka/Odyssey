@@ -40,10 +40,7 @@ public:
         return m_List.end();
     }
 
-    T& GetHead()
-    {
-        return *Begin();
-    }
+    T& GetHead();
 
     void RemoveHead()
     {
@@ -90,6 +87,13 @@ template <class T>
 ECLinkedList<T>::ECLinkedList(T a_Invalid)
     : m_Invalid(a_Invalid)
 {
+}
+
+template <class T>
+T& ECLinkedList<T>::GetHead()
+{
+    Position position;
+    return First(position);
 }
 
 template <class T>

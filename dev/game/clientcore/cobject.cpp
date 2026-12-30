@@ -1694,7 +1694,7 @@ void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
             MutableGFFStructInstance current = gff.GetStruct(GFF_FIELD_CURRENT_COMMAND);
             if (current.m_pAllocation)
             {
-                if (m_pMovementData)
+                if (m_pSubActionQueue)
                 {
                     CSAICommand::SaveCurrentCommand(current);
                 }
@@ -2208,7 +2208,7 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
                 }
             }
         }
-        if (gff.HasField(GFF_FIELD_CURRENT_COMMAND) && m_pMovementData)
+        if (gff.HasField(GFF_FIELD_CURRENT_COMMAND) && m_pSubActionQueue)
         {
             MutableGFFStructInstance current = gff.GetStruct(GFF_FIELD_CURRENT_COMMAND);
             if (current.m_pAllocation)
@@ -2250,7 +2250,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_bAnimBaseCreated = false;
     m_bPlotDestination = false;
     m_bPlotGiver = false;
-    m_pCommandOwner = 0;
+    m_pLastCommand = NULL;
     m_fInteractRadius = 0.0f;
     m_fFadeAlpha = 0.0f;
     m_pCurrentRoom = 0;
@@ -2295,7 +2295,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_nTeamId = -1;
     m_nOriginalTeamId = -1;
     m_bImmortal = FALSE;
-    m_pMovementData = new CMovementData();
+    m_pSubActionQueue = new CSAISubActionQueue();
     m_nCommandResult = 0x80000000;
     m_bActive = true;
     m_bForceVisible = false;
@@ -2460,15 +2460,16 @@ CCObject::~CCObject()
     if (g_pAppManager && g_pAppManager->m_pServerAIMaster)
     {
         m_lstCommands.Clear();
-        if (m_pCommandOwner)
+        if (m_pLastCommand)
         {
-            CSAICommand::ClearOwner(&m_pCommandOwner);
+            g_pAppManager->m_pServerAIMaster->m_pCommandHandler->m_Commands.Free(m_pLastCommand);
         }
     }
-    if (m_pMovementData && g_pAppManager && g_pAppManager->m_pServerAIMaster)
+    if (m_pSubActionQueue && g_pAppManager && g_pAppManager->m_pServerAIMaster)
     {
-        delete (CMovementData*)m_pMovementData;
-        m_pMovementData = 0;
+        m_pSubActionQueue->ClearSubActions();
+        delete m_pSubActionQueue;
+        m_pSubActionQueue = NULL;
     }
     if (m_pCurrentEvent)
     {

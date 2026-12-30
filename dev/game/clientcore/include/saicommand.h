@@ -2,6 +2,7 @@
 #define SAICOMMAND_H
 
 #include "ECRecycler.h"
+#include "../Shared/BaseClasses/ECLinkedList.h"
 #include "sscriptevent.h"
 
 enum
@@ -41,6 +42,31 @@ enum
     COMMAND_TYPE_FLY = 42
 };
 
+enum
+{
+    COMMAND_FAILED_TIMEOUT = -10,
+    COMMAND_FAILED_PATH_ACTION_REQUIRED = -9,
+    COMMAND_FAILED_DISABLED = -8,
+    COMMAND_FAILED_TARGET_DESTROYED = -7,
+    COMMAND_FAILED_NO_LINE_OF_SIGHT = -6,
+    COMMAND_FAILED_NO_SPACE_IN_MELEE_RING = -5,
+    COMMAND_FAILED_INVALID_PATH = -4,
+    COMMAND_FAILED_INVALID_DATA = -3,
+    COMMAND_FAILED_COMMAND_CLEARED = -2,
+    COMMAND_FAILED = -1,
+    COMMAND_IN_PROGRESS = 0,
+    COMMAND_SUCCESSFUL = 1
+};
+
+enum
+{
+    ADD_BEHAVIOR_DEFAULT = -1,
+    ADD_BEHAVIOR_QUEUE = 0,
+    ADD_BEHAVIOR_CLEAR = 1,
+    ADD_BEHAVIOR_CLEAR_WITH_CORE = 2,
+    ADD_BEHAVIOR_CLEAR_NEW_TARGET = 3
+};
+
 class MutableGFFStructInstance;
 class CCObject;
 
@@ -60,7 +86,6 @@ public:
     static void LoadCurrentCommand(MutableGFFStructInstance& gff);
     static CSAICommand* Create(void* pFactory);
     static void Destroy(CSAICommand** ppCommand);
-    static void ClearOwner(void** ppOwner);
     bool LoadFromGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
 
     unsigned short m_nId;
@@ -71,29 +96,76 @@ public:
     BOOL           m_bPlayerIssued;
 };
 
+class CSAISubAction
+{
+public:
+    CSAISubAction();
+    ~CSAISubAction();
+
+    float GetProgress() const;
+
+    void SetDelay(int nDelay);
+
+    int          m_nSubActionId;
+    bool         m_bCore;
+    int          m_nUnused1;
+    int          m_nElapsedTime;
+    int          m_nUnused2;
+    int          m_nDuration;
+    int          m_nDelay;
+    CDataArrays* m_pParameters;
+};
+
+class CSAISubActionQueue
+{
+public:
+    CSAISubActionQueue();
+    ~CSAISubActionQueue();
+
+    void RemoveSubAction(CSAISubAction* pSubAction);
+    void ClearSubActions();
+
+    CSAISubAction* GetHeadSubAction()
+    {
+        return m_lstSubActions.GetHead();
+    }
+
+    CSAICommand*                         m_pCurrentCommand;
+    bool                                 m_bClearRequested;
+    CSAISubAction*                       m_pCurrentSubAction;
+    ECBase::ECLinkedList<CSAISubAction*> m_lstSubActions;
+};
+
 class CCommandController
 {
 public:
     virtual ~CCommandController() {}
     virtual void InitializeCommands() = 0;
-    virtual int ExecuteCommand(CCObject* pObject, CSAICommand* pCommand) = 0;
-    virtual int CompleteCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, int nReason) = 0;
+    virtual BOOL ExecuteCommand(CCObject* pObject, CSAICommand* pCommand) = 0;
+    virtual BOOL ClearCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, BOOL bImmediate) = 0;
 };
 
 class CSCommandHandler : public CCommandController
 {
 public:
+    typedef BOOL (CSCommandHandler::*CommandFunction)(CSAICommand* pCommand, CCObject* pObject);
+
     CSCommandHandler();
     virtual ~CSCommandHandler();
     virtual void InitializeCommands();
-    virtual int ExecuteCommand(CCObject* pObject, CSAICommand* pCommand);
-    virtual int CompleteCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, int nReason);
+    virtual BOOL ExecuteCommand(CCObject* pObject, CSAICommand* pCommand);
+    virtual BOOL ClearCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, BOOL bImmediate);
 
     CSAICommand* NewCommand();
 
     ECBase::ECRecycler<CSAICommand> m_Commands;
     unsigned short                  m_nNextCommandId;
-    unsigned char                   m_aHandlerState[114];
+    BOOL                            m_bClearImmediate;
+    int                             m_nClearResult;
+    CommandFunction*                m_pExecuteCommand;
+    CommandFunction*                m_pClearCommand;
+    ECBase::ECDynArray<int>         m_aCommandQueue;
+    unsigned char                   m_aCommandTable[80];
 };
 
 struct ThreatEntry

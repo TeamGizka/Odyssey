@@ -851,7 +851,7 @@ bool CCCreature::HandleMessage(const SwitchWeaponSetMessage& a_Message)
     int nCommandType = GetCurrentCommandType();
     if (nCommandType == COMMAND_TYPE_ATTACK || nCommandType == COMMAND_TYPE_USE_ABILITY)
     {
-        ClearCommands(true, false);
+        ClearAllCommands(true, false);
     }
     SwitchWeaponSet(-1);
     m_attrStats.GetValue()->UpdateModifiers();

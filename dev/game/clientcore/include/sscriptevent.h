@@ -30,6 +30,7 @@ enum
     EVENT_TYPE_PARTYPICKER_CLOSED = 71,
     EVENT_TYPE_INVENTORY_FULL = 85,
     EVENT_TYPE_ON_SELECT = 89,
+    EVENT_TYPE_PLAYER_COMMAND_ADDED = 94,
     EVENT_TYPE_PARTY_MONEY_CHANGED = 99
 };
 
@@ -97,7 +98,7 @@ public:
     int              m_nCommandType;
     int              m_nTarget;
     unsigned int     m_nTargetObject;
-    BOOL              m_bValid;
+    BOOL             m_bValid;
     Vector3          m_vPosition;
     ECBase::ECString m_sTarget;
     int              m_nTargetId;
@@ -121,6 +122,7 @@ class CDataArrays
 {
 public:
     CDataArrays();
+    CDataArrays(const CDataArrays& a_Other);
     virtual ~CDataArrays();
     virtual int IsEqual(const CDataArrays* pOther) const;
     virtual int IsNotEqual(const CDataArrays* pOther) const;

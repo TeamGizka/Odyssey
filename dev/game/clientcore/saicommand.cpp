@@ -1,5 +1,8 @@
 #include "cgameobject.h"
 #include "saicommand.h"
+#include "cobject.h"
+#include "cclientexoapp.h"
+#include "SSubActionHandler.h"
 
 // PC 0x00740CC0
 unsigned int ThreatTable::GetEnemy(unsigned int nIndex)
@@ -101,5 +104,123 @@ void ThreatTable::UpdateThreat(unsigned int oidEnemy, float fThreatChange)
     if (nSize > MAX_ENEMIES)
     {
         RemoveAt(nSize - 1);
+    }
+}
+
+// PC 0x00742120
+CSAISubAction::CSAISubAction()
+{
+    m_nSubActionId = 0;
+    m_bCore = false;
+    m_nUnused1 = 0;
+    m_nElapsedTime = 0;
+    m_nUnused2 = 0;
+    m_nDuration = 0;
+    m_nDelay = 0;
+    m_pParameters = NULL;
+}
+
+// PC 0x00742140
+CSAISubAction::~CSAISubAction()
+{
+    if (m_pParameters != NULL)
+    {
+        delete m_pParameters;
+        m_pParameters = NULL;
+    }
+}
+
+// PC 0x00742160
+float CSAISubAction::GetProgress() const
+{
+    float fProgress = 1.0f;
+    if (m_nDuration > 0)
+    {
+        fProgress = (float)m_nElapsedTime / (float)m_nDuration;
+    }
+    return fProgress;
+}
+
+// PC 0x00742190
+BOOL CSCommandHandler::ClearCommand(CCObject* pObject, CSAICommand* pCommand, int nResult, BOOL bImmediate)
+{
+    int nCommandId = COMMAND_TYPE_INVALID;
+    if (pCommand != NULL)
+    {
+        nCommandId = pCommand->m_nCommandId;
+    }
+    m_bClearImmediate = bImmediate;
+    m_nClearResult = nResult;
+    if (m_pClearCommand[nCommandId] != NULL)
+    {
+        return (this->*m_pClearCommand[nCommandId])(pCommand, pObject);
+    }
+    return FALSE;
+}
+
+// PC 0x00742DA0
+BOOL CSCommandHandler::ExecuteCommand(CCObject* pObject, CSAICommand* pCommand)
+{
+    if (pCommand != NULL && pObject != NULL)
+    {
+        int nCommandId = pCommand->m_nCommandId;
+        if (m_pExecuteCommand[nCommandId] != NULL)
+        {
+            if (pObject->m_pSubActionQueue != NULL)
+            {
+                pObject->m_pSubActionQueue->m_pCurrentCommand = pCommand;
+            }
+            pObject->OnCommandStarted(pCommand->m_nCommandId);
+            return (this->*m_pExecuteCommand[nCommandId])(pCommand, pObject);
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00745240
+void CSAISubActionQueue::RemoveSubAction(CSAISubAction* pSubAction)
+{
+    m_lstSubActions.Remove(pSubAction);
+}
+
+// PC 0x00745AE0
+CSAISubActionQueue::CSAISubActionQueue()
+    : m_lstSubActions(NULL)
+{
+    m_pCurrentCommand = NULL;
+    m_bClearRequested = false;
+    m_pCurrentSubAction = NULL;
+}
+
+// PC 0x00745B10
+void CSAISubActionQueue::ClearSubActions()
+{
+    CSSubActionHandler* pSubActionHandler = g_pAppManager->m_pServerAIMaster->m_pSubActionHandler;
+    ECBase::ECLinkedList<CSAISubAction*>::Position position;
+    CSAISubAction* pSubAction = m_lstSubActions.First(position);
+    while (position.m_bValid == true)
+    {
+        CSAISubAction* pNext = m_lstSubActions.Next(position);
+        if (pSubAction != m_pCurrentSubAction)
+        {
+            m_lstSubActions.Remove(pSubAction);
+            pSubActionHandler->FreeSubAction(pSubAction);
+            pSubAction = pNext;
+        }
+        else
+        {
+            m_bClearRequested = true;
+        }
+    }
+}
+
+// PC 0x00745C50
+CSAISubActionQueue::~CSAISubActionQueue()
+{
+    ClearSubActions();
+    if (m_pCurrentCommand != NULL)
+    {
+        g_pAppManager->m_pServerAIMaster->m_pCommandHandler->m_Commands.Free(m_pCurrentCommand);
+        m_pCurrentCommand = NULL;
     }
 }

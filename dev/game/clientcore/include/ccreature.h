@@ -47,6 +47,7 @@ public:
     void CreatePlayerStats();
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
+    void CancelModalAbilities(bool a_bAll, int a_nAbility, bool a_bEffects);
 
     unsigned char m_aStatsData[160];
     ECBase::ECDynArray<unsigned int> m_aActiveModalAbilities;
@@ -580,9 +581,9 @@ public:
     unsigned char m_aKeyState[40];
     TlkString     m_sPopupText;
     int           m_nPickLockLevel;
-    BOOL           m_bKeyRequired;
-    BOOL           m_bAutoRemoveKey;
-    BOOL           m_bHighlightAlways;
+    BOOL          m_bKeyRequired;
+    BOOL          m_bAutoRemoveKey;
+    BOOL          m_bHighlightAlways;
     unsigned char m_aPlaceableData2[16];
     BOOL           m_bLinked;
     unsigned char m_aLinkState[52];
