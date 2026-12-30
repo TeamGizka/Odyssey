@@ -8,7 +8,6 @@
 #define NUM_GAMEPADS                    4
 #define NUM_PLAYERS                     2
 
-//
 #define NUM_GUI_ACTIONS                 29
 #define NUM_PC_ACTIONS                  41
 #define NUM_COMBAT_ACTIONS              43
@@ -32,19 +31,12 @@
 #define RUMBLE_LEFT_MOTOR               1
 #define RUMBLE_RIGHT_MOTOR              2
 
-//
 extern unsigned char* g_KeyState;
 extern DIMOUSESTATE* g_MouseState;
 extern DIJOYSTATE* g_JoyState;
 extern int g_MouseWheelGranularity;
-//
-//
 
-//
-//
-//
 
-//
 #define XINPUT_GAMEPAD_DPAD_UP          0x00000001
 #define XINPUT_GAMEPAD_DPAD_DOWN        0x00000002
 #define XINPUT_GAMEPAD_DPAD_LEFT        0x00000004
@@ -84,7 +76,7 @@ extern int g_MouseWheelGranularity;
 #define XINPUT_GAMEPAD_LEFT_TRIGGER  6
 #define XINPUT_GAMEPAD_RIGHT_TRIGGER 7
 
-struct _XINPUT_GAMEPAD
+typedef struct _XINPUT_GAMEPAD
 {
     DWORD wButtons;                         // +0
     BYTE bAnalogButtons[8];                 // +4
@@ -93,20 +85,41 @@ struct _XINPUT_GAMEPAD
     SHORT sThumbRX;                         // +16
     SHORT sThumbRY;                         // +18
     SHORT sMouseWheel;                      // +20
-};
+} XINPUT_GAMEPAD;
 
-struct _XINPUT_STATE
+typedef struct _XINPUT_RUMBLE
+{
+    WORD wLeftMotorSpeed;                   // +0
+    WORD wRightMotorSpeed;                  // +2
+} XINPUT_RUMBLE;
+
+typedef struct _XINPUT_STATE
 {
     DWORD dwPacketNumber;                   // +0
-    _XINPUT_GAMEPAD Gamepad;                // +4
-};
+    XINPUT_GAMEPAD Gamepad;                 // +4
+} XINPUT_STATE;
 
-//
-//
-//
-//
-//
-//
+#define XINPUT_FEEDBACK_HEADER_INTERNAL_SIZE 58
+typedef struct _XINPUT_FEEDBACK_HEADER
+{
+    DWORD dwStatus;                         // +0
+    HANDLE hEvent;                          // +4
+    BYTE Reserved[XINPUT_FEEDBACK_HEADER_INTERNAL_SIZE];    // +8
+} XINPUT_FEEDBACK_HEADER;
+
+typedef struct _XINPUT_FEEDBACK
+{
+    XINPUT_FEEDBACK_HEADER Header;          // +0
+    XINPUT_RUMBLE Rumble;                   // +68
+} XINPUT_FEEDBACK;
+
+typedef struct _XINPUT_CAPABILITIES
+{
+    BYTE SubType;                           // +0
+    WORD Reserved;                          // +2
+    union { XINPUT_GAMEPAD Gamepad; } In;   // +4
+    union { XINPUT_RUMBLE Rumble; } Out;    // +28
+} XINPUT_CAPABILITIES;
 
 class CXbGamepad
 {
@@ -118,9 +131,9 @@ public:
     void StopRumble();
     void Calibrate();
 
-    _XINPUT_STATE m_cState;                 // +0
-    _XINPUT_STATE m_cLastState;             // +28
-    unsigned char m_cCapabilities[32];      // +56
+    XINPUT_STATE m_cState;                  // +0
+    XINPUT_STATE m_cLastState;              // +28
+    XINPUT_CAPABILITIES m_cCapabilities;    // +56
     InputSettings m_cInputSettings;         // +88
     IDirectInputDevice8* m_pKeyboard;       // +13048
     unsigned char* m_pKeyState;             // +13052
@@ -133,18 +146,13 @@ public:
     float m_fDeadZoneLY;                    // +13124
     float m_fDeadZoneRX;                    // +13128
     float m_fDeadZoneRY;                    // +13132
-    unsigned char m_cFeedback[72];          // +13136
+    XINPUT_FEEDBACK m_cFeedback;            // +13136
     unsigned long m_nLeftDuration;          // +13208
     unsigned long m_nRightDuration;         // +13212
     unsigned long m_nLeftStartTime;         // +13216
     unsigned long m_nRightStartTime;        // +13220
 };
 
-//
-//
-//
-//
-//
 
 class CXbInput
 {
@@ -169,20 +177,19 @@ public:
     CActionTrigger* GetInputDefault(CActionTrigger* pActions, int* pnActions, int* pnModes, int nNumActions, int nPlayer);
     void SetAction(CActionTrigger* pAction, int nPort, int nControl, int nMode);
 
-    int GetRawValue(_XINPUT_GAMEPAD* pGamepad, int nControl);
+    int GetRawValue(XINPUT_GAMEPAD* pGamepad, int nControl);
     int GetMappedAction(int, int);
     int GetMappedControl(int, int);
-    BOOL GetXBLInputState(int, _XINPUT_STATE*);
+    BOOL GetXBLInputState(int, XINPUT_STATE*);
     BOOL HasMUs(int);
     BOOL IsApproved(unsigned char);
     void MapControl(int, int, int, int);
 
-    //
     int GetTransition(int nLastValue, int nValue);
 
     int GetThumbDirection(int nValue);
 
-    int GetDPadDirection(int nControl, int nValue, _XINPUT_GAMEPAD* pGamepad);
+    int GetDPadDirection(int nControl, int nValue, XINPUT_GAMEPAD* pGamepad);
 
     float ApplyDeadZone(int nPort, int nControl, float fValue);
     BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; }
@@ -216,9 +223,6 @@ public:
     float m_fIdleTime;                              // +60072
 };
 
-//
-
-//
 #define GUIACTION_MOUSE_LEFT            0
 #define GUIACTION_MOUSE_MIDDLE          1
 #define GUIACTION_MOUSE_RIGHT           2
@@ -237,7 +241,6 @@ public:
 #define GUIACTION_LSTICK_Y              27
 #define GUIACTION_RSTICK_Y              28
 
-//
 #define PCACTION_EXPLORE                0
 #define PCACTION_LOOK_X                 2
 #define PCACTION_LOOK_Y                 3
@@ -274,7 +277,6 @@ public:
 #define PCACTION_QUICK_LOAD             39
 #define PCACTION_QUICK_SAVE             40
 
-//
 #define COMBATACTION_BLOCK              0
 #define COMBATACTION_LOOK_Y             1
 #define COMBATACTION_LOOK_X             2
@@ -305,11 +307,9 @@ public:
 #define COMBATACTION_FIGHT_STYLE_10     37
 #define COMBATACTION_QUICK_LOAD         41
 
-//
 #define MOVIEACTION_START               0
 #define MOVIEACTION_SKIP                1
 
-//
 #define PLACEABLEACTION_EXIT            0
 #define PLACEABLEACTION_MOVE_X          1
 #define PLACEABLEACTION_MOVE_Y          2

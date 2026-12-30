@@ -7,8 +7,8 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 
-extern const int enableeffectlod = 1;
-extern const int visualeffectlodmax = 10;
+const int enableeffectlod = 1;
+const int visualeffectlodmax = 10;
 const float LOD_EFFECT_SPARSE_PERCENT = 0.5f;
 int CEffectLodManager::cm_nVisualEffectCount = 0;
 BOOL CEffectLodManager::cm_bFreezeAdditions = FALSE;

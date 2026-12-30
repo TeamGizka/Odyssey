@@ -1570,7 +1570,7 @@ void AsyncRimLoadThreadProc(void* pParameter);
 
 extern CExoResMan* g_pExoResMan;
 
-extern BOOL g_bModifiedSound;
+//
 
 //
 //

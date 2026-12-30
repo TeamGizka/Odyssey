@@ -9,9 +9,6 @@ class CCrustEffect;
 //
 //
 //
-//
-//
-//
 
 
 #define LOD_EFFECT_TYPE_VISUAL      0
@@ -46,5 +43,8 @@ private:
     static BOOL cm_bFreezeAdditions;
     static CExoArrayList<LodEffectDatum> cm_lstLodEffectData;
 };
+
+extern const int enableeffectlod;
+extern const int visualeffectlodmax;
 
 #endif

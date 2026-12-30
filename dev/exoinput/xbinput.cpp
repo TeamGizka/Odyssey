@@ -835,7 +835,7 @@ void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int n
 }
 
 // PC 0x00665C80
-int CXbInput::GetRawValue(_XINPUT_GAMEPAD* pGamepad, int nControl)
+int CXbInput::GetRawValue(XINPUT_GAMEPAD* pGamepad, int nControl)
 {
     switch (nControl)
     {
@@ -935,7 +935,7 @@ inline int CXbInput::GetThumbDirection(int nValue)
 }
 
 // PC 0x00666150
-int CXbInput::GetDPadDirection(int nControl, int nValue, _XINPUT_GAMEPAD* pGamepad)
+int CXbInput::GetDPadDirection(int nControl, int nValue, XINPUT_GAMEPAD* pGamepad)
 {
     int nSign;
     int nOpposite;
@@ -1168,7 +1168,7 @@ BOOL CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long n
     return bResult;
 }
 
-BOOL CXbInput::GetXBLInputState(int nGamepad, _XINPUT_STATE* pState)
+BOOL CXbInput::GetXBLInputState(int nGamepad, XINPUT_STATE* pState)
 {
     return TRUE;
 }

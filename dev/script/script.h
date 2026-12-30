@@ -306,6 +306,6 @@ public:
     CVirtualMachineCache* m_pCache;
 };
 
-extern CVirtualMachine* g_pVirtualMachine;
+//
 
 #endif
