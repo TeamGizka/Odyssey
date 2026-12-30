@@ -2924,7 +2924,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         {
             Vector vPosition = pSource->m_vPosition;
             Vector vListener = g_pExoSound->GetListenerPosition();
-            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fDistance = magnitude(vListener - vPosition);
             float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
             if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {
@@ -3397,7 +3397,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         {
             Vector vPosition = pSource->m_vPosition;
             Vector vListener = g_pExoSound->GetListenerPosition();
-            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fDistance = magnitude(vListener - vPosition);
             float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
             if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {
@@ -4394,7 +4394,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
         {
             Vector vPosition = pSource->m_vPosition;
             Vector vListener = g_pExoSound->GetListenerPosition();
-            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fDistance = magnitude(vListener - vPosition);
             float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
             if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {
@@ -5239,7 +5239,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
         {
             Vector vPosition = pSource->m_vPosition;
             Vector vListener = g_pExoSound->GetListenerPosition();
-            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fDistance = magnitude(vListener - vPosition);
             float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
             if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {

@@ -1055,6 +1055,11 @@ CAIVariantData::~CAIVariantData()
     m_pData = AIVARIANT_FREED_POINTER;
 }
 
+BOOL CAIVariantData::IsNull() const
+{
+    return m_nDataType == AIVARIANT_TYPE_NULL || m_nDataType == AIVARIANT_TYPE_FREED;
+}
+
 // PC 0x004012B0
 void CAIVariantData::SetNull()
 {
@@ -1062,8 +1067,7 @@ void CAIVariantData::SetNull()
     m_pData = NULL;
 }
 
-// Not in the PC executable: every call is expanded inline
-CAIVariantData& CAIVariantData::operator=(CScriptEvent* pScriptEvent)
+CAIVariantData& CAIVariantData::operator=(CScriptEvent* pScriptEvent)  // Not in the PC executable: every call is expanded inline
 {
     m_nDataType = AIVARIANT_TYPE_SCRIPTEVENT;
     m_pData = pScriptEvent;
@@ -1090,8 +1094,7 @@ CScriptEvent* CAIVariantData::ReleaseAsCScriptEvent()
     return NULL;
 }
 
-// Not in the PC executable: every call is expanded inline
-CAIVariantData& CAIVariantData::operator=(CResRef* pResRef)
+CAIVariantData& CAIVariantData::operator=(CResRef* pResRef)  // Not in the PC executable: every call is expanded inline
 {
     m_nDataType = AIVARIANT_TYPE_RESREF;
     m_pData = pResRef;
@@ -1134,8 +1137,7 @@ CGameEffect* CAIVariantData::ReleaseAsCGameEffect()
     }
 }
 
-// Not in the PC executable: every call is expanded inline
-CAIVariantData& CAIVariantData::operator=(CForcedAction* pForcedAction)
+CAIVariantData& CAIVariantData::operator=(CForcedAction* pForcedAction)  // Not in the PC executable: every call is expanded inline
 {
     m_nDataType = AIVARIANT_TYPE_FORCEDACTION;
     m_pData = pForcedAction;
@@ -1162,8 +1164,7 @@ CForcedAction* CAIVariantData::ReleaseAsCForcedAction()
     return NULL;
 }
 
-// Not in the PC executable: every call is expanded inline
-CAIVariantData& CAIVariantData::operator=(CVirtualMachineScript* pScript)
+CAIVariantData& CAIVariantData::operator=(CVirtualMachineScript* pScript)  // Not in the PC executable: every call is expanded inline
 {
     m_nDataType = AIVARIANT_TYPE_VIRTUALMACHINESCRIPT;
     m_pData = pScript;
@@ -1206,8 +1207,7 @@ CVirtualMachineScript* CAIVariantData::ReleaseAsCVirtualMachineScript()
     }
 }
 
-// Not in the PC executable: every call is expanded inline
-CAIVariantData& CAIVariantData::operator=(CGameEffect* pGameEffect)
+CAIVariantData& CAIVariantData::operator=(CGameEffect* pGameEffect)  // Not in the PC executable: every call is expanded inline
 {
     m_nDataType = AIVARIANT_TYPE_GAMEEFFECT;
     m_pData = pGameEffect;

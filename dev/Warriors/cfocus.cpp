@@ -179,6 +179,6 @@ void CFocus::SetStatMax(float fStat)
     CCreature* pCreature = GetParentCreature();
     if (pCreature && pCreature->AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->m_bStatsChanged = TRUE;
     }
 }

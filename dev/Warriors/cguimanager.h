@@ -47,6 +47,7 @@ class CPanelAreaMiniMap;
 class CPanelConversationEntry;
 class CPanelConversationReply;
 class CPanelReward;
+class CPanelPlayerStatus;
 class CGuiKeyBoardSymbols;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -165,9 +166,6 @@ class CPanelCombatStyleSelector1;
 //
 //
 //
-//
-//
-//
 class CPanelInventory;
 class CPanelSplashScreens;
 
@@ -205,6 +203,8 @@ public:
     CPanelConversationEntry* GetConversationEntry() { return (CPanelConversationEntry*)GetPanel(PANEL_CONVERSATION_ENTRY); }
     CPanelConversationReply* GetConversationReply() { return (CPanelConversationReply*)GetPanel(PANEL_CONVERSATION_REPLY); }
     CPanelReward* GetReward() { return (CPanelReward*)GetPanel(PANEL_REWARD); }
+    CPanelPlayerStatus* GetPlayerStatus() { return (CPanelPlayerStatus*)GetPanel(PANEL_PLAYER_STATUS); }
+    CPanelCombatHealth* GetCombatHealth() { return (CPanelCombatHealth*)GetPanel(PANEL_COMBAT_HEALTH); }
     CGuiKeyBoardSymbols* GetKeyBoardSymbols() { return (CGuiKeyBoardSymbols*)GetPanel(PANEL_KEYBOARD_SYMBOLS); }
     ePanelTypes GetPanelType(CGuiPanel* pPanel);
     void ClearPanelsTransition();

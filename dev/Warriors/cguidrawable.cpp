@@ -2879,6 +2879,16 @@ int CGuiScene::RemoveModel(int nModel, BOOL bDestroy)
     return 1;
 }
 
+// Dead code: not in the PC executable
+CAurObject* CGuiScene::GetModel(int nModel)
+{
+    if (nModel >= 0 && nModel < m_lModels.GetSize())
+    {
+        return m_lModels[nModel];
+    }
+    return NULL;
+}
+
 // PC 0x00527820
 void CGuiScene::Draw(float fElapsed)
 {
@@ -2948,16 +2958,6 @@ int CGuiScene::GetFreeLayoutIndex()
     return -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

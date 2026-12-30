@@ -4025,7 +4025,7 @@ void CCreature::ModifyStatBase(int nStat, int nAmount, BOOL bForce)
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->UpdateStats();
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->UpdateStats();
     }
 }
 

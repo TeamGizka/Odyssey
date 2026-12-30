@@ -781,8 +781,8 @@ void CGuiJournal::OnPanelAdded()
 {
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
     {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_JOURNAL_UPDATED);
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_QUEST_COMPLETE);
+        g_pAppBase->GetGuiManager()->GetPlayerStatus()->RemoveStatus(PLAYER_STATUS_JOURNAL_UPDATED);
+        g_pAppBase->GetGuiManager()->GetPlayerStatus()->RemoveStatus(PLAYER_STATUS_QUEST_COMPLETE);
     }
 }
 

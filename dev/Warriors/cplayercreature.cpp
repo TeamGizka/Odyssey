@@ -1101,7 +1101,7 @@ void CPlayerCreature::Transform(int nAppearance, int nHeadType)
         pCamera->AttachToScene(pScene, 3);
         g_pAppBase->AttachPlayerCreatureToArea(pCamera);
         m_pCamTransitionManager->ReAttachPlayer();
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
         if (pPanel)
         {
             pPanel->UpdateStats();
@@ -1184,7 +1184,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
     pCamera->AttachToScene(pArea->GetScene(), 3);
     g_pAppBase->AttachPlayerCreatureToArea(pCamera);
-    CPanelCombatHealth* pHealth = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+    CPanelCombatHealth* pHealth = g_pAppBase->GetGuiManager()->GetCombatHealth();
     if (pHealth)
     {
         pHealth->UpdateStats();
@@ -1795,7 +1795,7 @@ void CPlayerCreature::Update()
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
+            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
         }
         CFloatyText cFloaty;
         cFloaty.m_pObject = this;
@@ -2710,14 +2710,14 @@ void CPlayerCreature::DisplayRewards()
         }
         if (m_cRewardFeedback.GetMoneyEarned() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, m_cRewardFeedback.GetMoneyEarned());
+            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, m_cRewardFeedback.GetMoneyEarned());
         }
     }
     if (GetStatus(STATUS_ALIGNMENT_LOWERED))
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_EVIL, 10.0f, 1);
+            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_EVIL, 10.0f, 1);
         }
         SetStatus(STATUS_ALIGNMENT_LOWERED, FALSE);
     }
@@ -2725,7 +2725,7 @@ void CPlayerCreature::DisplayRewards()
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_GOOD, 10.0f, 1);
+            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_GOOD, 10.0f, 1);
         }
         SetStatus(STATUS_ALIGNMENT_RAISED, FALSE);
     }
@@ -3068,7 +3068,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             PlayHealSound();
                         }
-                        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->PulseHealth(0.5f);
+                        g_pAppBase->GetGuiManager()->GetCombatHealth()->PulseHealth(0.5f);
                     }
                     else if (GetChi() <= 0)
                     {
@@ -3409,7 +3409,7 @@ void CPlayerCreature::SetMoney(unsigned long nMoney, BOOL bFeedback)
     {
         if (bFeedback && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, nDelta);
+            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, nDelta);
         }
     }
     else if (bFeedback)
@@ -9492,7 +9492,7 @@ void CPlayerCreature::CheckLevelUp()
     m_bLevelUpPending = TRUE;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
+        g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
     }
     CExoString sSound;
     if (g_pRules->Get2DArrays()->Get2DA(TWODA_REWARD)->GetCExoStringEntry(REWARD_LEVEL, REWARD_COLUMN_REWARDSOUND, &sSound))
@@ -10200,7 +10200,7 @@ void CPlayerCreature::SetHealthBase(unsigned long nHealth)
     m_nHealthBase = nHealth;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->m_bStatsChanged = TRUE;
     }
 }
 
@@ -10210,7 +10210,7 @@ void CPlayerCreature::SetChiBase(unsigned long nChi)
     m_nChiBase = nChi;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->m_bStatsChanged = TRUE;
     }
 }
 

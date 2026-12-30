@@ -6128,7 +6128,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
             GetPlayerCreature()->m_bPolymorphed = FALSE;
             if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
             {
-                ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
+                g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
             }
             return TRUE;
         }
@@ -6170,7 +6170,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
     pPlayer->m_bPolymorphed = TRUE;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
-        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
+        g_pAppBase->GetGuiManager()->GetPlayerStatus()->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
     }
     return FALSE;
 }

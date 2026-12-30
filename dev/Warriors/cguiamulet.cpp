@@ -282,7 +282,7 @@ CPanelAmulet::~CPanelAmulet()
     {
         delete m_lModes[i];
     }
-    CPanelCombatHealth* pHealth = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+    CPanelCombatHealth* pHealth = g_pAppBase->GetGuiManager()->GetCombatHealth();
     if (pHealth != NULL)
     {
         pHealth->UpdateStats();

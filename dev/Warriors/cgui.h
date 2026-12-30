@@ -353,14 +353,14 @@ public:
     {
         return m_pActiveControl;
     }
-    // Dead code: not in the PC executable
-    void CenterPanel()
-    {
-        CGuiExtent cExtent = m_cExtent;
-        cExtent.m_nLeft = (GUI_SCREEN_WIDTH - cExtent.m_nWidth) / 2;
-        cExtent.m_nTop = (GUI_SCREEN_HEIGHT - cExtent.m_nHeight) / 2;
-        SetExtent(cExtent);
-    }
+    void CenterPanel();
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     void SetAlpha(float fAlpha)
     {
         m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);

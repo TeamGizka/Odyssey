@@ -3002,7 +3002,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
             if (!m_pGuiManager->GetPanel(PANEL_PAUSED))
                 m_pGuiManager->NewPanel(PANEL_PAUSED);
             if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
+                m_pGuiManager->GetPlayerStatus()->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
         }
     }
     else
@@ -3014,7 +3014,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
             LtiDebug_CheckMemory();
         }
         if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-            ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_PAUSED);
+            m_pGuiManager->GetPlayerStatus()->RemoveStatus(PLAYER_STATUS_PAUSED);
         if (bCombatPause && m_pGuiManager->GetPanel(PANEL_PAUSED))
             m_pGuiManager->DeletePanel(PANEL_PAUSED);
     }
@@ -3066,9 +3066,9 @@ void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
     if (GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
         if (m_bCombatPaused)
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
+            GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
         else
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_PAUSED);
+            GetGuiManager()->GetPlayerStatus()->RemoveStatus(PLAYER_STATUS_PAUSED);
     }
     if (!bPaused)
         GetCombat()->m_pCombatInput->SoftReset();

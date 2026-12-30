@@ -7681,7 +7681,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatCounter(int nCommandId, int 
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        nCounter = ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter;
+        nCounter = g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nCombatCounter;
     }
     else
     {
@@ -7812,7 +7812,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerCurrent(int nCommandId,
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
         nSeconds = pPanel->m_nTimerMinutes * CWorldTimer::SECONDS_IN_MINUTE + (int)pPanel->m_fTimerSeconds;
     }
     else
@@ -7831,7 +7831,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn(int nCommandId, int 
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        bOn = ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState != 1;
+        bOn = g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState != 1;
     }
     else
     {
@@ -18472,7 +18472,7 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                     CFloatyManager().AddElementFireAndForget(cFloaty);
                     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
+                        g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
                     }
                 }
             }
@@ -18500,7 +18500,7 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                         CFloatyManager().AddElementFireAndForget(cFloaty);
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                         {
-                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
+                            g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
                         }
                     }
                 }
@@ -21644,8 +21644,8 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounter(int nCommandId, int 
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.SetVisible(TRUE);
-        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter = nCounter;
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->m_lblCount.SetVisible(TRUE);
+        g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nCombatCounter = nCounter;
     }
     return 0;
 }
@@ -21726,7 +21726,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn(int nCommandId, in
     }
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
         pPanel->m_lblCount.SetVisible(bOn);
     }
     return 0;
@@ -21848,7 +21848,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerCurrent(int nCommandId,
     {
         unsigned int nMinutes = nSeconds / CWorldTimer::SECONDS_IN_MINUTE;
         int nRemainder = nSeconds % CWorldTimer::SECONDS_IN_MINUTE;
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
         pPanel->m_nTimerMinutes = nMinutes;
         pPanel->m_fTimerSeconds = nRemainder;
     }
@@ -21868,7 +21868,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerFinish(int nCommandId, 
     {
         unsigned int nMinutes = nSeconds / CWorldTimer::SECONDS_IN_MINUTE;
         int nRemainder = nSeconds % CWorldTimer::SECONDS_IN_MINUTE;
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
         pPanel->m_nTimerFinishMinutes = nMinutes;
         pPanel->m_fTimerFinishSeconds = nRemainder;
     }
@@ -21895,15 +21895,15 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn(int nCommandId, int 
         CPanelCombatHealth* pPanel;
         if (bOn)
         {
-            ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 3;
-            pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = 3;
+            pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
             pPanel->m_cTimerScript = sScript;
         }
         else
         {
             sScript = "";
-            ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 1;
-            pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = 1;
+            pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
             pPanel->m_cTimerScript = sScript;
         }
     }
@@ -23556,11 +23556,11 @@ int CVirtualMachineCommands::ExecuteCommandSetTaskComplete(int nCommandId, int n
                 {
                     if (pQuest->m_bComplete)
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_QUEST_COMPLETE, 0.0f, 0);
+                        g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_QUEST_COMPLETE, 0.0f, 0);
                     }
                     else
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
+                        g_pAppBase->GetGuiManager()->GetPlayerStatus()->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0);
                     }
                 }
             }

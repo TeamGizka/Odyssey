@@ -283,13 +283,6 @@ extern float g_ScrYScale;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -487,6 +480,13 @@ void CGuiPanel::SetExtent(const CGuiExtent& cExtent)
     cBorderExtent.m_nWidth = cExtent.m_nWidth;
     cBorderExtent.m_nHeight = cExtent.m_nHeight;
     m_pBackground->SetExtent(cBorderExtent);
+}
+
+// Dead code: not in the PC executable
+void CGuiPanel::CenterPanel()
+{
+    m_cExtent.m_nLeft = (m_pManager->m_nScreenWidth - m_cExtent.m_nWidth) / 2;
+    m_cExtent.m_nTop = (m_pManager->m_nScreenHeight - m_cExtent.m_nHeight) / 2;
 }
 // PC 0x0051C430
 void CGuiPanel::HandleInputEvent(int nEvent, long nParam)

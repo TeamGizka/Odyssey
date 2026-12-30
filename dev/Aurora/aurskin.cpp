@@ -1,6 +1,6 @@
 #include "../Math3D/ssevector.h"
 #include "aurora.h"
-#include "aurtexman.h"
+
 #include "aurmodel.h"
 
 #include "aurscene.h"

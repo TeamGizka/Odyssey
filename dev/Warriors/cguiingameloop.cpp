@@ -1074,7 +1074,7 @@ void CPanelInGameLoop::CheckJournalTab()
     if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
     {
         pManager = m_pManager->AsWarriorsManager();
-        m_btnJournalPulse.SetVisible(((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED));
+        m_btnJournalPulse.SetVisible(pManager->GetPlayerStatus()->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED));
     }
 }
 

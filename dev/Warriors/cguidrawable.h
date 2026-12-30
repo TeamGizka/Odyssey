@@ -412,14 +412,14 @@ public:
     void PointCameraAtObject(CAurObject*, float, Vector*);
 
     int GetNumModels() { return m_lModels.num; }
-    CAurObject* GetModel(int nModel)
-    {
-        if (nModel >= 0 && nModel < m_lModels.GetSize())
-        {
-            return m_lModels[nModel];
-        }
-        return NULL;
-    }
+    CAurObject* GetModel(int nModel);
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     CRoom* GetRooms() { return m_pRooms; }  // name inferred: no symbol in the Android or Mac builds
 protected:
     static CExoString m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];

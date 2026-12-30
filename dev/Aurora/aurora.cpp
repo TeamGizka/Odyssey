@@ -43,11 +43,6 @@ CAurInternal* NewCAurora()
 }
 
 //
-//
-//
-//
-//
-//
 void DestroyCAurora()
 {
     CAurInternal::DestroyCAuroraInstance();
@@ -372,6 +367,11 @@ void AurSetSpeedBlurRatio(float fRatio)
     D3DRender::m_fAccumulationRatio = fRatio;
 }
 
+// Dead code: not in the PC executable
+void AurDrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor)
+{
+    D3DRender::DrawSphere(fRadius, vCenter, vColor, Aurora::FILL_SOLID);
+}
 void AurAddDependency(char* sFile, List<char*>& lstDependencies);
 void AurAddNodeDependencies(MdlNode* pNode, List<char*>& lstDependencies);
 
