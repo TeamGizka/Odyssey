@@ -8,6 +8,7 @@
 #include "aurmaterial.h"
 #include "aurtexman.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "aurconsole.h"
 #include "vertconv.h"
 #pragma inline_recursion(on)
@@ -624,7 +625,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     pModel->m_pfnParseField = ModelParseField;
 
     pModel->m_pnVertexPools = new unsigned long[MODEL_STREAM_COUNT * MODEL_STREAM_USAGES];
-    int anPoolUsage[MODEL_STREAM_USAGES] = { 64, 66, 128 };
+    int anPoolUsage[MODEL_STREAM_USAGES] = { AurDirectX::RequestPoolManager::POOL_COLOR, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, AurDirectX::RequestPoolManager::POOL_NO_DEVICE_BUFFER };
     int nMeshUsage = 0;
     for (i = 0; i < MODEL_STREAM_COUNT; i++)
     {
@@ -1321,7 +1322,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     {
         if (pNode->m_nPushBufferSize > 0)
         {
-            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                                    &pNode->m_nIndexPool);
             void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
@@ -1338,14 +1339,14 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
-        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                                &pNode->m_nIndexPool);
         void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
         D3DRender::UnlockPool(pNode->GetIndexPool());
         pNode->AddToFreeTokenList(pNode->GetIndexPool());
     }
-    if (pNode->m_nMaterialID != 0xFFFFFFFF)
+    if (pNode->m_nMaterialID != AUR_MATERIAL_ID_NONE)
     {
         pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(NULL, pNode->m_nMaterialID);
     }
@@ -1397,9 +1398,9 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     {
         if (pNode->m_nPushBufferSize > 0)
         {
-            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+            D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                                    &pNode->m_nIndexPool);
-            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0x2000);
+            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, D3DLOCK_DISCARD);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
                                          (const unsigned long*)(pVertexData + pNode->m_nPushBufferOffset),
                                          pNode->m_nIndexCount);
@@ -1413,14 +1414,14 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
-        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
+        D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                                &pNode->m_nIndexPool);
         void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
         D3DRender::UnlockPool(pNode->GetIndexPool());
         pNode->AddToFreeTokenList(pNode->GetIndexPool());
     }
-    if (pNode->m_nMaterialID != 0xFFFFFFFF)
+    if (pNode->m_nMaterialID != AUR_MATERIAL_ID_NONE)
     {
         pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(NULL, pNode->m_nMaterialID);
     }

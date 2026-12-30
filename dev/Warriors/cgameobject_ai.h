@@ -16,14 +16,14 @@ class CResStruct;
 // The standard factions (nwscript STANDARD_FACTION_*); factions past the last standard one are neutral
 #define STANDARD_FACTION_NEUTRAL        5
 #define STANDARD_FACTION_LAST           8
-
+#define AI_LEVEL_VERY_LOW               0
 // How often an object runs its AI
 #define AI_LEVEL_LOW                    1
 #define AI_LEVEL_NORMAL                 2
+#define AI_LEVEL_HIGH                   3
 #define AI_LEVEL_VERY_HIGH              4
 // The number of object scripts (nwscript SCRIPT_*, the last is SCRIPT_ONSUBCOMBATEND 29)
 #define GAMEOBJECT_NUM_SCRIPTS          30
-
 #define ACTION_PARAMETER_TYPE_INT       1
 #define ACTION_PARAMETER_TYPE_FLOAT     2
 #define ACTION_PARAMETER_TYPE_DWORD     3

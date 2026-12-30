@@ -13,13 +13,13 @@ class CPlayerCreature;
 class CWalkHitInfo;
 
 #define COMBAT_CAMERA_RECTANGLE_POINTS  4
-
-#define COMBAT_CAMERA_BEHAVIOR_DEFAULT      1
-#define COMBAT_CAMERA_BEHAVIOR_ONE_TARGET   6
-#define COMBAT_CAMERA_BEHAVIOR_SWITCH_SIDE  7
-#define COMBAT_CAMERA_BEHAVIOR_NO_FOCUS     9
-#define COMBAT_CAMERA_BEHAVIOR_CLOSE        10
-
+#define COMBAT_CAMERA_BEHAVIOR_DEFAULT      0
+#define COMBAT_CAMERA_BEHAVIOR_FOCUS        1
+#define COMBAT_CAMERA_BEHAVIOR_TRANSFORMATION 5
+#define COMBAT_CAMERA_BEHAVIOR_NOTARGET     6
+#define COMBAT_CAMERA_BEHAVIOR_ROTATION     7
+#define COMBAT_CAMERA_BEHAVIOR_DEFAULTCLOSE 9
+#define COMBAT_CAMERA_BEHAVIOR_DEFAULTFAR   10
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatMoveCamera
 //
@@ -38,7 +38,7 @@ public:
     Vector GetCameraHookPosition(CGameObject* pObject, BOOL bGroundHeight);
     void RepositionEdge();
     int GetBehavior() { return m_nBehavior; }
-    BOOL IsFreeBehavior() { return m_nBehavior == 0 || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_NO_FOCUS || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_CLOSE; }
+    BOOL IsFreeBehavior() { return m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULT || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULTCLOSE || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULTFAR; }
     Vector GetEdge(int nEdge) { return m_vEdges[nEdge]; }
     void SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObject* pTarget2);
     Vector* TwoTargetRect();

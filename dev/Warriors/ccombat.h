@@ -104,16 +104,16 @@ public:
     // PC 0x0043F650
     void GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition)
     {
-        g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
-        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
+        g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, READYANIMATIONS_COLUMN_NAME, &sAnimation);
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, READYANIMATIONS_COLUMN_ANIMSPEED, pfSpeed))
         {
             *pfSpeed = 1.0f;
         }
-        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, READYANIMATIONS_COLUMN_TRANSTIME, pfBlendTime))
         {
             *pfBlendTime = -1.0f;
         }
-        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
+        if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, READYANIMATIONS_COLUMN_BACKUPANIM, pnTransition))
         {
             *pnTransition = -1;
         }

@@ -9,6 +9,7 @@
 #include "Lti/RenderSystem.h"
 #include "aurmodel.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "aurconsole.h"
 #include "aurparse.h"
 #include "aurtexman.h"
@@ -68,7 +69,6 @@ PartTrigger* parttrigger = NULL;
 float fShadowRadiusHack;
 extern float alphatest;
 Vector Scene::m_vLastCameraPosition(0.0f, 0.0f, 0.0f);
-//
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
 float shadowlodfar = CAurRenderOptions::GetShadowLODFarDefault();
@@ -112,10 +112,10 @@ extern int enablerimlighting;
 // The bounds of a room without a walk mesh
 #define ROOM_EMPTY_BOUND                100000.0f
 #define STENCIL_SHADOW_OPACITY          0.65f
+#define EMITTER_WARMUP_STEPS        100
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
-//
 //
 //
 //
@@ -1413,7 +1413,7 @@ Scene::Scene(char* sName)
 
     m_vAmbient = Vector(0.0f, 0.0f, 0.0f);
     m_bFog = FALSE;
-    m_nFogMode = 0;
+    m_nFogMode = Aurora::FOG_LINEAR;
     m_vFogColor = Vector(1.0f, 1.0f, 1.0f);
     m_fFogNear = 5.0f;
     m_fFogFar = 40.0f;
@@ -1436,7 +1436,7 @@ Scene::Scene(char* sName)
     m_bBinsPopulated = false;
     m_pReserved20 = NULL;
     m_fReserved24 = 1.0f;
-    m_FocusGob.SetScene(this, 1, 3);
+    m_FocusGob.SetScene(this, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pCurrentRoom = NULL;
 
     m_pFilmNoiseTexture = AurTextureGet("GG_FilmNoiseTex");
@@ -1513,10 +1513,10 @@ Scene::~Scene()
     {
         while (m_alstObjects[i].m_nCount > 0)
         {
-            m_alstObjects[i][m_alstObjects[i].m_nCount - 1]->SetScene(0, 1, 3);
+            m_alstObjects[i][m_alstObjects[i].m_nCount - 1]->SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         }
     }
-    m_FocusGob.SetScene(0, 1, 3);
+    m_FocusGob.SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     Scenes.Remove(this);
 
     delete m_pSceneManager;
@@ -1634,7 +1634,7 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
         {
             Gob* pGob = m_alstObjects[i][j];
             if (pGob->m_pModel &&
-                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
+                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(Gob::GOB_FLAG_DISTORTION) ||
                  (char)pGob->m_pModel->m_Classification.m_bSceneHitDisabled || pGob->IsSceneHitExcluded()))
             {
                 continue;
@@ -1682,7 +1682,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
             }
             Gob* pGob = (Gob*)g_sortedrenderbuckets[i].m_pList[j];
             if (pGob->m_pModel &&
-                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
+                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(Gob::GOB_FLAG_DISTORTION) ||
                  (char)pGob->m_pModel->m_Classification.m_bSceneHitDisabled || pGob->IsSceneHitExcluded()))
             {
                 continue;
@@ -2192,11 +2192,11 @@ void Scene::EnableDesignerCutScene(bool bEnable)
             {
                 if (bEnable)
                 {
-                    pGob->SetObjectFlags(32);
+                    pGob->SetObjectFlags(Gob::GOB_FLAG_CUTSCENE_ACTOR);
                 }
                 else
                 {
-                    pGob->ClearObjectFlags(32);
+                    pGob->ClearObjectFlags(Gob::GOB_FLAG_CUTSCENE_ACTOR);
                 }
             }
         }
@@ -2432,7 +2432,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
         while (nGob)
         {
             Gob* pGob = m_alstObjects[nList][--nGob];
-            if (pGob->m_nShadowMode == 0 || !pGob->GetObjectFlags(0x8000000) ||
+            if (pGob->m_nShadowMode == Gob::GOB_SHADOWS_OFF || !pGob->GetObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY) ||
                 !(unsigned char)pGob->m_pModel->m_Classification.m_bCharacter || pGob->GetModAlpha() <= 0.000001f)
             {
                 continue;
@@ -2491,7 +2491,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                     continue;
                 }
             }
-            if (pGob->m_nShadowMode == 1)
+            if (pGob->m_nShadowMode == Gob::GOB_SHADOWS_FULL)
             {
                 lstCasters.Add(pGob);
             }
@@ -2522,7 +2522,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
             fRadiusSquared = 0.0f;
         fRadius = sqrtf(fRadiusSquared);
     }
-    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 16 * sizeof(RenderVertexVC), 2, 0x11, &nVertexToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 16 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC, POOL_FORMAT_VC, &nVertexToken);
     float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
     float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
     for (int i = 0; i < lstCasters.GetSize(); i++)
@@ -2531,9 +2531,9 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         D3DRender::Clear(CLEAR_STENCIL);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
         D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
-        D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 15, 15);
-        D3DRender::SetStencilMask(255);
-        D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
+        D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, SHADOW_STENCIL_MASK, SHADOW_STENCIL_MASK);
+        D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
+        D3DRender::EnablePixelShaders(PIXEL_SHADER_PASS_V0, true, NULL, NULL, NULL, NULL);
         float fShadowRadius = light.m_fRadius;
         if (light.m_fShadowRadius > 0.0f)
             fShadowRadius = light.m_fShadowRadius;
@@ -2624,7 +2624,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         *(Vector*)pVertices[15].position = *(Vector*)pVertices[13].position + vAcross * 0.25f;
         pVertices[15].color = nEdgeColor;
         D3DRender::UnlockPool(nVertexToken);
-        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, nVertexToken, 16);
+        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 16);
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
 }
@@ -2671,18 +2671,18 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     D3DRender::SetStencilMask(0);
     D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
-    D3DRender::SetMatrixMode(0);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PushCurrentMatrix();
     D3DRender::SetOrthoTransform(0.0, fRight, 0.0, fTop, -1.0, 1.0);
-    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
-    D3DRender::SetMatrixMode(1);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PROJECTION);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_MODELVIEW);
 
 //
 //
@@ -2707,7 +2707,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
 //
 //
 //
-    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), 66, 0x11, &nVertexToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nVertexToken);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     float fRed = pLight->m_vShadowColor.m_fX;
     float fGreen = pLight->m_vShadowColor.m_fY;
@@ -2750,7 +2750,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     pVertices[3].position[2] = 0.0f;
     pVertices[3].color = nColor;
     D3DRender::UnlockPool(nVertexToken);
-    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, nVertexToken, 4);
+    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLE_STRIP, nVertexToken, 4);
 //
 //
 //
@@ -2815,16 +2815,16 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         pDevice->SetTexture(1, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(2, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(3, D3DRender::cm_FrameBufTargetTexture);
-        D3DRender::EnableStandardVertexShader(0xF010);
+        D3DRender::EnableStandardVertexShader(POOL_FORMAT_VT4);
         D3DRender::cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
         D3DRender::SetUpMatrixConstantsForShaders();
-        D3DRender::EnablePixelShaders(38, true, NULL, NULL, NULL, NULL);
+        D3DRender::EnablePixelShaders(PIXEL_SHADER_FULL_SCREEN_SHADOW, true, NULL, NULL, NULL, NULL);
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
         float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
         D3DRender::SetPixelShaderConstant(0, afWeights, 1);
         float afColor[4] = {fRed, fGreen, fBlue, 1.0f};
         D3DRender::SetPixelShaderConstant(1, afColor, 1);
-        D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)3);
+        D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)Aurora::PRIMITIVE_TRIANGLES);
         float fTexel = 1.0f / (float)viewport.Width;
         float fOffset = fTexel + fTexel;
         float fU0 = (1.0f - fLeft) * 0.5f;
@@ -2839,7 +2839,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         SHADOW_BLUR_VERTEX(fU0 + fU1, fV0 + fV1, fX, -fBottom);
         SHADOW_BLUR_VERTEX(fU0 + fU1, fV0, fX, fTop);
         D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
-        D3DRender::EnablePixelShaders(38, false, NULL, NULL, NULL, NULL);
+        D3DRender::EnablePixelShaders(PIXEL_SHADER_FULL_SCREEN_SHADOW, false, NULL, NULL, NULL, NULL);
         pDevice->SetTexture(0, NULL);
         pDevice->SetTexture(1, NULL);
         pDevice->SetTexture(2, NULL);
@@ -2850,15 +2850,15 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         if (pSavedDepthBuffer)
             pSavedDepthBuffer->Release();
     }
-    D3DRender::SetMatrixMode(0);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
-    D3DRender::SetMatrixMode(1);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_PROJECTION);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)Aurora::TRANSFORM_MODELVIEW);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
@@ -2877,7 +2877,7 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
         return;
     }
 
-    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nVertexToken);
+    static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nVertexToken);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
     {
@@ -2964,10 +2964,10 @@ void Scene::DoClothBucket()
         {
             D3DXVECTOR4 vRimLightColor(pGob->m_vRimLightColor.m_fX, pGob->m_vRimLightColor.m_fY,
                                        pGob->m_vRimLightColor.m_fZ, 1.0f);
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, vRimLightColor, 1);
+            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(PARAM_RIMLIGHT_COLOR, vRimLightColor, 1);
             D3DXVECTOR4 vRimLightPosition(pGob->m_vRimLightPosition.m_fX, pGob->m_vRimLightPosition.m_fY,
                                           pGob->m_vRimLightPosition.m_fZ, 1.0f);
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, vRimLightPosition, 1);
+            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(PARAM_RIMLIGHT_POSITION, vRimLightPosition, 1);
         }
         g_clothbucket[i]->DrawFromBucket(false);
     }
@@ -2976,7 +2976,7 @@ void Scene::DoClothBucket()
 void Scene::DoEmitterBucket()
 {
     D3DRender::ClearStencilValue(0);
-    D3DRender::SetStencilMask(255);
+    D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
     D3DRender::Clear(CLEAR_STENCIL);
     if (enableemitters)
     {
@@ -3368,7 +3368,7 @@ void SetShadowStencilBuffer()
     {
         D3DRender::ClearStencilValue((1 << (nStencilBits - 1)) - 1);
     }
-    D3DRender::SetStencilMask(255);
+    D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
     D3DRender::Clear(CLEAR_STENCIL);
 }
 
@@ -3701,7 +3701,7 @@ void Scene::SetupOceanVerts()
 
     m_nOceanVertexCount = lstStrip.GetSize();
     int nSize = lstStrip.GetSize() * sizeof(Vector);
-    m_nOceanVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
+    m_nOceanVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_POSITION, (unsigned long*)&m_nOceanVertexPool);
     static Vector* pvOceanRenderVerts;
     pvOceanRenderVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < lstStrip.GetSize(); i++)
@@ -3795,9 +3795,9 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(20, CurrentCamera->m_vPosition.m_fX, CurrentCamera->m_vPosition.m_fY, CurrentCamera->m_vPosition.m_fZ, 1.0f);
     D3DRender::SetVertexShaderConstant(22, 0.0f, 0.0f, 1.0f, -m_fOceanPlaneHeight);
     D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 0.0f, m_fOceanTiling);
-    D3DRender::SetVertexShaderConstant(93, 0.0f, 0.0f, 0.0f, 1.0f);
-    D3DRender::SetVertexShaderConstant(94, 1.0f, 1.0f, 1.0f, 1.0f);
-    D3DRender::SetVertexShaderConstant(95, 1.0f, 1.0f, 1.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_ILLUMINATION, 0.0f, 0.0f, 0.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_DIFFUSE, 1.0f, 1.0f, 1.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_AMBIENT, 1.0f, 1.0f, 1.0f, 1.0f);
     D3DRender::SetVertexShaderConstant(25, 0.0f, 0.5f, 1.0f, 2.0f);
     D3DRender::SetVertexShaderConstant(26, 4.0f, 1.5707964f, 3.1415927f, 6.2831855f);
     // The terms of the series for the sine and the cosine.
@@ -3819,8 +3819,8 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(39, m_fOceanUVDirX, m_fOceanUVDirY, 1.0f, fWidth);
     D3DRender::SetVertexShaderConstant(40, m_vOceanMinimum.m_fX, m_vOceanMinimum.m_fY, m_vOceanMaximum.m_fX, m_vOceanMaximum.m_fY);
     D3DRender::SetMipMapLODBias(0, 0.0f);
-    D3DRender::EnablePixelShaders(19, true, m_pOceanMaterial->m_pBumpMap, NULL, NULL, m_pOceanMaterial->m_pEnvMap);
-    D3DRender::EnablePixelShaders(12, true, NULL, NULL, NULL, NULL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_ENABLE, true, m_pOceanMaterial->m_pBumpMap, NULL, NULL, m_pOceanMaterial->m_pEnvMap);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_OCEAN, true, NULL, NULL, NULL, NULL);
     // Only the rows between the two angles are drawn; every second vertex starts a row.
     int nLast;
     if (fUpper > 0.0f)
@@ -3844,8 +3844,8 @@ void Scene::RenderOceanPlane()
         }
         D3DRender::RenderObjectsV(Aurora::PRIMITIVE_TRIANGLE_STRIP, m_nOceanVertexPool, nCount, nStart);
     }
-    D3DRender::EnablePixelShaders(12, false, NULL, NULL, NULL, NULL);
-    D3DRender::EnablePixelShaders(19, false, NULL, NULL, NULL, NULL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_OCEAN, false, NULL, NULL, NULL, NULL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_ENABLE, false, NULL, NULL, NULL, NULL);
     D3DRender::SetFrontFace(1);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
@@ -3858,7 +3858,7 @@ void Scene::RenderOceanPlane()
 // PC 0x005F1190
 void Scene::RenderLensFlares()
 {
-    static unsigned long renderListToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVTC), 66, 0x1011, &renderListToken);
+    static unsigned long renderListToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVTC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VTC, &renderListToken);
     List<PartLight*> lights(m_pLightManager->m_lstLensFlareLights);
     Vector vImpact(0.0f, 0.0f, 0.0f);
     bool bRenderStateSet = false;
@@ -3914,14 +3914,14 @@ void Scene::RenderLensFlares()
                 bFogEnabled = D3DRender::IsEnabled(Aurora::ENABLE_FOG);
                 D3DRender::Disable(Aurora::ENABLE_FOG);
             }
-            D3DRender::SetMatrixMode(1);
+            D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
             D3DRender::PushCurrentMatrix();
             D3DRender::LoadMatrixIdentity();
-            D3DRender::SetMatrixMode(2);
+            D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
             D3DRender::PushCurrentMatrix();
             D3DRender::LoadMatrixIdentity();
             D3DRender::Translate(0.0f, 0.0f, -2.0f);
-            D3DRender::EnablePixelShaders(33, true, NULL, NULL, NULL, NULL);
+            D3DRender::EnablePixelShaders(PIXEL_SHADER_NONE, true, NULL, NULL, NULL, NULL);
             bRenderStateSet = true;
         }
         Vector vDirection = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
@@ -3984,11 +3984,11 @@ void Scene::RenderLensFlares()
         D3DRender::Enable(Aurora::ENABLE_LIGHTING);
         if (m_bFog && bFogEnabled)
             D3DRender::Enable(Aurora::ENABLE_FOG);
-        D3DRender::SetMatrixMode(2);
+        D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
         D3DRender::PopCurrentMatrix();
-        D3DRender::SetMatrixMode(1);
+        D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
         D3DRender::PopCurrentMatrix();
-        D3DRender::EnablePixelShaders(33, false, NULL, NULL, NULL, NULL);
+        D3DRender::EnablePixelShaders(PIXEL_SHADER_NONE, false, NULL, NULL, NULL, NULL);
     }
 }
 
@@ -4037,7 +4037,7 @@ void Scene::UpdateEmitters()
     for (int i = 0; i < lstEmitters.GetSize(); i++)
     {
         PartEmitter* pEmitter = lstEmitters[i];
-        for (int j = 0; j < 100; j++)
+        for (int j = 0; j < EMITTER_WARMUP_STEPS; j++)
         {
             pEmitter->AnimateParticles(0.1f);
         }
@@ -4300,7 +4300,7 @@ void Scene::RenderShadows()
             D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
             D3DVIEWPORT9 viewport;
             D3DRender::cm_lpd3dDevice->GetViewport(&viewport);
-            D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
+            D3DRender::EnablePixelShaders(PIXEL_SHADER_PASS_V0, true, NULL, NULL, NULL, NULL);
             D3DRender::SetStencilMask(0xFFFFFFFF);
             D3DRender::Clear(CLEAR_STENCIL);
             float fShadowRadius;
@@ -4318,7 +4318,7 @@ void Scene::RenderShadows()
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
             for (int i = 0; i < lstCasters.m_nCount; i++)
                 ProjectDynamicShadow(lstCasters[i], pLight);
-            D3DRender::EnablePixelShaders(2, false, NULL, NULL, NULL, NULL);
+            D3DRender::EnablePixelShaders(PIXEL_SHADER_PASS_V0, false, NULL, NULL, NULL, NULL);
             D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
             D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
             D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
@@ -4342,8 +4342,8 @@ void Scene::RenderShadows()
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::ClearStencilValue(0);
     D3DRender::Clear(CLEAR_STENCIL);
-    D3DRender::SetStencilMask(255);
-    D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 0, 15);
+    D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
+    D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 0, SHADOW_STENCIL_MASK);
     D3DRender::SetStencilOp(Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO);
 }
 
@@ -4949,7 +4949,7 @@ int Scene::SpawnRooms(char* sName)
             pObject = NewCAurObject(sObjectName, sObjectName, NULL, NULL, NULL);
             if (pObject != NULL)
             {
-                pObject->AttachToScene(this, 3);
+                pObject->AttachToScene(this, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
                 pObject->SetPosition(vPosition);
             }
             nTrackCount--;
@@ -5201,7 +5201,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 pReferenceGob->SetPosition(vPosition);
                 Quaternion qOrientation = pPart->m_qOrientation;
                 pReferenceGob->SetOrientation(qOrientation);
-                pReferenceGob->SetScene(pScene, 1, 3);
+                pReferenceGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
                 pRoom->m_lstAnimatedObjects.Add(pReferenceGob);
             }
         }
@@ -6337,13 +6337,13 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     {
         Gob* pGob = pRoom->m_lstNonShadowedGobs[i];
         PostProcessGob(pGob);
-        pGob->SetScene(this, 1, 3);
+        pGob->SetScene(this, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
         Gob* pGob = pRoom->m_lstShadowedGobs[i];
         PostProcessGob(pGob);
-        pGob->SetScene(this, 0, 3);
+        pGob->SetScene(this, 0, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     }
     RegisterStaticMaterials(pRoom);
     AurTextureSetModeDynamic();

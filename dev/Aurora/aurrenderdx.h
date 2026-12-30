@@ -179,10 +179,46 @@ enum AuroraBlendModes
 };
 }
 
-// Pixel shader slot of the particle layer.
-#define PIXEL_SHADER_EMITTER 33
 // Pixel shader slot of the lightmapped grass.
 #define PIXEL_SHADER_GRASS 14
+#define PIXEL_SHADER_DISABLE                    0
+#define PIXEL_SHADER_TINTED_DECAL               1
+#define PIXEL_SHADER_PASS_V0                    2
+#define PIXEL_SHADER_FOG                        3
+#define PIXEL_SHADER_RIMLIGHT                   4
+#define PIXEL_SHADER_FABRIC                     5
+#define PIXEL_SHADER_FABRIC_LIGHT               6
+#define PIXEL_SHADER_FABRIC_COLOR               7
+#define PIXEL_SHADER_ENV                        8
+#define PIXEL_SHADER_ENV_FOG                    9
+#define PIXEL_SHADER_BUMPY_SHINY                10
+#define PIXEL_SHADER_BUMPY_SHINY_UNLIT          11
+#define PIXEL_SHADER_BUMPY_SHINY_OCEAN          12
+#define PIXEL_SHADER_LIGHTMAP                   13
+#define PIXEL_SHADER_LIGHTMAP_ONLY              15
+#define PIXEL_SHADER_COLOR_ONLY                 16
+#define PIXEL_SHADER_DECAL_COLOR                17
+#define PIXEL_SHADER_DECAL_RIMLIGHT             18
+#define PIXEL_SHADER_BUMPY_SHINY_ENABLE         19
+#define PIXEL_SHADER_BLUR                       20
+#define PIXEL_SHADER_OVERLAY_LM                 21
+#define PIXEL_SHADER_OVERLAY_COLOR              22
+#define PIXEL_SHADER_IRRADIANCE_SPHEREMAP       23
+#define PIXEL_SHADER_IRRADIANCE_VERTEX_ALPHA    24
+#define PIXEL_SHADER_IRRADIANCE_SPHEREMAP_LIGHT 25
+#define PIXEL_SHADER_IRRADIANCE_SPHEREMAP_COLOR 26
+#define PIXEL_SHADER_GLAZE_DECAL_RIMLIGHT       27
+#define PIXEL_SHADER_GLAZE_ENABLE               28
+#define PIXEL_SHADER_GLAZE_LIGHTMAP_DECAL       29
+#define PIXEL_SHADER_GLAZE_COLOR_DECAL          30
+#define PIXEL_SHADER_FRESNEL_LIGHT              31
+#define PIXEL_SHADER_FRESNEL_COLOR              32
+#define PIXEL_SHADER_NONE                       33
+#define PIXEL_SHADER_DECAL_RIMLIGHT_TINT_MASK   34
+#define PIXEL_SHADER_BUMPED_DECAL               35
+#define PIXEL_SHADER_BUMPED_IRRADIANCE          36
+#define PIXEL_SHADER_BUMPED_DECAL_ONLY          37
+#define PIXEL_SHADER_FULL_SCREEN_SHADOW         38
 
 extern int rendervolumesassolids;
 extern int g_nScreenWidth;
@@ -278,10 +314,32 @@ struct PixelShaderLoad
 
 #define NUM_PIXEL_SHADER_FILES 56
 
+// The formats of the vertices of the immediate mode: position, colour and one to four texture coordinates
+#define POOL_FORMAT_COLOR           0x0001
+#define POOL_FORMAT_NORMAL          0x0002
+#define POOL_FORMAT_SPECULAR        0x0008
+#define POOL_FORMAT_POSITION        0x0010
+#define POOL_FORMAT_TEX1            0x1000
+#define POOL_FORMAT_TEX2            0x2000
+#define POOL_FORMAT_TEX3            0x4000
+#define POOL_FORMAT_VC              0x0011
+#define POOL_FORMAT_VT              0x1010
+#define POOL_FORMAT_VTC             0x1011
+#define POOL_FORMAT_VT2             0x3010
+#define POOL_FORMAT_VT3             0x7010
+#define POOL_FORMAT_VT4             0xF010
+
 // D3DRender::Clear flags
 #define CLEAR_COLOR                 1
 #define CLEAR_DEPTH_STENCIL         2
 #define CLEAR_STENCIL               4
+#define STENCIL_WRITE_MASK          255
+#define SHADOW_STENCIL_MASK         15
+#define PARAM_RIMLIGHT_COLOR        6
+#define PARAM_RIMLIGHT_POSITION     7
+#define PARAM_MATERIAL_ILLUMINATION 93
+#define PARAM_MATERIAL_DIFFUSE      94
+#define PARAM_MATERIAL_AMBIENT      95
 
 namespace AurDirectX
 {
@@ -525,7 +583,7 @@ public:
         if (fAngle != 0.0f)
         {
             int nMode = cm_dwCurrentTransformState;
-            SetMatrixMode(3);
+            SetMatrixMode(Aurora::TRANSFORM_TEXTURE);
             PopCurrentMatrix();
             SetMatrixMode(nMode);
         }

@@ -41,27 +41,27 @@
 // The columns of styleadvance.2da
 #define STYLEADVANCE_COLUMN_STRREF  1
 #define STYLEADVANCE_COLUMN_COST    2
+#define STRREF_OK                   120
+#define STRREF_CANCEL               121
+#define STRREF_CONFIRM_SAVE         19684
+#define STRREF_PREVIOUS_LEVEL       22620
+#define STRREF_PREVIOUS_UPGRADE     22621
+#define STRREF_PREREQUISITE         22645
+#define STRREF_NOT_ENOUGH_POINTS    37359
+#define STRREF_FORTUNES_FAVORITE    38158
+#define STRREF_GOLDEN_STAR          38637
+#define STRREF_VERY_LITTLE_FOCUS    118524
+#define STRREF_TANGS_VENGEANCE      124587
+#define STRREF_HELP_CANNOT_UNDO     130055
+#define STRREF_HELP_UNDO            130056
+#define STRREF_HELP_CANNOT_PURCHASE 130057
+#define STRREF_HELP_PURCHASE        130058
+#define STRREF_HELP_BACK            130059
+#define STRREF_NO_FOCUS             130250
 
 static Vector s_vRed(0.78f, 0.0f, 0.0f);
 static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -797,8 +797,8 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     InitControl(m_lblCost, "lCost", TRUE);
     InitControl(m_lblCostNum, "lCostNum", TRUE);
     InitControl(m_lbDesc, "lbDesc", TRUE);
-    m_lbDesc.HandleInputEvent(3, -4);
-    m_lbDesc.HandleInputEvent(4, 4);
+    m_lbDesc.HandleInputEvent(GUIACTION_WHEEL_UP, -4);
+    m_lbDesc.HandleInputEvent(GUIACTION_WHEEL_DOWN, 4);
 
     InitControl(m_btnBack, "ButtonBack", TRUE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnBackButton);
@@ -888,7 +888,7 @@ void CPanelStyleLevelUp::OnEnter(CGuiControl* pControl, long nParam)
     if (pControl == &m_btnBack)
     {
         m_nRow = STYLELEVELUP_ROW_BACK;
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else
     {
@@ -1068,12 +1068,12 @@ BOOL CPanelStyleLevelUp::CanToggleState(unsigned long& nStrRef)
     {
         if (m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
         {
-            nStrRef = 22620;
+            nStrRef = STRREF_PREVIOUS_LEVEL;
             return FALSE;
         }
         if (nColumn + 1 < STYLE_CHOICES_PER_LEVEL && m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 2))
         {
-            nStrRef = 22645;
+            nStrRef = STRREF_PREREQUISITE;
             return FALSE;
         }
     }
@@ -1081,7 +1081,7 @@ BOOL CPanelStyleLevelUp::CanToggleState(unsigned long& nStrRef)
     {
         if (nColumn > 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn))
         {
-            nStrRef = 22621;
+            nStrRef = STRREF_PREVIOUS_UPGRADE;
             return FALSE;
         }
         C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
@@ -1091,7 +1091,7 @@ BOOL CPanelStyleLevelUp::CanToggleState(unsigned long& nStrRef)
         pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, (int*)&nCost);
         if (nCost > (unsigned int)m_nPointsAvailable)
         {
-            nStrRef = 37359;
+            nStrRef = STRREF_NOT_ENOUGH_POINTS;
             return FALSE;
         }
     }
@@ -1163,13 +1163,13 @@ void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
         return;
     }
-    if (nStrRef == 118524 && m_cStyle.m_nWeaponCount > 0)
+    if (nStrRef == STRREF_VERY_LITTLE_FOCUS && m_cStyle.m_nWeaponCount > 0)
     {
-        if ((m_cStyle.m_nStyle == 29 && m_cStyle.m_nNameStrRef == 38158) ||
-            (m_cStyle.m_nStyle == 39 && m_cStyle.m_nNameStrRef == 124587) ||
-            (m_cStyle.m_nStyle == 49 && m_cStyle.m_nNameStrRef == 38637))
+        if ((m_cStyle.m_nStyle == STYLE_SINGLESWORD && m_cStyle.m_nNameStrRef == STRREF_FORTUNES_FAVORITE) ||
+            (m_cStyle.m_nStyle == STYLE_TWOAXES && m_cStyle.m_nNameStrRef == STRREF_TANGS_VENGEANCE) ||
+            (m_cStyle.m_nStyle == STYLE_STAFF && m_cStyle.m_nNameStrRef == STRREF_GOLDEN_STAR))
         {
-            nStrRef = 130250;
+            nStrRef = STRREF_NO_FOCUS;
         }
     }
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
@@ -1269,9 +1269,9 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
             EXOASSERT(pConfirm != NULL);
-            pConfirm->SetTextLabel(19684);
-            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(120);
-            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(121);
+            pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
+            pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(STRREF_OK);
+            pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(STRREF_CANCEL);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
             pConfirm->m_btnNo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationQuit);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnExitConfirmationSave);
@@ -1627,20 +1627,20 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
         {
             if (bUnavailable)
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130055);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CANNOT_UNDO);
             }
             else
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130056);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_UNDO);
             }
         }
         else if (bUnavailable)
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130057);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CANNOT_PURCHASE);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130058);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_PURCHASE);
         }
     }
 }

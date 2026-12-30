@@ -149,7 +149,7 @@ public:
 inline void CManagerWarriors::NewCombatStyleSelector()
 {
     m_pPanel108 = new CPanelCombatStyleSelector1(this);
-    AddPanel(m_pPanel108, FALSE, TRUE);
+    AddPanel(m_pPanel108, 0, TRUE);
 }
 
 #endif

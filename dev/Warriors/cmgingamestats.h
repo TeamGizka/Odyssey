@@ -30,7 +30,7 @@ public:
 inline void CManagerWarriors::ShowMGInGameStats()
 {
     m_pPanel132 = new CPanelMGInGameStats(this);
-    AddPanel(m_pPanel132, FALSE, TRUE);
+    AddPanel(m_pPanel132, 0, TRUE);
 }
 
 #endif

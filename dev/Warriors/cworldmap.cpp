@@ -21,23 +21,23 @@
 #include "../Math3D/math3d.h"
 #include "../script/script.h"
 #define STRREF_CONFIRM_TRAVEL           7673
+#define STRREF_CANNOT_TRAVEL        8080
+#define STRREF_HELP_BACK            88618
+#define STRREF_EXIT                 115254
+#define STRREF_ALREADY_IN_AREA      123921
+#define STRREF_HELP_LEGEND          130041
+#define STRREF_HELP_AREA_MAP        130042
+#define STRREF_HELP_WORLD_MAP       130043
+#define STRREF_WORLD                130053
+#define STRREF_AREA                 130054
+#define STRREF_HELP_OVERVIEW        130276
 static BOOL s_bStartInAreaMap = TRUE;
 float g_fWorldMapMovePerFrame = 2.25f;
 float g_fWorldMapSpeedUpCount = 15.0f;
 float g_fWorldMapSpeedUpMax = 2.25f;
 static CGuiExtent s_cMapCoords(63, 129, 512, 256);
-//
 float g_fWorldMapSpeedUpAmount;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -509,15 +509,15 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
         m_btnToggle.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSwapViewButton);
         m_btnToggle.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnter);
         if (m_nViewMode == WORLDMAP_VIEW_AREA)
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130053);
+            m_btnToggle.m_cText.m_cParams.SetStrRef(STRREF_WORLD);
         else
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130054);
+            m_btnToggle.m_cText.m_cParams.SetStrRef(STRREF_AREA);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
-        pButton->m_cText.m_cParams.SetStrRef(115254);
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
     }
     CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
     CGuiObject* pLoop = pWarriorsManager->GetPanel(PANEL_IN_GAME_LOOP);
@@ -541,8 +541,8 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     m_btnBack.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
     m_btnBack.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
     AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelWorldMap::OnMouseMove);
-    AddEvent(19, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementX);
-    AddEvent(23, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementX);
+    AddEvent(GUIEVENT_RSTICK_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementX);
+    AddEvent(GUIEVENT_RSTICK_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementX);
     AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementY);
     AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnPlayerMovementY);
     InitControl(m_lblTitleArea, "TitleArea", TRUE);
@@ -636,22 +636,22 @@ void CPanelWorldMap::OnEnter(CGuiControl* pControl, long nParam)
     }
     if (pControl == &m_btnLegend)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130041);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEGEND);
     }
     else if (pControl == &m_btnToggle)
     {
         if (m_nViewMode == WORLDMAP_VIEW_WORLD)
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_AREA_MAP);
         else
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_WORLD_MAP);
     }
     else if (pControl == &m_btnBack)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(88618);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130276);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_OVERVIEW);
     }
 }
 
@@ -951,16 +951,16 @@ void CPanelWorldMap::AreaUpdate()
             CExoString sImage;
             switch (g_pAppBase->GetCampaign()->GetAreaStateByTag(pArea->m_sTag))
             {
-                case 3:
+                case AREA_STATE_INVISIBLE:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, WORLDMAPINFO_COLUMN_IMAGE_INVISIBLE, &sImage);
                     break;
-                case 2:
+                case AREA_STATE_INACTIVE:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, WORLDMAPINFO_COLUMN_IMAGE_INACTIVE, &sImage);
                     break;
-                case 1:
+                case AREA_STATE_VISITED:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, WORLDMAPINFO_COLUMN_IMAGE_VISITED, &sImage);
                     break;
-                case 0:
+                case AREA_STATE_NOT_VISITED:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, WORLDMAPINFO_COLUMN_IMAGE_NOT_VISITED, &sImage);
                     break;
                 default:
@@ -1023,7 +1023,7 @@ void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pConfirmation->SetTextLabel(123921);
+            pConfirmation->SetTextLabel(STRREF_ALREADY_IN_AREA);
             pConfirmation->HideCancelButton(TRUE);
         }
         else
@@ -1044,7 +1044,7 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
             return;
         }
         int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
-        if (nState == 1 || nState == 0)
+        if (nState == AREA_STATE_VISITED || nState == AREA_STATE_NOT_VISITED)
         {
             CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_CONFIRM_TRAVEL, TRUE, 0);
             CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
@@ -1079,7 +1079,7 @@ void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
     for (int nArea = 0; nArea < nAreas; nArea++)
     {
         unsigned short nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag);
-        if (nState == 1 || nState == 0)
+        if (nState == AREA_STATE_VISITED || nState == AREA_STATE_NOT_VISITED)
         {
             pPanel->AddArea(m_lAreas[nArea]->m_nNameStrRef, nArea, m_lAreas[nArea]->m_cButton.m_cBorder.m_cParams.m_cFillImage);
         }
@@ -1093,7 +1093,7 @@ void CPanelWorldMap::DisplayErrorMessage(unsigned long nStrRef)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pConfirmation->SetTextLabel(8080);
+    pConfirmation->SetTextLabel(STRREF_CANNOT_TRAVEL);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
     pConfirmation->HideCancelButton(TRUE);
@@ -1284,7 +1284,7 @@ int CPanelWorldMap::FindClosestArea()
     int nAreas = m_lAreas.num;
     for (int nArea = 0; nArea < nAreas; nArea++)
     {
-        if (g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag) != 3)
+        if (g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag) != AREA_STATE_INVISIBLE)
         {
             CGuiExtent cExtent = m_lAreas[nArea]->m_cMapExtent;
             int nDX = m_nPlayerX - (cExtent.m_nWidth >> 1) - cExtent.m_nLeft;
@@ -1447,15 +1447,15 @@ void CPanelWorldMap::OnSwapViewButton(CGuiControl* pControl, long nParam)
             DisplayAreaMap(TRUE, TRUE, m_nPlayerArea);
             DisplayWorldMap(FALSE, TRUE);
             m_nViewMode = WORLDMAP_VIEW_AREA;
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130053);
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130043);
+            m_btnToggle.m_cText.m_cParams.SetStrRef(STRREF_WORLD);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_WORLD_MAP);
             break;
         case WORLDMAP_VIEW_AREA:
             DisplayAreaMap(FALSE, TRUE, m_nPlayerArea);
             DisplayWorldMap(TRUE, TRUE);
             m_nViewMode = WORLDMAP_VIEW_WORLD;
-            m_btnToggle.m_cText.m_cParams.SetStrRef(130054);
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130042);
+            m_btnToggle.m_cText.m_cParams.SetStrRef(STRREF_AREA);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_AREA_MAP);
             break;
         }
     }

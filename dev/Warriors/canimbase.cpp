@@ -77,7 +77,7 @@ BOOL CAnimBase::LoadModel(CResRef cResRef, unsigned char nType)
     case ANIMATION_TYPE_TRIGGER:
         m_pModel = (Gob*)NewCAurObject(szModel, "trigger", NULL, NULL, NULL);
         break;
-    case 3:
+    case ANIMATION_TYPE_CREATURE:
     default:
         m_pModel = (Gob*)NewCAurObject(szModel, "body", NULL, NULL, NULL);
         break;

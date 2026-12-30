@@ -17,6 +17,11 @@
 #define GFF_FIELD_TYPE_ORIENTATION      16
 #define GFF_FIELD_TYPE_VECTOR           17
 #define GFF_FIELD_TYPE_STRREF           18
+#define GFF_FIELD_TYPE_SHORT         3
+#define GFF_FIELD_TYPE_INT64         7
+#define GFF_FIELD_TYPE_DOUBLE        9
+#define GFF_FIELD_TYPE_CEXOLOCSTRING 12
+#define RESGFF_LABEL_LENGTH          16
 
 class CExoFile;
 class CExoLocString;
@@ -44,11 +49,6 @@ public:
     unsigned int m_nStructIndex;
     unsigned int m_nFieldIndex;
 };
-
-
-
-
-
 
 
 
@@ -349,7 +349,7 @@ public:
     unsigned char* m_pDataLayoutList;
     unsigned int m_nDataLayoutListAllocated;
     unsigned int m_nDataLayoutListWasted;
-    unsigned char m_aLabelBuffer[16];
+    unsigned char m_aLabelBuffer[RESGFF_LABEL_LENGTH];
     char m_cFlags;
     char m_szFileType[4];
     unsigned char m_aPad91[3];

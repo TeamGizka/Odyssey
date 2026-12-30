@@ -523,7 +523,7 @@ void CPanelLoadingScreen::OnA(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1)
     {
-        m_pManager->PlayGuiSound(0);
+        m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
         m_bSkipped = TRUE;
     }
 }

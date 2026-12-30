@@ -28,6 +28,10 @@
 #include "../CommonInclude/exo2da.h"
 
 // The in game loop page that ends the demo
+#define ISFLAT_COLUMN_FLAT              0
+#define MGRANDOM_COLUMN_FROM            0
+#define MGRANDOM_COLUMN_TO              1
+#define MGRANDOM_COLUMN_MISSIONGROUP    3
 #define INGAMELOOP_PAGE_DEMO_END 49
 #define EFFECT_2DA_TIME_STOP 108
 
@@ -35,10 +39,6 @@
 const CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
 const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
-//
-//
-//
-//
 //
 //
 //
@@ -249,7 +249,7 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
         pInfo->m_cRandomRewards.m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
         BOOL bFlatCombat;
-        if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat)))
+        if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, ISFLAT_COLUMN_FLAT, &bFlatCombat)))
         {
             m_pCombatAreaInfo->m_bFlatCombat = FALSE;
             return TRUE;
@@ -1202,11 +1202,11 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
                 {
                     break;
                 }
-                pTable->GetCExoStringEntry(nRow, 0, &sFrom);
+                pTable->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_FROM, &sFrom);
                 if (sFrom == sFromArea)
                 {
-                    pTable->GetCExoStringEntry(nRow, 1, &sTo);
-                    if (sTo == sToArea && !p2DA->GetINTEntry(nRow, 3, &nGroup))
+                    pTable->GetCExoStringEntry(nRow, MGRANDOM_COLUMN_TO, &sTo);
+                    if (sTo == sToArea && !p2DA->GetINTEntry(nRow, MGRANDOM_COLUMN_MISSIONGROUP, &nGroup))
                     {
                         nGroup = -1;
                     }

@@ -11,6 +11,27 @@
 #include "cappbase.h"
 #include "cgameoptions.h"
 #include "xbinput.h"
+#define STRREF_OK                    120
+#define STRREF_TARGET_RIGHT          177
+#define STRREF_HEAD_CAM              179
+#define STRREF_RESET_CAMERA          182
+#define STRREF_TARGET_LEFT           184
+#define STRREF_SCHEME_DEFAULT_DESC   181
+#define STRREF_SCHEME_ALTERNATE_DESC 183
+#define STRREF_SCHEME_CUSTOM_DESC    185
+#define STRREF_COMBAT                187
+#define STRREF_KICK                  190
+#define STRREF_PUNCH                 191
+#define STRREF_ACTION                194
+#define STRREF_BLOCK                 235
+#define STRREF_CHI_STRIKE            236
+#define STRREF_FOCUS                 237
+#define STRREF_CHI_HEAL              378
+#define STRREF_COMBAT_MODE           14922
+#define STRREF_EXPLORE_MODE          15103
+#define STRREF_FOCUS_RUN             42313
+#define STRREF_PRESS_BUTTON          57201
+#define STRREF_MINIMAP               74363
 
 // The schemes the list of the panel offers.
 static const unsigned long s_anControlSchemes[] =
@@ -22,8 +43,8 @@ static const unsigned long s_anControlSchemes[] =
 // What the panel says about each of them.
 static const unsigned long s_anControlSchemeDescriptions[] =
 {
-    181,
-    183,
+    STRREF_SCHEME_DEFAULT_DESC,
+    STRREF_SCHEME_ALTERNATE_DESC,
 };
 
 // PC 0x005778E0
@@ -109,7 +130,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
 
     m_bCustomizing = FALSE;
     m_nMode = CONTROL_MODE_EXPLORE;
-    m_lblMode.m_cText.m_cParams.SetStrRef(15103);
+    m_lblMode.m_cText.m_cParams.SetStrRef(STRREF_EXPLORE_MODE);
     InitCustom();
     m_lbModes.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
     SetActiveControl(&m_lbModes, FALSE);
@@ -141,14 +162,14 @@ void CPanelOptionsController::SetupDefaultControls()
     else
     {
         int nMode = CONTROL_MODE_EXPLORE;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 9);
-        SetAction(nMode, 3, 7);
-        SetAction(nMode, 6, 5);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 1);
-        SetAction(nMode, 4, 3);
+        SetAction(nMode, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
+        SetAction(nMode, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
+        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+        SetAction(nMode, 3, GAMEOPTIONS_EXPLORE_FOCUS);
+        SetAction(nMode, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_EXPLORE_CHI_HEAL);
+        SetAction(nMode, 4, GAMEOPTIONS_EXPLORE_HEAD_CAM);
     }
     DrawButtons();
 }
@@ -171,14 +192,14 @@ void CPanelOptionsController::SetupAlternateControls()
     else
     {
         int nMode = CONTROL_MODE_EXPLORE;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 9);
-        SetAction(nMode, 3, 7);
-        SetAction(nMode, 6, 5);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 1);
-        SetAction(nMode, 4, 3);
+        SetAction(nMode, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
+        SetAction(nMode, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
+        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+        SetAction(nMode, 3, GAMEOPTIONS_EXPLORE_FOCUS);
+        SetAction(nMode, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_EXPLORE_CHI_HEAL);
+        SetAction(nMode, 4, GAMEOPTIONS_EXPLORE_HEAD_CAM);
     }
     DrawButtons();
 }
@@ -229,28 +250,28 @@ STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
         switch (nAction)
         {
             case GAMEOPTIONS_COMBAT_BLOCK:
-                nStrRef = 235;
+                nStrRef = STRREF_BLOCK;
                 break;
             case GAMEOPTIONS_COMBAT_ATTACK:
-                nStrRef = 191;
+                nStrRef = STRREF_PUNCH;
                 break;
             case GAMEOPTIONS_COMBAT_STRONG_ATTACK:
-                nStrRef = 190;
+                nStrRef = STRREF_KICK;
                 break;
             case GAMEOPTIONS_COMBAT_CHI_HEAL:
-                nStrRef = 378;
+                nStrRef = STRREF_CHI_HEAL;
                 break;
             case GAMEOPTIONS_COMBAT_CHI_STRIKE:
-                nStrRef = 236;
+                nStrRef = STRREF_CHI_STRIKE;
                 break;
             case GAMEOPTIONS_COMBAT_FOCUS:
-                nStrRef = 237;
+                nStrRef = STRREF_FOCUS;
                 break;
             case GAMEOPTIONS_COMBAT_TARGET_RIGHT:
-                nStrRef = 177;
+                nStrRef = STRREF_TARGET_RIGHT;
                 break;
             case GAMEOPTIONS_COMBAT_TARGET_LEFT:
-                nStrRef = 184;
+                nStrRef = STRREF_TARGET_LEFT;
                 break;
             default:
                 nStrRef = CONTROL_STRREF_UNASSIGNED;
@@ -261,35 +282,35 @@ STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
     {
         switch (nAction)
         {
-            case 0:
-                nStrRef = 194;
+            case GAMEOPTIONS_EXPLORE_EXPLORE:
+                nStrRef = STRREF_ACTION;
                 break;
-            case 1:
-                nStrRef = 378;
+            case GAMEOPTIONS_EXPLORE_CHI_HEAL:
+                nStrRef = STRREF_CHI_HEAL;
                 break;
-            case 8:
-                nStrRef = 190;
+            case GAMEOPTIONS_EXPLORE_KICK:
+                nStrRef = STRREF_KICK;
                 break;
-            case 4:
-                nStrRef = 187;
+            case GAMEOPTIONS_EXPLORE_COMBAT:
+                nStrRef = STRREF_COMBAT;
                 break;
-            case 3:
-                nStrRef = 179;
+            case GAMEOPTIONS_EXPLORE_HEAD_CAM:
+                nStrRef = STRREF_HEAD_CAM;
                 break;
-            case 2:
-                nStrRef = 182;
+            case GAMEOPTIONS_EXPLORE_STAND_STILL:
+                nStrRef = STRREF_RESET_CAMERA;
                 break;
-            case 5:
-                nStrRef = 177;
+            case GAMEOPTIONS_EXPLORE_TARGET_LEFT:
+                nStrRef = STRREF_TARGET_RIGHT;
                 break;
-            case 6:
-                nStrRef = 184;
+            case GAMEOPTIONS_EXPLORE_TARGET_RIGHT:
+                nStrRef = STRREF_TARGET_LEFT;
                 break;
-            case 7:
-                nStrRef = 42313;
+            case GAMEOPTIONS_EXPLORE_FOCUS:
+                nStrRef = STRREF_FOCUS_RUN;
                 break;
-            case 9:
-                nStrRef = 74363;
+            case GAMEOPTIONS_EXPLORE_PAUSE:
+                nStrRef = STRREF_MINIMAP;
                 break;
             default:
                 nStrRef = CONTROL_STRREF_UNASSIGNED;
@@ -349,7 +370,7 @@ void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long 
             SetupAlternateControls();
             break;
         case CONTROL_SCHEME_CUSTOM:
-            nDescription = 185;
+            nDescription = STRREF_SCHEME_CUSTOM_DESC;
             SetupCustomControls();
             break;
         default:
@@ -402,9 +423,9 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
                     m_anCombatActions[nButton] = GetCustomActionForString(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
             }
-            m_pManager->AddPanel(m_pNewButton, 1, TRUE);
+            m_pManager->AddPanel(m_pNewButton, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             m_pManager->BringPanelToFront(m_pNewButton);
-            m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(120);
+            m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(STRREF_OK);
             int nSchemeIndex = (nScheme != CONTROL_SCHEME_DEFAULT);
             CGameOptions* pOptions = m_pGameOptions;
             if (m_nMode == CONTROL_MODE_COMBAT)
@@ -439,9 +460,9 @@ void CPanelOptionsController::OnRightLeftTrigger(CGuiControl* pControl, long nPa
 // PC 0x00577CE0
 void CPanelOptionsController::SpawnNewButton(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AddPanel(m_pNewButton, 1, TRUE);
+    m_pManager->AddPanel(m_pNewButton, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     m_pManager->BringPanelToFront(m_pNewButton);
-    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(57201);
+    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(STRREF_PRESS_BUTTON);
 }
 
 // PC 0x005785E0
@@ -511,12 +532,12 @@ void CPanelOptionsController::ChangeMode()
         if (m_nMode == CONTROL_MODE_COMBAT)
         {
             m_nMode = CONTROL_MODE_EXPLORE;
-            m_lblMode.m_cText.m_cParams.SetStrRef(15103);
+            m_lblMode.m_cText.m_cParams.SetStrRef(STRREF_EXPLORE_MODE);
         }
         else if (m_nMode == CONTROL_MODE_EXPLORE)
         {
             m_nMode = CONTROL_MODE_COMBAT;
-            m_lblMode.m_cText.m_cParams.SetStrRef(14922);
+            m_lblMode.m_cText.m_cParams.SetStrRef(STRREF_COMBAT_MODE);
         }
         CGameOptions* pOptions = m_pGameOptions;
         int nScheme;
@@ -598,25 +619,25 @@ void CPanelOptionsController::ResetActionButtons()
         m_aCombatActions[nAction].m_nAction = -1;
     }
 
-    m_aExploreActions[0].m_nStrRef = 194;
-    m_aExploreActions[1].m_nStrRef = 378;
-    m_aExploreActions[2].m_nStrRef = 182;
-    m_aExploreActions[3].m_nStrRef = 179;
-    m_aExploreActions[4].m_nStrRef = 187;
-    m_aExploreActions[5].m_nStrRef = 177;
-    m_aExploreActions[6].m_nStrRef = 184;
-    m_aExploreActions[7].m_nStrRef = 42313;
-    m_aExploreActions[8].m_nStrRef = 190;
-    m_aExploreActions[9].m_nStrRef = 74363;
+    m_aExploreActions[0].m_nStrRef = STRREF_ACTION;
+    m_aExploreActions[1].m_nStrRef = STRREF_CHI_HEAL;
+    m_aExploreActions[2].m_nStrRef = STRREF_RESET_CAMERA;
+    m_aExploreActions[3].m_nStrRef = STRREF_HEAD_CAM;
+    m_aExploreActions[4].m_nStrRef = STRREF_COMBAT;
+    m_aExploreActions[5].m_nStrRef = STRREF_TARGET_RIGHT;
+    m_aExploreActions[6].m_nStrRef = STRREF_TARGET_LEFT;
+    m_aExploreActions[7].m_nStrRef = STRREF_FOCUS_RUN;
+    m_aExploreActions[8].m_nStrRef = STRREF_KICK;
+    m_aExploreActions[9].m_nStrRef = STRREF_MINIMAP;
 
-    m_aCombatActions[GAMEOPTIONS_COMBAT_ATTACK].m_nStrRef = 191;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_STRONG_ATTACK].m_nStrRef = 190;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_BLOCK].m_nStrRef = 235;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_HEAL].m_nStrRef = 378;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_STRIKE].m_nStrRef = 236;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_FOCUS].m_nStrRef = 237;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_RIGHT].m_nStrRef = 177;
-    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_LEFT].m_nStrRef = 184;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_ATTACK].m_nStrRef = STRREF_PUNCH;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_STRONG_ATTACK].m_nStrRef = STRREF_KICK;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_BLOCK].m_nStrRef = STRREF_BLOCK;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_HEAL].m_nStrRef = STRREF_CHI_HEAL;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_STRIKE].m_nStrRef = STRREF_CHI_STRIKE;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_FOCUS].m_nStrRef = STRREF_FOCUS;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_RIGHT].m_nStrRef = STRREF_TARGET_RIGHT;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_LEFT].m_nStrRef = STRREF_TARGET_LEFT;
 }
 
 // PC 0x00578010

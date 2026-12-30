@@ -20,12 +20,6 @@ extern int CoverMount;
 extern BOOL Preorder;
 
 
-#define BUILDTYPE_NORMAL        0
-#define BUILDTYPE_E3            1
-#define BUILDTYPE_KIOSK         2
-#define BUILDTYPE_COVERMOUNT    3
-#define BUILDTYPE_PREORDER      4
-
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
 public:

@@ -76,7 +76,7 @@ void AurMakeCurrent()
 int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
 {
     unsigned long nPool;
-    nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 5 * sizeof(RenderVertexVTC), 0, 0x1011, &nPool);
+    nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 5 * sizeof(RenderVertexVTC), 0, POOL_FORMAT_VTC, &nPool);
     RenderVertexVTC* pSquare = (RenderVertexVTC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
 
     pSquare[0].SetTexCoord(0.0f, 0.0f);
@@ -581,7 +581,7 @@ void AurGetModelBinaryMaterialDependencies(char* sModel, List<char*>& lstDepende
             for (int i = 0; i < lstNodes.m_nCount; i++)
             {
                 MdlNodeTriMesh* pMesh = lstNodes[i]->AsMdlNodeTriMesh();
-                if (pMesh && pMesh->m_nMaterialID != -1)
+                if (pMesh && pMesh->m_nMaterialID != AUR_MATERIAL_ID_NONE)
                 {
                     char sFile[256];
                     sprintf(sFile, "%u.mab", pMesh->m_nMaterialID);

@@ -23,6 +23,19 @@
 #include "crules.h"
 #include "cstatuslist.h"
 
+#define ANIMATION_WALKB                     16
+#define ANIMATION_WALKL                     20
+#define ANIMATION_WALKR                     24
+#define ANIMATION_WALKFWDLCOM               221
+#define ANIMATION_WALKFWDRCOM               222
+#define ANIMATION_WALKBAKLCOM               223
+#define ANIMATION_WALKBAKRCOM               224
+#define ANIMATION_EVADE_FORWARD             244
+#define ANIMATION_EVADE_BACKWARD            245
+#define ANIMATION_EVADE_RIGHT               246
+#define ANIMATION_EVADE_LEFT                247
+#define ANIMATION_EXPLORE_EVADE             269
+#define ANIMATION_EXPLORE_EVADE_FOCUS       271
 const float ANIMATION_SPEED_TOLERANCE = 0.83333f;
 #define ANIMATION_SPEED_EPSILON     0.00001f
 
@@ -94,19 +107,6 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x00405BE0
 BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation)
@@ -115,7 +115,7 @@ BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed,
     {
         return FALSE;
     }
-    if (g_pRules->m_cAnimations.GetPriorityType(m_nCurrentAnimation, NULL) != ANIMATION_PRIORITY_DEATH)
+    if (g_pRules->m_cAnimations.GetPriorityType(m_nCurrentAnimation, NULL) != ANIMATION_PRIORITY_DAMAGE)
     {
         if (m_pCreature->GetStatus(STATUS_HELPLESS, 5))
         {
@@ -152,8 +152,8 @@ BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed,
         {
             m_nCurrentAnimation = -1;
         }
-        if (nAnimation == 244 || nAnimation == 245 || nAnimation == 247 || nAnimation == 246 ||
-            nAnimation == 269 || nAnimation == 271)
+        if (nAnimation == ANIMATION_EVADE_FORWARD || nAnimation == ANIMATION_EVADE_BACKWARD || nAnimation == ANIMATION_EVADE_LEFT || nAnimation == ANIMATION_EVADE_RIGHT ||
+            nAnimation == ANIMATION_EXPLORE_EVADE || nAnimation == ANIMATION_EXPLORE_EVADE_FOCUS)
         {
             if (m_pCreature->GetStatus(STATUS_EVASION))
             {
@@ -206,7 +206,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, BOOL bLoop, float&
     {
         switch (nDirection)
         {
-        case 0:
+        case COMBAT_DIRECTION_FORWARD:
             if (bCombatWalk &&
                 (!m_pCreature->AsCPlayerCreature() ||
                  m_pCreature->AsCPlayerCreature()->GetCombatForwardRunOverrideFactor() == 0.0f ||
@@ -244,32 +244,32 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, BOOL bLoop, float&
                 fAnimationSpeed = 0.0f;
             }
             break;
-        case 4:
-            nAnimation = 221;
+        case COMBAT_DIRECTION_FORWARD_LEFT:
+            nAnimation = ANIMATION_WALKFWDLCOM;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 5:
-            nAnimation = 222;
+        case COMBAT_DIRECTION_FORWARD_RIGHT:
+            nAnimation = ANIMATION_WALKFWDRCOM;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 1:
-            nAnimation = 16;
+        case COMBAT_DIRECTION_BACK:
+            nAnimation = ANIMATION_WALKB;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 6:
-            nAnimation = 223;
+        case COMBAT_DIRECTION_BACK_LEFT:
+            nAnimation = ANIMATION_WALKBAKLCOM;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 7:
-            nAnimation = 224;
+        case COMBAT_DIRECTION_BACK_RIGHT:
+            nAnimation = ANIMATION_WALKBAKRCOM;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 2:
-            nAnimation = 20;
+        case COMBAT_DIRECTION_LEFT:
+            nAnimation = ANIMATION_WALKL;
             fAnimationSpeed = fWalkSpeed;
             break;
         case 3:
-            nAnimation = 24;
+            nAnimation = ANIMATION_WALKR;
             fAnimationSpeed = fWalkSpeed;
             break;
         default:

@@ -750,7 +750,7 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
     {
         if (m_lSoundEvents[i]->m_fTime <= fTime)
         {
-            g_pExoSound->Play2DOneShotCue(m_lSoundEvents[i]->m_sSound, 0xFFFFFFFF);
+            g_pExoSound->Play2DOneShotCue(m_lSoundEvents[i]->m_sSound, SOUND_CUE_DEFAULT_FLAGS);
         }
     }
 

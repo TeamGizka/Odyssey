@@ -17,18 +17,18 @@
 #include "cstatuslist.h"
 #include "crules.h"
 #include "cwartlktable.h"
+#define STRREF_STYLE_POINTS         30195
+#define STRREF_INFO                 52422
+#define STRREF_NO_FILTER            53609
+#define STRREF_LEVEL_UP             77512
+#define STRREF_HELP_BACK            88618
+#define STRREF_EXIT                 115254
+#define STRREF_HELP_LEVEL_UP        130132
+#define STRREF_HELP_INFO            130133
+#define STRREF_HELP_REMAP           130134
 
 int CPanelStyle::m_nNumReminderCountdown = 4;
 int CPanelStyle::cm_nStyleRowHeight = 25;
-
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0057D070
 CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     : CGuiPanel(pManager)
@@ -59,7 +59,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
-        pButton->m_cText.SetStrRef(115254);
+        pButton->m_cText.SetStrRef(STRREF_EXIT);
     }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
@@ -121,14 +121,14 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
     if (pControl == &m_btnInfo)
     {
         if (m_btnInfo.m_cText.m_cParams.m_bHilightText)
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130132);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVEL_UP);
         else
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130133);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INFO);
     }
     else if (pControl == &m_btnRemap)
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130134);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_REMAP);
     else if (pControl == &m_btnBack)
-        m_pManager->AsWarriorsManager()->SetHelpBarText(88618);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     else if (!bSyncing && pControl->AsButton() && pControl->m_pParent->AsCGuiListBox())
     {
         bSyncing = TRUE;
@@ -254,7 +254,7 @@ int CPanelStyle::LoadPage()
     unsigned int nFilterStrRef;
     if (nSortMode == STYLE_SORT_NONE)
     {
-        nFilterStrRef = 53609;
+        nFilterStrRef = STRREF_NO_FILTER;
     }
     else
     {
@@ -275,13 +275,13 @@ int CPanelStyle::LoadPage()
         if (nPoints)
         {
             CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
-            cInfoText.SetStrRef(77512);
+            cInfoText.SetStrRef(STRREF_LEVEL_UP);
             cInfoText.m_bHilightText = TRUE;
         }
         else
         {
             CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
-            cInfoText.SetStrRef(52422);
+            cInfoText.SetStrRef(STRREF_INFO);
             cInfoText.m_bHilightText = FALSE;
         }
     }
@@ -324,7 +324,7 @@ void CPanelStyle::ReportStylePoints()
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CExoString sText;
         int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints;
-        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(30195, TRUE, 0);
+        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_POINTS, TRUE, 0);
         sText.Format(sFormat.CStr(), nPoints);
         pManager = m_pManager->AsWarriorsManager();
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)pManager->GetPanel(PANEL_CONFIRMATION);

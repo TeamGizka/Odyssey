@@ -6,6 +6,7 @@
 
 #include <string.h>
 #include "cdfighter.h"
+#include "ccreatureappearance.h"
 #include "CCreature.h"
 
 // The parts of the nine kinds of skeleton
@@ -217,7 +218,6 @@ char* CCdFighter::m_PartNamesAuxDweller[] =
 //
 //
 //
-//
 
 CCdFighter::CCdFighter()
 {
@@ -234,39 +234,39 @@ CCdFighter::CCdFighter(CCreature* pCreature, int nSkeleton)
     m_ppParts = m_apFighterParts;
     switch (nSkeleton)
     {
-        case 0:
+        case SKELETON_TYPE_HUMAN:
             m_nParts = 11;
             m_ppNames = m_PartNamesAux;
             break;
-        case 1:
+        case SKELETON_TYPE_GOLEM:
             m_nParts = 13;
             m_ppNames = m_PartNamesAuxGolem;
             break;
-        case 2:
+        case SKELETON_TYPE_RAT:
             m_nParts = 11;
             m_ppNames = m_PartNamesAuxRat;
             break;
-        case 3:
+        case SKELETON_TYPE_TOAD:
             m_nParts = 14;
             m_ppNames = m_PartNamesAuxToad;
             break;
-        case 4:
+        case SKELETON_TYPE_ELEPHANT:
             m_nParts = 12;
             m_ppNames = m_PartNamesAuxElephant;
             break;
-        case 5:
+        case SKELETON_TYPE_BULL:
             m_nParts = 11;
             m_ppNames = m_PartNamesAuxBull;
             break;
-        case 6:
+        case SKELETON_TYPE_HORSE:
             m_nParts = 11;
             m_ppNames = m_PartNamesAuxHorse;
             break;
-        case 7:
+        case SKELETON_TYPE_FOX:
             m_nParts = 13;
             m_ppNames = m_PartNamesAuxFox;
             break;
-        case 8:
+        case SKELETON_TYPE_DWELLER:
             m_nParts = 10;
             m_ppNames = m_PartNamesAuxDweller;
             break;

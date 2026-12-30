@@ -308,7 +308,7 @@ void CMGObject::Update(float fDeltaTime)
 // PC 0x00685E20
 void CMGObject::Activate()
 {
-    m_pModel->AttachToScene(g_pScene, 3);
+    m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pDoneSpawnCallBack = NULL;
     m_pDoneDieCallBack = m_pModel->RegisterStringCallBack(DoneDie, "donedie", this, 10.0f, true);
     if (!m_pModel->PlayAnimation("spawn", 1.0f, 1, 0.0f, -1.0f, NULL))
@@ -331,7 +331,7 @@ void CMGObject::Deactivate()
         m_nState = MGOBJECT_STATE_INACTIVE;
         if (m_pModel != NULL)
         {
-            m_pModel->AttachToScene(NULL, 3);
+            m_pModel->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         }
         if (m_bOwnsModel)
         {
@@ -417,7 +417,7 @@ bool CMGObject::TakeDamage(int nDamage)
         if (m_nDamage >= m_nMaxDamage)
         {
             m_cSoundCue.Stop(TRUE);
-            g_pExoSound->Play3DCue(&m_cSoundCue, m_sDeathSound, GetPosition(), 0xFFFFFFFF);
+            g_pExoSound->Play3DCue(&m_cSoundCue, m_sDeathSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
             if (m_pDoneSpawnCallBack != NULL)
             {
                 m_pModel->DeregisterStringCallback(m_pDoneSpawnCallBack);
@@ -546,7 +546,7 @@ void CMGObject::DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* 
     {
         if (!pThis->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL))
         {
-            pThis->TakeDamage(0x40000000);
+            pThis->TakeDamage(MG_DESTROY_DAMAGE);
         }
     }
 }

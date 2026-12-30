@@ -777,7 +777,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
         int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(nAnimation, nStyle);
         if (nImpactCrust != -1)
         {
-            CCrustEffect::Create(nImpactCrust, pTarget->GetId(), (EffectLodability)1, -1, TRUE, FALSE, FALSE);
+            CCrustEffect::Create(nImpactCrust, pTarget->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION, TRUE, FALSE, FALSE);
         }
 
         const char* szScript = m_pCombatParent->GetMoveImpactScript(nAnimation, nStyle);
@@ -860,16 +860,16 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                         int nDamageEffect = 0;
                         switch (i)
                         {
-                        case 0:
+                        case STAT_HEALTH:
                             nDamageEffect = EFFECT_2DA_DAMAGEHEALTHNOANIM;
                             break;
-                        case 1:
+                        case STAT_CHI:
                             nDamageEffect = EFFECT_2DA_DAMAGECHI;
                             break;
-                        case 2:
+                        case STAT_FOCUS:
                             nDamageEffect = EFFECT_2DA_DAMAGEFOCUS;
                             break;
-                        case 3:
+                        case STAT_DRUNK:
                             nDamageEffect = EFFECT_2DA_DAMAGEDRUNK;
                             break;
                         }
@@ -891,7 +891,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                         pDamageArmor->GetINTEntry(nArmor, "ImpactCrustEffect", &nCrustEffect);
                         if (nCrustEffect > 0)
                         {
-                            CCrustEffect::Create(nCrustEffect, pAttacker->GetId(), (EffectLodability)1, -1, TRUE, FALSE, TRUE);
+                            CCrustEffect::Create(nCrustEffect, pAttacker->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                         }
                     }
                 }

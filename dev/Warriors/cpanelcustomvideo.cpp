@@ -29,35 +29,35 @@
 #define ASPECT_RATIO_NORMAL         1.3343333f
 
 #define PCI_VENDOR_ATI              0x1002
+#define STRREF_RESOLUTION                129746
+#define STRREF_SOFT_SHADOWS              129748
+#define STRREF_BRIGHTNESS                129749
+#define STRREF_ANTIALIASING              129750
+#define STRREF_BLOOM_LIGHTING            129751
+#define STRREF_FRAME_BUFFER_EFFECTS      129752
+#define STRREF_FOCUS_TRAILS              129753
+#define STRREF_RESOLUTION_640_480        130089
+#define STRREF_HELP_ACCEPT               130093
+#define STRREF_HELP_DEFAULT              130094
+#define STRREF_HELP_CANCEL               130095
+#define STRREF_HELP_RESOLUTION           130097
+#define STRREF_HELP_BRIGHTNESS           130100
+#define STRREF_ASPECT_RATIO              130204
+#define STRREF_HELP_ASPECT_RATIO         130205
+#define STRREF_HELP_SOFT_SHADOWS         130218
+#define STRREF_HELP_ANTIALIASING         130219
+#define STRREF_HELP_BLOOM_LIGHTING       130220
+#define STRREF_HELP_FRAME_BUFFER_EFFECTS 130221
+#define STRREF_HELP_FOCUS_TRAILS         130222
+#define STRREF_REFRESH_RATE              130697
+#define STRREF_HELP_REFRESH_RATE         130698
 
 // The names of the options, in the order of the rows.
 static unsigned int g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 {
-    0x1FC9C, 0x1FAD2, 0x1FE89, 0x1FAD4, 0x1FAD6, 0x1FAD7, 0x1FAD8, 0x1FAD9, 0x1FAD5
+    STRREF_ASPECT_RATIO, STRREF_RESOLUTION, STRREF_REFRESH_RATE, STRREF_SOFT_SHADOWS, STRREF_ANTIALIASING, STRREF_BLOOM_LIGHTING, STRREF_FRAME_BUFFER_EFFECTS, STRREF_FOCUS_TRAILS, STRREF_BRIGHTNESS
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1065,8 +1065,8 @@ void CPanelCustomVideo::SetDefaults(BOOL bKeepAdapter)
     {
         m_cSettings.m_nAdapter = 0;
     }
-    m_cSettings.m_nWidth = 640;
-    m_cSettings.m_nHeight = 480;
+    m_cSettings.m_nWidth = DEFAULT_WIDTH;
+    m_cSettings.m_nHeight = DEFAULT_HEIGHT;
     m_cSettings.m_nDisplayFormat = 1;
     m_cSettings.m_bSoftShadows = true;
     m_cSettings.m_bWidescreen = false;
@@ -1074,12 +1074,12 @@ void CPanelCustomVideo::SetDefaults(BOOL bKeepAdapter)
     m_cSettings.m_bBloomLighting = true;
     m_cSettings.m_bFrameBufferEffects = true;
     m_cSettings.m_bMotionTrails = true;
-    m_cSettings.m_nRefreshRate = 60;
+    m_cSettings.m_nRefreshRate = DEFAULT_REFRESH_RATE;
     if (m_lbValues.GetNumItems() > 0)
     {
         unsigned int anDefaults[] =
         {
-            STRREF_ASPECT_RATIO_NORMAL, 0x1FC29, 0x1FE8A, STRREF_OPTION_ON,
+            STRREF_ASPECT_RATIO_NORMAL, STRREF_RESOLUTION_640_480, STRREF_HELP_REFRESH_RATE, STRREF_OPTION_ON,
             STRREF_OPTION_OFF, STRREF_OPTION_ON, STRREF_OPTION_ON, STRREF_OPTION_ON
         };
         for (int nOption = 0; nOption < VIDEO_OPTION_BRIGHTNESS; nOption++)
@@ -1418,19 +1418,19 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130093);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
     }
     else if (pControl == &m_btnDefaults)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130094);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_DEFAULT);
     }
     else if (pControl == &m_btnCancel)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130095);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CANCEL);
     }
     else
     {
@@ -1480,31 +1480,31 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
             switch (nOption)
             {
                 case VIDEO_OPTION_ASPECT_RATIO:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130205);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ASPECT_RATIO);
                     break;
                 case VIDEO_OPTION_RESOLUTION:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130097);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_RESOLUTION);
                     break;
                 case VIDEO_OPTION_REFRESH_RATE:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130698);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_REFRESH_RATE);
                     break;
                 case VIDEO_OPTION_BRIGHTNESS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130100);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BRIGHTNESS);
                     break;
                 case VIDEO_OPTION_SOFT_SHADOWS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130218);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SOFT_SHADOWS);
                     break;
                 case VIDEO_OPTION_ANTIALIASING:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130219);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ANTIALIASING);
                     break;
                 case VIDEO_OPTION_BLOOM_LIGHTING:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130220);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BLOOM_LIGHTING);
                     break;
                 case VIDEO_OPTION_FRAME_BUFFER_EFFECTS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130221);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_FRAME_BUFFER_EFFECTS);
                     break;
                 case VIDEO_OPTION_MOTION_TRAILS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130222);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_FOCUS_TRAILS);
                     break;
             }
         }

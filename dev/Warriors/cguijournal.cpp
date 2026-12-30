@@ -15,25 +15,25 @@
 #include "ccampaign.h"
 #include "cplayercreature.h"
 #include "cjournal.h"
+#define STRREF_PRIMARY_QUESTS       371
+#define STRREF_DESCRIPTION          373
+#define STRREF_SIDE_QUESTS          372
+#define STRREF_TASKS                374
+#define STRREF_OR                   2090
+#define STRREF_FILTER_ACTIVE        20461
+#define STRREF_FILTER_MAIN          27364
+#define STRREF_FILTER_SUBQUESTS     27370
+#define STRREF_FILTER_COMPLETED     35742
+#define STRREF_EXIT                 115254
+#define STRREF_PLOT_ITEMS           128067
+#define STRREF_HELP_FILTER          130128
+#define STRREF_HELP_HISTORY         130129
+#define STRREF_HELP_PLOT_ITEMS      130130
+#define STRREF_HELP_BACK            130131
+#define STRREF_HELP_JOURNAL         130268
 
-const unsigned long CGuiJournal::m_aStrRefTopLabel[2] = { 371, 373 };
-const unsigned long CGuiJournal::m_aStrRefBottomLabel[2] = { 372, 374 };
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+const unsigned long CGuiJournal::m_aStrRefTopLabel[2] = { STRREF_PRIMARY_QUESTS, STRREF_DESCRIPTION };
+const unsigned long CGuiJournal::m_aStrRefBottomLabel[2] = { STRREF_SIDE_QUESTS, STRREF_TASKS };
 //
 //
 //
@@ -431,7 +431,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnExit.AsButton();
-        pButton->m_cText.m_cParams.SetStrRef(115254);
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
     }
 
     if (!Kiosk)
@@ -468,7 +468,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
     pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    m_pManager->AsWarriorsManager()->SetHelpBarText(130268);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_JOURNAL);
 
     InitControl(m_lbQuests, "ListBoxQuests", TRUE);
     InitControl(cTasks, "ListBoxTasks", TRUE);
@@ -505,19 +505,19 @@ void CGuiJournal::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnFilter)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130128);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_FILTER);
     }
     else if (pControl == &m_btnReview)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130129);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_HISTORY);
     }
     else if (pControl == &m_btnPlot)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130130);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_PLOT_ITEMS);
     }
     else if (pControl == &m_btnExit)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130131);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else
     {
@@ -809,7 +809,7 @@ void CGuiJournal::OnBackButton(CGuiControl* pControl, long nParam)
 // PC 0x0052D750
 void CGuiJournal::OnMessageButton(CGuiControl* pControl, long nParam)
 {
-    if ((nParam < -1 || nParam > 1 || nParam > 0) && E3 != 1)
+    if ((nParam < -1 || nParam > 1 || nParam > 0) && E3 != BUILDTYPE_E3)
     {
         g_pAppBase->GetGuiManager()->ShowMessagePanel();
     }
@@ -824,7 +824,7 @@ void CGuiJournal::OnPlotButton(CGuiControl* pControl, long nParam)
         CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
         ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_PLOT);
         pManager = m_pManager->AsWarriorsManager();
-        ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->SetTitle(128067);
+        ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->SetTitle(STRREF_PLOT_ITEMS);
     }
 }
 
@@ -968,7 +968,7 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         CGuiLabel* pLabel = (CGuiLabel*)m_lbTasks.GetSelectedControl();
         int nSelected = m_lbTasks.GetSelectedItem();
         lsTask.SetString(pLabel->m_cText.m_cParams.m_sText);
-        lsSeparator.SetStringRef(2090);
+        lsSeparator.SetStringRef(STRREF_OR);
         if (lsTask.GetString(m_nGender) == lsSeparator.GetString(0))
         {
             if (m_nSelectedTask > nSelected)
@@ -1088,7 +1088,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                                 {
                                     CGuiLabelHilight* pSeparator = new CGuiLabelHilight();
                                     pSeparator->Initialize(cExtent, pProto);
-                                    pSeparator->m_cText.m_cParams.SetStrRef(2090);
+                                    pSeparator->m_cText.m_cParams.SetStrRef(STRREF_OR);
                                     pSeparator->m_cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
                                     cExtent.m_nHeight = pSeparator->m_cText.GetIdealHeight(-1);
                                     pSeparator->SetExtent(cExtent);
@@ -1129,16 +1129,16 @@ void CGuiJournal::LoadJournal()
     switch (m_nFilter)
     {
         case JOURNAL_FILTER_SIDE:
-            nStrRef = 27364;
+            nStrRef = STRREF_FILTER_MAIN;
             break;
         case JOURNAL_FILTER_MAIN:
-            nStrRef = 27370;
+            nStrRef = STRREF_FILTER_SUBQUESTS;
             break;
         case JOURNAL_FILTER_COMPLETE:
-            nStrRef = 35742;
+            nStrRef = STRREF_FILTER_COMPLETED;
             break;
         default:
-            nStrRef = 20461;
+            nStrRef = STRREF_FILTER_ACTIVE;
             break;
     }
     m_lblFilter.m_cText.m_cParams.SetStrRef(nStrRef);
@@ -1224,7 +1224,7 @@ void CGuiJournal::OnRStickDown(CGuiControl* pControl, long nParam)
 // PC 0x0052EF50
 void CGuiJournal::OnFilterChange(CGuiControl* pControl, long nParam)
 {
-    if (nParam != 1 && nParam != 3 && E3 != 1)
+    if (nParam != 1 && nParam != 3 && E3 != BUILDTYPE_E3)
     {
         m_nFilter = (m_nFilter + 1) % JOURNAL_NUM_FILTERS;
         LoadJournal();

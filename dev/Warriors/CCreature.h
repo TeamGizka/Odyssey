@@ -76,37 +76,37 @@ enum ECreatureEmotions
 #define COMBAT_PROBABILITY_IDLE     5
 #define COMBAT_PROBABILITY_NUM      6
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// The directions of a combat movement (GetCombatMovementDirection, FindTargetOrientation)
+#define COMBAT_DIRECTION_FORWARD        0
+#define COMBAT_DIRECTION_BACK           1
+#define COMBAT_DIRECTION_LEFT           2
+#define COMBAT_DIRECTION_RIGHT          3
+#define COMBAT_DIRECTION_FORWARD_LEFT   4
+#define COMBAT_DIRECTION_FORWARD_RIGHT  5
+#define COMBAT_DIRECTION_BACK_LEFT      6
+#define COMBAT_DIRECTION_BACK_RIGHT     7
+
+#define ANIMATION_PRIORITY_MOVEMENT_SNEAK 2
+#define ANIMATION_PRIORITY_MOVEMENT_WALK 3
+#define ANIMATION_PRIORITY_MOVEMENT_JOG 4
+#define ANIMATION_PRIORITY_MOVEMENT_RUN 5
+#define ANIMATION_PRIORITY_COMBATMOVE_SNEAK 17
+#define ANIMATION_PRIORITY_COMBATMOVE_WALK 18
+#define ANIMATION_PRIORITY_COMBATMOVE_JOG 19
+#define ANIMATION_PRIORITY_COMBATMOVE_RUN 20
+
+#define MOVESPEED_DEFAULT               -1
+#define MOVESPEED_SNEAK                 0
+#define MOVESPEED_WALK                  1
+#define MOVESPEED_JOG                   2
+#define MOVESPEED_RUN                   3
+
+#define CREATURE_EMOTION_ANGRY          1
+#define CREATURE_EMOTION_HAPPY          2
+#define CREATURE_EMOTION_SAD            3
+#define CREATURE_EMOTION_SCARED         4
+#define CREATURE_EMOTION_SLUTTY         5
+
 //
 //
 //

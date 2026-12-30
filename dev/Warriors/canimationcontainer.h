@@ -11,7 +11,7 @@ class CCreature;
 //  The table of the animations (animations.2da), 20 bytes.
 ///////////////////////////////////////////////////////////////////////////////
 
-#define ANIMATION_PRIORITY_DEATH    13
+#define ANIMATION_PRIORITY_DAMAGE   13
 
 struct CAnimationStruct
 {

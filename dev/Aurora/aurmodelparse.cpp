@@ -6,6 +6,7 @@
 #include "aurio.h"
 #include "aurtrigger.h"
 #include "aurmaterial.h"
+#include "aurrenderdx.h"
 #include "aurlightmanager.h"
 #include "aurconsole.h"
 #include "aurparse.h"
@@ -895,13 +896,13 @@ void CBaseMaterial::ParseField(char* sField)
 
     if (nBlending == MATERIAL_BLENDING_ADDITIVE)
     {
-        m_nSourceBlend = 0;
-        m_nDestBlend = 2;
+        m_nSourceBlend = Aurora::BLEND_SRC_ALPHA;
+        m_nDestBlend = Aurora::BLEND_ONE;
     }
     else if (nBlending == MATERIAL_BLENDING_PUNCHTHROUGH)
     {
-        m_nSourceBlend = 2;
-        m_nDestBlend = 3;
+        m_nSourceBlend = Aurora::BLEND_ONE;
+        m_nDestBlend = Aurora::BLEND_ZERO;
     }
 }
 // PC 0x005B72D0

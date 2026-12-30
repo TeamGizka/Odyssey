@@ -656,7 +656,7 @@ void CMGBomb::Update(float fDeltaTime)
             {
                 m_pReticle->SetObjectScale(m_fReticleScale, true);
                 m_pReticle->SetPosition(((CMGPlayerShip*)m_pOwner)->GetReticlePosition());
-                m_pReticle->AttachToScene(g_pScene, 3);
+                m_pReticle->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
             }
         }
     }
@@ -691,7 +691,7 @@ void CMGBomb::Deactivate()
     CMGProjectile::Deactivate();
     if (m_pReticle != NULL)
     {
-        m_pReticle->AttachToScene(NULL, 3);
+        m_pReticle->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         delete m_pReticle;
         m_pReticle = NULL;
     }

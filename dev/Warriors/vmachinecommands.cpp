@@ -93,18 +93,18 @@ extern const float fSepiaDesaturation = 0.18f;
 
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+#define GLOBALS_COLUMN_ID               0
+#define GLOBALS_COLUMN_TYPE             1
+#define SCOREBOARD_COLUMN_SCOREFILE     1
+#define SCRIPTEDPROGRESS_COLUMN_STRREF  0
+#define CUTSCENEFLAGS_COLUMN_MOVETOTARGET 1
+#define CUTSCENEFLAGS_COLUMN_TARGETREORIENTS 2
+#define MG_SCORE                        0
+#define MG_DEATHS                       1
+#define MG_ENEMY_KILLS                  2
+#define MG_FRIENDLY_KILLS               3
+#define SCRIPTVAR_GLOBAL_OBJECT         0x80000000
+#define SCRIPTVAR_BOOLEANS_PER_INT      32
 //
 //
 //
@@ -2000,8 +2000,8 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
         {
             BOOL bInterruptible = TRUE;
             BOOL bInterrupts = TRUE;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bInterruptible);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bInterrupts);
             g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
             if (g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->m_lMoves.GetSize() == 1)
             {
@@ -2057,8 +2057,8 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
         }
         BOOL bInterruptible = TRUE;
         BOOL bInterrupts = TRUE;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bInterruptible);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bInterrupts);
         g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
         unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = nStartTime;
@@ -2415,7 +2415,7 @@ int CVirtualMachineCommands::ExecuteCommandActionStartConversation(int nCommandI
         {
             if (pObject->GetAILevel() == 0)
             {
-                g_pAppBase->GetAIMaster()->SetAILevel(pObject, 1);
+                g_pAppBase->GetAIMaster()->SetAILevel(pObject, AI_LEVEL_LOW);
             }
             pObject->AddAction(ACTION_STARTCONVERSATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidConverseWith, ACTION_PARAMETER_TYPE_STRING, &sDialogResRef, ACTION_PARAMETER_TYPE_INT, &nRange, ACTION_PARAMETER_TYPE_INT, &nConversationDelay, ACTION_PARAMETER_TYPE_INT, &nIgnoreLineOfSight, ACTION_PARAMETER_TYPE_INT, &bWidescreen, ACTION_PARAMETER_TYPE_INT, &nResetZoom, ACTION_PARAMETER_TYPE_INT, &nUnknown);
         }
@@ -4561,8 +4561,8 @@ int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, 
         CGameObject* pObjectB = g_pAppBase->GetCampaign()->GetGameObject(oidObjectB);
         if (pObjectA != NULL && pObjectA->GetAnimBase() != NULL && pObjectB != NULL && pObjectB->GetAnimBase() != NULL)
         {
-            Gob* pModelA = pObjectA->GetAnimBase()->GetModel(0xFF);
-            Gob* pModelB = pObjectB->GetAnimBase()->GetModel(0xFF);
+            Gob* pModelA = pObjectA->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            Gob* pModelB = pObjectB->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
             Part* pPart = pModelB->GetPart(sPartName.CStr());
             EXOWARNING(pPart != NULL, "Not a valid partname!");
             if (pModelA != NULL && pPart != NULL)
@@ -4802,7 +4802,7 @@ int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nPa
         {
             return VM_ERROR_STACK_POP;
         }
-        if (nStandardFaction <= 0 || nStandardFaction > 8)
+        if (nStandardFaction <= 0 || nStandardFaction > STANDARD_FACTION_LAST)
         {
             return 0;
         }
@@ -5031,7 +5031,7 @@ int CVirtualMachineCommands::ExecuteCommandDeleteVar(int nCommandId, int nParame
         return VM_ERROR_STACK_POP;
     }
     int nVarNum = 0;
-    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, 0, &nVarNum))
+    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, GLOBALS_COLUMN_ID, &nVarNum))
     {
         EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
         return GLOBALS_ERROR_NOT_FOUND;
@@ -5167,7 +5167,7 @@ int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nPar
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->GetAnimBase() != NULL)
     {
-        Gob* pModel = pObject->GetAnimBase()->GetModel(0xFF);
+        Gob* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, 0, 3);
@@ -9048,7 +9048,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSelectedHenchman(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHenchman = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCurrentHenchman;
-    if (nHenchman == 0xFF)
+    if (nHenchman == HENCHMAN_NONE)
     {
         nHenchman = -1;
     }
@@ -12042,16 +12042,16 @@ int CVirtualMachineCommands::ExecuteCommandGetMGStats(int nCommandId, int nParam
     {
         switch (nStatId)
         {
-        case 0:
+        case MG_SCORE:
             nStat = g_pAppBase->m_cMiniGameStats.m_nScore;
             break;
-        case 1:
+        case MG_DEATHS:
             nStat = g_pAppBase->m_cMiniGameStats.m_nNumDeaths;
             break;
-        case 2:
+        case MG_ENEMY_KILLS:
             nStat = g_pAppBase->m_cMiniGameStats.m_nNumEnemiesKilled;
             break;
-        case 3:
+        case MG_FRIENDLY_KILLS:
             nStat = g_pAppBase->m_cMiniGameStats.m_nNumFriendliesKilled;
             break;
         default:
@@ -13625,7 +13625,7 @@ int CVirtualMachineCommands::ExecuteCommandGetScoreBoardPosition(int nCommandId,
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, SCOREBOARD_COLUMN_SCOREFILE, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     if (!pVirtualMachine->StackPushInteger(cScoreList.GetPosition(nScore)))
@@ -13645,7 +13645,7 @@ int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int n
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, SCOREBOARD_COLUMN_SCOREFILE, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     cScoreList.Clear();
@@ -14804,13 +14804,13 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         return VM_ERROR_STACK_POP;
     }
     int nIndex = 0;
-    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
+    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, GLOBALS_COLUMN_ID, &nIndex))
     {
         EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
         return GLOBALS_ERROR_NOT_FOUND;
     }
     CExoString sType;
-    g_pRules->Get2DArrays()->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
+    g_pRules->Get2DArrays()->GetGlobalsTable()->GetCExoStringEntry(sName, GLOBALS_COLUMN_TYPE, &sType);
     CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
     switch (nCommandId)
     {
@@ -14823,8 +14823,8 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         break;
     case COMMAND_GET_GLOBAL_BOOLEAN:
         {
-            int nBit = nIndex % 32;
-            nIndex = (nIndex / 32) | 0x80000000;
+            int nBit = nIndex % SCRIPTVAR_BOOLEANS_PER_INT;
+            nIndex = (nIndex / SCRIPTVAR_BOOLEANS_PER_INT) | SCRIPTVAR_GLOBAL_OBJECT;
             BOOL bValue = pVarTable != NULL ? (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0 : FALSE;
             bPushed = pVirtualMachine->StackPushInteger(bValue);
             VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
@@ -15013,7 +15013,7 @@ int CVirtualMachineCommands::ExecuteCommandSaveCombatRetry(int nCommandId, int n
     pPlayer->m_bCombatRetry = TRUE;
     pPlayer->m_vCombatRetryOrientation = pPlayer->m_cPositional.m_vOrientation;
     CExoString sSaveName("FOO");
-    g_pAppBase->GetCampaign()->Save(sSaveName, 3);
+    g_pAppBase->GetCampaign()->Save(sSaveName, SAVETYPE_COMBAT_RETRY);
     return 0;
 }
 
@@ -17386,7 +17386,7 @@ int CVirtualMachineCommands::ExecuteCommandSetHenchmanAppearance(int nCommandId,
         if (pHenchman->IsActive())
         {
             pHenchman->Transform(nAppearance, -1);
-            pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("pause", 1.0f, 1, 0.0f, -1.0f, NULL);
+            pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
         }
     }
     return 0;
@@ -19696,7 +19696,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveScriptedProgressEntry(int nComm
     {
         int nIndex = nRow;
         C2DA* pScriptedProgress = g_pRules->Get2DArrays()->Get2DA(TWODA_SCRIPTEDPROGRESS);
-        unsigned long nStat = pScriptedProgress->GetINTEntry(nIndex, 0, &nEntry) ? nEntry : 0;
+        unsigned long nStat = pScriptedProgress->GetINTEntry(nIndex, SCRIPTEDPROGRESS_COLUMN_STRREF, &nEntry) ? nEntry : 0;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPlayerStats()->RemoveEntry(nStat);
@@ -19734,7 +19734,7 @@ int CVirtualMachineCommands::ExecuteCommandUpdateScriptedProgressEntry(int nComm
     {
         int nIndex = nRow;
         C2DA* pScriptedProgress = g_pRules->Get2DArrays()->Get2DA(TWODA_SCRIPTEDPROGRESS);
-        unsigned long nStat = pScriptedProgress->GetINTEntry(nIndex, 0, &nEntry) ? nEntry : 0;
+        unsigned long nStat = pScriptedProgress->GetINTEntry(nIndex, SCRIPTEDPROGRESS_COLUMN_STRREF, &nEntry) ? nEntry : 0;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPlayerStats()->AddEntry(nStat, nValue);
@@ -20023,16 +20023,16 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
             vDirection.Normalize();
             switch (nDirection)
             {
-            case 0:
+            case COMBAT_DIRECTION_FORWARD:
                 vOrientation = vPosition - vCreaturePosition;
                 break;
-            case 1:
+            case COMBAT_DIRECTION_BACK:
                 vOrientation = vCreaturePosition - vPosition;
                 break;
-            case 2:
+            case COMBAT_DIRECTION_LEFT:
                 vOrientation = cross(zaxis, vDirection) * -1.0f;
                 break;
-            case 3:
+            case COMBAT_DIRECTION_RIGHT:
                 vOrientation = cross(zaxis, vDirection);
                 break;
             }
@@ -20046,9 +20046,9 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
         }
         else
         {
-            if (nDirection < 0 || nDirection > 3)
+            if (nDirection < 0 || nDirection > COMBAT_DIRECTION_RIGHT)
             {
-                nDirection = 0;
+                nDirection = COMBAT_DIRECTION_FORWARD;
             }
             CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
             if (pTarget != NULL)
@@ -20062,13 +20062,13 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
         default:
             pCreature->m_pCombatAI->Rotate(fDistance, FALSE);
             break;
-        case 2:
+        case COMBAT_DIRECTION_LEFT:
             pCreature->m_pCombatAI->Rotate(fDistance, TRUE);
             break;
-        case 1:
+        case COMBAT_DIRECTION_BACK:
             pCreature->m_pCombatAI->MoveAway(fDistance);
             break;
-        case 0:
+        case COMBAT_DIRECTION_FORWARD:
             pCreature->m_pCombatAI->MoveCloser(fDistance);
             break;
         }
@@ -21782,7 +21782,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities(int nCommandId
     {
         return 0;
     }
-    float pProbabilities[6] = { fProbability0, fProbability1, fProbability2, fProbability3, fProbability4, fProbability5 };
+    float pProbabilities[COMBAT_PROBABILITY_NUM] = { fProbability0, fProbability1, fProbability2, fProbability3, fProbability4, fProbability5 };
     pObject->AsCCreature()->SetCombatProbabilities(pProbabilities);
     pObject->AsCCreature()->m_pCombatAI->SetCreatureVariables(oidCreature, 0, FALSE);
     pObject->AsCCreature()->m_pCombatAI->SetInitialProbabilities();
@@ -23813,13 +23813,13 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
         return VM_ERROR_STACK_POP;
     }
     int nIndex = 0;
-    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
+    if (!g_pRules->Get2DArrays()->GetGlobalsTable()->GetINTEntry(sName, GLOBALS_COLUMN_ID, &nIndex))
     {
         EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
         return GLOBALS_ERROR_NOT_FOUND;
     }
     CExoString sType;
-    g_pRules->Get2DArrays()->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
+    g_pRules->Get2DArrays()->GetGlobalsTable()->GetCExoStringEntry(sName, GLOBALS_COLUMN_TYPE, &sType);
     switch (nCommandId)
     {
     case COMMAND_SET_GLOBAL_INT:
@@ -23845,8 +23845,8 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             }
             if (pVarTable != NULL)
             {
-                int nBit = nIndex % 32;
-                nIndex = (nIndex / 32) | 0x80000000;
+                int nBit = nIndex % SCRIPTVAR_BOOLEANS_PER_INT;
+                nIndex = (nIndex / SCRIPTVAR_BOOLEANS_PER_INT) | SCRIPTVAR_GLOBAL_OBJECT;
                 int nValue = pVarTable->GetInt(nIndex, 0);
                 if (bValue)
                 {
@@ -25194,7 +25194,7 @@ int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int
         return VM_ERROR_STACK_POP;
     }
     CExoString sFile;
-    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, 1, &sFile);
+    g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, SCOREBOARD_COLUMN_SCOREFILE, &sFile);
     CScoreList cScoreList;
     cScoreList.Load(sFile, TRUE);
     CScoreEntry* pEntry = new CScoreEntry;

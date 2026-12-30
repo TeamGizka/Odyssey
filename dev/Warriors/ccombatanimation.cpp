@@ -149,9 +149,9 @@ extern const int combatinputstylemaxmoves;      // of the moves the player asks 
 #define QUEUE_RULE_TRANSITIONS          0x40    // transitions stand between the moves
 
 // The states of a resource image file (CExoResMan::GetResourceImageFileState)
-#define RIM_STATE_LOADING               1
-#define RIM_STATE_LOADED                2
-#define RIM_STATE_NONE                  3
+//
+//
+//
 
 // What a move costs before its row is read
 #define MOVE_COST_NONE                  9999
@@ -527,7 +527,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             int nNextType = m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType;
             if (m_nReserved816)
             {
-                m_pCreature->AsCPlayerCreature()->SetCombatCameraBehavior(0);
+                m_pCreature->AsCPlayerCreature()->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT);
                 m_nReserved816 = 0;
             }
             switch (nType)
@@ -817,7 +817,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             fSpeed = fInverse;
         }
         float fTimeFactor = m_pCreature->m_fTimeFactor;
-        if (fTimeFactor <= 0.000001 && m_pCreature->GetIsStunnedOrKnockedDown() && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_EVASION || m_cAdvAnimQueue.GetHeadType() == 6))
+        if (fTimeFactor <= 0.000001 && m_pCreature->GetIsStunnedOrKnockedDown() && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_EVASION || m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_KNOCKBACK))
         {
             if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_ID)
             {
@@ -1568,7 +1568,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInst
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
-    if (m_pCreature->m_pCombatAI->GetNeutralStatus(3) || !m_pCreature->m_pAppearance->m_bKnockbackValid || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    if (m_pCreature->m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bKnockbackValid || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
     {
         return;
     }
@@ -1866,10 +1866,10 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
             pEffect->m_bScripted = TRUE;
             m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
         }
-        if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->m_nBehavior == 5)
+        if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_TRANSFORMATION)
         {
             CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_pCombatCamera;
-            pCamera->SetCombatCameraBehavior(0, FALSE);
+            pCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT, FALSE);
         }
     }
 
@@ -1991,7 +1991,7 @@ BOOL CCombatAnimation::CheckStyleLoadStatus()
     }
     else
     {
-        nModelState = RIM_STATE_NONE;
+        nModelState = RESOURCE_IMAGE_FILE_LOADED;
     }
     if (sStuntModel != "")
     {
@@ -2004,7 +2004,7 @@ BOOL CCombatAnimation::CheckStyleLoadStatus()
                 sEffectPath = sEffectPath + sRim;
                 nEffectState = g_pExoResMan->GetResourceImageFileState(sEffectPath);
             }
-            if ((nEffectState == RIM_STATE_LOADED || nEffectState == RIM_STATE_NONE) && nModelState != RIM_STATE_LOADING)
+            if ((nEffectState == RESOURCE_IMAGE_FILE_READY || nEffectState == RESOURCE_IMAGE_FILE_LOADED) && nModelState != RESOURCE_IMAGE_FILE_LOADING)
             {
                 return TRUE;
             }
@@ -2013,7 +2013,7 @@ BOOL CCombatAnimation::CheckStyleLoadStatus()
     }
     if (bModelRim)
     {
-        if (nModelState == RIM_STATE_LOADING)
+        if (nModelState == RESOURCE_IMAGE_FILE_LOADING)
         {
             return FALSE;
         }
@@ -2057,12 +2057,12 @@ int CCombatAnimation::GetCurrentAnimationType()
 
 void CCombatAnimation::GetReadyAnimName(int nRow, CExoString& sAnimation)
 {
-    g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, READYANIMATIONS_COLUMN_NAME, &sAnimation);
 }
 
 void CCombatAnimation::GetReadyAnimSpeed(int nRow, float* pfSpeed)
 {
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, READYANIMATIONS_COLUMN_ANIMSPEED, pfSpeed))
     {
         *pfSpeed = 1.0f;
     }
@@ -2070,7 +2070,7 @@ void CCombatAnimation::GetReadyAnimSpeed(int nRow, float* pfSpeed)
 
 void CCombatAnimation::GetReadyTransTime(int nRow, float* pfBlendTime)
 {
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, READYANIMATIONS_COLUMN_TRANSTIME, pfBlendTime))
     {
         *pfBlendTime = -1.0f;
     }
@@ -2078,7 +2078,7 @@ void CCombatAnimation::GetReadyTransTime(int nRow, float* pfBlendTime)
 
 void CCombatAnimation::GetBackupAnim(int nRow, int* pnTransition)
 {
-    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, READYANIMATIONS_COLUMN_BACKUPANIM, pnTransition))
     {
         *pnTransition = -1;
     }
@@ -2667,7 +2667,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
         return;
     }
     sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
-    Gob* pModel = pAnimBase->GetModel(255);
+    Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     CCombat* pCombat = g_pAppBase->GetCombat();
     if (pModel)
     {
@@ -2681,7 +2681,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
             pModel->SetForceAnimate(false);
         }
     }
-    pModel = pAnimBase->GetModel(254);
+    pModel = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
     if (pModel)
     {
         if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))

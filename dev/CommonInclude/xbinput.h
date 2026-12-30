@@ -75,6 +75,14 @@ extern bool bIs360Controller;
 #define XINPUT_GAMEPAD_KEY_13           0x08000000
 #define XINPUT_GAMEPAD_KEY_14           0x10000000
 #define XINPUT_GAMEPAD_KEY_15           0x20000000
+#define XINPUT_GAMEPAD_A             0
+#define XINPUT_GAMEPAD_B             1
+#define XINPUT_GAMEPAD_X             2
+#define XINPUT_GAMEPAD_Y             3
+#define XINPUT_GAMEPAD_BLACK         4
+#define XINPUT_GAMEPAD_WHITE         5
+#define XINPUT_GAMEPAD_LEFT_TRIGGER  6
+#define XINPUT_GAMEPAD_RIGHT_TRIGGER 7
 
 struct _XINPUT_GAMEPAD
 {

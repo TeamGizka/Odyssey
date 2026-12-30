@@ -5,7 +5,7 @@
 #include "aurconsole.h"
 #include "aurmodel.h"
 #include "aurio.h"
-#define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
+
 
 CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = NULL;
 

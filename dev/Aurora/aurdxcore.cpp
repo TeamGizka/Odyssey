@@ -281,12 +281,12 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps);
 
-// The formats of the vertices of the immediate mode: position, colour and one to four texture coordinates
-#define POOL_FORMAT_VT      0x1010
-#define POOL_FORMAT_VTC     0x1011
-#define POOL_FORMAT_VT2     0x3010
-#define POOL_FORMAT_VT3     0x7010
-#define POOL_FORMAT_VT4     0xF010
+
+
+
+
+
+
 List<IDirect3DVertexBuffer9*> D3DRender::cm_listVertexBuffers;
 ImmRenderVTC D3DRender::m_irVTC;
 ImmRenderVT D3DRender::m_irVT;
@@ -743,9 +743,9 @@ extern const int multmatrix = 1;
 unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
 {
     unsigned int nD3DUsage = 0;
-    if (nUsage & 2)
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_DYNAMIC)
         nD3DUsage = D3DUSAGE_DYNAMIC;
-    if (nUsage & 8)
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_NPATCHES)
         nD3DUsage |= D3DUSAGE_NPATCHES;
     if (nUsage & AurDirectX::RequestPoolManager::POOL_COLOR)
         nD3DUsage |= D3DUSAGE_WRITEONLY;
@@ -757,19 +757,19 @@ unsigned int AurDirectX::D3DUsageConvert(unsigned long nUsage)
 unsigned int AurDirectX::D3DFormatConvert(unsigned long nFormat)
 {
     unsigned int nFVF = 0;
-    if (nFormat & 1)
+    if (nFormat & POOL_FORMAT_COLOR)
         nFVF |= D3DFVF_DIFFUSE;
-    if (nFormat & 2)
+    if (nFormat & POOL_FORMAT_NORMAL)
         nFVF |= D3DFVF_NORMAL;
-    if (nFormat & 8)
+    if (nFormat & POOL_FORMAT_SPECULAR)
         nFVF |= D3DFVF_SPECULAR;
-    if (nFormat & 0x10)
+    if (nFormat & POOL_FORMAT_POSITION)
         nFVF |= D3DFVF_XYZ;
-    if (nFormat & 0x1000)
+    if (nFormat & POOL_FORMAT_TEX1)
         nFVF |= D3DFVF_TEX1;
-    if (nFormat & 0x2000)
+    if (nFormat & POOL_FORMAT_TEX2)
         nFVF |= D3DFVF_TEX2;
-    if (nFormat & 0x4000)
+    if (nFormat & POOL_FORMAT_TEX3)
         nFVF |= D3DFVF_TEX3;
     return nFVF;
 }
@@ -1003,19 +1003,19 @@ inline DWORD F2DW(float fValue)
 static unsigned long TranslatePoolFormat(unsigned long nFormat)
 {
     unsigned long nFVF = 0;
-    if (nFormat & 1)
+    if (nFormat & POOL_FORMAT_COLOR)
         nFVF = D3DFVF_DIFFUSE;
-    if (nFormat & 2)
+    if (nFormat & POOL_FORMAT_NORMAL)
         nFVF |= D3DFVF_NORMAL;
-    if (nFormat & 8)
+    if (nFormat & POOL_FORMAT_SPECULAR)
         nFVF |= D3DFVF_SPECULAR;
-    if (nFormat & 0x10)
+    if (nFormat & POOL_FORMAT_POSITION)
         nFVF |= D3DFVF_XYZ;
-    if (nFormat & 0x1000)
+    if (nFormat & POOL_FORMAT_TEX1)
         nFVF |= D3DFVF_TEX1;
-    if (nFormat & 0x2000)
+    if (nFormat & POOL_FORMAT_TEX2)
         nFVF |= D3DFVF_TEX2;
-    if (nFormat & 0x4000)
+    if (nFormat & POOL_FORMAT_TEX3)
         nFVF |= D3DFVF_TEX3;
     return nFVF;
 }
@@ -2433,9 +2433,9 @@ void D3DRender::DrawHex(float fRadius, const Vector& vCenter, const Vector& vCol
     int i;
     if (!bCreated)
     {
-        nFanToken = RequestPool(Aurora::POOL_VERTEX, HEX_FAN_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nFanToken);
+        nFanToken = RequestPool(Aurora::POOL_VERTEX, HEX_FAN_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nFanToken);
         pvcFan = (RenderVertexVC*)LockPool(nFanToken, 0, 0, D3DLOCK_DISCARD);
-        nEdgeToken = RequestPool(Aurora::POOL_VERTEX, HEX_EDGE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nEdgeToken);
+        nEdgeToken = RequestPool(Aurora::POOL_VERTEX, HEX_EDGE_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nEdgeToken);
         pvcEdge = (RenderVertexVC*)LockPool(nEdgeToken, 0, 0, D3DLOCK_DISCARD);
         pvcFan[0].position[0] = 0.0f;
         pvcFan[0].position[1] = 0.0f;
@@ -2492,13 +2492,13 @@ void D3DRender::Transform(const Vector& vPosition, const Quaternion& qOrientatio
     MakeMatrix4x4((float*)&matMult, vPosition, qOrientation);
     switch (cm_dwCurrentTransformState)
     {
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->MultMatrixLocal(&matMult);
         break;
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->MultMatrixLocal(&matMult);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->MultMatrixLocal(&matMult);
         break;
     }
@@ -2516,7 +2516,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     if (!bCreated)
     {
         // The wall is made once: a circle of six parts, drawn at seven heights.
-        RequestPool(Aurora::POOL_VERTEX, CYLINDER_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nCylinderVertexToken);
+        RequestPool(Aurora::POOL_VERTEX, CYLINDER_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nCylinderVertexToken);
         pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < CYLINDER_PARTS + 1; i++)
         {
@@ -2614,7 +2614,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     if (!bCreated)
     {
         // A cube with three by three squares on each face, blown up to a sphere.
-        RequestPool(Aurora::POOL_VERTEX, SPHERE_VERTICES * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nSphereVertexToken);
+        RequestPool(Aurora::POOL_VERTEX, SPHERE_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nSphereVertexToken);
         pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < SPHERE_PARTS; i++)
         {
@@ -5392,7 +5392,7 @@ void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsign
                               int nPoolOffset)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, lFaces.m_nCount * 3 * sizeof(RenderVertexVC), D3DFVF_XYZ | D3DFVF_DIFFUSE, 17, &nPool);
+    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, lFaces.m_nCount * 3 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nPool);
     static int nPoolVertices = lFaces.m_nCount * 3;
     if (lFaces.m_nCount * 3 > nPoolVertices)
     {
@@ -6009,13 +6009,13 @@ void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
 int D3DRender::GetTextureStagesInUse()
 {
     int nStages = 0;
-    if (cm_nRenderBits & 8)
+    if (cm_nRenderBits & D3D_TEX0_ENABLED)
         nStages++;
-    if (cm_nRenderBits & 0x10)
+    if (cm_nRenderBits & D3D_TEX1_ENABLED)
         nStages++;
-    if (cm_nRenderBits & 0x20)
+    if (cm_nRenderBits & D3D_TEX2_ENABLED)
         nStages++;
-    if (cm_nRenderBits & 0x40)
+    if (cm_nRenderBits & D3D_TEX3_ENABLED)
         nStages++;
     return nStages;
 }
@@ -7016,7 +7016,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
 {
     switch (nShader)
     {
-        case 0:
+        case PIXEL_SHADER_DISABLE:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
@@ -7060,7 +7060,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 DisableClientState(Aurora::CLIENT_STATE_COLOR);
             }
             break;
-        case 33:
+        case PIXEL_SHADER_NONE:
             if (bEnable)
             {
                 if (pTexture0 != NULL)
@@ -7090,27 +7090,27 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 1:
+        case PIXEL_SHADER_TINTED_DECAL:
             if (bEnable)
             {
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetPixelShader(cm_hTintedDecalPixelShader);
             }
             break;
-        case 2:
+        case PIXEL_SHADER_PASS_V0:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hPassv0PixelShader);
             }
             break;
-        case 3:
+        case PIXEL_SHADER_FOG:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hFogPixelShader);
                 cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(currentscene->m_vFogColor, 0.0f), 1);
             }
             break;
-        case 8:
+        case PIXEL_SHADER_ENV:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7133,7 +7133,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 9:
+        case PIXEL_SHADER_ENV_FOG:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7154,7 +7154,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 34:
+        case PIXEL_SHADER_DECAL_RIMLIGHT_TINT_MASK:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7175,7 +7175,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 27:
+        case PIXEL_SHADER_GLAZE_DECAL_RIMLIGHT:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7204,7 +7204,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 29:
+        case PIXEL_SHADER_GLAZE_LIGHTMAP_DECAL:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7243,7 +7243,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 30:
+        case PIXEL_SHADER_GLAZE_COLOR_DECAL:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7274,7 +7274,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 36:
+        case PIXEL_SHADER_BUMPED_IRRADIANCE:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7285,7 +7285,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetPixelShader(cm_hBumpedIrradianceShader);
             }
             break;
-        case 35:
+        case PIXEL_SHADER_BUMPED_DECAL:
             if (bEnable)
             {
                 SetActiveTexture(3);
@@ -7305,7 +7305,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[1] = 0;
             }
             break;
-        case 37:
+        case PIXEL_SHADER_BUMPED_DECAL_ONLY:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7326,7 +7326,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[1] = 0;
             }
             break;
-        case 23:
+        case PIXEL_SHADER_IRRADIANCE_SPHEREMAP:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7354,7 +7354,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 24:
+        case PIXEL_SHADER_IRRADIANCE_VERTEX_ALPHA:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7379,7 +7379,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 25:
+        case PIXEL_SHADER_IRRADIANCE_SPHEREMAP_LIGHT:
             if (bEnable)
             {
                 SetActiveTexture(3);
@@ -7411,7 +7411,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 26:
+        case PIXEL_SHADER_IRRADIANCE_SPHEREMAP_COLOR:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7441,7 +7441,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 13:
+        case PIXEL_SHADER_LIGHTMAP:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7456,13 +7456,13 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[1] = 0;
             }
             break;
-        case 14:
+        case PIXEL_SHADER_GRASS:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hLightMapPixelShader);
             }
             break;
-        case 17:
+        case PIXEL_SHADER_DECAL_COLOR:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7474,7 +7474,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 18:
+        case PIXEL_SHADER_DECAL_RIMLIGHT:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7495,7 +7495,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 15:
+        case PIXEL_SHADER_LIGHTMAP_ONLY:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7515,7 +7515,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 SetActiveTexture(0);
             }
             break;
-        case 16:
+        case PIXEL_SHADER_COLOR_ONLY:
             if (bEnable)
             {
                 Dx9State::SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7528,30 +7528,30 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 Dx9State::SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 10:
+        case PIXEL_SHADER_BUMPY_SHINY:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyPixelShader);
             }
             break;
-        case 11:
+        case PIXEL_SHADER_BUMPY_SHINY_UNLIT:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyUnlitPixelShader);
             }
             break;
-        case 12:
+        case PIXEL_SHADER_BUMPY_SHINY_OCEAN:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetPixelShader(cm_hBumpyShinyOceanPixelShader);
             }
             break;
-        case 19:
+        case PIXEL_SHADER_BUMPY_SHINY_ENABLE:
             if (bEnable)
             {
-                SetMatrixMode(3);
+                SetMatrixMode(Aurora::TRANSFORM_TEXTURE);
                 LoadMatrixIdentity();
-                SetMatrixMode(2);
+                SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
                 SetActiveTexture(3);
                 pTexture3->Bind();
                 SetActiveTexture(0);
@@ -7571,14 +7571,14 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSW, D3DTADDRESS_WRAP);
             }
             break;
-        case 20:
+        case PIXEL_SHADER_BLUR:
             if (bEnable)
             {
                 pTexture0->Bind();
                 cm_lpd3dDevice->SetPixelShader(cm_hBlurShader);
             }
             break;
-        case 21:
+        case PIXEL_SHADER_OVERLAY_LM:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7603,7 +7603,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 22:
+        case PIXEL_SHADER_OVERLAY_COLOR:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, TRUE);
@@ -7626,7 +7626,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 4:
+        case PIXEL_SHADER_RIMLIGHT:
             if (bEnable)
             {
                 SetActiveTexture(3);
@@ -7646,7 +7646,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[3] = 0;
             }
             break;
-        case 5:
+        case PIXEL_SHADER_FABRIC:
             if (bEnable)
             {
                 SetActiveTexture(2);
@@ -7675,7 +7675,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
             }
             break;
-        case 6:
+        case PIXEL_SHADER_FABRIC_LIGHT:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7704,7 +7704,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 7:
+        case PIXEL_SHADER_FABRIC_COLOR:
             if (bEnable)
             {
                 SetActiveTexture(1);
@@ -7725,7 +7725,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 31:
+        case PIXEL_SHADER_FRESNEL_LIGHT:
             if (bEnable)
             {
                 SetActiveTexture(3);
@@ -7756,7 +7756,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 32:
+        case PIXEL_SHADER_FRESNEL_COLOR:
             if (bEnable)
             {
                 SetActiveTexture(2);
@@ -7781,7 +7781,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             }
             break;
-        case 38:
+        case PIXEL_SHADER_FULL_SCREEN_SHADOW:
             if (bEnable)
             {
                 cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -7795,7 +7795,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_lpd3dDevice->SetPixelShader(cm_hFullScreenShadowShader);
             }
             break;
-        case 28:
+        case PIXEL_SHADER_GLAZE_ENABLE:
             break;
     }
 }
@@ -7805,21 +7805,21 @@ extern int existingextensions;
 void D3DRender::InitExtensions()
 {
     // EXT_BGRA, ARB_MULTITEXTURE and EXT_TEXTURE_ENV_COMBINE are always there.
-    existingextensions |= 7;
+    existingextensions |= EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT | EXT_TEXTURE_ENV_COMBINE_BIT;
     D3DCAPS9 caps;
     cm_lpd3dDevice->GetDeviceCaps(&caps);
     if (caps.PixelShaderVersion >= 1)
-        existingextensions |= 8;
+        existingextensions |= NV_REGISTER_COMBINERS_BIT;
     if (caps.TextureCaps & D3DPTEXTURECAPS_CUBEMAP)
-        existingextensions |= 0x10;
-    existingextensions |= 0x40;
+        existingextensions |= EXT_TEXTURE_CUBE_MAP_BIT;
+    existingextensions |= EXT_SECONDARY_COLOR_BIT;
     if (caps.VertexShaderVersion >= D3DVS_VERSION(1, 1))
-        existingextensions |= 0x80;
+        existingextensions |= NV_VERTEX_PROGRAMS_BIT;
     if (caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFANISOTROPIC)
-        existingextensions |= 0x100;
+        existingextensions |= EXT_TEXTURE_FILTER_ANISOTROPIC_BIT;
     if (caps.PixelShaderVersion >= D3DPS_VERSION(1, 0))
-        existingextensions |= 0x400;
-    existingextensions |= 0xC000;
+        existingextensions |= NV_PIXEL_SHADERS_BIT;
+    existingextensions |= ARB_TEXTURE_COMPRESSION_BIT | EXT_TEXTURE_COMPRESSION_S3TC_BIT;
 }
 // PC 0x005C8D00
 BOOL D3DRender::LoadPixelShaders()
@@ -7871,7 +7871,7 @@ void D3DRender::SetPerspectiveTransform(double fFieldOfView, double fAspect, dou
 // PC 0x005C8EA0
 void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOrientation)
 {
-    SetMatrixMode(1);
+    SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     LoadMatrixIdentity();
     if (multmatrix != 0)
     {
@@ -7896,16 +7896,16 @@ void D3DRender::PushCurrentMatrix()
     depthInMatrixStack++;
     switch (cm_dwCurrentTransformState)
     {
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->Push();
         break;
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->Push();
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->Push();
         break;
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         cm_pProjectionStack->Push();
         break;
     }
@@ -7923,17 +7923,17 @@ void D3DRender::PopCurrentMatrix()
     depthInMatrixStack--;
     switch (cm_dwCurrentTransformState)
     {
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->Pop();
         break;
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->Pop();
         break;
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         cm_pProjectionStack->Pop();
         SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->Pop();
         break;
     }
@@ -11240,7 +11240,7 @@ void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeight
 void D3DRender::RenderPausePlane()
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
-    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_COLOR, 17, &nPool);
+    static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nPool);
     D3DXMATRIX mProjection;
     D3DXMatrixOrthoOffCenterRH(&mProjection, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
     SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);

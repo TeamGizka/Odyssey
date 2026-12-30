@@ -20,6 +20,7 @@
 #define CRUST_BOSS_RESIST               185
 #define CRUST_BOSS_RESIST_LARGE         192
 #define FLOATY_TYPE_BOSS_RESIST         17
+#define STRREF_WEAPON_GAINED            41777
 #define STRREF_BOSS_RESIST              116743
 
 // the longest a temporary effect lasts when it is applied again
@@ -28,6 +29,16 @@
 
 // the turns of SetOrientation
 #define MAX_TURN_PER_FRAME              10.0f
+#define EFFECT_2DA_DECAPITATION         2
+#define DEATH_REGULAR                   1
+#define DEATH_STONE_SHATTER             4
+#define MATERIAL_MASK_PLAYER            4
+#define MATERIAL_MASK_NONBLOCKING_PLAYER 3
+#define ITEMS_COLUMN_TYPE               1
+#define ITEMS_COLUMN_ID                 2
+#define ITEMS_COLUMN_SCRIPT             8
+#define OVERMATERIALS_COLUMN_MAT        1
+#define STYLESUPERLIST_COLUMN_STYLEDATA 4
 #define TURN_NEAREST                    0
 #define TURN_RIGHT                      2
 #define TURN_ANIMATION_NONE             (unsigned short)-1
@@ -52,6 +63,19 @@
 #define EFFECT_2DA_SLAM         112
 #define SLAM_EFFECT_DURATION    0.25f
 #define STYLELEVELUP_COLUMN_CHOICES 2
+#define STYLEADVANCE_COLUMN_EFFECT1         3
+#define STYLEADVANCE_COLUMN_PARAM1          4
+#define STYLEADVANCE_COLUMN_PARAM12         5
+#define STYLEADVANCE_COLUMN_EFFECT2         6
+#define STYLEADVANCE_COLUMN_PARAM2          7
+#define STYLEADVANCE_COLUMN_PARAM22         8
+#define STYLEADVANCE_COLUMN_EFFECT3         9
+#define STYLEADVANCE_COLUMN_PARAM3          10
+#define STYLEADVANCE_COLUMN_PARAM32         11
+#define STYLEADVANCE_COLUMN_CHOICEMASK      12
+#define STYLEADVANCE_COLUMN_WEAPON          13
+#define STYLEADVANCE_COLUMN_NAMEOVERRIDE    14
+#define STYLEADVANCE_COLUMN_DESCOVERRIDE    15
 
 #define COMBATAI_STATE_IDLE     5
 
@@ -498,30 +522,6 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -612,7 +612,7 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
     {
         CCreature* pCreature = (CCreature*)pUserData;
         pCreature->DoDeath();
-        pCreature->GetAnimBase()->GetModel(255)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
+        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
     }
 }
 
@@ -816,7 +816,7 @@ CCreature::CCreature()
     m_nFadeEndTime = 0;
     m_fReserved1860 = 1.0f;
 
-    SetAILevel(3);
+    SetAILevel(AI_LEVEL_HIGH);
 
     m_nOverrideBody = 0;
     m_nOverrideHead = 0;
@@ -1591,14 +1591,14 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     if (pModel)
     {
-        pModel->PlayAnimation("pause", 1.0f, 3, 0.0f, -1.0f, NULL);
+        pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
         pModel->AnimateExternal(0.001f);
         pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
     }
     pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
     if (pModel)
     {
-        pModel->PlayAnimation("pause", 1.0f, 3, 0.0f, -1.0f, NULL);
+        pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
         pModel->AnimateExternal(0.001f);
         pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
     }
@@ -1846,7 +1846,7 @@ void CCreature::Activate()
     }
 
     CWalkHitInfo cHitInfo;
-    cHitInfo.m_nCheckType = 0;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
     Vector vSafe(0.0f, 0.0f, 0.0f);
     if (pArea->ComputeSafeLocation(m_cPositional.m_vPosition, 1.0f, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) == TRUE)
     {
@@ -1932,7 +1932,7 @@ void CCreature::Activate()
     if (GetMaterialOverride() >= 0 && GetMaterialOverride())
     {
         CExoString sMaterial;
-        g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(GetMaterialOverride(), 1, &sMaterial);
+        g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(GetMaterialOverride(), OVERMATERIALS_COLUMN_MAT, &sMaterial);
         sMaterial = sMaterial;
         GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sMaterial.CStr());
         if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
@@ -2049,7 +2049,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
     GetTriggerList()->RemoveFromCombatAreas(FALSE);
     if (m_bIsHenchman)
     {
-        if (m_bSelectedHenchman != 3)
+        if (m_bSelectedHenchman != HENCHMAN_GONE)
         {
             CGameObject::Deactivate(bKeepActive);
         }
@@ -2068,7 +2068,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
         {
             g_pAppBase->GetCampaign()->m_pStuntModelManager->Clean(this);
         }
-        GetAnimBase()->UnloadModel(255);
+        GetAnimBase()->UnloadModel(ANIMBASE_MODEL_BODY);
     }
     if (m_pAnimBase)
     {
@@ -2092,7 +2092,7 @@ void CCreature::Deactivate(BOOL bKeepActive)
     }
     if (m_bIsHenchman)
     {
-        m_bSelectedHenchman = m_bSelectedHenchman == 3;
+        m_bSelectedHenchman = m_bSelectedHenchman == HENCHMAN_GONE;
     }
 }
 
@@ -2113,8 +2113,8 @@ BOOL CCreature::SetPrecalculatedPosition(const Vector& vPosition, Vector* pvResu
     }
 
     CMoveData cMoveData(GetArea());
-    cMoveData.m_nBlockingMaterialMask = 4;
-    cMoveData.m_nNonBlockingMaterialMask = 3;
+    cMoveData.m_nBlockingMaterialMask = MATERIAL_MASK_PLAYER;
+    cMoveData.m_nNonBlockingMaterialMask = MATERIAL_MASK_NONBLOCKING_PLAYER;
     cMoveData.m_pPathInfo = &m_cPathInfo;
     cMoveData.m_fPersonalSpace = GetPersonalSpace();
     cMoveData.m_fHeight = 0.5f;
@@ -3061,11 +3061,11 @@ void CCreature::ToggleWeaponStreak(BOOL bEnabled)
                 {
                     if (bEnabled)
                     {
-                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("open", 1.0f, 3, 0.0f, -1.0f, NULL);
+                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("open", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
                     }
                     else
                     {
-                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("closed", 1.0f, 3, 0.0f, -1.0f, NULL);
+                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("closed", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
                     }
                     AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != FALSE);
                 }
@@ -4079,7 +4079,7 @@ void CCreature::ModifyStat(int nStat, float fAmount)
             }
             else if (GetStatus(STATUS_NO_PAIN_SOUND))
             {
-                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, 4);
+                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, DEATH_STONE_SHATTER);
                 pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
                 ApplyEffect(pEffect, FALSE, FALSE);
                 return;
@@ -4199,7 +4199,7 @@ void CCreature::SetHealth(float fHealth, BOOL bForce)
     {
         int nStyle = m_nLastHitStyle;
         int nDeathEffect;
-        int nDeathParameter = 1;
+        int nDeathParameter = DEATH_REGULAR;
         if (nStyle != -1 && (nDeathEffect = g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffect) > 0)
         {
             nDeathParameter = g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffectParameter;
@@ -4208,10 +4208,10 @@ void CCreature::SetHealth(float fHealth, BOOL bForce)
         {
             nDeathEffect = EFFECT_2DA_DEATH;
         }
-        if (nDeathEffect == 2 && !GetStatus(STATUS_DEATH_EFFECT))
+        if (nDeathEffect == EFFECT_2DA_DECAPITATION && !GetStatus(STATUS_DEATH_EFFECT))
         {
             nDeathEffect = EFFECT_2DA_DEATH;
-            nDeathParameter = 1;
+            nDeathParameter = DEATH_REGULAR;
             SetStatus(STATUS_DEATH_EFFECT, FALSE, (unsigned long)-1, 2.0f);
         }
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nDeathEffect, nDeathParameter);
@@ -4403,7 +4403,7 @@ void CCreature::UpdateState()
                 CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_CHI, STRREF_OUT_OF_CHI);
                 if (!CCrustEffect::IsEffectActive(m_oidSelf, CRUST_EFFECT_NO_CHI, TRUE))
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_NO_CHI, m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_NO_CHI, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                 }
             }
         }
@@ -4660,7 +4660,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bReserved)
         }
         else
         {
-            CCrustEffect::Create(nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, -1, FALSE, FALSE, TRUE);
+            CCrustEffect::Create(nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION, FALSE, FALSE, TRUE);
         }
     }
 
@@ -4902,7 +4902,7 @@ void CCreature::EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserD
         if (strncmp(szEvent, "Talk_ChaiKaON", 13) == 0 &&
             !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, TRUE))
         {
-            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_CHAI_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_CHAI_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
         }
         else if (strncmp(szEvent, "Talk_ChaiKaOFF", 14) == 0 ||
                  (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_ChaiKa", 13) == 0) ||
@@ -4913,7 +4913,7 @@ void CCreature::EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserD
         else if (strncmp(szEvent, "Talk_YaZehnON", 13) == 0 &&
                  !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, TRUE))
         {
-            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
         }
         else if (strncmp(szEvent, "Talk_YaZehnOFF", 14) == 0 ||
                  (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_YaZhen", 13) == 0) ||
@@ -4969,7 +4969,7 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
             nEffect = CRUST_EFFECT_SLAM_LARGE;
         }
 
-        CCrustEffect::Create(nEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
     }
 }
 
@@ -6385,16 +6385,16 @@ int CCreature::WalkUpdateLocation()
         {
             switch (g_pRules->m_cAnimations.GetPriorityType(m_cAnimationController.GetCurrentAnimation(), NULL))
             {
-            case 5:
-            case 20:
+            case ANIMATION_PRIORITY_MOVEMENT_RUN:
+            case ANIMATION_PRIORITY_COMBATMOVE_RUN:
                 fSpeed = pAppearance->m_fCombatRunSpeed;
                 break;
-            case 4:
-            case 19:
+            case ANIMATION_PRIORITY_MOVEMENT_JOG:
+            case ANIMATION_PRIORITY_COMBATMOVE_JOG:
                 fSpeed = pAppearance->m_fInjuredSpeed;
                 break;
-            case 2:
-            case 17:
+            case ANIMATION_PRIORITY_MOVEMENT_SNEAK:
+            case ANIMATION_PRIORITY_COMBATMOVE_SNEAK:
                 fSpeed = pAppearance->m_fCombatSlowSpeed;
                 break;
             default:
@@ -6750,7 +6750,7 @@ BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea
     BOOL bChanged;
     BOOL bInTriggers;
     BOOL bInSubAreas;
-    if (oidArea.m_nId != 0xFFFFFFFF)
+    if (oidArea.m_nId != OBJECT_INVALID)
     {
         g_pAppBase->GetCampaign()->GetGameObject(oidArea, &pObject);
         pArea = pObject->AsCArea();
@@ -7127,7 +7127,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
             {
                 DeleteAnimBaseSafe();
                 m_pAnimBase = new CAnimBaseHead();
-                m_pAnimBase->LoadModel(*pModel, 0xFF);
+                m_pAnimBase->LoadModel(*pModel, ANIMBASE_MODEL_BODY);
                 if (m_bEnableOrientationChange)
                 {
                     m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
@@ -7818,7 +7818,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
     g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "CastVFXCrust", &nCrust);
     if (nCrust > 0)
     {
-        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_LOW, -1, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_LOW, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
         m_nReserved1644 = nCrust;
     }
     if (m_nTemporaryStyle == TRUE)
@@ -8050,7 +8050,7 @@ void CCreature::ResolveBlockVisualEffects()
 
     if (!CCrustEffect::IsEffectActive(GetId(), nEffect, TRUE))
     {
-        CCrustEffect::Create(nEffect, GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nEffect, GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
     }
 }
 
@@ -8100,7 +8100,7 @@ void CCreature::ResolveBlockHitVisualEffect()
 
     if (!CCrustEffect::IsEffectActive(GetId(), nEffect, TRUE))
     {
-        CCrustEffect::Create(nEffect, GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nEffect, GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
     }
 }
 
@@ -11362,7 +11362,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
             }
 
             m_cStatusList.AddStatus(nStatus, nFloatyElement, nFlag, FALSE);
-            if (nStatus != 6 && nStatus != 44 && nStatus != STATUS_BLOCKING && nStatus != 24)
+            if (nStatus != STATUS_DAMAGE_REACTION && nStatus != STATUS_SCRIPTED_MOVE_HOLD && nStatus != STATUS_BLOCKING && nStatus != STATUS_KNOCKED_BACK)
             {
                 GetCombatAI()->m_bStatusChanged = TRUE;
             }
@@ -11513,7 +11513,7 @@ void CCreature::SetPauseAnimation(int bCheckAnimation)
                     if (bCheckAnimation & 1)
                     {
                         nFlags = 32;
-                        pModel->PlayAnimation(NULL, 1.0f, 4096, 0.0f, -1.0f, NULL);
+                        pModel->PlayAnimation(NULL, 1.0f, Gob::ANIMATION_FLAG_REMOVE_QUEUED, 0.0f, -1.0f, NULL);
                     }
                 }
             }
@@ -11534,10 +11534,10 @@ void CCreature::AcquireItem(int nItem, int nCount, BOOL bSilent)
     CExoString sScript;
     BOOL bFeedback = !bSilent && AsCPlayerCreature();
     int nSubItem;
-    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, 1, &sType);
-    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nSubItem);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TYPE, &sType);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nSubItem);
     C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
-    if (pItems->GetCExoStringEntry(nItem, 8, &sScript) == TRUE)
+    if (pItems->GetCExoStringEntry(nItem, ITEMS_COLUMN_SCRIPT, &sScript) == TRUE)
     {
         for (int i = 0; i < nCount; i++)
         {
@@ -11596,7 +11596,7 @@ void CCreature::AcquireGem(int nItem, int nCount, BOOL bSilent)
         CExoString sName;
         STR_RES cStrRes;
         int nGem;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nGem);
         for (int i = 0; i < nCount; i++)
         {
             CGem* pGem = new CGem(nGem);
@@ -11627,7 +11627,7 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, BOOL bSilent)
 {
     if (AsCPlayerCreature() && !bSilent)
     {
-        CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, 41777);
+        CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, STRREF_WEAPON_GAINED);
     }
     GetCGameObject_Inventory()->AddItem(nWeapon, nCount, FALSE);
 }
@@ -11638,7 +11638,7 @@ void CCreature::AcquireMGWeapon(int nItem, int nCount, int nCondVariable)
     if (AsCPlayerCreature())
     {
         int nWeapon;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nWeapon);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nWeapon);
         g_pAppBase->GetGameOptions()->AddMGWeapon(nWeapon);
         GetCGameObject_Inventory()->AddItem(nItem, nCount, nCondVariable);
     }
@@ -11655,7 +11655,7 @@ void CCreature::AcquirePowerUp(int nItem, int nCount)
         C2DA* pPowerUps = g_pRules->Get2DArrays()->GetPowerUpTable();
         int nPowerUp;
         float fDuration;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nPowerUp);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nPowerUp);
         if (pPowerUps->GetCExoStringEntry(nPowerUp, "script", &sScript) == TRUE)
         {
             for (int i = 0; i < nCount; i++)
@@ -11754,7 +11754,7 @@ void CCreature::AcquireImprovement(int nItem, int nCount, BOOL bSilent)
     if (AsCPlayerCreature())
     {
         int nImprovement;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nImprovement);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nImprovement);
         C2DA* pImprovements = g_pRules->Get2DArrays()->Get2DA(TWODA_IMPROVEMENTS);
         int nFirstEffect = pImprovements->GetINTEntry(nImprovement, 1);
         int nFirstParameter = pImprovements->GetINTEntry(nImprovement, 2);
@@ -11781,7 +11781,7 @@ void CCreature::AcquireImprovement(int nItem, int nCount, BOOL bSilent)
 void CCreature::DestroyItem(int nItem, int nCount)
 {
     CExoString sType;
-    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, 1, &sType);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TYPE, &sType);
     if (sType == "gems")
     {
         if (AsCPlayerCreature() && GetCGameObject_Inventory()->FindItem(nItem, NULL))
@@ -11819,7 +11819,7 @@ void CCreature::DestroyItem(int nItem, int nCount)
 void CCreature::DestroyGem(int nItem, int nCount)
 {
     int nGem;
-    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nGem);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nGem);
     if (AsCPlayerCreature())
     {
         CExoArrayList<CGem*>* pRepository = AsCPlayerCreature()->GetGemRepository();
@@ -13540,13 +13540,13 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
         if (GetStatus(STATUS_FOCUS_MODE))
         {
-            m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE_FOCUS, 1.0f, 65, 0.0f, NULL);
+            m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE_FOCUS, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
             return TRUE;
         }
         {
             CAnimation cAnimation(0, 0, ANIMATION_MODE_CONVERSATION);
             cAnimation.m_nDefaultAnimation = 4;
-            m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE, 1.0f, 65, 0.0f, &cAnimation);
+            m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, &cAnimation);
             return TRUE;
         }
     }
@@ -13589,7 +13589,7 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
         if (!GetCombatState())
         {
-            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
             return TRUE;
         }
         cElement.m_nAnimation = MOVE_EVADE_FORWARD;
@@ -13607,7 +13607,7 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
         if (!GetCombatState())
         {
-            m_cAnimationController.SetAnimation(ANIMATION_EVADE_BACKWARD, 1.0f, 65, 0.0f, NULL);
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_BACKWARD, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
             return TRUE;
         }
         cElement.m_nAnimation = MOVE_EVADE_BACKWARD;
@@ -13637,7 +13637,7 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         {
             if (!GetCombatState())
             {
-                m_cAnimationController.SetAnimation(ANIMATION_EVADE_LEFT, 1.0f, 65, 0.0f, NULL);
+                m_cAnimationController.SetAnimation(ANIMATION_EVADE_LEFT, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
                 return TRUE;
             }
             cElement.m_nAnimation = MOVE_EVADE_LEFT;
@@ -13646,14 +13646,14 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         {
             if (!GetCombatState())
             {
-                m_cAnimationController.SetAnimation(ANIMATION_EVADE_RIGHT, 1.0f, 65, 0.0f, NULL);
+                m_cAnimationController.SetAnimation(ANIMATION_EVADE_RIGHT, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
                 return TRUE;
             }
             cElement.m_nAnimation = MOVE_EVADE_RIGHT;
         }
         else
         {
-            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, ANIMATION_PLAY_RESTART | ANIMATION_PLAY_ONCE, 0.0f, NULL);
             SetStatus(STATUS_EVASION, FALSE, (unsigned int)-1, 2.0f);
             SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
             EXOWARNING(FALSE, "CCreature::DoEvade: We've likely encountered a floating point error. Playing forward evade.");
@@ -13721,13 +13721,13 @@ void CCreature::SetEmotion(ECreatureEmotions eEmotion, BOOL bHeld, float fDelay)
         {
             for (i = 0; i < 6; i++)
             {
-                pBody->PlayAnimation(rgsAnimNames[i], 1.0f, 0x80, 0.0f, -1.0f, NULL);
+                pBody->PlayAnimation(rgsAnimNames[i], 1.0f, Gob::ANIMATION_FLAG_STOP, 0.0f, -1.0f, NULL);
             }
             if (pHead)
             {
                 for (i = 0; i < 6; i++)
                 {
-                    pHead->PlayAnimation(rgsAnimNames[i], 1.0f, 0x80, 0.0f, -1.0f, NULL);
+                    pHead->PlayAnimation(rgsAnimNames[i], 1.0f, Gob::ANIMATION_FLAG_STOP, 0.0f, -1.0f, NULL);
                 }
             }
         }
@@ -13736,19 +13736,19 @@ void CCreature::SetEmotion(ECreatureEmotions eEmotion, BOOL bHeld, float fDelay)
             int nAnimation;
             switch (m_nReserved1840)
             {
-            case 1:
+            case CREATURE_EMOTION_ANGRY:
                 nAnimation = 1;
                 break;
-            case 2:
+            case CREATURE_EMOTION_HAPPY:
                 nAnimation = 2;
                 break;
-            case 3:
+            case CREATURE_EMOTION_SAD:
                 nAnimation = 3;
                 break;
-            case 4:
+            case CREATURE_EMOTION_SCARED:
                 nAnimation = 4;
                 break;
-            case 5:
+            case CREATURE_EMOTION_SLUTTY:
                 nAnimation = 5;
                 break;
             default:
@@ -13757,13 +13757,13 @@ void CCreature::SetEmotion(ECreatureEmotions eEmotion, BOOL bHeld, float fDelay)
             }
             for (i = 0; i < 6; i++)
             {
-                pBody->SetAnimationFlag(rgsAnimNames[i], 0x2000, true);
+                pBody->SetAnimationFlag(rgsAnimNames[i], Gob::ANIMATION_FLAG_SETTABLE, true);
             }
             if (pHead)
             {
                 for (i = 0; i < 6; i++)
                 {
-                    pHead->SetAnimationFlag(rgsAnimNames[i], 0x2000, true);
+                    pHead->SetAnimationFlag(rgsAnimNames[i], Gob::ANIMATION_FLAG_SETTABLE, true);
                 }
             }
             pBody->PlayAnimation(rgsAnimNames[nAnimation], 1.0f, 0x48, 0.0f, -1.0f, NULL);
@@ -14299,24 +14299,24 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
     float fAmount;
     int nRowIndex;
     C2DA* pLevelUp = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLE_LEVEL_UP);
-    pLevelUp->GetINTEntry(nRow, 12, &nLevelUp);
+    pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_CHOICEMASK, &nLevelUp);
     pStyle->m_cAdvanceInfo.m_nMovesLearned |= nLevelUp;
     CExoString sWeapon;
-    if (pLevelUp->GetINTEntry(nRow, 14, &nNameStrRef))
+    if (pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_NAMEOVERRIDE, &nNameStrRef))
     {
         pStyle->m_nNameStrRef = nNameStrRef;
     }
-    if (pLevelUp->GetINTEntry(nRow, 15, &nDescriptionStrRef))
+    if (pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_DESCOVERRIDE, &nDescriptionStrRef))
     {
         pStyle->m_nDescriptionStrRef = nDescriptionStrRef;
     }
-    if (pLevelUp->GetCExoStringEntry(nRow, 13, &sWeapon))
+    if (pLevelUp->GetCExoStringEntry(nRow, STYLEADVANCE_COLUMN_WEAPON, &sWeapon))
     {
         pStyle->m_sWeapon = sWeapon;
     }
-    pLevelUp->GetINTEntry(nRow, 3, &nEffect);
-    pLevelUp->GetFLOATEntry(nRow, 4, &fAmount);
-    BOOL bHasRowIndex = pLevelUp->GetINTEntry(nRow, 5, &nRowIndex);
+    pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_EFFECT1, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, STYLEADVANCE_COLUMN_PARAM1, &fAmount);
+    BOOL bHasRowIndex = pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_PARAM12, &nRowIndex);
     if (nEffect > 0)
     {
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
@@ -14328,9 +14328,9 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
         }
         ApplyEffect(pEffect, FALSE, FALSE);
     }
-    pLevelUp->GetINTEntry(nRow, 6, &nEffect);
-    pLevelUp->GetFLOATEntry(nRow, 7, &fAmount);
-    bHasRowIndex = pLevelUp->GetINTEntry(nRow, 8, &nRowIndex);
+    pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_EFFECT2, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, STYLEADVANCE_COLUMN_PARAM2, &fAmount);
+    bHasRowIndex = pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_PARAM22, &nRowIndex);
     if (nEffect > 0)
     {
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
@@ -14342,9 +14342,9 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
         }
         ApplyEffect(pEffect, FALSE, FALSE);
     }
-    pLevelUp->GetINTEntry(nRow, 9, &nEffect);
-    pLevelUp->GetFLOATEntry(nRow, 10, &fAmount);
-    bHasRowIndex = pLevelUp->GetINTEntry(nRow, 11, &nRowIndex);
+    pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_EFFECT3, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, STYLEADVANCE_COLUMN_PARAM3, &fAmount);
+    bHasRowIndex = pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_PARAM32, &nRowIndex);
     if (nEffect > 0)
     {
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
@@ -14452,7 +14452,7 @@ BOOL CCreature::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bIniti
                         {
                             nCrust = CRUST_BOSS_RESIST_LARGE;
                         }
-                        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+                        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                         CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_BOSS_RESIST, STRREF_BOSS_RESIST);
                     }
                     CGameEffect* pBossEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nBossEffect, nParameter);
@@ -15142,18 +15142,18 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
 void CCreature::LoadSharedCombatStuntmodel()
 {
     EXOASSERTMSG(GetAnimBase(), "Animbase doesn't exist. We're in trouble.");
-    if (GetAnimBase()->GetModel(254))
+    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
     {
-        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(254), FALSE))
+        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD), FALSE))
         {
-            GetAnimBase()->GetModel(254)->LoadAddInAnimations("S_Combat_", 0);
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->LoadAddInAnimations("S_Combat_", 0);
         }
     }
-    if (GetAnimBase()->GetModel(255))
+    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
     {
-        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(255), FALSE))
+        if (IsStuntModelValid("S_Combat_", GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), FALSE))
         {
-            GetAnimBase()->GetModel(255)->LoadAddInAnimations("S_Combat_", 0);
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->LoadAddInAnimations("S_Combat_", 0);
         }
     }
 }
@@ -15276,7 +15276,7 @@ void CCreature::CheckForStyleInitialization()
 
             C2DA* pSuperList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
             int nRow;
-            pSuperList->GetINTEntry(m_lStyles[i]->m_nStyle, 4, &nRow);
+            pSuperList->GetINTEntry(m_lStyles[i]->m_nStyle, STYLESUPERLIST_COLUMN_STYLEDATA, &nRow);
             C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
             BOOL bUseExcel = FALSE;
             pStyles->GetINTEntry(nRow, "UseExcel", &bUseExcel);

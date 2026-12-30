@@ -30,7 +30,7 @@ class CCameraTransition;
 class CCutsceneCamera;
 
 #define PLAYER_NUM_HENCHMEN 13
-
+#define HENCHMAN_NONE       255
 // the player's own stats, after the creature's (STAT_)
 #define STAT_BODY       4
 #define STAT_MIND       5
@@ -43,18 +43,18 @@ class CCutsceneCamera;
 #define HENCHMAN_WILD_FLOWER                10
 #define HENCHMAN_WILD_FLOWER_QUOTE          7
 #define HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE 8
-
 // the state types of a henchman (m_pStates, m_pAvailable)
 #define HENCHMAN_NUM_STATE_TYPES 2U
-
 // the states of a henchman, rows of henchstates.2da
 #define HENCHMAN_STATE_UNAVAILABLE  0
 #define HENCHMAN_STATE_AVAILABLE    1
-
+#define HENCHMAN_STATE_LEFTPARTY    2
+#define HENCHMAN_STATE_KIDNAPPED    3
+#define HENCHMAN_STATE_DEFEATED     4
+#define HENCHMAN_STATE_WAITING_OUTSIDE 5
 // the tags of the henchmen's store and of the copy the player trades with
 #define HENCHMAN_STORE_TAG          "j00h_henchstore"
 #define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
-
 // the combat log line of experience a script gives
 #define COMBATLOG_MESSAGE_KILL_EXPERIENCE 13
 #define COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE 14
@@ -340,14 +340,14 @@ public:
     CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
     unsigned char GetCurrentHenchmanSubtype()
     {
-        if (m_nCurrentHenchman != 255)
+        if (m_nCurrentHenchman != HENCHMAN_NONE)
         {
             return m_aHenchmen[m_nCurrentHenchman].m_nSubtype;
         }
         return 0;
     }
     // PC 0x004E6010
-    BOOL IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
+    BOOL IsCurrentHenchmanLocked() { return m_nCurrentHenchman != HENCHMAN_NONE ? m_bLockCurrentHenchman : FALSE; }
     int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
     void SetHenchmanPortraitType(int nHenchman, int nType);
@@ -374,11 +374,11 @@ public:
     void StopHeartbeatFeedback();
     void LockCurrentHenchman(BOOL bLock);
     // PC 0x0043F7A0
-    BOOL GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != 255 ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
+    BOOL GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != HENCHMAN_NONE ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
     // PC 0x0043F7D0
     void SetHenchmanLevelDataPending(int nHenchman, BOOL bPending)
     {
-        if (nHenchman != 255)
+        if (nHenchman != HENCHMAN_NONE)
         {
             m_aHenchmen[nHenchman].m_bLevelDataPending = bPending;
         }

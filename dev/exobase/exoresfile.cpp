@@ -718,7 +718,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short n
                 }
                 unsigned int nTableID = m_nTableID & CExoKeyTable::TABLE_ID_MASK;
                 m_pEntries[i].m_nResId = nNewResID;
-                m_pEntries[i].m_nResId = (m_pEntries[i].m_nResId & 0xFFF03FFF) | (nTableID << 14);
+                m_pEntries[i].m_nResId = (m_pEntries[i].m_nResId & 0xFFF03FFF) | (nTableID << CRes::RESID_TABLE_SHIFT);
                 m_pEntries[i].m_resRef = cNewResRef;
                 m_pEntries[i].m_nType = nType;
 
@@ -733,7 +733,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short n
                     {
                         if (pKeyEntry->m_pRes->m_nDemands > 0)
                         {
-                            pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                            pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }
                         else
                         {
@@ -1702,7 +1702,7 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sNa
         m_nTableType = CExoResMan::TABLE_KEY;
         return AddKeyTableContents(bPopulateTable);
     case CExoResMan::TABLE_DIRECTORY:
-        EXOWARNING((nTableID & 0x0FFFFFFF) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
+        EXOWARNING((nTableID & TABLE_ID_MASK) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
         m_nTableID = nTableID;
         m_nTableType = CExoResMan::TABLE_DIRECTORY;
         return AddDirectoryContents(bPopulateTable);
@@ -1710,7 +1710,7 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sNa
         //
         //
         //
-        EXOWARNING((nTableID & 0x0FFFFFFF) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
+        EXOWARNING((nTableID & TABLE_ID_MASK) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
         m_nTableID = nTableID;
         m_nTableType = CExoResMan::TABLE_ENCAPSULATED;
         return AddEncapsulatedContents(bPopulateTable);
@@ -1718,7 +1718,7 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType, const CExoString& sNa
         //
         //
         //
-        EXOWARNING((nTableID & 0x0FFFFFFF) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
+        EXOWARNING((nTableID & TABLE_ID_MASK) < 0x400, "CExoKeyTable::BuildNewTable:\nToo many Key tables!!!");
         m_nTableID = nTableID;
         m_nTableType = CExoResMan::TABLE_RESOURCE_IMAGE;
         return AddResourceImageContents(bPopulateTable, bAutoRemove, bReserved);
@@ -1758,7 +1758,7 @@ void CExoKeyTable::DestroyTable()
             {
                 if (m_pEntries[i].m_pRes->m_nDemands > 0)
                 {
-                    m_pEntries[i].m_pRes->m_nFlags |= 0x200;
+                    m_pEntries[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                 }
                 else
                 {
@@ -1777,7 +1777,7 @@ void CExoKeyTable::DestroyTable()
 
                     if (pKeyEntry->m_pRes->m_nDemands > 0)
                     {
-                        pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                        pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                     }
                     else
                     {
@@ -1947,7 +1947,7 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
 {
     unsigned int nHash = 0;
 
-    for (unsigned int i = 0; i < 16; i++)
+    for (unsigned int i = 0; i < RESREF_LENGTH; i++)
     {
         unsigned char nChar = ((const unsigned char*)&cResRef)[i];
         if (nChar == 0)
@@ -2188,7 +2188,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                         if (pOldEntries[i].m_pRes->m_nDemands > 0)
                         {
                             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
-                            pOldEntries[i].m_pRes->m_nFlags |= 0x200;
+                            pOldEntries[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                         }
                         else
                         {
@@ -2206,7 +2206,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
                         if (pKeyEntry->m_pRes->m_nDemands > 0)
                         {
-                            pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                            pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }
                         else
                         {
@@ -2230,7 +2230,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                 {
                     if (pKeyEntry->m_pRes->m_nDemands > 0)
                     {
-                        pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                        pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                     }
                     else
                     {

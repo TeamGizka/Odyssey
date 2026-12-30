@@ -137,7 +137,7 @@ void CPanelE3Start::Draw(float fElapsed)
 // PC 0x0054FF60
 void CPanelE3Start::OnLoadButton(CGuiControl* pControl, long nParam)
 {
-    if (E3 == 2 || E3 == 3)
+    if (E3 == BUILDTYPE_KIOSK || E3 == BUILDTYPE_COVERMOUNT)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_LOAD, 0);
         m_pManager->AsWarriorsManager()->GetLoad()->SetInGame(FALSE);

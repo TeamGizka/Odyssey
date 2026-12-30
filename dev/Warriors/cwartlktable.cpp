@@ -359,188 +359,188 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_ATTACK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(10)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_ATTACK)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(4, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_ATTACK, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_BLOCK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(11)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_BLOCK)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(5, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_BLOCK, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_CHI_HEAL:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(15)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_HEAL)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(9, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_CHI_HEAL, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_CHI_STRIKE:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(14)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_STRIKE)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(8, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_CHI_STRIKE, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_STRONG_ATTACK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(12)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_STRONG_ATTACK)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(6, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_STRONG_ATTACK, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_MENU:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(4)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_MENU)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(13, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_MENU, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_COMBAT_PAUSE:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(5)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_COMBAT_PAUSE)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(12, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_COMBAT_PAUSE, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_1:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(17, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FIGHT_STYLE_1, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_2:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(18, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FIGHT_STYLE_2, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_3:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(19, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FIGHT_STYLE_3, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_4:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(20, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FIGHT_STYLE_4, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FORWARD:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(0, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_MOVE_UP, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_BACKWARD:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(1, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_MOVE_DOWN, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_LEFT:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(2, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_MOVE_LEFT, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_RIGHT:
-        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(3, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_MOVE_RIGHT, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_NO_TARGET:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(18)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_NO_TARGET)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(14, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_NO_TARGET, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_TARGET_RIGHT:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(17)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(11, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_TARGET_RIGHT, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FOCUS:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(13)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FOCUS)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(7, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FOCUS, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FREE_LOOK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(19)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FREE_LOOK)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(35, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_FREE_LOOK, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_TARGET_LEFT:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(16)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_LEFT)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(10, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_TARGET_LEFT, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_NEXT_TARGET:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(17)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(11, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(KEYACTION_TARGET_RIGHT, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;

@@ -1920,7 +1920,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
     }
     if (pNode != NULL && pNode->HasUVAnimInfo())
     {
-        if (pNode->m_nTexCoord0Offset != -1 && (currentscene == NULL || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
+        if (pNode->m_nTexCoord0Offset != NO_VERTEX_ARRAY_OFFSET && (currentscene == NULL || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
         {
             F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
             SSEVector4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);

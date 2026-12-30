@@ -78,17 +78,17 @@ CCutsceneCamera::CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner)
     m_cBank.m_fTimeLeft = -1.0f;
     m_fPanTimeLeft = -1.0f;
     m_cTilt.m_fTimeLeft = -1.0f;
-    m_nLastShotType = CUTSCENE_SHOT_NONE;
-    m_nLastShotLength = CUTSCENE_SHOT_NONE;
-    m_nLastEmphasis = CUTSCENE_SHOT_NONE;
+    m_nLastShotType = DIALOGSHOT_RANDOM;
+    m_nLastShotLength = DIALOGSHOT_RANDOM;
+    m_nLastEmphasis = DIALOGSHOT_RANDOM;
     m_bLastReactive = FALSE;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
     m_bPanRelative = TRUE;
     m_bTargetValid = FALSE;
     m_nRepeatedShots = 0;
-    m_nShotSide = 0;
-    m_nDialogSide = 0;
+    m_nShotSide = DIALOGSHOT_SIDE_AUTO;
+    m_nDialogSide = DIALOGSHOT_SIDE_AUTO;
     m_oidSideSpeaker = CObjectId::INVALID_OID;
     m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
@@ -138,15 +138,15 @@ void CCutsceneCamera::Reset(CAurObject* pCamera, CObjectId oidOwner)
     m_cBank.m_fTimeLeft = -1.0f;
     m_fPanTimeLeft = -1.0f;
     m_cTilt.m_fTimeLeft = -1.0f;
-    m_nLastShotType = CUTSCENE_SHOT_NONE;
-    m_nLastShotLength = CUTSCENE_SHOT_NONE;
-    m_nLastEmphasis = CUTSCENE_SHOT_NONE;
+    m_nLastShotType = DIALOGSHOT_RANDOM;
+    m_nLastShotLength = DIALOGSHOT_RANDOM;
+    m_nLastEmphasis = DIALOGSHOT_RANDOM;
     m_bLastReactive = FALSE;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
     m_nRepeatedShots = 0;
-    m_nShotSide = 0;
-    m_nDialogSide = 0;
+    m_nShotSide = DIALOGSHOT_SIDE_AUTO;
+    m_nDialogSide = DIALOGSHOT_SIDE_AUTO;
     m_oidSideSpeaker = CObjectId::INVALID_OID;
     m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
@@ -856,8 +856,8 @@ void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTim
         Pan(-m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
         Tilt(m_fShakePitch, 0.0f, FALSE, FALSE);
     }
-    m_nShotSide = 0;
-    m_nDialogSide = 0;
+    m_nShotSide = DIALOGSHOT_SIDE_AUTO;
+    m_nDialogSide = DIALOGSHOT_SIDE_AUTO;
     m_oidSideSpeaker = CObjectId::INVALID_OID;
 }
 
@@ -938,11 +938,11 @@ float CCutsceneCamera::GetEmphasisAngle(unsigned char nEmphasis)
 {
     switch (nEmphasis)
     {
-    case 0:
+    case DIALOGSHOT_EMPHASIS_FULL:
         return 0.0f;
-    case 1:
+    case DIALOGSHOT_EMPHASIS_TWOTHIRDS:
         return m_pCamera->GetViewAngle() * (1.0f / 6.0f);
-    case 2:
+    case DIALOGSHOT_EMPHASIS_ONEHALF:
         return m_pCamera->GetViewAngle() * 0.25f;
     }
     return 0.0f;
@@ -952,11 +952,11 @@ float CCutsceneCamera::GetOffCenterAngle(unsigned char nEmphasis)
 {
     switch (nEmphasis)
     {
-    case 0:
+    case DIALOGSHOT_EMPHASIS_FULL:
         return 0.0f;
-    case 1:
+    case DIALOGSHOT_EMPHASIS_TWOTHIRDS:
         return m_pCamera->GetViewAngle() / 6.0f;
-    case 2:
+    case DIALOGSHOT_EMPHASIS_ONEHALF:
         return m_pCamera->GetViewAngle() / 4.0f;
     }
     return 0.0f;
@@ -966,11 +966,11 @@ float CCutsceneCamera::GetSeperationAngle(unsigned char nEmphasis)
 {
     switch (nEmphasis)
     {
-    case 0:
+    case DIALOGSHOT_EMPHASIS_FULL:
         return 0.0f;
-    case 1:
+    case DIALOGSHOT_EMPHASIS_TWOTHIRDS:
         return m_pCamera->GetViewAngle() / 2.0f;
-    case 2:
+    case DIALOGSHOT_EMPHASIS_ONEHALF:
         return m_pCamera->GetViewAngle() / 2.0f;
     }
     return 0.0f;
@@ -981,14 +981,14 @@ float CCutsceneCamera::GetUnitPlaneLength(unsigned char nEmphasis)
 {
     switch (nEmphasis)
     {
-    case 0:
+    case DIALOGSHOT_EMPHASIS_FULL:
         return 1.0f;
-    case 1:
+    case DIALOGSHOT_EMPHASIS_TWOTHIRDS:
     {
         float fAngle = m_pCamera->GetViewAngle() * (1.0f / 6.0f);
         return 1.0f / cos(fAngle * DEG_TO_RAD);
     }
-    case 2:
+    case DIALOGSHOT_EMPHASIS_ONEHALF:
     {
         float fAngle = m_pCamera->GetViewAngle() * 0.25f;
         return 1.0f / cos(fAngle * DEG_TO_RAD);
@@ -1001,21 +1001,21 @@ float CCutsceneCamera::GetHeadBodyInterp(unsigned char nShotLength)
 {
     switch (nShotLength)
     {
-    case 0:
+    case DIALOGSHOT_LENGTH_EXTREMECLOSEUP:
         return 0.0f;
-    case 1:
+    case DIALOGSHOT_LENGTH_CLOSEUP:
         return 0.0f;
-    case 2:
+    case DIALOGSHOT_LENGTH_CLOSE:
         return 0.25f;
-    case 3:
+    case DIALOGSHOT_LENGTH_MEDCLOSE:
         return 0.333f;
-    case 4:
+    case DIALOGSHOT_LENGTH_MEDIUM:
         return 0.5f;
-    case 5:
+    case DIALOGSHOT_LENGTH_MEDFULL:
         return 0.75f;
-    case 6:
+    case DIALOGSHOT_LENGTH_FULL:
         return 1.0f;
-    case 7:
+    case DIALOGSHOT_LENGTH_LONG:
         return 1.0f;
     }
     return 0.25f;
@@ -1025,16 +1025,16 @@ float CCutsceneCamera::GetScreenInterp(unsigned char nShotLength)
 {
     switch (nShotLength)
     {
-    case 0:
+    case DIALOGSHOT_LENGTH_EXTREMECLOSEUP:
         return 1.5f;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case DIALOGSHOT_LENGTH_CLOSEUP:
+    case DIALOGSHOT_LENGTH_CLOSE:
+    case DIALOGSHOT_LENGTH_MEDCLOSE:
+    case DIALOGSHOT_LENGTH_MEDIUM:
+    case DIALOGSHOT_LENGTH_MEDFULL:
+    case DIALOGSHOT_LENGTH_FULL:
         return 1.0f;
-    case 7:
+    case DIALOGSHOT_LENGTH_LONG:
         return 0.5f;
     }
     return 1.0f;
@@ -1049,19 +1049,19 @@ float CCutsceneCamera::GetShotFraction(unsigned char nShotLength)
 {
     switch (nShotLength)
     {
-    case 0:
-    case 1:
+    case DIALOGSHOT_LENGTH_EXTREMECLOSEUP:
+    case DIALOGSHOT_LENGTH_CLOSEUP:
         return 0.0f;
-    case 3:
+    case DIALOGSHOT_LENGTH_MEDCLOSE:
         return 0.333f;
-    case 4:
+    case DIALOGSHOT_LENGTH_MEDIUM:
         return 0.5f;
-    case 5:
+    case DIALOGSHOT_LENGTH_MEDFULL:
         return 0.75f;
-    case 6:
-    case 7:
+    case DIALOGSHOT_LENGTH_FULL:
+    case DIALOGSHOT_LENGTH_LONG:
         return 1.0f;
-    case 2:
+    case DIALOGSHOT_LENGTH_CLOSE:
     default:
         return 0.25f;
     }
@@ -1072,16 +1072,16 @@ float CCutsceneCamera::GetShotScale(unsigned char nShotLength)
 {
     switch (nShotLength)
     {
-    case 0:
+    case DIALOGSHOT_LENGTH_EXTREMECLOSEUP:
         return 1.5f;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case DIALOGSHOT_LENGTH_CLOSEUP:
+    case DIALOGSHOT_LENGTH_CLOSE:
+    case DIALOGSHOT_LENGTH_MEDCLOSE:
+    case DIALOGSHOT_LENGTH_MEDIUM:
+    case DIALOGSHOT_LENGTH_MEDFULL:
+    case DIALOGSHOT_LENGTH_FULL:
         return 1.0f;
-    case 7:
+    case DIALOGSHOT_LENGTH_LONG:
         return 0.5f;
     }
     return 1.0f;
@@ -1097,15 +1097,15 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     BOOL bShotType = FALSE;
     BOOL bShotLength = FALSE;
     BOOL bEmphasis = FALSE;
-    if (nShotType == CUTSCENE_SHOT_NONE)
+    if (nShotType == DIALOGSHOT_RANDOM)
     {
         bShotType = TRUE;
     }
-    if (nShotLength == CUTSCENE_SHOT_NONE)
+    if (nShotLength == DIALOGSHOT_RANDOM)
     {
         bShotLength = TRUE;
     }
-    if (nEmphasis == CUTSCENE_SHOT_NONE)
+    if (nEmphasis == DIALOGSHOT_RANDOM)
     {
         bEmphasis = TRUE;
     }
@@ -1183,7 +1183,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     }
     if (pListener && bShotType && pSpeaker->m_oidSelf == pListener->m_oidSelf)
     {
-        nShotType = 2;
+        nShotType = DIALOGSHOT_SHOT_STANDARD;
     }
     switch (nShot)
     {
@@ -1191,41 +1191,41 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     case 1:
         if (bShotType)
         {
-            nShotType = 2;
+            nShotType = DIALOGSHOT_SHOT_STANDARD;
         }
         if (bEmphasis)
         {
-            nEmphasis = 1;
+            nEmphasis = DIALOGSHOT_EMPHASIS_TWOTHIRDS;
         }
         break;
     case 2:
         if (bShotType)
         {
-            nShotType = 1;
+            nShotType = DIALOGSHOT_SHOT_OVERTHESHOULDER;
         }
         if (bEmphasis)
         {
-            nEmphasis = 2;
+            nEmphasis = DIALOGSHOT_EMPHASIS_ONEHALF;
         }
         break;
     case 3:
         if (bShotType)
         {
-            nShotType = 0;
+            nShotType = DIALOGSHOT_SHOT_TWOSHOT;
         }
         if (bEmphasis)
         {
-            nEmphasis = 0;
+            nEmphasis = DIALOGSHOT_EMPHASIS_FULL;
         }
         break;
     default:
         if (bShotType)
         {
-            nShotType = 3;
+            nShotType = DIALOGSHOT_SHOT_POINTOFVIEW;
         }
         if (bEmphasis)
         {
-            nEmphasis = 2;
+            nEmphasis = DIALOGSHOT_EMPHASIS_ONEHALF;
         }
         break;
     }
@@ -1236,17 +1236,17 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
         {
             if (bShotLength)
             {
-                nShotLength = 3;
+                nShotLength = DIALOGSHOT_LENGTH_MEDCLOSE;
             }
         }
         else if (bShotLength)
         {
-            nShotLength = 4;
+            nShotLength = DIALOGSHOT_LENGTH_MEDIUM;
         }
     }
     else if (bShotLength)
     {
-        nShotLength = 2;
+        nShotLength = DIALOGSHOT_LENGTH_CLOSE;
     }
     if (g_pAppBase->GetCampaign()->m_nDialogShotConstraint && nShotLength < g_pAppBase->GetCampaign()->GetDialogShotConstraintMinLength())
     {
@@ -1261,7 +1261,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     BOOL bNewConversation = FALSE;
     BOOL bSameObject = FALSE;
     BOOL bShotGiven = FALSE;
-    if (nShotType != CUTSCENE_SHOT_NONE)
+    if (nShotType != DIALOGSHOT_RANDOM)
     {
         bShotGiven = TRUE;
     }
@@ -1341,10 +1341,10 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
         m_oidAxisSpeaker = pSpeaker->m_oidSelf;
         m_oidAxisListener = pListener->m_oidSelf;
         m_nRepeatedShots = 0;
-        if (m_nLastShotType != 3)
+        if (m_nLastShotType != DIALOGSHOT_SHOT_POINTOFVIEW)
         {
-            m_nShotSide = 0;
-            m_nDialogSide = 0;
+            m_nShotSide = DIALOGSHOT_SIDE_AUTO;
+            m_nDialogSide = DIALOGSHOT_SIDE_AUTO;
         }
     }
     else
@@ -1393,35 +1393,35 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, -fDistance));
 
     // The side of the axis the camera is on
-    if (m_nShotSide == 0 && nSide == 0)
+    if (m_nShotSide == DIALOGSHOT_SIDE_AUTO && nSide == DIALOGSHOT_SIDE_AUTO)
     {
         float fRightDistance = fastmag(vTarget + vSide - m_pCamera->GetPosition());
         float fLeftDistance = fastmag(-vSide + vTarget - m_pCamera->GetPosition());
         CExoString sSide;
         if (fRightDistance < fLeftDistance)
         {
-            m_nShotSide = 1;
+            m_nShotSide = DIALOGSHOT_SIDE_LEFT;
         }
         else
         {
-            m_nShotSide = 2;
+            m_nShotSide = DIALOGSHOT_SIDE_RIGHT;
         }
         m_oidSideSpeaker = pSpeaker->m_oidSelf;
     }
-    else if (nSide != 0)
+    else if (nSide != DIALOGSHOT_SIDE_AUTO)
     {
         m_nShotSide = nSide;
     }
-    if (m_oidSideSpeaker == pSpeaker->m_oidSelf && m_nShotSide != 0)
+    if (m_oidSideSpeaker == pSpeaker->m_oidSelf && m_nShotSide != DIALOGSHOT_SIDE_AUTO)
     {
-        m_nDialogSide = m_nShotSide == 2 ? 2 : 1;
+        m_nDialogSide = m_nShotSide == DIALOGSHOT_SIDE_RIGHT ? DIALOGSHOT_SIDE_RIGHT : DIALOGSHOT_SIDE_LEFT;
     }
     else
     {
-        m_nDialogSide = m_nShotSide == 2 ? 1 : 2;
+        m_nDialogSide = m_nShotSide == DIALOGSHOT_SIDE_RIGHT ? DIALOGSHOT_SIDE_LEFT : DIALOGSHOT_SIDE_RIGHT;
     }
     Vector vOffset;
-    if (m_nShotSide == 1)
+    if (m_nShotSide == DIALOGSHOT_SIDE_LEFT)
     {
         vOffset = vLeft;
         vAxis = -vAxis;
@@ -1436,17 +1436,17 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     int nType = nShotType;
     switch (nType)
     {
-    case 1:
+    case DIALOGSHOT_SHOT_OVERTHESHOULDER:
         fAngle = 55.0f;
         break;
-    case 3:
+    case DIALOGSHOT_SHOT_POINTOFVIEW:
         fAngle = -90.0f;
         break;
-    case 2:
+    case DIALOGSHOT_SHOT_STANDARD:
         fAngle = -72.0f;
         break;
-    case 0:
-    case 4:
+    case DIALOGSHOT_SHOT_TWOSHOT:
+    case DIALOGSHOT_SHOT_PROFILE:
         fAngle = 0.0f;
         break;
     default:
@@ -1467,9 +1467,9 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     float fX = (float)sin(fHalfAngle);
     float fZ = (float)sin(fHalfAngle);
     vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fX, vUp.m_fY * fY, vUp.m_fZ * fZ) * vOffset;
-    if (nShotType == 0)
+    if (nShotType == DIALOGSHOT_SHOT_TWOSHOT)
     {
-        if (nShotLength < 3)
+        if (nShotLength < DIALOGSHOT_LENGTH_MEDCLOSE)
         {
             vOffset = vSide * magnitude(vAxis) * 1.5f;
         }
@@ -1477,7 +1477,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
         {
             vOffset = vSide * magnitude(vAxis) * 2.0f;
         }
-        if (m_nShotSide == 2)
+        if (m_nShotSide == DIALOGSHOT_SIDE_RIGHT)
         {
             vOffset = -vOffset;
         }
@@ -1506,7 +1506,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     if (!bClear && !m_bFallbackShot)
     {
         m_bFallbackShot = TRUE;
-        DialogShotCamera(2, 2, 1, 0.0f, FALSE, CObjectId::INVALID_OID, CObjectId::INVALID_OID, FALSE, 0);
+        DialogShotCamera(DIALOGSHOT_SHOT_STANDARD, DIALOGSHOT_LENGTH_CLOSE, DIALOGSHOT_EMPHASIS_TWOTHIRDS, 0.0f, FALSE, CObjectId::INVALID_OID, CObjectId::INVALID_OID, FALSE, 0);
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
     }
     else

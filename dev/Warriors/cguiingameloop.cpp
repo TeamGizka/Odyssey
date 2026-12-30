@@ -416,7 +416,7 @@ void CPanelInGameLoop::CreatePanel()
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
-    AddEvent(2, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    AddEvent(GUIACTION_MOUSE_RIGHT, this, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
 
     for (int nTab = 0; nTab < INGAMELOOP_NUM_TABS; nTab++)
     {
@@ -436,7 +436,7 @@ void CPanelInGameLoop::CreatePanel()
     StopLoadFromLayout();
     SetActiveControl(g_TabButtons[0].m_pLabel, FALSE);
 
-    if (E3 == 1)
+    if (E3 == BUILDTYPE_E3)
     {
         m_nSelectedTab = 8;
         m_iCurrentTab = 8;
@@ -634,7 +634,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         break;
     case INGAMELOOP_TAB_LEVEL_UP:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
-        bDisabled = (E3 == 1);
+        bDisabled = (E3 == BUILDTYPE_E3);
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
@@ -697,7 +697,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         else
         {
             CPanelE3Disabled* pDisabled = (CPanelE3Disabled*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED);
-            pDisabled->SetDescription(0xFFFFFFFF, TRUE);
+            pDisabled->SetDescription(STRREF_INVALID, TRUE);
         }
     }
     else if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED) != NULL)
@@ -995,10 +995,10 @@ void CPanelInGameLoop::HandleInputEvent(int nEvent, long nParam)
             bPassToPage = FALSE;
         }
 
-        if ((((nEvent < 0 || nEvent > 4) &&
+        if ((((nEvent < GUIACTION_MOUSE_LEFT || nEvent > GUIACTION_WHEEL_DOWN) &&
               (nEvent < GUIEVENT_MOUSE_FIRST || nEvent > GUIEVENT_MOUSE_LAST) &&
               (nEvent < GUIEVENT_SELECT || nEvent > GUIEVENT_SELECT_UP)) ||
-             (nEvent >= 0 && nEvent <= 4)) &&
+             (nEvent >= GUIACTION_MOUSE_LEFT && nEvent <= GUIACTION_WHEEL_DOWN)) &&
             bPassToPage)
         {
             GetCurrentPage()->HandleInputEvent(nEvent, nParam);

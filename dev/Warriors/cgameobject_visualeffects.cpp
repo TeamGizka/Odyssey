@@ -67,7 +67,7 @@ BOOL CGameObject_VisualEffects::Save(CResGFF* pRes, CResStruct* pStruct)
 BOOL CGameObject_VisualEffects::FireAndForget(CResRef& cResRef, const Vector& vPosition)
 {
     Vector vEffect = vPosition;
-    return CCrustEffect::CreateFireAndForget(cResRef, vEffect, EFFECT_LOD_HIGH, -1, Vector(0.0f, 0.0f, 0.0f)) != NULL;
+    return CCrustEffect::CreateFireAndForget(cResRef, vEffect, EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION, Vector(0.0f, 0.0f, 0.0f)) != NULL;
 }
 
 // PC 0x004E3DB0

@@ -26,6 +26,7 @@
 #include "../Aurora/aurcamera.h"
 #include "cbehaviourcamera.h"
 
+#define CHI_MODE_STRIKE                 2
 #define MOVE_NONE                       -1
 #define MOVE_BLOCK                      0
 #define MOVE_CHARGE                     1
@@ -90,7 +91,6 @@
 #define CUTSCENEMOVES_COLUMN_NEXTMOVE   5
 #define CUTSCENEMOVES_COLUMN_ANIMATION  7
 
-//
 //
 //
 //
@@ -1590,11 +1590,11 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
                     {
                         if (!CCrustEffect::IsEffectActive(pCreature->m_oidSelf, CRUSTEFFECT_NO_CHI, TRUE))
                         {
-                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pCreature->m_oidSelf, (EffectLodability)1, -1, TRUE, FALSE, TRUE);
+                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pCreature->m_oidSelf, (EffectLodability)1, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                         }
                     }
                 }
-                else if (pCreature->m_nChiMode == 2)
+                else if (pCreature->m_nChiMode == CHI_MODE_STRIKE)
                 {
                     if (!pCreature->GetStatus(STATUS_CHI_MODE) &&
                         nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta > 0)
@@ -1744,11 +1744,11 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
             float fMoveDistance = fDistance - fMaxRange;
             if (fMoveDistance >= 0.1f)
             {
-                int nSpeed = 1;
+                int nSpeed = MOVESPEED_WALK;
                 if (fMoveDistance > 1.0f)
                 {
                     pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
-                    nSpeed = 3;
+                    nSpeed = MOVESPEED_RUN;
                 }
                 pPerformer->GetCombatAI()->m_nCombatSpeed = nSpeed;
                 pPerformer->m_bCombatAITargetted = TRUE;

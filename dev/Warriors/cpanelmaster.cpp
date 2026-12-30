@@ -121,7 +121,7 @@ void CPanelMaster::OnCancel(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->PlayGuiSound(1);
+        m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MASTER);
         if (m_pCharacterSelect && m_nCurrentPlayer >= 0)
         {
@@ -264,7 +264,7 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
         pControl = m_lbGames.GetSelectedControl();
         if (pControl && pControl->AsButton())
         {
-            m_pManager->PlayGuiSound(0);
+            m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
             CGuiFilenameButton* pButton = (CGuiFilenameButton*)pControl;
             if (CCampaign::CopyToInProgress(pButton->m_sSaveName, TRUE))
             {
@@ -280,7 +280,7 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(MASTER_LOADING_SCREEN_SET);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
                 g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
@@ -290,7 +290,7 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
         }
         else
         {
-            m_pManager->PlayGuiSound(1);
+            m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
         }
     }
 }

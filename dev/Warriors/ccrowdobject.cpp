@@ -29,12 +29,17 @@
 #include "resgff.h"
 
 // The table that says the ground of a crowd is flat
+#define ISFLAT_COLUMN_FLAT              0
 #define TWODA_ISFLAT_CROWD              181
 
 #define ACTIVITY_LEVEL_DEFAULT          5
 #define NUM_ACTIVITY_LEVELS             10
 #define SPAWN_POINT_TRIES               20
 
+#define CROWD_ACTIVITY_TALK             2
+#define CROWD_ACTIVITY_SCRATCH          3
+#define CROWD_ACTIVITY_BROWSE           4
+#define CROWD_ACTIVITY_WALK             5
 #define CROWD_ANIMATION_STAND           8
 #define CROWD_ANIMATION_FLEE            4
 #define CROWD_ANIMATION_LAST_STAND      12
@@ -64,11 +69,6 @@ CCrowdGoal::CCrowdGoal()
     memset(this, 0, sizeof(CCrowdGoal));
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1104,7 +1104,7 @@ void CCrowdVehicle::UnloadAppearance()
 {
     if (m_pAnimBase)
     {
-        m_pAnimBase->UnloadModel(254);
+        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
     }
     delete m_pAnimBase;
     m_pAnimBase = NULL;
@@ -1258,13 +1258,13 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
         m_nActivity = m_pGoal->m_nActions[0];
         switch (m_nActivity)
         {
-            case 2:
+            case CROWD_ACTIVITY_TALK:
                 nAnimation = pRes->m_nActionTalk;
                 break;
-            case 3:
+            case CROWD_ACTIVITY_SCRATCH:
                 nAnimation = pRes->m_nActionScratch;
                 break;
-            case 4:
+            case CROWD_ACTIVITY_BROWSE:
                 nAnimation = pRes->m_nActionBrowse;
                 break;
         }
@@ -1287,7 +1287,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
                 nAnimation = 0;
             }
         }
-        m_nActivity = 5;
+        m_nActivity = CROWD_ACTIVITY_WALK;
     }
 
     if (fSpeed > MIN_SPEED_STAND)
@@ -1716,7 +1716,7 @@ void CCrowdObject::UnloadAppearance()
         CCrowdVehicle* pVehicle = &m_cVehicles[i];
         if (pVehicle->m_pAnimBase)
         {
-            pVehicle->m_pAnimBase->UnloadModel(254);
+            pVehicle->m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
         }
         delete pVehicle->m_pAnimBase;
         pVehicle->m_pAnimBase = NULL;
@@ -1850,7 +1850,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     BOOL bFlat;
-    m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : FALSE;
+    m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, ISFLAT_COLUMN_FLAT, &bFlat) ? bFlat : FALSE;
     return TRUE;
 }
 
@@ -2141,7 +2141,7 @@ void CCrowdObject::SetRandomSpawnPoint()
         }
         m_cVehicles[i].SetOrientation(vForward);
         m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
-        m_cVehicles[i].m_nActivity = 5;
+        m_cVehicles[i].m_nActivity = CROWD_ACTIVITY_WALK;
     }
 
     delete pPathInfo;

@@ -16,17 +16,17 @@
 #include "ccombatstyles.h"
 #include "crules.h"
 #include "cwartlktable.h"
+#define STRREF_CANCEL               121
+#define STRREF_DONE                 299
+#define STRREF_HELP_BACK            130059
+#define STRREF_HELP_CANCEL_REMAP    130060
+#define STRREF_HELP_SELECT_SLOT     130061
+#define STRREF_HELP_ASSIGN_STYLE    130062
+#define STRREF_HELP_MAP_STYLE       130063
+#define STRREF_HELP_SELECT_STYLE    130064
+#define STRREF_HELP_ASSIGN_SLOT     130065
+#define STRREF_HELP_MAP_SLOT        130066
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -344,11 +344,11 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
     {
         if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(130060);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CANCEL_REMAP);
         }
         if (m_nSelectedStyle < 0)
         {
@@ -386,7 +386,7 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             }
             if (m_nSelectedStyle >= 0)
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130061);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT_SLOT);
                 pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
                 pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
@@ -396,11 +396,11 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
                 pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedSlot >= 0)
                 {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130062);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ASSIGN_STYLE);
                 }
                 else
                 {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130063);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MAP_STYLE);
                     m_lbQuickMaps.SetSelectedControl(-1, FALSE);
                     m_lbQuickIcons.SetSelectedControl(-1, FALSE);
                     m_lbQuickNames.SetSelectedControl(-1, FALSE);
@@ -428,7 +428,7 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             }
             if (m_nSelectedSlot >= 0)
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130064);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT_STYLE);
                 pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
                 pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
@@ -440,11 +440,11 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
                 pThird->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedStyle >= 0)
                 {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130065);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ASSIGN_SLOT);
                 }
                 else
                 {
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(130066);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_MAP_SLOT);
                     m_lbStyleIcons.SetSelectedControl(-1, FALSE);
                     m_lbStyleNames.SetSelectedControl(-1, FALSE);
                 }
@@ -827,7 +827,7 @@ void CPanelPcStyleMap::OnStyleActivate(CGuiControl* pControl, long nParam)
         {
             FadeList(&m_lbStyleIcons, FALSE);
             FadeList(&m_lbStyleNames, FALSE);
-            m_btnDone.m_cText.m_cParams.SetStrRef(121);
+            m_btnDone.m_cText.m_cParams.SetStrRef(STRREF_CANCEL);
             m_lbQuickNames.SetSelectedControl(0, FALSE);
             SetActiveControl(&m_lbQuickNames, FALSE);
         }
@@ -854,7 +854,7 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
             FadeList(&m_lbQuickMaps, FALSE);
             FadeList(&m_lbQuickIcons, FALSE);
             FadeList(&m_lbQuickNames, FALSE);
-            m_btnDone.m_cText.m_cParams.SetStrRef(121);
+            m_btnDone.m_cText.m_cParams.SetStrRef(STRREF_CANCEL);
             m_lbStyleNames.SetSelectedControl(0, FALSE);
             SetActiveControl(&m_lbStyleNames, FALSE);
         }
@@ -919,5 +919,5 @@ void CPanelPcStyleMap::DoStyleRemap()
         FadeList(&m_lbQuickNames, TRUE);
         m_nSelectedSlot = STYLEMAP_NO_SELECTION;
     }
-    m_btnDone.m_cText.m_cParams.SetStrRef(299);
+    m_btnDone.m_cText.m_cParams.SetStrRef(STRREF_DONE);
 }

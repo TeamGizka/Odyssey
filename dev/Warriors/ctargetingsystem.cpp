@@ -500,7 +500,7 @@ void CTargetingSystem::SetFavoredTargetClass(unsigned long nTargetClass)
     {
         switch (nTargetClass)
         {
-        case 0:
+        case TARGET_CLASS_NONE:
             m_oidTarget = CObjectId::INVALID_OID;
             break;
         case TARGET_CLASS_PLAYER_TARGET:
@@ -673,7 +673,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     }
     if (pClosest)
     {
-        pClosest->m_cTargetingSystem.SetTarget(pPlayer->GetId(), 2);
+        pClosest->m_cTargetingSystem.SetTarget(pPlayer->GetId(), TARGET_TYPE_BACKGROUND);
     }
 }
 

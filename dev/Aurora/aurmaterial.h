@@ -13,6 +13,21 @@ class CBaseMaterial;
 #define OUTPUT_NEW_MATERIALS -1
 #define OUTPUT_ALL_MATERIALS -2
 #define OUTPUT_CUSTOM_MATERIALS -3
+#define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
+#define RENDER_FLAT                          1
+#define RENDER_ENVIRONMENTMAPPED             7
+#define RENDER_LIGHTMAPPED                   8
+#define RENDER_OVERLAY_LIGHTMAPPED           9
+#define RENDER_IRRADIANCE_SPHEREMAPPED       10
+#define RENDER_IRRADIANCE_SPHEREMAPPED_LIGHT 11
+#define RENDER_GLAZE                         12
+#define RENDER_GLAZE_LIGHTMAPPED             13
+#define RENDER_FABRIC                        14
+#define RENDER_FABRIC_LIGHTMAPPED            15
+#define RENDER_FRESNEL_LIGHTMAPPED           16
+#define RENDER_FLAT_RIMLIGHT                 17
+#define RENDER_FLAT_RIMLIGHT_TINT_MASK       18
+#define RENDER_BUMPED_IRRADIANCE             19
 
 class CAurMaterialLibrary
 {
@@ -153,6 +168,5 @@ public:
     char m_asTextures[6][32];
     unsigned int m_nMaterialID;
 };
-
 
 #endif

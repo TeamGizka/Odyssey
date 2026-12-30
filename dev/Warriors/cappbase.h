@@ -240,6 +240,12 @@ extern int E3;
 extern int Kiosk;
 extern int CoverMount;
 
+#define BUILDTYPE_NORMAL        0
+#define BUILDTYPE_E3            1
+#define BUILDTYPE_KIOSK         2
+#define BUILDTYPE_COVERMOUNT    3
+#define BUILDTYPE_PREORDER      4
+
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused);
 
 #endif

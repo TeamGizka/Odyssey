@@ -202,9 +202,9 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
     m_nReserved1C = 0;
     m_nDieWithoutParent = 0;
     Gob* pGob = (Gob*)m_pObject;
-    pGob->SetScene(NULL, 1, 3);
+    pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     Gob* pParentGob = (Gob*)(CAurObject*)m_pParent;
-    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), 3);
+    pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
     pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, NULL);
     pParentGob->AddAttachment(pGob);
@@ -306,7 +306,7 @@ char* nullscene(char* sArguments)
     {
         return "hey, no Gob by that name";
     }
-    pGob->SetScene(NULL, 1, 3);
+    pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     return "OK";
 }
 
@@ -329,7 +329,7 @@ char* setscene(char* sArguments)
     {
         return "hey, no Scene by that name";
     }
-    pGob->SetScene(pScene, 1, 3);
+    pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     return "OK";
 }
 
@@ -696,13 +696,13 @@ int CAurBehaviorCameraLooseFollow::Control(float fTimeStep)
                 }
                 m_fTurn = fSide < 0.0f ? -fAngle : fAngle;
             }
-            Plane cRight = m_pCamera->GetViewVolume(3);
+            Plane cRight = m_pCamera->GetViewVolume(Camera::VIEW_PLANE_RIGHT);
             if (cRight.m_vNormal * m_pTarget->GetPosition() + cRight.m_fDistance + m_fViewBorder > 0.0f)
             {
                 m_fTurn = -AUR_LOOSE_FOLLOW_TURN;
                 AurPostString("Outside right plane!!", 0, 7, 0.2f);
             }
-            Plane cLeft = m_pCamera->GetViewVolume(2);
+            Plane cLeft = m_pCamera->GetViewVolume(Camera::VIEW_PLANE_LEFT);
             if (cLeft.m_vNormal * m_pTarget->GetPosition() + cLeft.m_fDistance + m_fViewBorder > 0.0f)
             {
                 m_fTurn = AUR_LOOSE_FOLLOW_TURN;
@@ -940,6 +940,6 @@ char* navigate(char* sArguments)
     }
     Scene* pScene = pGob->m_pScene;
     pGob->SetBehavior(new CAurBehaviorNavigate(pGob, vForward, vUp), true);
-    pGob->SetScene(pScene, 1, 3);
+    pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     return "OK";
 }

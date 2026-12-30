@@ -671,7 +671,7 @@ void CPanelAmuletBase::HandleInputEvent(int nEvent, long nParam)
     {
         if (!m_sExitScript.IsEmpty())
         {
-            g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, 0xFFFFFFFF, FALSE);
+            g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, OBJECT_INVALID, FALSE);
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET);
     }
@@ -1017,7 +1017,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     CResRef cIcon = pGem->m_cIcon;
     CResRef cIconHilite = pGem->m_cIcon;
     cIconHilite += "h";
-    pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", TRUE, 2);
+    pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", TRUE, GUI_BORDER_FILL_MODE_STRETCH);
     pButton->m_bFixedIconSize = TRUE;
     CGuiExtent cExtent = pButton->m_cExtent;
     int nHeight = pButton->m_cText.GetIdealHeight(-1);

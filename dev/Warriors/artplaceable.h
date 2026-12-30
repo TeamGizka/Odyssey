@@ -212,7 +212,7 @@ public:
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }
     // PC 0x0045EB80
-    Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(255)->GetOrientation(); }
+    Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation(); }
     // Inferred accessor: CArea::NoPlaceablesOnLine loads the mesh before the arguments of each call.
     // Named after LoadSurfaceMesh and the lineage's GetSurfaceMesh; the member keeps its older name.
     CArtPlaceableMesh* GetSurfaceMesh() { return m_pPlaceableMesh; }

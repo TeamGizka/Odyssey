@@ -7,6 +7,8 @@
 #include "exobase.h"
 #include "cguimanager.h"
 #include "cpanele3disabled.h"
+#define STRREF_DISABLED             114868
+#define STRREF_DISABLED_IN_DEMO     117002
 
 // The number of the demo the build was made for.
 extern int E3;
@@ -22,11 +24,11 @@ CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
     unsigned int nStrRef;
     if (E3)
     {
-        nStrRef = 117002;
+        nStrRef = STRREF_DISABLED_IN_DEMO;
     }
     else
     {
-        nStrRef = 114868;
+        nStrRef = STRREF_DISABLED;
     }
     m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
 }

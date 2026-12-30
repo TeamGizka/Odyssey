@@ -37,7 +37,7 @@
 #define TRIGGER_PRESSED                 1
 #define TRIGGER_HELD                    3
 
-#define RIM_STATE_LOADED                3
+//
 
 // The planes of the view volume that bound the screen
 //
@@ -474,7 +474,7 @@ void CMiniGame::Stop()
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetScreenSet(0);
             pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
-            MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
+            MG_LOADING_SCREEN->UpdateLabel(STRREF_INVALID, TRUE);
             pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
@@ -492,7 +492,7 @@ void CMiniGame::Stop()
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetScreenSet(0);
             pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
-            MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
+            MG_LOADING_SCREEN->UpdateLabel(STRREF_INVALID, TRUE);
             pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
@@ -512,7 +512,7 @@ void CMiniGame::Stop()
             MG_LOADING_SCREEN->SetSteps(0);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             MG_LOADING_SCREEN->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-            MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
+            MG_LOADING_SCREEN->UpdateLabel(STRREF_INVALID, TRUE);
 
             CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame();
 
@@ -792,7 +792,7 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
 
         if (!sRoom.Right(1).CompareNoCase("_"))
         {
-            if (g_pExoResMan->GetResourceImageFileState(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")) != RIM_STATE_LOADED)
+            if (g_pExoResMan->GetResourceImageFileState(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")) != RESOURCE_IMAGE_FILE_LOADED)
             {
                 if (!g_pExoResMan->AddResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a"), FALSE, FALSE, TRUE))
                 {
@@ -1716,7 +1716,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 
         if (m_pCameraTracker != NULL)
         {
-            m_pCameraTracker->AttachToScene(g_pScene, 3);
+            m_pCameraTracker->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
 
             if (!m_pCameraTracker->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
             {

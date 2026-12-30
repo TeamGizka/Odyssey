@@ -101,6 +101,12 @@
 #define TWODA_MODELOFFSETS      175
 #define TWODA_FLOATY            59
 
+#define READYANIMATIONS_COLUMN_NAME     0
+#define READYANIMATIONS_COLUMN_ANIMSPEED 1
+#define READYANIMATIONS_COLUMN_TRANSTIME 2
+#define READYANIMATIONS_COLUMN_BACKUPANIM 3
+#define MAPPINS_COLUMN_TGA              1
+
 // Columns of worldmapinfo.2da.
 #define WORLDMAPINFO_COLUMN_TAG                     1
 #define WORLDMAPINFO_COLUMN_MAP                     2

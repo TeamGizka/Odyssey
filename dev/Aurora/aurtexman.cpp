@@ -57,6 +57,9 @@ void AurInitFont();
 //
 //
 #define TEXTURE_DXT_ALIGNMENT 128
+#define BUMP_TYPE_NONE              0
+#define BUMP_TYPE_BUMPMAP           1
+#define BUMP_TYPE_NORMALMAP         2
 
 extern int initialized;
 extern int skippauseplaneforscreenshot;
@@ -408,7 +411,7 @@ int CAurTextureBasic::GetBumpyShinyStyle() const
 // PC 0x005990B0
 bool CAurTextureBasic::IsBumpMap() const
 {
-    return m_nBumpType == 1;
+    return m_nBumpType == BUMP_TYPE_BUMPMAP;
 }
 // PC 0x005990C0
 bool CAurTextureBasic::IsCubeMap() const
@@ -442,7 +445,7 @@ unsigned char CAurTextureBasic::IsInvalid() const
 // PC 0x00599130
 bool CAurTextureBasic::IsNormalMap() const
 {
-    return m_nBumpType == 2;
+    return m_nBumpType == BUMP_TYPE_NORMALMAP;
 }
 // PC 0x00599140
 bool CAurTextureBasic::IsNull() const
@@ -850,7 +853,7 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     m_bFullyLoaded = 0;
     m_bSpecial = 0;
     m_bRasterAllocated = 0;
-    m_nBumpType = 0;
+    m_nBumpType = BUMP_TYPE_NONE;
     m_bProcessed = false;
     m_nTxiLoaded = TXI_NOT_LOADED;
     m_bControllerDirty = 1;
@@ -1477,9 +1480,9 @@ unsigned char* CAurTextureBasic::LoadImageA()
 // PC 0x005995E0
 bool CAurTextureBasic::VerifyTextureParameters()
 {
-    if (m_nBumpType != 0 && m_nBPP == 1)
+    if (m_nBumpType != BUMP_TYPE_NONE && m_nBPP == 1)
     {
-        if (m_nBumpType != 1)
+        if (m_nBumpType != BUMP_TYPE_BUMPMAP)
         {
             char sName[64];
             char sMessage[256];
@@ -1488,7 +1491,7 @@ bool CAurTextureBasic::VerifyTextureParameters()
             sName[63] = 0;
             sprintf(sMessage, "Texture %s is an 8bit texture but is marked as a 32 bit normal map.", sName);
         }
-        m_nBumpType = 1;
+        m_nBumpType = BUMP_TYPE_BUMPMAP;
     }
     return true;
 }
@@ -1613,7 +1616,7 @@ void CAurTextureBasic::ConstructImage()
     }
     if (m_pImage == NULL)
     {
-        if (m_nBumpType != 0)
+        if (m_nBumpType != BUMP_TYPE_NONE)
         {
             m_nBPP = 1;
         }
@@ -1653,7 +1656,7 @@ void CAurTextureBasic::CheckAttributes()
 {
     if (m_pImage == NULL)
     {
-        if (m_nBumpType != 0)
+        if (m_nBumpType != BUMP_TYPE_NONE)
         {
             m_nBPP = 1;
         }

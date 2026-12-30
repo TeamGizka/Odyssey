@@ -2998,7 +2998,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
             if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == FALSE)
             {
                 int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
-                if (nAction != 5 && nAction != 26 && nAction != 14)
+                if (nAction != ACTION_MOVETOPOINT && nAction != ACTION_JUMPTOOBJECT && nAction != ACTION_WAIT)
                 {
                     vCreature = pCreature->m_cPositional.GetPosition();
                     vEnd.m_fZ = vStart.m_fZ;
@@ -3013,7 +3013,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                         cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                         if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                         {
-                            pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                            pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
                         }
                         else
                         {
@@ -3027,7 +3027,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                             if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                                 {
-                                    pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                                    pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
                                 }
                             }
                         }

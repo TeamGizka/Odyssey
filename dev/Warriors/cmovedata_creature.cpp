@@ -15,15 +15,15 @@
 #include "ccreatureappearance.h"
 #include "cplayercreature.h"
 
-// The directions of a combat movement (GetCombatMovementDirection)
-#define COMBAT_DIRECTION_FORWARD        0
-#define COMBAT_DIRECTION_BACK           1
-#define COMBAT_DIRECTION_LEFT           2
-#define COMBAT_DIRECTION_RIGHT          3
-#define COMBAT_DIRECTION_FORWARD_LEFT   4
-#define COMBAT_DIRECTION_FORWARD_RIGHT  5
-#define COMBAT_DIRECTION_BACK_LEFT      6
-#define COMBAT_DIRECTION_BACK_RIGHT     7
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 #define ANIMATION_TURN_LEFT             38
 #define ANIMATION_TURN_RIGHT            39

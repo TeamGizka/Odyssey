@@ -62,6 +62,31 @@
 #include "exotlktable.h"
 #include "Lti/RenderSystem.h"
 
+#define CUTSCENE_HIDE_REASON            2
+#define MGGROUPS_COLUMN_GROUP           0
+#define LOADMOVIE_COLUMN_RESREF         1
+#define HANDLER_TRANSFORMATION          16
+#define EFFECT_2DA_TIME_STOP            108
+#define DIALOGSHOT_LENGTH_EXTREMECLOSEUP 0
+#define DIALOGSHOT_LENGTH_CLOSEUP       1
+#define DIALOGSHOT_LENGTH_CLOSE         2
+#define DIALOGSHOT_LENGTH_MEDCLOSE      3
+#define DIALOGSHOT_LENGTH_MEDIUM        4
+#define DIALOGSHOT_LENGTH_MEDFULL       5
+#define DIALOGSHOT_LENGTH_FULL          6
+#define DIALOGSHOT_LENGTH_LONG          7
+#define DIALOGSHOT_CONSTRAINT_XCLSUP    64
+#define DIALOGSHOT_CONSTRAINT_CLSUP     128
+#define DIALOGSHOT_CONSTRAINT_CLOSE     256
+#define DIALOGSHOT_CONSTRAINT_MEDCLS    512
+#define DIALOGSHOT_CONSTRAINT_MED       1024
+#define DIALOGSHOT_CONSTRAINT_MEDFUL    2048
+#define DIALOGSHOT_CONSTRAINT_FULL      4096
+#define DIALOGSHOT_CONSTRAINT_LONG      8192
+#define STRREF_OLD_SAVE_VERSION         17481
+#define STRREF_SKIP_CUTSCENE            34145
+#define STRREF_JADE_MASTER_UNLOCKED     130646
+#define STRREF_JADE_MASTER_SAVED        130647
 #define STRREF_SAVE_NAME               93204
 // The columns of polymorph.2da
 #define POLYMORPH_COLUMN_APPEARANCE     1
@@ -95,31 +120,6 @@ CExoString CCampaign::mruSave("");
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1151,7 +1151,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
     if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess, 0) != nVersion)
     {
         RenderSystem::Log("CCampaign::LoadCampaignData - VERSION FAILED\n");
-        m_nLoadErrorStrRef = 17481;
+        m_nLoadErrorStrRef = STRREF_OLD_SAVE_VERSION;
         delete pGFF;
         return FALSE;
     }
@@ -1163,8 +1163,8 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         RenderSystem::Log("Loaded Difficulty: %u\n", m_nMinCombatDifficulty);
         if (m_nLoadType != CAMPAIGN_LOAD_NORMAL || m_nMinCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
         {
-            g_pAppBase->GetGameOptions()->SetMinigameDifficulty(3);
-            g_pAppBase->GetGameOptions()->SetCombatDifficulty(3);
+            g_pAppBase->GetGameOptions()->SetMinigameDifficulty(GAME_DIFFICULTY_JADEMASTER);
+            g_pAppBase->GetGameOptions()->SetCombatDifficulty(GAME_DIFFICULTY_JADEMASTER);
             m_nMinCombatDifficulty = GAME_DIFFICULTY_JADEMASTER;
             g_pAppBase->m_bJadeMasterMode = TRUE;
         }
@@ -2060,7 +2060,7 @@ BOOL CCampaign::SaveJadeMaster()
         g_pAppBase->m_bJadeMasterSaveExists = TRUE;
         if (pConfirmation)
         {
-            pConfirmation->SetTextLabel(130646);
+            pConfirmation->SetTextLabel(STRREF_JADE_MASTER_UNLOCKED);
         }
     }
     else
@@ -2069,7 +2069,7 @@ BOOL CCampaign::SaveJadeMaster()
         {
             CExoString sText;
             STR_RES strFormat;
-            g_pExoBase->GetTlkTable()->Fetch(130647, strFormat, 0, FALSE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_JADE_MASTER_SAVED, strFormat, 0, FALSE, TRUE);
             sText.Format(strFormat.m_sString.CStr(), sSaveName.CStr());
             pConfirmation->SetTextLabel(sText);
         }
@@ -2101,7 +2101,7 @@ void CCampaign::RunRegisteredScript()
             pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
         }
         pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("");
-        pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(34145);
+        pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(STRREF_SKIP_CUTSCENE);
         float fAlpha = pPanel->GetAlpha();
         pPanel->SetDeleteTimer(1.0f);
         pPanel->m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
@@ -2265,19 +2265,19 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
         // The player models and the henchmen's bips stay loaded in every area
         CExoString sBips;
         sBips.Format("HD0:Data\\Bips\\%s", pObject->GetResRef().GetResRefStr());
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\players", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\alien", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile(sBips, 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_abbot0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_bwind0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dhand0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dstar0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_ho0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_kang0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sfox0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sky0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_wflower0", 2);
-        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_zu0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\players", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\alien", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile(sBips, CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_abbot0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_bwind0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dhand0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dstar0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_ho0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_kang0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sfox0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sky0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_wflower0", CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_zu0", CExoResMan::PRIORITY_MODULE);
     }
     if (m_nAreaTransitionMovie >= 0)
     {
@@ -3748,7 +3748,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
             for (int nRow = 0; nRow < pGroups->GetNumRows(); nRow++)
             {
                 int nGroup;
-                pGroups->GetINTEntry(nRow, 0, &nGroup);
+                pGroups->GetINTEntry(nRow, MGGROUPS_COLUMN_GROUP, &nGroup);
                 if (nGroup == nMissionGroup)
                 {
                     lMissions.Add(nRow);
@@ -3792,8 +3792,8 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
 
     if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() == GAME_DIFFICULTY_JADEMASTER)
     {
-        g_pAppBase->GetGameOptions()->SetMinigameDifficulty(3);
-        g_pAppBase->GetGameOptions()->SetCombatDifficulty(3);
+        g_pAppBase->GetGameOptions()->SetMinigameDifficulty(GAME_DIFFICULTY_JADEMASTER);
+        g_pAppBase->GetGameOptions()->SetCombatDifficulty(GAME_DIFFICULTY_JADEMASTER);
         m_nMinCombatDifficulty = GAME_DIFFICULTY_JADEMASTER;
         g_pAppBase->m_bJadeMasterMode = TRUE;
     }
@@ -4582,8 +4582,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         {
             g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
         }
-        g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(FALSE, 2);
-        CFloatyManager().ShowAllElements(FALSE, 2);
+        g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(FALSE, CUTSCENE_HIDE_REASON);
+        CFloatyManager().ShowAllElements(FALSE, CUTSCENE_HIDE_REASON);
         if (g_pAppBase->GetCampaign()->GetActiveArea()->GetTag() != "j04_city_core")
         {
             AurSetGobLODEnabled(false);
@@ -4704,8 +4704,8 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
 
     AurSetGobLODEnabled(true);
     AurSetRimLightFadeEnabled(true);
-    g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(TRUE, 2);
-    CFloatyManager().ShowAllElements(TRUE, 2);
+    g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(TRUE, CUTSCENE_HIDE_REASON);
+    CFloatyManager().ShowAllElements(TRUE, CUTSCENE_HIDE_REASON);
     if (!bKeepCamera)
     {
         GetPlayerCreature()->GetCamTransitionManager()->m_nReserved76 = 0;
@@ -5171,7 +5171,7 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     int nEffectId = 0;
     pEffects->GetINTEntry(n2DAEffect, "EffectID", &nEffectId);
     pEffect->m_nType = (unsigned short)nEffectId;
-    if (nEffectId == 16 || n2DAEffect == 108)
+    if (nEffectId == HANDLER_TRANSFORMATION || n2DAEffect == EFFECT_2DA_TIME_STOP)
     {
         pEffect->m_bScripted = TRUE;
     }
@@ -6447,37 +6447,37 @@ int CCampaign::GetDialogShotConstraintMinLength()
 {
     int nConstraint = m_nDialogShotConstraint;
     int nLength = 0;
-    if (nConstraint & 0x40)
+    if (nConstraint & DIALOGSHOT_CONSTRAINT_XCLSUP)
     {
-        nLength = 0;
+        nLength = DIALOGSHOT_LENGTH_EXTREMECLOSEUP;
     }
-    else if (nConstraint & 0x80)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_CLSUP)
     {
-        nLength = 1;
+        nLength = DIALOGSHOT_LENGTH_CLOSEUP;
     }
-    else if (nConstraint & 0x100)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_CLOSE)
     {
-        nLength = 2;
+        nLength = DIALOGSHOT_LENGTH_CLOSE;
     }
-    else if (nConstraint & 0x200)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MEDCLS)
     {
-        nLength = 3;
+        nLength = DIALOGSHOT_LENGTH_MEDCLOSE;
     }
-    else if (nConstraint & 0x400)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MED)
     {
-        nLength = 4;
+        nLength = DIALOGSHOT_LENGTH_MEDIUM;
     }
-    else if (nConstraint & 0x800)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_MEDFUL)
     {
-        nLength = 5;
+        nLength = DIALOGSHOT_LENGTH_MEDFULL;
     }
-    else if (nConstraint & 0x1000)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_FULL)
     {
-        nLength = 6;
+        nLength = DIALOGSHOT_LENGTH_FULL;
     }
-    else if (nConstraint & 0x2000)
+    else if (nConstraint & DIALOGSHOT_CONSTRAINT_LONG)
     {
-        nLength = 7;
+        nLength = DIALOGSHOT_LENGTH_LONG;
     }
     return nLength;
 }
@@ -6494,7 +6494,7 @@ int CCampaign::GetLoadMovieID()
             {
                 CExoString sMovie;
                 CExoString sSecondMovie;
-                pMovies->GetCExoStringEntry(m_nAreaTransitionMovie, 1, &sMovie);
+                pMovies->GetCExoStringEntry(m_nAreaTransitionMovie, LOADMOVIE_COLUMN_RESREF, &sMovie);
                 g_pAppBase->PlayBlockingMovie(sMovie, sSecondMovie);
             }
             delete pMovies;

@@ -735,7 +735,7 @@ void RenderSystem::SaveStencilBuffer()
         pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &adwSavedState[4]);
         pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
         pDevice->GetRenderState(D3DRS_COLORWRITEENABLE, &adwSavedState[5]);
-        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, 0xF);
+        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
         pDevice->GetRenderState(D3DRS_CULLMODE, &adwSavedState[6]);
         pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
         pDevice->GetRenderState(D3DRS_STENCILMASK, &adwSavedState[7]);

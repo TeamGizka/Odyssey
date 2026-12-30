@@ -309,15 +309,15 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                     m_cState.Gamepad.sThumbLY -= THUMB_MAX;
             }
             if (GetKeyDown(DIK_ESCAPE))
-                m_cState.Gamepad.bAnalogButtons[1] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_B] = 0xFF;
             if (GetKeyDown(DIK_RETURN))
-                m_cState.Gamepad.bAnalogButtons[0] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_A] = 0xFF;
             if (GetKeyDown(DIK_TAB))
             {
                 if ((g_KeyState[DIK_LSHIFT] | g_KeyState[DIK_RSHIFT]) & 0x80)
-                    m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
+                    m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
                 else
-                    m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                    m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             }
           }
         }
@@ -360,21 +360,21 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
             if (m_cInputSettings.GetKeyState(KEYACTION_FIGHT_STYLE_10) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_10;
             if (m_cInputSettings.GetKeyState(KEYACTION_ATTACK) > 0)
-                m_cState.Gamepad.bAnalogButtons[0] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_A] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_BLOCK) > 0)
-                m_cState.Gamepad.bAnalogButtons[1] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_B] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_STRONG_ATTACK) > 0)
-                m_cState.Gamepad.bAnalogButtons[2] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_X] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_FOCUS) > 0)
-                m_cState.Gamepad.bAnalogButtons[3] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_Y] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_CHI_STRIKE) > 0)
-                m_cState.Gamepad.bAnalogButtons[4] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_BLACK] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_CHI_HEAL) > 0)
-                m_cState.Gamepad.bAnalogButtons[5] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_WHITE] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_TARGET_LEFT) > 0)
-                m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
             else if (m_cInputSettings.GetKeyState(KEYACTION_TARGET_RIGHT) > 0)
-                m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_1) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_QUICK_1;
             if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_2) > 0)
@@ -388,8 +388,8 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
             }
             if (m_cInputSettings.GetKeyState(KEYACTION_NO_TARGET) > 0)
             {
-                m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
-                m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             }
             if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_1) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_11;
@@ -439,9 +439,9 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
         if (!bGUI || g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
         {
             if (g_MouseState->lZ > 0)
-                m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             if (g_MouseState->lZ < 0)
-                m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
         }
     }
     else
@@ -554,36 +554,36 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_RIGHT;
         }
         if (m_cInputSettings.m_anJoystick[JOYACTION_ATTACK] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_ATTACK]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[0] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_A] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_BLOCK] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_BLOCK]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[1] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_B] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_STRONG_ATTACK] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_STRONG_ATTACK]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[2] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_X] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_FOCUS] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_FOCUS]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[3] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_Y] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_CHI_STRIKE] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_CHI_STRIKE]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[4] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_BLACK] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_CHI_HEAL] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_CHI_HEAL]] & 0x80))
-            m_cState.Gamepad.bAnalogButtons[5] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_WHITE] = 0xFF;
         if (m_cInputSettings.m_anJoystick[JOYACTION_TARGET_LEFT] != -1)
         {
             if (m_cInputSettings.m_anJoystick[JOYACTION_TARGET_LEFT] == DIJOFS_RZ)
             {
                 if (g_JoyState->lZ > 0x5C00 && g_JoyState->lZ < 0xEFFF)
-                    m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
+                    m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
             }
             else if (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_TARGET_LEFT]] & 0x80)
-                m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
         }
         if (m_cInputSettings.m_anJoystick[JOYACTION_TARGET_RIGHT] != -1)
         {
             if (m_cInputSettings.m_anJoystick[JOYACTION_TARGET_RIGHT] == DIJOFS_RZ)
             {
                 if ((DWORD)g_JoyState->lZ < 0xFFFFA400 && (DWORD)g_JoyState->lZ > 0xFFFF0000)
-                    m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                    m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             }
             else if (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_TARGET_RIGHT]] & 0x80)
-                m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+                m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
         }
         if (m_cInputSettings.m_anJoystick[JOYACTION_MENU] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_MENU]] & 0x80))
             m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_START;
@@ -591,8 +591,8 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
             m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_BACK;
         if (m_cInputSettings.m_anJoystick[JOYACTION_NO_TARGET] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_NO_TARGET]] & 0x80))
         {
-            m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
-            m_cState.Gamepad.bAnalogButtons[7] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
+            m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
         }
         if (m_cInputSettings.m_anOptions[INPUT_OPTION_FREE_LOOK] && m_cInputSettings.m_anJoystick[JOYACTION_FREE_LOOK] != -1 && (((char*)pJoyState)[m_cInputSettings.m_anJoystick[JOYACTION_FREE_LOOK]] & 0x80))
             m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_RIGHT_THUMB;

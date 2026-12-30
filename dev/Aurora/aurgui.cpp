@@ -65,7 +65,7 @@ void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
     viewport.MaxZ = 1.0f;
     D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
     D3DRender::OnViewportChanged();
-    D3DRender::SetMatrixMode(1);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::LoadMatrixIdentity();
 }
 
@@ -105,15 +105,15 @@ void AurGUIStartLayer()
 {
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
-    D3DRender::SetMatrixMode(0);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
     D3DRender::SetOrthoTransform(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
     D3DRender::SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
-    D3DRender::SetMatrixMode(1);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
     D3DRender::LoadMatrixIdentity();
     D3DRender::SetTransform(Aurora::TRANSFORM_PROJECTION);
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::LoadMatrixIdentity();
     D3DRender::SetTransform(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::Enable(Aurora::ENABLE_BLEND);
@@ -123,9 +123,9 @@ void AurGUIStartLayer()
 // PC 0x005DA410
 void AurGUIStopLayer()
 {
-    D3DRender::SetMatrixMode(0);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     D3DRender::PopCurrentMatrix();
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
 }
@@ -898,7 +898,7 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
 {
     if (fRotation < 0.0f)
         fRotation += 360.0f;
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
 
@@ -1003,7 +1003,7 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
 
 void CAurGUIImageInternal::FinishDrawingTransforms()
 {
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PopCurrentMatrix();
 }
 
@@ -1312,7 +1312,7 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
         }
 
         D3DRender::DrawGuiElement(false, aVertices, nVertices, NULL, NULL, nColor, m_pTexture);
-        D3DRender::SetMatrixMode(2);
+        D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
         D3DRender::PopCurrentMatrix();
     }
 }
@@ -1376,7 +1376,7 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     }
 
     D3DRender::DrawGuiElement(false, aVertices, nVertices, &m_cMaterial, NULL, nColor, NULL);
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PopCurrentMatrix();
 }
 
@@ -1440,7 +1440,7 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     }
     cm_nGUIBufferSizeUsed += nFloats;
 
-    D3DRender::SetMatrixMode(2);
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     D3DRender::PopCurrentMatrix();
 }
 

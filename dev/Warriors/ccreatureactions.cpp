@@ -36,6 +36,9 @@
 // The wait ends with the path, not with a number of semaphores
 #define PATHFINDING_WAIT_SEMAPHORES         0x7FFFFFFF
 
+#define MOVE_TO_POINT_RUN               1
+#define MOVE_TO_POINT_WALK_FAST         2
+#define MOVE_TO_POINT_SLOW_RUN          3
 #define MOVE_TO_POINT_FLAGS                 3
 
 #define OBJECT_INVALID                      0xFFFFFFFF
@@ -203,24 +206,24 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     {
         if (!SetOrientation(normalize(vDirection), FALSE, nDirection, FACING_POINT_ANGLE))
         {
-            if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
             {
                 return ACTION_COMPLETE;
             }
-            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
         }
         pNode->m_apParam[2] = NULL;
         return ACTION_IN_PROGRESS;
     }
     if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
     {
-        if (m_nTurnAnimation != 0xFFFF)
+        if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
-            if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
             {
                 return ACTION_COMPLETE;
             }
-            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
         }
         return ACTION_IN_PROGRESS;
     }
@@ -247,7 +250,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
     {
         if (!SetOrientation(normalize(vDirection), FALSE, FALSE, FACING_POINT_ANGLE))
         {
-            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
         }
         pNode->m_apParam[3] = NULL;
         return ACTION_IN_PROGRESS;
@@ -256,7 +259,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
     {
         if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
-            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->ForceSingleFrameAnimate();
         }
         return ACTION_IN_PROGRESS;
     }
@@ -297,7 +300,7 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
         }
         if (vDestination != m_cPositional.m_vPosition)
         {
-            AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+            AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
         }
         AddPathfindingWaitActionToFront(pNode->m_nGroupId);
     }
@@ -363,7 +366,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
             AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
             if (vDestination != m_cPositional.m_vPosition)
             {
-                AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+                AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
             }
             AddPathfindingWaitActionToFront(pNode->m_nGroupId);
         }
@@ -499,7 +502,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     }
     SetPauseAnimation(FALSE);
     CWalkHitInfo cHitInfo;
-    cHitInfo.m_nCheckType = 0;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
     vSafe = vPoint;
     if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
@@ -587,7 +590,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         AsCPlayerCreature()->m_nReserved4828 = bIgnoreCreatures;
     }
     CWalkHitInfo cHitInfo;
-    cHitInfo.m_nCheckType = 0;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
     if (CheckHexGrid() && pArea->ComputeSafeLocation(Vector(fX, fY, fZ), fRange, &m_cPathInfo, bTestCreatures != FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
         if (AsCPlayerCreature())
@@ -728,7 +731,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     {
         if (nResult == ACTION_FAILED && GetKnockbackInfo()->m_nGetUpType == GETUP_TYPE_BACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
         {
-            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
             m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
             GetKnockbackInfo()->SetMoving(FALSE);
             m_pCombatAnimation->FinishKnockdownAnimation();
@@ -751,9 +754,6 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-//
-//
-//
 //
 //
 //
@@ -1673,13 +1673,13 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                         default:
                                             SetWalkAnimation();
                                             break;
-                                        case 3:
+                                        case MOVE_TO_POINT_SLOW_RUN:
                                             SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
                                             break;
-                                        case 2:
+                                        case MOVE_TO_POINT_WALK_FAST:
                                             SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
                                             break;
-                                        case 1:
+                                        case MOVE_TO_POINT_RUN:
                                             SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
                                             break;
                                         }
@@ -1714,13 +1714,13 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                 default:
                                     SetWalkAnimation();
                                     break;
-                                case 3:
+                                case MOVE_TO_POINT_SLOW_RUN:
                                     SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
                                     break;
-                                case 2:
+                                case MOVE_TO_POINT_WALK_FAST:
                                     SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
                                     break;
-                                case 1:
+                                case MOVE_TO_POINT_RUN:
                                     SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
                                     break;
                                 }

@@ -25,7 +25,27 @@
 #define CUTSCENE_TRACK_KEEP_PITCH       1
 #define CUTSCENE_TRACK_KEEP_YAW         2
 
-#define CUTSCENE_SHOT_NONE              99
+#define DIALOGSHOT_SHOT_TWOSHOT         0
+#define DIALOGSHOT_SHOT_OVERTHESHOULDER 1
+#define DIALOGSHOT_SHOT_STANDARD        2
+#define DIALOGSHOT_SHOT_POINTOFVIEW     3
+#define DIALOGSHOT_SHOT_PROFILE         4
+#define DIALOGSHOT_SHOT_AUTO            5
+#define DIALOGSHOT_LENGTH_EXTREMECLOSEUP 0
+#define DIALOGSHOT_LENGTH_CLOSEUP       1
+#define DIALOGSHOT_LENGTH_CLOSE         2
+#define DIALOGSHOT_LENGTH_MEDCLOSE      3
+#define DIALOGSHOT_LENGTH_MEDIUM        4
+#define DIALOGSHOT_LENGTH_MEDFULL       5
+#define DIALOGSHOT_LENGTH_FULL          6
+#define DIALOGSHOT_LENGTH_LONG          7
+#define DIALOGSHOT_EMPHASIS_FULL        0
+#define DIALOGSHOT_EMPHASIS_TWOTHIRDS   1
+#define DIALOGSHOT_EMPHASIS_ONEHALF     2
+#define DIALOGSHOT_SIDE_AUTO            0
+#define DIALOGSHOT_SIDE_LEFT            1
+#define DIALOGSHOT_SIDE_RIGHT           2
+#define DIALOGSHOT_RANDOM               99
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCutsceneMove, CCutsceneTurn

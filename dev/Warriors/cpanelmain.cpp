@@ -141,7 +141,18 @@ static Vector vYellow(0.75f, 0.55f, 0.01f);
 static Vector vWhite(0.91f, 0.91f, 0.91f);
 
 // The animation of the player while a line is spoken or answered
-#define ANIMATION_CONVERSATION      331
+#define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
+#define ANIMATION_CONVERSATION_VO   342
+#define STRREF_TUTORIAL_JOURNAL             26867
+#define STRREF_TUTORIAL_CONVERSATIONS       125344
+#define STRREF_TUTORIAL_LEVEL_UP            68107
+#define STRREF_TUTORIAL_MAP                 107172
+#define STRREF_TUTORIAL_AMULET              71426
+#define STRREF_TUTORIAL_AMULET_SECOND_PIECE 117370
+#define STRREF_TUTORIAL_AMULET_THIRD_PIECE  19536
+#define STRREF_TUTORIAL_STYLE_POINTS        45877
+#define STRREF_TUTORIAL_FOCUS_MODE          107590
+#define OBJECT_INVALID              0xFFFFFFFF
 
 
 
@@ -150,17 +161,6 @@ const char* CPanelStatic::m_pSplashScreens[NUM_STATIC_IMAGES] =
     "ui_ls_tiger", "ui_ls_furious", "ui_ls_lu", "ui_ls_monk", "ui_ls_scholar", "ui_ls_wu", "ui_ls_radient"
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -707,8 +707,8 @@ void CPanelConversationReply::OnSelectButton(CGuiControl* pControl, long nParam)
             {
                 if (pOwner->IsConversationEntrySkippable() && !pOwner->IsConversationPaused())
                 {
-                    pOwner->SetConversationDelay(0.0f, 0xFFFFFFFF);
-                    g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION);
+                    pOwner->SetConversationDelay(0.0f, OBJECT_INVALID);
+                    g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_PROGRAMMERDEFAULTLISTEN);
                 }
                 return;
             }
@@ -723,7 +723,7 @@ void CPanelConversationReply::OnSelectButton(CGuiControl* pControl, long nParam)
                 if (pOwner)
                 {
                     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    pPlayer->SetAnimation(ANIMATION_CONVERSATION, 1.0f, 0, 0.0f, NULL);
+                    pPlayer->SetAnimation(ANIMATION_PROGRAMMERDEFAULTLISTEN, 1.0f, 0, 0.0f, NULL);
                     pOwner->ReplyConversation(TRUE, nReply, FALSE, m_nEntry);
                 }
                 else
@@ -985,7 +985,7 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
         pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
         pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
         pRebootInfo->m_nLoadMovie = nLoadMovie;
@@ -1005,7 +1005,7 @@ void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
     pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
     pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
@@ -1024,7 +1024,7 @@ void CPanelPlayerDeath::OnRespawnButton(CGuiControl* pControl, long nParam)
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
     pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
     pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nLoadMovie, FALSE);
@@ -1251,7 +1251,7 @@ void CPanelSaveInProgress::Draw(float fElapsed)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
         AurGUIStopLayer();
-        pCampaign->Save(m_sSaveName, 0);
+        pCampaign->Save(m_sSaveName, SAVETYPE_NORMAL);
         AurGUIStartLayer();
         m_bSaved = true;
     }
@@ -2303,8 +2303,8 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnDown);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnPageDown);
-    m_lbMain.HandleInputEvent(3, -4);
-    m_lbMain.HandleInputEvent(4, 4);
+    m_lbMain.HandleInputEvent(GUIACTION_WHEEL_UP, -4);
+    m_lbMain.HandleInputEvent(GUIACTION_WHEEL_DOWN, 4);
     AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnDown);
     AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnUp);
     StopLoadFromLayout();
@@ -2366,7 +2366,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             else
             {
                 int nNameStrRef;
-                BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 4, &nNameStrRef);
+                BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, STYLETYPES_COLUMN_FAVORITETEXT, &nNameStrRef);
                 nTypeStrRef = nNameStrRef;
                 if (!bFound)
                 {
@@ -2727,7 +2727,7 @@ void CManagerWarriors::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength
     if (m_pFade == NULL)
     {
         m_pFade = new CGuiFade(this);
-        AddPanel(m_pFade, TRUE, TRUE);
+        AddPanel(m_pFade, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         if (m_pInputTypeManager == NULL)
         {
             m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
@@ -2741,7 +2741,7 @@ void CManagerWarriors::FadeCycle(float fFadeStart, float fFadeLength, Vector vCo
     if (m_pFade == NULL)
     {
         m_pFade = new CGuiFade(this);
-        AddPanel(m_pFade, TRUE, TRUE);
+        AddPanel(m_pFade, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     m_pFade->FadeOutAndIn(fFadeStart, fFadeLength, vColor);
 }
@@ -2784,7 +2784,7 @@ void CManagerWarriors::ShowChapterScreen(unsigned long nTitle, unsigned long nTe
     if (m_pChapterScreen == NULL)
     {
         m_pChapterScreen = new CGuiChapterScreen(this, cGui);
-        AddPanel(m_pChapterScreen, TRUE, TRUE);
+        AddPanel(m_pChapterScreen, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pChapterScreen->SetWantsInput(TRUE);
         ((CGuiChapterScreen*)m_pChapterScreen)->Display(nTitle, nText, sSound, fScrollSpeed, bSkippable, cBackground, bOverrideTitleColor, vTitleColor, bOverrideTextColor, vTextColor, bOverrideGUI);
     }
@@ -2830,7 +2830,7 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     if (pCampaign && pCampaign->m_nHexGridSize > 0)
     {
-        if ((nEvent == GUIEVENT_X && nParam > 0) || (nEvent == 0 && nParam > 0) || (nEvent == 2 && nParam > 0))
+        if ((nEvent == GUIEVENT_X && nParam > 0) || (nEvent == GUIACTION_MOUSE_LEFT && nParam > 0) || (nEvent == GUIACTION_MOUSE_RIGHT && nParam > 0))
         {
             pCampaign->RunRegisteredScript();
         }
@@ -6022,22 +6022,22 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
         CGuiManager::m_MouseInfo.ShowMouseCursor();
         bFlag = nParam != 0;
         m_pPanels[PANEL_MENU] = new CPanelMenu(this, bFlag);
-        AddPanel(m_pPanels[PANEL_MENU], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_MENU], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_MENU]->SetWantsInput(TRUE);
         m_pPanels[PANEL_MENU]->m_bDrawControls = FALSE;
         break;
     case PANEL_LOAD:
         m_pPanels[PANEL_LOAD] = new CPanelLoad(this);
-        AddPanel(m_pPanels[PANEL_LOAD], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_LOAD], 0, TRUE);
         m_pPanels[PANEL_LOAD]->SetWantsInput(TRUE);
         break;
     case PANEL_SAVE:
         m_pPanels[PANEL_SAVE] = new CPanelSave(this);
-        AddPanel(m_pPanels[PANEL_SAVE], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_SAVE], 0, TRUE);
         break;
     case PANEL_OPTIONS:
         m_pPanels[PANEL_OPTIONS] = new CPanelOptions(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS], 0, TRUE);
         pPaused = m_pPanels[PANEL_PAUSED];
         if (pPaused != NULL)
         {
@@ -6048,131 +6048,131 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
         break;
     case PANEL_CHARACTER_SELECT:
         m_pPanels[PANEL_CHARACTER_SELECT] = new CPanelCharacterSelect(this);
-        AddPanel(m_pPanels[PANEL_CHARACTER_SELECT], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHARACTER_SELECT], 0, TRUE);
         break;
     case PANEL_CHARACTER_MODEL_SELECT:
         m_pPanels[PANEL_CHARACTER_MODEL_SELECT] = new CPanelCharacterModelSelect(this);
-        AddPanel(m_pPanels[PANEL_CHARACTER_MODEL_SELECT], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHARACTER_MODEL_SELECT], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_CHARACTER_MODEL_SELECT]->m_bDrawControls = FALSE;
         break;
     case PANEL_CONFIRMATION:
         m_pPanels[PANEL_CONFIRMATION] = new CPanelConfirmation(this);
-        AddPanel(m_pPanels[PANEL_CONFIRMATION], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONFIRMATION], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_CONFIRMATION]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_AUDIO:
         m_pPanels[PANEL_OPTIONS_AUDIO] = new CPanelOptionsAudio(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_AUDIO], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_AUDIO], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_AUDIO]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_VIDEO:
         m_pPanels[PANEL_OPTIONS_VIDEO] = new CPanelOptionsVideo(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_VIDEO], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_VIDEO], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_VIDEO]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_DIFFICULTY:
         m_pPanels[PANEL_OPTIONS_DIFFICULTY] = new CPanelOptionsDifficulty(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_DIFFICULTY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_DIFFICULTY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_DIFFICULTY]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_FEEDBACK:
         m_pPanels[PANEL_OPTIONS_FEEDBACK] = new CPanelOptionsFeedback(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_FEEDBACK], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_FEEDBACK], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_FEEDBACK]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_CONTROL:
         m_pPanels[PANEL_OPTIONS_CONTROL] = new CPanelOptionsControl(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROL], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROL], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_CONTROL]->SetWantsInput(TRUE);
         break;
     case PANEL_OPTIONS_CONTROLLER:
         m_pPanels[PANEL_OPTIONS_CONTROLLER] = new CPanelOptionsController(this);
-        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROLLER], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROLLER], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_OPTIONS_CONTROLLER]->SetWantsInput(TRUE);
         break;
     case PANEL_KEYBOARD_SYMBOLS:
         m_pPanels[PANEL_KEYBOARD_SYMBOLS] = new CGuiKeyBoardSymbols(this);
-        AddPanel(m_pPanels[PANEL_KEYBOARD_SYMBOLS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_KEYBOARD_SYMBOLS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_JOURNAL:
         m_pPanels[PANEL_JOURNAL] = new CGuiJournal(this);
-        AddPanel(m_pPanels[PANEL_JOURNAL], FALSE, TRUE);
-        nTutorial = 26867;
+        AddPanel(m_pPanels[PANEL_JOURNAL], 0, TRUE);
+        nTutorial = STRREF_TUTORIAL_JOURNAL;
         break;
     case PANEL_INPUT_PANIC:
         m_pPanels[PANEL_INPUT_PANIC] = new CGuiInputPanic(this);
-        AddPanel(m_pPanels[PANEL_INPUT_PANIC], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_INPUT_PANIC], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_INPUT_PANIC]->SetWantsInput(TRUE);
         break;
     case PANEL_AREA_TRANSITION:
         m_pPanels[PANEL_AREA_TRANSITION] = new CGuiAreaTransition(this);
-        AddPanel(m_pPanels[PANEL_AREA_TRANSITION], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_AREA_TRANSITION], 0, TRUE);
         break;
     case PANEL_CONVERSATION_ENTRY:
         m_pPanels[PANEL_CONVERSATION_ENTRY] = new CPanelConversationEntry(this);
-        AddPanel(m_pPanels[PANEL_CONVERSATION_ENTRY], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_ENTRY], 0, TRUE);
         break;
     case PANEL_CONVERSATION_REPLY:
         m_pPanels[PANEL_CONVERSATION_REPLY] = new CPanelConversationReply(this);
-        AddPanel(m_pPanels[PANEL_CONVERSATION_REPLY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_REPLY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_FLOATING_TEXT:
         m_pPanels[PANEL_FLOATING_TEXT] = new CPanelFloatingText(this);
-        AddPanel(m_pPanels[PANEL_FLOATING_TEXT], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_FLOATING_TEXT], 0, TRUE);
         break;
     case PANEL_INVENTORY:
     case PANEL_RESERVED47:
         m_pPanels[PANEL_INVENTORY] = new CPanelInventory(this);
-        AddPanel(m_pPanels[PANEL_INVENTORY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_INVENTORY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_INVENTORY]->SetWantsInput(TRUE);
         break;
     case PANEL_AREA_MAP:
         m_pPanels[PANEL_AREA_MAP] = new CPanelAreaMap(this);
-        AddPanel(m_pPanels[PANEL_AREA_MAP], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_AREA_MAP], 0, TRUE);
         break;
     case PANEL_AREA_MINI_MAP:
         m_pPanels[PANEL_AREA_MINI_MAP] = new CPanelAreaMiniMap(this);
-        AddPanel(m_pPanels[PANEL_AREA_MINI_MAP], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_AREA_MINI_MAP], 0, TRUE);
         break;
     case PANEL_SAVE_IN_PROGRESS:
         m_pPanels[PANEL_SAVE_IN_PROGRESS] = new CPanelSaveInProgress(this);
-        AddPanel(m_pPanels[PANEL_SAVE_IN_PROGRESS], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_SAVE_IN_PROGRESS], 0, TRUE);
         break;
     case PANEL_CHARACTER_RECORD:
         m_pPanels[PANEL_CHARACTER_RECORD] = new CPanelCharacterRecord(this);
-        AddPanel(m_pPanels[PANEL_CHARACTER_RECORD], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHARACTER_RECORD], 0, TRUE);
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer->m_nUnspentStylePoints > 0 && pPlayer->m_nCombatState == 0)
         {
-            nTutorial = 125344;
+            nTutorial = STRREF_TUTORIAL_CONVERSATIONS;
         }
         break;
     case PANEL_CHARACTER_LEVEL_UP:
         m_pPanels[PANEL_CHARACTER_LEVEL_UP] = new CPanelCharacterLevelUp(this);
-        AddPanel(m_pPanels[PANEL_CHARACTER_LEVEL_UP], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHARACTER_LEVEL_UP], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_CHARACTER_LEVEL_UP]->SetStopsGameDrawing(TRUE);
         m_pPanels[PANEL_CHARACTER_LEVEL_UP]->SetWantsInput(TRUE);
-        nTutorial = 68107;
+        nTutorial = STRREF_TUTORIAL_LEVEL_UP;
         break;
     case PANEL_CHARACTER_PROGRESS:
         m_pPanels[PANEL_CHARACTER_PROGRESS] = new CPanelCharacterProgress(this);
-        AddPanel(m_pPanels[PANEL_CHARACTER_PROGRESS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHARACTER_PROGRESS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_COMBAT_HEALTH:
         m_pPanels[PANEL_COMBAT_HEALTH] = new CPanelCombatHealth(this);
-        AddPanel(m_pPanels[PANEL_COMBAT_HEALTH], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_COMBAT_HEALTH], 0, TRUE);
         break;
     case PANEL_PC_STYLE_MAP:
         m_pPanels[PANEL_PC_STYLE_MAP] = new CPanelPcStyleMap(this);
-        AddPanel(m_pPanels[PANEL_PC_STYLE_MAP], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_PC_STYLE_MAP], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_IN_GAME_LOOP:
         CGuiManager::m_MouseInfo.ShowMouseCursor();
         m_pPanels[PANEL_IN_GAME_LOOP] = new CPanelInGameLoop(this);
-        AddPanel(m_pPanels[PANEL_IN_GAME_LOOP], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_IN_GAME_LOOP], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_IN_GAME_LOOP]->SetWantsInput(TRUE);
-        ShowAllInGameGUIs(FALSE, 1);
-        CFloatyManager().ShowAllElements(FALSE, 1);
+        ShowAllInGameGUIs(FALSE, HIDE_GUI_IN_GAME_LOOP);
+        CFloatyManager().ShowAllElements(FALSE, HIDE_GUI_IN_GAME_LOOP);
         pPaused = m_pPanels[PANEL_PAUSED];
         if (pPaused != NULL)
         {
@@ -6181,24 +6181,24 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
         break;
     case PANEL_WORLD_MAP:
         m_pPanels[PANEL_WORLD_MAP] = new CPanelWorldMap(this);
-        AddPanel(m_pPanels[PANEL_WORLD_MAP], FALSE, TRUE);
-        nTutorial = 107172;
+        AddPanel(m_pPanels[PANEL_WORLD_MAP], 0, TRUE);
+        nTutorial = STRREF_TUTORIAL_MAP;
         break;
     case PANEL_STYLE_TRAINING:
         m_pPanels[PANEL_STYLE_TRAINING] = new CPanelStyleTraining(this);
-        AddPanel(m_pPanels[PANEL_STYLE_TRAINING], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_TRAINING], 0, TRUE);
         break;
     case PANEL_STYLE_TRAINING_POPUP:
         m_pPanels[PANEL_STYLE_TRAINING_POPUP] = new CPanelStyleTrainingPopup(this);
-        AddPanel(m_pPanels[PANEL_STYLE_TRAINING_POPUP], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_TRAINING_POPUP], 0, TRUE);
         break;
     case PANEL_MINIGAME:
         m_pPanels[PANEL_MINIGAME] = new CPanelMinigame(this);
-        AddPanel(m_pPanels[PANEL_MINIGAME], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_MINIGAME], 0, TRUE);
         break;
     case PANEL_AMULET:
         m_pPanels[PANEL_AMULET] = new CPanelAmulet2(this);
-        AddPanel(m_pPanels[PANEL_AMULET], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_AMULET], 0, TRUE);
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && pPlayer->m_cAmulet.GetState() != 0)
         {
@@ -6207,35 +6207,35 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
             case 0:
             case 1:
             case 4:
-                nTutorial = 71426;
+                nTutorial = STRREF_TUTORIAL_AMULET;
                 break;
             case 2:
-                nTutorial = 117370;
+                nTutorial = STRREF_TUTORIAL_AMULET_SECOND_PIECE;
                 break;
             case 3:
-                nTutorial = 19536;
+                nTutorial = STRREF_TUTORIAL_AMULET_THIRD_PIECE;
                 break;
             }
         }
         break;
     case PANEL_AMULET_STATS:
         m_pPanels[PANEL_AMULET_STATS] = new CPanelAmuletStats(this);
-        AddPanel(m_pPanels[PANEL_AMULET_STATS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_AMULET_STATS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_PAUSED:
         m_pPanels[PANEL_PAUSED] = new CPanelPaused(this);
-        AddPanel(m_pPanels[PANEL_PAUSED], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_PAUSED], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_PAUSED]->SetWantsInput(FALSE);
         break;
     case PANEL_STYLE_SWITCH_BIG:
         m_pPanels[PANEL_STYLE_SWITCH_BIG] = new CPanelStyleSwitchBig(this);
-        AddPanel(m_pPanels[PANEL_STYLE_SWITCH_BIG], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_SWITCH_BIG], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_STYLE_SWITCH_BIG]->SetWantsInput(TRUE);
         break;
     case PANEL_PLAYER_DEATH:
         CGuiManager::m_MouseInfo.ShowMouseCursor();
         m_pPanels[PANEL_PLAYER_DEATH] = new CPanelPlayerDeath(this);
-        AddPanel(m_pPanels[PANEL_PLAYER_DEATH], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_PLAYER_DEATH], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_PLAYER_DEATH]->SetStopsGameDrawing(TRUE);
         m_pPanels[PANEL_PLAYER_DEATH]->SetWantsInput(TRUE);
         break;
@@ -6244,201 +6244,201 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
         bFlag = nParam != 0;
         bStopsDrawing = !bFlag;
         m_pPanels[PANEL_LOADING_SCREEN] = new CPanelLoadingScreen(this, bFlag);
-        AddPanel(m_pPanels[PANEL_LOADING_SCREEN], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_LOADING_SCREEN], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_LOADING_SCREEN]->SetStopsGameDrawing(bStopsDrawing);
         m_pPanels[PANEL_LOADING_SCREEN]->SetWantsInput(TRUE);
         break;
     case PANEL_REWARD:
         m_pPanels[PANEL_REWARD] = new CPanelReward(this);
-        AddPanel(m_pPanels[PANEL_REWARD], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_REWARD], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_REWARD]->SetWantsInput(TRUE);
         break;
     case PANEL_PLAYER_STATUS:
         m_pPanels[PANEL_PLAYER_STATUS] = new CPanelPlayerStatus(this);
         m_pPanels[PANEL_PLAYER_STATUS]->SetExtent(CGuiExtent(15, 120, 100, 500));
-        AddPanel(m_pPanels[PANEL_PLAYER_STATUS], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_PLAYER_STATUS], 0, TRUE);
         break;
     case PANEL_RING_SCROLLING:
         m_pPanels[PANEL_RING_SCROLLING] = new CPanelRingScrolling(this);
-        AddPanel(m_pPanels[PANEL_RING_SCROLLING], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_RING_SCROLLING], 0, TRUE);
         m_pPanels[PANEL_RING_SCROLLING]->SetWantsInput(TRUE);
         break;
     case PANEL_STYLE:
         m_pPanels[PANEL_STYLE] = new CPanelStyle(this, FALSE);
-        AddPanel(m_pPanels[PANEL_STYLE], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE], 0, TRUE);
         m_pPanels[PANEL_STYLE]->SetWantsInput(TRUE);
-        nTutorial = 45877;
+        nTutorial = STRREF_TUTORIAL_STYLE_POINTS;
         break;
     case PANEL_CHAR_SUMMARY:
         m_pPanels[PANEL_CHAR_SUMMARY] = new CPanelCharSummary(this);
-        AddPanel(m_pPanels[PANEL_CHAR_SUMMARY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CHAR_SUMMARY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_CHAR_SUMMARY]->SetWantsInput(TRUE);
         m_pPanels[PANEL_CHAR_SUMMARY]->m_bDrawControls = FALSE;
         break;
     case PANEL_FOCUS_TIME:
         m_pPanels[PANEL_FOCUS_TIME] = new CPanelFocusTime(this);
-        AddPanel(m_pPanels[PANEL_FOCUS_TIME], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_FOCUS_TIME], 0, TRUE);
         break;
     case PANEL_START_SCENE:
         m_pPanels[PANEL_START_SCENE] = new CPanelStartScene(this);
-        AddPanel(m_pPanels[PANEL_START_SCENE], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_START_SCENE], 0, TRUE);
         break;
     case PANEL_E3_START:
         m_pPanels[PANEL_E3_START] = new CPanelE3Start(this);
-        AddPanel(m_pPanels[PANEL_E3_START], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_E3_START], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_E3_DISABLED:
         m_pPanels[PANEL_E3_DISABLED] = new CPanelE3Disabled(this);
-        AddPanel(m_pPanels[PANEL_E3_DISABLED], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_E3_DISABLED], 0, TRUE);
         break;
     case PANEL_HINT:
         m_pPanels[PANEL_HINT] = new CPanelHint(this);
-        AddPanel(m_pPanels[PANEL_HINT], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_HINT], 0, TRUE);
         break;
     case PANEL_E3_QUIT_GAME:
         m_pPanels[PANEL_E3_QUIT_GAME] = new CPanelE3QuitGame(this);
-        AddPanel(m_pPanels[PANEL_E3_QUIT_GAME], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_E3_QUIT_GAME], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_FOCUS_MODE:
         m_pPanels[PANEL_FOCUS_MODE] = new CPanelE3FocusMode(this);
-        AddPanel(m_pPanels[PANEL_FOCUS_MODE], FALSE, TRUE);
-        nTutorial = 107590;
+        AddPanel(m_pPanels[PANEL_FOCUS_MODE], 0, TRUE);
+        nTutorial = STRREF_TUTORIAL_FOCUS_MODE;
         break;
     case PANEL_TUTORIAL:
         m_pPanels[PANEL_TUTORIAL] = new CPanelTutorial(this);
-        AddPanel(m_pPanels[PANEL_TUTORIAL], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_TUTORIAL], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_TUTORIAL]->SetWantsInput(TRUE);
         break;
     case PANEL_STYLE_SELECT_QUICK:
         m_pPanels[PANEL_STYLE_SELECT_QUICK] = new CPanelStyleSelectQuick2(this);
-        AddPanel(m_pPanels[PANEL_STYLE_SELECT_QUICK], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_SELECT_QUICK], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_STYLE_SELECT_QUICK]->SetWantsInput(TRUE);
         break;
     case PANEL_STYLE_MAPPER:
         m_pPanels[PANEL_STYLE_MAPPER] = new CPanelStyleMapper(this);
-        AddPanel(m_pPanels[PANEL_STYLE_MAPPER], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_MAPPER], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_STYLE_MAPPER]->SetWantsInput(TRUE);
         break;
     case PANEL_STORE:
         CGuiManager::m_MouseInfo.ShowMouseCursor();
         m_pPanels[PANEL_STORE] = new CPanelStore(this);
-        AddPanel(m_pPanels[PANEL_STORE], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STORE], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_STORE]->SetWantsInput(TRUE);
         m_pPanels[PANEL_STORE]->SetStopsGameDrawing(TRUE);
         break;
     case PANEL_HENCHMEN:
         m_pPanels[PANEL_HENCHMEN] = new CPanelHenchmen(this);
-        AddPanel(m_pPanels[PANEL_HENCHMEN], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_HENCHMEN], 0, TRUE);
         break;
     case PANEL_AREA_SELECT:
         m_pPanels[PANEL_AREA_SELECT] = new CPanelAreaSelect(this);
-        AddPanel(m_pPanels[PANEL_AREA_SELECT], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_AREA_SELECT], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_STATIC:
         m_pPanels[PANEL_STATIC] = new CPanelStatic(this);
-        AddPanel(m_pPanels[PANEL_STATIC], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_STATIC], 0, TRUE);
         break;
     case PANEL_STATIC_FULL_SCREEN:
         m_pPanels[PANEL_STATIC] = new CPanelStatic(this);
-        AddPanel(m_pPanels[PANEL_STATIC], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STATIC], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_MG_SPECIAL_SELECT:
         m_pPanels[PANEL_MG_SPECIAL_SELECT] = new CPanelMGSpecialSelect(this);
         m_pPanels[PANEL_MG_SPECIAL_SELECT]->SetWantsInput(TRUE);
-        AddPanel(m_pPanels[PANEL_MG_SPECIAL_SELECT], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_MG_SPECIAL_SELECT], 0, TRUE);
         break;
     case PANEL_STYLE_FLASH:
         m_pPanels[PANEL_STYLE_FLASH] = new CPanelStyleFlash(this);
-        AddPanel(m_pPanels[PANEL_STYLE_FLASH], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_FLASH], 0, TRUE);
         break;
     case PANEL_IMPROV_WEAPON:
         m_pPanels[PANEL_IMPROV_WEAPON] = new CPanelImprovWeapon(this);
-        AddPanel(m_pPanels[PANEL_IMPROV_WEAPON], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_IMPROV_WEAPON], 0, TRUE);
         break;
     case PANEL_MG_SPECIALS:
         m_pPanels[PANEL_MG_SPECIALS] = new CMGSpecials(this);
-        AddPanel(m_pPanels[PANEL_MG_SPECIALS], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_MG_SPECIALS], 0, TRUE);
         break;
     case PANEL_STYLE_INFO:
         m_pPanels[PANEL_STYLE_INFO] = new CPanelStyleInfo(this);
-        AddPanel(m_pPanels[PANEL_STYLE_INFO], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_STYLE_INFO], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_CONTROL_DISPLAY:
         m_pPanels[PANEL_CONTROL_DISPLAY] = new CPanelControlDisplay(this);
-        AddPanel(m_pPanels[PANEL_CONTROL_DISPLAY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONTROL_DISPLAY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_CUSTOM_VIDEO:
         m_pPanels[PANEL_CUSTOM_VIDEO] = new CPanelCustomVideo(this);
-        AddPanel(m_pPanels[PANEL_CUSTOM_VIDEO], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CUSTOM_VIDEO], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pPanels[PANEL_CUSTOM_VIDEO]->SetWantsInput(TRUE);
         break;
     case PANEL_HELP_BAR:
         m_pPanels[PANEL_HELP_BAR] = new CPanelHelpBar(this);
-        AddPanel(m_pPanels[PANEL_HELP_BAR], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_HELP_BAR], 0, TRUE);
         break;
     case PANEL_CONTROLLER_DISPLAY:
         m_pPanels[PANEL_CONTROLLER_DISPLAY] = new CPanelControllerDisplay(this);
-        AddPanel(m_pPanels[PANEL_CONTROLLER_DISPLAY], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONTROLLER_DISPLAY], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_MASTER:
         m_pPanels[PANEL_MASTER] = new CPanelMaster(this);
-        AddPanel(m_pPanels[PANEL_MASTER], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_MASTER], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_TEXT_AND_IMAGES:
         m_pPanels[PANEL_TEXT_AND_IMAGES] = new CPanelTextAndImages(this);
-        AddPanel(m_pPanels[PANEL_TEXT_AND_IMAGES], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_TEXT_AND_IMAGES], 0, TRUE);
         break;
     case PANEL_CUTSCENE_SKIP:
         m_pPanels[PANEL_CUTSCENE_SKIP] = new CPanelCutsceneSkip(this);
-        AddPanel(m_pPanels[PANEL_CUTSCENE_SKIP], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_CUTSCENE_SKIP], 0, TRUE);
         break;
     case PANEL_FOCUS_STATS:
         m_pPanels[PANEL_FOCUS_STATS] = new CPanelFocusStats(this);
-        AddPanel(m_pPanels[PANEL_FOCUS_STATS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_FOCUS_STATS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_MODEL_VIEW:
         m_pPanels[PANEL_MODEL_VIEW] = new CPanelModelView(this);
-        AddPanel(m_pPanels[PANEL_MODEL_VIEW], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_MODEL_VIEW], 0, TRUE);
         break;
     case PANEL_CUSTOM_STATS:
         m_pPanels[PANEL_CUSTOM_STATS] = new CPanelCustomStats(this);
-        AddPanel(m_pPanels[PANEL_CUSTOM_STATS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CUSTOM_STATS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_CUSTOM_STYLE:
         m_pPanels[PANEL_CUSTOM_STYLE] = new CPanelCustomStyle(this);
-        AddPanel(m_pPanels[PANEL_CUSTOM_STYLE], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CUSTOM_STYLE], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_CONVERSATION_STATS:
         m_pPanels[PANEL_CONVERSATION_STATS] = new CPanelConversationStats(this);
-        AddPanel(m_pPanels[PANEL_CONVERSATION_STATS], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_STATS], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_ESRB:
         m_pPanels[PANEL_ESRB] = new CPanelESRB(this);
-        AddPanel(m_pPanels[PANEL_ESRB], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_ESRB], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_MAP_LEGEND:
         m_pPanels[PANEL_MAP_LEGEND] = new CPanelMapLegend(this);
-        AddPanel(m_pPanels[PANEL_MAP_LEGEND], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_MAP_LEGEND], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_CURRENT_SELECTED_HENCHMAN:
         m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN] = new CPanelCurrentSelectedHenchman(this);
-        AddPanel(m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN], 0, TRUE);
         break;
     case PANEL_FREE_TARGET_MODE:
         m_pPanels[PANEL_FREE_TARGET_MODE] = new CPanelFreeTargetMode(this);
-        AddPanel(m_pPanels[PANEL_FREE_TARGET_MODE], FALSE, TRUE);
+        AddPanel(m_pPanels[PANEL_FREE_TARGET_MODE], 0, TRUE);
         break;
     case PANEL_HENCHMAN_MODE:
         m_pPanels[PANEL_HENCHMAN_MODE] = new CPanelHenchmanMode(this);
-        AddPanel(m_pPanels[PANEL_HENCHMAN_MODE], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_HENCHMAN_MODE], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_HIDE_LOAD:
         m_pPanels[PANEL_HIDE_LOAD] = new CPanelHideLoad(this);
-        AddPanel(m_pPanels[PANEL_HIDE_LOAD], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_HIDE_LOAD], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_MG_DEATH:
         m_pPanels[PANEL_MG_DEATH] = new CPanelMGDeath(this);
-        AddPanel(m_pPanels[PANEL_MG_DEATH], TRUE, TRUE);
+        AddPanel(m_pPanels[PANEL_MG_DEATH], GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         break;
     case PANEL_TITLE_SCREEN:
     case PANEL_RESERVED77:
@@ -6622,7 +6622,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
         case PANEL_FLOATING_TEXT:
             if (m_pPanels[nPanel])
             {
-                g_pAppBase->GetCampaign()->StopLastConversationVO(342);
+                g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
                 m_pPanels[nPanel]->SetToBeDeleted(FALSE);
                 m_pPanels[nPanel] = NULL;
             }

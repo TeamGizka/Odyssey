@@ -106,7 +106,7 @@
 #define TLK_STRREF_MINIGAME_YES     35200
 #define TLK_STRREF_MINIGAME_NO      35201
 
-#define RESOURCE_IMAGE_FILE_LOADED  3
+//
 // What the reboot into the menu tells the player
 #define TLK_STRREF_NEW_GAME_FAILED  43781
 #define TLK_STRREF_LOAD_GAME_FAILED 46952
@@ -938,7 +938,7 @@ void CAppBase::StartServices()
     g_pAuroraInterface = new CAuroraInterface;
     g_pExoResMan->AddResourceDirectory("OVERRIDE:");
     g_pExoResMan->AddResourceDirectory("LOCALIZEDOVERRIDE:");
-    g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\loadscreens", 2);
+    g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\loadscreens", CExoResMan::PRIORITY_MODULE);
     CExoString sImageFile("HD0:Data\\globalunload-a");
     g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
     sImageFile = "HD0:Data\\miniglobal-a";
@@ -1354,7 +1354,7 @@ void CAppBase::AttachPlayerCreatureToArea(CAurCamera* pCamera)
             pPlayer->SetPlayerControl(new CPlayerControlCamRelative(pPlayer->GetId(), pCamera));
         pPlayer->GetPlayerControl()->SetEnabled(TRUE);
         if (m_pGameInput == NULL)
-            m_pGameInput = new CInputTypeManager((eInputType)2);
+            m_pGameInput = new CInputTypeManager(INPUT_TYPE_PC);
     }
 }
 
@@ -2679,7 +2679,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 // Without focus the creature only shows that it has none
                 if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, -1, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                     CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_NO_FOCUS);
                 }
             }
@@ -2765,7 +2765,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
 
                 if (pPlayer == pFocusCreature)
                 {
-                    pPlayer->SetCombatCameraBehavior(1);
+                    pPlayer->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_FOCUS);
                     if (m_pCampaign->GetChapter() <= 1)
                         m_pGuiManager->NewPanel(PANEL_FOCUS_MODE, 0);
                 }
@@ -2883,7 +2883,7 @@ void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
         D3DRender::cm_bDepthOfFieldEnabled = false;
         if (pPlayer == pCreature)
         {
-            pPlayer->SetCombatCameraBehavior(0);
+            pPlayer->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT);
             m_pGuiManager->DeletePanel(PANEL_FOCUS_MODE);
         }
         UpdateGlobalSaturationSetting();
@@ -4457,7 +4457,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
 
             GetGuiManager()->m_bGameSceneSaved = TRUE;
             if (!m_pGameInput)
-                m_pGameInput = new CInputTypeManager((eInputType)2);
+                m_pGameInput = new CInputTypeManager(INPUT_TYPE_PC);
             m_cXbInput.SetActiveGamepad(pStartGame->GetGamepad(), 0);
             CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
             CExoString sWaypoint;

@@ -9,6 +9,7 @@
 #include "aurmaterial.h"
 #include "aurtexman.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "aurscene.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
@@ -1606,7 +1607,7 @@ void MdlNodeTriMesh::BuildIndexArrays()
     m_nIndexCount = nIndices;
     m_nIndexOffset = 0;
     m_nPrimitiveType = nPrimitiveType;
-    D3DRender::RequestPool(Aurora::POOL_INDEX, nSize, 2, 0, &m_nIndexPool);
+    D3DRender::RequestPool(Aurora::POOL_INDEX, nSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC, 0, &m_nIndexPool);
     unsigned short* pPool = (unsigned short*)D3DRender::LockPool(GetIndexPool(), 0, 0, D3DLOCK_DISCARD);
     for (int i = 0; i < m_nIndexCount; i++)
     {
@@ -2472,7 +2473,7 @@ void PostProcessModelRecursive(MdlNode* pNode, MdlNode* pRoot, Model* pModel, bo
     if (pNode->IsMdlNodeTriMesh())
     {
         MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pNode;
-        if (pMesh->HasUVAnimInfo() && pMesh->m_nTexCoord0Offset != -1)
+        if (pMesh->HasUVAnimInfo() && pMesh->m_nTexCoord0Offset != NO_VERTEX_ARRAY_OFFSET)
             pModel->m_bAnimatedUVs = 1;
     }
     if (bRecurse)

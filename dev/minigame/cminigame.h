@@ -43,7 +43,7 @@ public:
     CMGDamageBark()
     {
         m_nPercent = 0;
-        m_nStrRef = 0xFFFFFFFF;
+        m_nStrRef = STRREF_INVALID;
     }
 
     int m_nPercent;                         // +0

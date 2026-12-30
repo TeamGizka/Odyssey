@@ -630,7 +630,7 @@ void CExoSound::StartAudio()
                         pCue->m_pCueData->m_sName.CStr();
                         if (pInterrupted->m_pSoundBank->PlayCue(pInterrupted->m_pSource, pCue->m_pCueData->m_nCue, &pCue, FALSE, FALSE, nResult) && !pCue->m_pCueData->m_bLooping)
                         {
-                            SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, pInterrupted->m_pSoundBank);
+                            SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, pInterrupted->m_pSoundBank);
                         }
                     }
                 }
@@ -864,7 +864,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
             }
         }
         SetMusicVariation(0);
-        Play2DCue(&m_cMusicCue, "mg_music", -1, TRUE, FALSE);
+        Play2DCue(&m_cMusicCue, "mg_music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
         bSetVolume = true;
     }
     else
@@ -952,13 +952,13 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 if (pMusic->m_pCueData != NULL)
                     pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
                 SetMusicVariation(m_pMusicTransition->m_nVariation);
-                Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
                 SetMusicVariation(m_pMusicTransition->m_nToVariation);
                 _PCSoundCue* pCue = m_cMusicCue.m_pCue;
                 if (pCue->m_nNotification != SOUND_INVALID)
                 {
                     m_nTransitionSound = pCue->m_nNotification;
-                    SOUNDAPI_SetNotification(m_cMusicCue.m_pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                    SOUNDAPI_SetNotification(m_cMusicCue.m_pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
                 }
             }
             else
@@ -966,7 +966,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[0].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                     pMusic->m_pCueData->m_bLooping = TRUE;
                 SetMusicVariation(0);
-                Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
             }
             if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
             {
@@ -1008,7 +1008,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                         pCue->m_pCueData->m_sName.CStr();
                         if (pInterrupted->m_pSoundBank->PlayCue(pInterrupted->m_pSource, pCue->m_pCueData->m_nCue, &pCue, FALSE, FALSE, nResult) && !pCue->m_pCueData->m_bLooping)
                         {
-                            SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, pInterrupted->m_pSoundBank);
+                            SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, pInterrupted->m_pSoundBank);
                         }
                     }
                 }
@@ -1728,7 +1728,7 @@ void CExoSound::DoXACTWork()
                     if (pMusic != NULL && pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[0].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                         pMusic->m_pCueData->m_bLooping = TRUE;
                     SetMusicVariation(m_pMusicTransition->m_nToVariation);
-                    Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+                    Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
                     if (m_pMusicTransition->m_nFadeInTime != 0)
                     {
                         if (m_cMusicCue.m_pCue == NULL)
@@ -2404,7 +2404,7 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long
             if (!bPaused)
             {
                 Add2DSoundCue(pCue);
-                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pSoundBank);
                 int i;
                 for (i = 0; i < m_l2DSoundCues.GetSize(); i++)
                 {
@@ -2551,7 +2551,7 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
                 pCue->m_pCue = pPCCue;
                 SOUNDAPI_LoadSoundFlags(0);
                 Add2DSoundCue(pCue);
-                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pSoundBank);
                 int i;
                 for (i = 0; i < m_l2DSoundCues.GetSize(); i++)
                 {
@@ -5785,7 +5785,7 @@ void CExoSound::ActivateSlowMode(float fPitch, BOOL bFade, BOOL bMusic)
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                 if (pPlayer != NULL)
                 {
-                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_enterfocus", 2);
+                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_enterfocus", SOUND_CUE_ONE_SHOT);
                 }
             }
         }
@@ -5831,7 +5831,7 @@ void CExoSound::DeactivateSlowMode(BOOL bFade, BOOL bMusic)
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                 if (pPlayer != NULL)
                 {
-                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_exitfocus", 2);
+                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_exitfocus", SOUND_CUE_ONE_SHOT);
                 }
             }
         }
@@ -6809,7 +6809,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
             if (pMusic->m_pCueData != NULL)
                 pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
             SetMusicVariation(m_pMusicTransition->m_nVariation);
-            Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+            Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
             SetMusicVariation(m_pMusicTransition->m_nToVariation);
             _PCSoundCue* pCue = m_cMusicCue.m_pCue;
             if (pCue != NULL)
@@ -6818,7 +6818,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
                 if (HasNotification(m_cMusicCue.m_pCue))
                 {
                     m_nTransitionSound = nSound;
-                    SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                    SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
                 }
             }
         }
@@ -6827,7 +6827,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
             if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                 pMusic->m_pCueData->m_bLooping = TRUE;
             SetMusicVariation(nVariation);
-            Play2DCue(&m_cMusicCue, pMusic->m_pCueData->m_sName, -1, TRUE, FALSE);
+            Play2DCue(&m_cMusicCue, pMusic->m_pCueData->m_sName, SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
         }
         if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
         {
@@ -6891,7 +6891,7 @@ void CExoSound::PlayCutsceneAudio(const CExoString& sSoundCue)
         }
     }
     m_cCutsceneCue.Stop(TRUE);
-    Play2DCue(&m_cCutsceneCue, sSoundCue, -1, FALSE, TRUE);
+    Play2DCue(&m_cCutsceneCue, sSoundCue, SOUND_CUE_DEFAULT_FLAGS, FALSE, TRUE);
 }
 
 void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned long* pn2DStopped, unsigned long* pn3DPlaying, unsigned long* pn3DStopped)

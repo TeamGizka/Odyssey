@@ -50,7 +50,7 @@
 #define GUI_SCREEN_HEIGHT           480
 #define SCREEN_WIDTH_1152           1152
 
-#define RESOURCE_IMAGE_FILE_LOADED  3
+//
 
 #define TLK_STRREF_SAVING           4065
 #define TLK_STRREF_OPTIONS_NOT_LOADED 129422

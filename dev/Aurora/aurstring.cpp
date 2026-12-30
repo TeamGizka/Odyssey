@@ -302,13 +302,13 @@ int StringGob::SuggestDeleteCurrentFont()
 // PC 0x00648270
 CAurBehavior* StringGob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags)
 {
-    return Gob::AttachToPart(pObject, pPart, nFlags, 3);
+    return Gob::AttachToPart(pObject, pPart, nFlags, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
 }
 
 // PC 0x00648290
 CAurBehavior* StringGob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags)
 {
-    return Gob::AttachToObject(pObject, sPart, nFlags, 3);
+    return Gob::AttachToObject(pObject, sPart, nFlags, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
 }
 
 // PC 0x0064B180
@@ -329,7 +329,7 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     {
         RecalcDisplayData();
     }
-    return Gob::AttachToObject(pObject, sPart1, 0, 3) != NULL;
+    return Gob::AttachToObject(pObject, sPart1, 0, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA) != NULL;
 }
 
 CAurString* NewCAurString(int nMaxLength)

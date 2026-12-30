@@ -287,7 +287,7 @@ CBaseMaterial::CBaseMaterial()
     m_fWaterAlpha = 1.0f;
     m_nOpacity1 = 1;
     m_nOpacity2 = 1;
-    m_nDestBlend = 1;
+    m_nDestBlend = Aurora::BLEND_ONE_MINUS_SRC_ALPHA;
     m_vDecalMultiplier = Vector(0.5f, 0.5f, 0.5f);
     m_nRenderPathID = -1;
     m_fCubeMultiplier = 0.0f;
@@ -299,7 +299,7 @@ CBaseMaterial::CBaseMaterial()
     m_pTexture3 = NULL;
     m_pBumpMap = NULL;
     m_pEnvMap = NULL;
-    m_nSourceBlend = 0;
+    m_nSourceBlend = Aurora::BLEND_SRC_ALPHA;
     m_bDoublesided = false;
     m_vAmbient = Vector(0.2f, 0.2f, 0.2f);
     m_nRefCount = 0;
@@ -761,7 +761,7 @@ CNodeMaterial::CNodeMaterial()
     safestrcpy(m_asTextures[3], "NULL", 32);
     safestrcpy(m_asTextures[4], "NULL", 32);
     safestrcpy(m_asTextures[5], "NULL", 32);
-    m_nMaterialID = 0xFFFFFFFF;
+    m_nMaterialID = AUR_MATERIAL_ID_NONE;
 }
 
 void CNodeMaterial::ExportToBinary(FILE* pFile)

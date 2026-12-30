@@ -31,10 +31,10 @@
 #define STRREF_SET_ABILITIES        43908
 #define STRREF_SET_STYLE            43911
 #define STRREF_SPEND_POINTS         66885
+#define STRREF_BODY_DESCRIPTION     61466
+#define STRREF_MIND_DESCRIPTION     61468
+#define STRREF_SPIRIT_DESCRIPTION   61471
 
-//
-//
-//
 //
 //
 //
@@ -621,7 +621,7 @@ void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
         SetDescription(m_lStyles[m_nCurrentStyle].m_nDescriptionStrRef);
         if (m_pModel != NULL)
         {
-            m_pModel->PlayAnimation("exit", 1.0f, 1, 0.0f, -1.0f, NULL);
+            m_pModel->PlayAnimation("exit", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
             g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, TRUE, FALSE, TRUE);
         }
         else
@@ -662,7 +662,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned long nStat, int nChange)
                 m_pbBody.SetCurValue(m_nBody, 0.1f);
                 m_lblBodyStat.m_cText.m_cParams.SetText(CExoString(m_nBody));
                 m_lblHealthStat.m_cText.m_cParams.SetText(CExoString(m_nBody));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(61466);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(STRREF_BODY_DESCRIPTION);
                 break;
             case CUSTOM_STAT_MIND:
                 if (m_nMind + nChange < 2)
@@ -673,7 +673,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned long nStat, int nChange)
                 m_pbMind.SetCurValue(m_nMind, 0.1f);
                 m_lblMindStat.m_cText.m_cParams.SetText(CExoString(m_nMind));
                 m_lblFocusStat.m_cText.m_cParams.SetText(CExoString(m_nMind));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(61468);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(STRREF_MIND_DESCRIPTION);
                 break;
             case CUSTOM_STAT_SPIRIT:
                 if (m_nSpirit + nChange < 2)
@@ -684,7 +684,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned long nStat, int nChange)
                 m_pbSpirit.SetCurValue(m_nSpirit, 0.1f);
                 m_lblSpiritStat.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
                 m_lblChiStat.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(61471);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(STRREF_SPIRIT_DESCRIPTION);
                 break;
             default:
                 return;
@@ -706,7 +706,7 @@ void CPanelCharacterModelSelect::SwapRIMs()
     if (m_nCurrentStyle >= 0)
     {
         const CExoString& sRIM = m_lStyles[m_nCurrentStyle].m_sRIM;
-        if (g_pExoResMan->GetResourceImageFileState(sRIM) != 3)
+        if (g_pExoResMan->GetResourceImageFileState(sRIM) != RESOURCE_IMAGE_FILE_LOADED)
         {
             g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
         }
@@ -1141,7 +1141,7 @@ void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
     pScene->RemoveModel(0, TRUE);
     m_pModel = pScene->AddModel(sModel, 0);
     m_pModel->GraftShadowModel(sShadowModel.CStr());
-    m_pModel->PlayAnimation("pause", 1.0f, 97, 0.0f, 0.01f, NULL);
+    m_pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_QUEUE | Gob::ANIMATION_FLAG_RESTART, 0.0f, 0.01f, NULL);
     CRoom* pRoom = pScene->GetRooms();
     EXOASSERT(pRoom);
     m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));

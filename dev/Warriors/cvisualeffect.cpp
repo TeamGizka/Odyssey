@@ -30,6 +30,7 @@
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 #define OBJECT_INVALID              0xFFFFFFFF
+#define LIGHT_PRIORITY_VISUAL_EFFECT    3
 #define ATTACH_FLAGS                3
 #define BUMPED_OUT_ALPHA            20
 #define BUMPED_OUT_SCALE            0.02f
@@ -46,7 +47,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 
 short CVisualEffect::m_nMotionBlurVFXCount;
 
-//
 //
 //
 //
@@ -451,7 +451,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
             if (m_pModel)
             {
                 m_bVisualEffectDone = FALSE;
-                m_pModel->SetLightPriority(3);
+                m_pModel->SetLightPriority(LIGHT_PRIORITY_VISUAL_EFFECT);
                 m_pModel->DisableFog();
             }
             else
@@ -519,7 +519,7 @@ BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const 
             return FALSE;
         }
         m_bVisualEffectDone = FALSE;
-        m_pModel->SetLightPriority(3);
+        m_pModel->SetLightPriority(LIGHT_PRIORITY_VISUAL_EFFECT);
         m_pModel->DisableFog();
     }
     m_vOffset = Vector(0.0f, 0.0f, 0.0f);
@@ -1128,7 +1128,7 @@ BOOL CVisualEffect::LoadBeam()
     {
         return FALSE;
     }
-    m_pEffectModel->SetLightPriority(3);
+    m_pEffectModel->SetLightPriority(LIGHT_PRIORITY_VISUAL_EFFECT);
     m_pEffectModel->DisableFog();
     return TRUE;
 }

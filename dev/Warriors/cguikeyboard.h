@@ -93,7 +93,7 @@ public:
 inline void CManagerWarriors::NewKeyBoard(unsigned int nTitleStrRef)
 {
     m_pKeyBoard = new CGuiKeyBoard(this, nTitleStrRef);
-    AddPanel(m_pKeyBoard, TRUE, TRUE);
+    AddPanel(m_pKeyBoard, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 
 inline void CManagerWarriors::DeleteKeyBoard()

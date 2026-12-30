@@ -372,7 +372,7 @@ LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lPara
     case WM_CHAR:
         return 0;
     case WM_SYSKEYDOWN:
-        if (g_pLiteAurora != NULL && (lParam & 0x20000000) && wParam == VK_RETURN)
+        if (g_pLiteAurora != NULL && (lParam & (KF_ALTDOWN << 16)) && wParam == VK_RETURN)
         {
             char bFullScreen = g_pLiteAurora->FullScreen();
             g_bReInitializing = true;

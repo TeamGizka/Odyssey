@@ -29,6 +29,14 @@
 #define INVENTORY_DEBUG             0
 
 #define STRREF_HELP_INVENTORY       130072
+#define STRREF_HELP_FILTER           71768
+#define STRREF_FLYER                 77647
+#define STRREF_TECHNIQUES            98207
+#define STRREF_FILTER_FLYER_UPGRADES 118965
+#define STRREF_FILTER_ALL_ITEMS      128066
+#define STRREF_PLOT_ITEMS            128067
+#define STRREF_FILTER_TECHNIQUES     128068
+#define STRREF_HELP_BACK             130071
 
 // PC 0x00555250
 CPanelInventory::CPanelInventory(CManagerWarriors* pManager)
@@ -202,11 +210,11 @@ void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnFilter)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(71768);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_FILTER);
     }
     else if (pControl == &m_btnBack)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130071);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else if (pControl->AsButton() != NULL)
     {
@@ -358,18 +366,18 @@ void CPanelInventory::ApplyFilter(BOOL bNext)
         switch (m_nFilter)
         {
             case FILTER_ALL:
-                nFilterStrRef = 128066;
+                nFilterStrRef = STRREF_FILTER_ALL_ITEMS;
                 break;
             case FILTER_PLOT:
-                nFilterStrRef = 128067;
+                nFilterStrRef = STRREF_PLOT_ITEMS;
                 break;
             case FILTER_TECHNIQUES:
-                nFilterStrRef = 128068;
-                nButtonStrRef = 77647;
+                nFilterStrRef = STRREF_FILTER_TECHNIQUES;
+                nButtonStrRef = STRREF_FLYER;
                 break;
             case FILTER_FLYER:
-                nFilterStrRef = 118965;
-                nButtonStrRef = 98207;
+                nFilterStrRef = STRREF_FILTER_FLYER_UPGRADES;
+                nButtonStrRef = STRREF_TECHNIQUES;
                 break;
         }
         m_lblFilter.m_cText.m_cParams.SetStrRef(nFilterStrRef);

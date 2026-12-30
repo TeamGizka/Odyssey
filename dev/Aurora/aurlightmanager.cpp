@@ -808,16 +808,16 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     {
         Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
         Vector vCamera = CurrentCamera->Gob::m_vPosition;
-        D3DRender::SetVertexShaderConstant(92, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
-        D3DRender::SetVertexShaderConstant(91, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
-        D3DRender::SetVertexShaderConstant(90, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
-        D3DRender::SetVertexShaderConstant(89, 0.0f, 0.0f, 0.0f, 1.0f);
-        D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 1.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Y, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Z, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_ZERO_ONE, 0.0f, 0.0f, 0.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_COLOR_SCALE, 1.0f, 1.0f, 1.0f, 0.0f);
         const Vector& vEye = CurrentCamera->Gob::m_vPosition;
-        D3DRender::SetVertexShaderConstant(88, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_POSITION, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
     }
     int nLight = 0;
-    int nRegister = 87;
+    int nRegister = LIGHT_PROGRAM_FIRST_LIGHT;
     for (int i = 0; i < m_lstRenderLights.m_nCount && nLight < nLights; i++)
     {
         if (m_lstRenderEnabled[i])
@@ -887,7 +887,7 @@ char* LightManager::SetupVertexProgramLights(char* sProgram, int nLights, bool b
                     "mov r10, r0;\n"
                     "mul r11.xyz, r2.xyz, c[13].www;\n");
     strcat(sProgram, temp);
-    int nRegister = 87;
+    int nRegister = LIGHT_PROGRAM_FIRST_LIGHT;
     for (int i = 0; i < nLights; i++)
     {
         sprintf(temp, "add r0, -r10, c[%d];\n"

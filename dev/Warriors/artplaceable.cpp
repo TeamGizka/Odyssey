@@ -226,7 +226,7 @@ CArtPlaceable::CArtPlaceable()
     m_pWalkToPoint = NULL;
     m_bHilited = false;
     m_fPowerUpTime = -1.0f;
-    SetAILevel(1);
+    SetAILevel(AI_LEVEL_LOW);
     m_bInUseRange = FALSE;
     m_nGlowDirection = 1;
     Vector& vGlowColor = m_vGlowColor;
@@ -1566,7 +1566,7 @@ void CArtPlaceable::Update()
         if (!m_pCrustEffect)
         {
             Vector vPosition = m_cPositional.m_vPosition;
-            m_pCrustEffect = CCrustEffect::CreateFireAndForget("v_trap_glow", vPosition, EFFECT_LOD_NEVER, -2, Vector(0.0f, 0.0f, 0.0f));
+            m_pCrustEffect = CCrustEffect::CreateFireAndForget("v_trap_glow", vPosition, EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, Vector(0.0f, 0.0f, 0.0f));
         }
     }
     else if (m_pCrustEffect)

@@ -9,6 +9,9 @@
 #include "ccampaign.h"
 #include "cplayercreature.h"
 #include "cstyledescriptor.h"
+#define STRREF_NEW_GAME             122
+#define STRREF_REPLACE_STYLE        4241
+#define STRREF_PRESS_STYLE_KEYS     72175
 
 // PC 0x00532A50
 CPanelMappingCross::CPanelMappingCross(CManagerWarriors* pManager)
@@ -130,7 +133,7 @@ void CPanelMappingCross::OnDelete(CGuiControl* pControl, long nParam)
 {
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pConfirmation->SetTextLabel(122);
+    pConfirmation->SetTextLabel(STRREF_NEW_GAME);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
 }
@@ -277,7 +280,7 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirmation->SetTextLabel(4241);
+                pConfirmation->SetTextLabel(STRREF_REPLACE_STYLE);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
             }
@@ -301,7 +304,7 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        pConfirmation->SetTextLabel(72175);
+        pConfirmation->SetTextLabel(STRREF_PRESS_STYLE_KEYS);
         pConfirmation->HideCancelButton(TRUE);
     }
 }

@@ -99,7 +99,7 @@ public:
 inline void CManagerWarriors::NewStyleLevelUp(CStyleDescriptorSimple* pStyle)
 {
     m_pStyleLevelUp = new CPanelStyleLevelUp(this, pStyle);
-    AddPanel(m_pStyleLevelUp, TRUE, TRUE);
+    AddPanel(m_pStyleLevelUp, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     CGuiPanel* pPanel = m_pStyleLevelUp;
     pPanel->m_bWantsInput = TRUE;
     pPanel->SetVisible(pPanel->m_bVisible);

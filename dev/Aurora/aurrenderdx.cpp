@@ -200,13 +200,13 @@ inline void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)
     D3DXVECTOR3 vAxis(fX, fY, fZ);
     switch (cm_dwCurrentTransformState)
     {
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->RotateAxisLocal(&vAxis, fAngle);
         break;
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->RotateAxisLocal(&vAxis, fAngle);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->RotateAxisLocal(&vAxis, fAngle);
         break;
     }
@@ -217,16 +217,16 @@ inline void D3DRender::Translate(float fX, float fY, float fZ)
 {
     switch (cm_dwCurrentTransformState)
     {
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
         break;
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->TranslateLocal(fX, fY, fZ);
         break;
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->TranslateLocal(fX, fY, fZ);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->TranslateLocal(fX, fY, fZ);
         break;
     }
@@ -238,16 +238,16 @@ inline void D3DRender::MultMatrix(const float* pMatrix)
     D3DXMATRIX mMatrix(pMatrix);
     switch (cm_dwCurrentTransformState)
     {
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         cm_pWorldStack->MultMatrixLocal(&mMatrix);
         break;
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->MultMatrixLocal(&mMatrix);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->MultMatrixLocal(&mMatrix);
         break;
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         cm_pProjectionStack->MultMatrixLocal(&mMatrix);
         break;
     }
@@ -260,16 +260,16 @@ inline void D3DRender::Scale(float fX, float fY, float fZ)
     {
         switch (cm_dwCurrentTransformState)
         {
-        case 2:
+        case Aurora::TRANSFORM_MODELVIEW:
             cm_pWorldStack->ScaleLocal(fX, fY, fZ);
             break;
-        case 1:
+        case Aurora::TRANSFORM_PROJECTION:
             cm_pViewStack->ScaleLocal(fX, fY, fZ);
             break;
-        case 3:
+        case Aurora::TRANSFORM_TEXTURE:
             cm_pTextureStack->ScaleLocal(fX, fY, fZ);
             break;
-        case 0:
+        case Aurora::TRANSFORM_PERSPECTIVE:
             cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
             break;
         }
@@ -296,13 +296,13 @@ inline D3DXMATRIX* D3DRender::GetCurrentMatrix()
 {
     switch (cm_dwCurrentTransformState)
     {
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         return cm_pProjectionStack->GetTop();
-    case 2:
+    case Aurora::TRANSFORM_MODELVIEW:
         return cm_pWorldStack->GetTop();
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         return cm_pViewStack->GetTop();
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         return cm_pTextureStack->GetTop();
     }
     return NULL;
@@ -314,13 +314,13 @@ inline void D3DRender::LoadMatrix(const float* pMatrix)
     D3DXMATRIX mMatrix(pMatrix);
     switch (cm_dwCurrentTransformState)
     {
-    case 0:
+    case Aurora::TRANSFORM_PERSPECTIVE:
         cm_pProjectionStack->LoadMatrix(&mMatrix);
         break;
-    case 1:
+    case Aurora::TRANSFORM_PROJECTION:
         cm_pViewStack->LoadMatrix(&mMatrix);
         break;
-    case 3:
+    case Aurora::TRANSFORM_TEXTURE:
         cm_pTextureStack->LoadMatrix(&mMatrix);
         break;
     default:
@@ -674,7 +674,7 @@ inline void D3DRender::TransformTextureMatrix(float fAngle)
     if (fAngle != 0.0f)
     {
         int nMode = cm_dwCurrentTransformState;
-        SetMatrixMode(3);
+        SetMatrixMode(Aurora::TRANSFORM_TEXTURE);
         PushCurrentMatrix();
         LoadMatrixIdentity();
         Rotate(fAngle, 0.0f, 0.0f, 1.0f);

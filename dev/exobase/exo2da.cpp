@@ -1480,17 +1480,17 @@ BOOL C2DA::Load2DArray(const char* sFileName)
     unsigned int* pHeader = (unsigned int*)pData;
     BOOL bPacked;
 
-    if (pHeader[0] != 0x20414432)
+    if (pHeader[0] != EXO2DA_FILE_TYPE)
     {
         delete[] pData;
         return FALSE;
     }
 
-    if (pHeader[1] == 0x622E3256)
+    if (pHeader[1] == EXO2DA_FILE_VERSION_BINARY)
     {
         bPacked = TRUE;
     }
-    else if (pHeader[1] == 0x302E3256)
+    else if (pHeader[1] == EXO2DA_FILE_VERSION)
     {
         bPacked = FALSE;
     }

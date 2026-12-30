@@ -28,28 +28,28 @@
 #define ITEM_COUNT_ALL              0xFF
 // The table of the styles
 #define TWODA_STYLES                43
+#define STRREF_CONFIRM_BUY          3857
+#define STRREF_CONFIRM_SELL         3993
+#define STRREF_BACK                 43017
+#define STRREF_BUY_PRICE            45192
+#define STRREF_IN_INVENTORY         53450
+#define STRREF_NOT_ENOUGH_SILVER    102339
+#define STRREF_UNLIMITED            104766
+#define STRREF_PURCHASE             105913
+#define STRREF_SELL                 105914
+#define STRREF_STORE_STOCK          108751
+#define STRREF_SELL_PRICE           108759
+#define STRREF_DEMON_SWORD          129700
+#define STRREF_DEMON_STAFF          129720
+#define STRREF_BUY                  130216
+#define STRREF_HELP_SELL_ITEM       130261
+#define STRREF_HELP_PURCHASE_ITEM   130262
+#define STRREF_HELP_BACK_TO_SELL    130263
+#define STRREF_HELP_EXIT            130264
+#define STRREF_HELP_BUY             130265
+#define STRREF_HELP_SELL            130266
+#define STRREF_HELP_BACK            130267
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -318,38 +318,38 @@ void CPanelStore::OnEnter(CGuiControl* pControl, long nParam)
     {
         if (m_eMode == STORE_MODE_SELL)
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCD5);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELL_ITEM);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCD6);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_PURCHASE_ITEM);
         }
     }
     else if (pControl == &m_btnD)
     {
         if (m_eMode == STORE_MODE_SELL)
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCD7);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK_TO_SELL);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCD8);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_EXIT);
         }
     }
     else if (pControl == &m_btnInv)
     {
         if (m_eMode == STORE_MODE_SELL)
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCD9);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BUY);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDA);
+            m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELL);
         }
     }
     else if (pControl == &m_btnExit)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDB);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else
     {
@@ -372,11 +372,11 @@ void CPanelStore::SetStore(CStore* pStore)
             CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
             if (pStyle->IsValid())
             {
-                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
+                if (pStyle->m_nStyle == STYLE_SINGLESWORD && pStyle->m_nNameStrRef == STRREF_DEMON_SWORD)
                 {
                     bHasStyle1 = TRUE;
                 }
-                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
+                if (pStyle->m_nStyle == STYLE_STAFF && pStyle->m_nNameStrRef == STRREF_DEMON_STAFF)
                 {
                     bHasStyle2 = TRUE;
                 }
@@ -803,7 +803,7 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                     CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                     g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(m_pStoreInventory->GetSlot(nIndex)->GetNameStrRef(), TRUE, 0));
-                    pConfirm->SetTextLabel(0xF11);
+                    pConfirm->SetTextLabel(STRREF_CONFIRM_BUY);
                     pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
                     pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
                 }
@@ -816,7 +816,7 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirm->SetTextLabel(0x18FC3);
+                pConfirm->SetTextLabel(STRREF_NOT_ENOUGH_SILVER);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
                 pConfirm->HideCancelButton(TRUE);
@@ -909,7 +909,7 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
                 {
                     g_pAppBase->GetTlkTable()->SetCustomToken(0, "");
                 }
-                pConfirm->SetTextLabel(0xF99);
+                pConfirm->SetTextLabel(STRREF_CONFIRM_SELL);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
             }
@@ -999,7 +999,7 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
         {
             if (m_pStoreInventory->GetSlot(nStoreIndex)->m_nCount == ITEM_COUNT_ALL)
             {
-                m_lblItemInInv.m_cText.m_cParams.SetStrRef(0x1993E);
+                m_lblItemInInv.m_cText.m_cParams.SetStrRef(STRREF_UNLIMITED);
             }
             else
             {
@@ -1035,13 +1035,13 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
         {
             fInvTarget = 1.0f;
             SetActiveControl(&m_btnPurchase, FALSE);
-            m_btnInv.m_cText.m_cParams.SetStrRef(0x1FCA8);
-            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DBA);
+            m_btnInv.m_cText.m_cParams.SetStrRef(STRREF_BUY);
+            m_btnPurchase.m_cText.m_cParams.SetStrRef(STRREF_SELL);
             m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
             m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
-            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0x1A8CF);
-            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0x1A8D7);
-            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
+            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(STRREF_STORE_STOCK);
+            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(STRREF_SELL_PRICE);
+            m_btnD.m_cText.m_cParams.SetStrRef(STRREF_BACK);
             m_lblItemCost.m_cText.m_cParams.SetText("");
             m_lblItemInInv.m_cText.m_cParams.SetText("");
             m_lblItemAvail.m_cText.m_cParams.SetText("");
@@ -1061,13 +1061,13 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
         {
             fStoreTarget = 1.0f;
             SetActiveControl(&m_btnPurchase, FALSE);
-            m_btnInv.m_cText.m_cParams.SetStrRef(0x19DBA);
-            m_btnPurchase.m_cText.m_cParams.SetStrRef(0x19DB9);
+            m_btnInv.m_cText.m_cParams.SetStrRef(STRREF_SELL);
+            m_btnPurchase.m_cText.m_cParams.SetStrRef(STRREF_PURCHASE);
             m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
             m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
-            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(0xD0CA);
-            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(0xB088);
-            m_btnD.m_cText.m_cParams.SetStrRef(0xA809);
+            m_lblLabelItemInInv.m_cText.m_cParams.SetStrRef(STRREF_IN_INVENTORY);
+            m_lblLabelItemCost.m_cText.m_cParams.SetStrRef(STRREF_BUY_PRICE);
+            m_btnD.m_cText.m_cParams.SetStrRef(STRREF_BACK);
             m_lblItemCost.m_cText.m_cParams.SetText("");
             m_lblItemInInv.m_cText.m_cParams.SetText("");
             m_lblItemAvail.m_cText.m_cParams.SetText("");

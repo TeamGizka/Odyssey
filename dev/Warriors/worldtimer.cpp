@@ -269,7 +269,7 @@ int CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeO
 {
     if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
     {
-        return -2;
+        return WORLD_TIME_INVALID;
     }
     *pCalendarDay = nCalendarDay2 + nCalendarDay1;
     *pTimeOfDay = nTimeOfDay1 + nTimeOfDay2;
@@ -288,7 +288,7 @@ int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long n
     {
         *pCalendarDay = 0;
         *pTimeOfDay = 0;
-        return -2;
+        return WORLD_TIME_INVALID;
     }
     *pCalendarDay = nCalendarDay1 - nCalendarDay2;
     *pTimeOfDay = nTimeOfDay1 - nTimeOfDay2;
@@ -305,7 +305,7 @@ int CWorldTimer::CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nT
 {
     if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
     {
-        return -2;
+        return WORLD_TIME_INVALID;
     }
     if (nCalendarDay1 == nCalendarDay2)
     {

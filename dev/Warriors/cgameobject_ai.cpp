@@ -72,7 +72,7 @@
 #define PLAYER_DRIVE_DRIVING            1
 #define PLAYER_DRIVE_STOPPED            2
 // The fade of the voice over a conversation stops
-#define CONVERSATION_VO_FADE_TIME       331
+#define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
 const int CGameObject_AI::ACTION_IN_PROGRESS = 1;
 const int CGameObject_AI::ACTION_COMPLETE = 2;
 const int CGameObject_AI::ACTION_FAILED = 3;
@@ -2712,7 +2712,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         }
     }
 
-    if (pTarget->GetConversationOwner() != 0xFFFFFFFF)
+    if (pTarget->GetConversationOwner() != OBJECT_INVALID)
     {
         CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(pTarget->GetConversationOwner()));
         if (pOwner && pOwner->GetConversationOwner() == pTarget->GetConversationOwner() &&
@@ -2917,7 +2917,7 @@ BOOL CGameObject_AI::GetConversationDelay()
     BOOL bPlaying = pSpeaker->GetCGameObject_AI()->m_cVoiceCue.m_bPlaying;
     if (!bPlaying)
     {
-        g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_PROGRAMMERDEFAULTLISTEN);
     }
     return bPlaying;
 }
@@ -3343,7 +3343,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
                 CGameObject* pObject = cConversation.GetObject(GetParent(), pAnimations[i].m_nIndex, FALSE);
                 if (pObject && pObject->AsCCreature() && pObject->IsActive())
                 {
-                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(255)->GetEmotionalState())
+                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetEmotionalState())
                     {
                         if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
                         {
@@ -3373,7 +3373,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
             cConversation.RunScript(GetParent(), sScript);
             if (pSpeaker->GetCGameObject_AI())
             {
-                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = 0xFFFFFFFF;
+                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = OBJECT_INVALID;
             }
             g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
         }

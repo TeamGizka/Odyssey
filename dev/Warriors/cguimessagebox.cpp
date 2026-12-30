@@ -91,7 +91,7 @@ void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
         if (m_cNoScript != "")
         {
             CExoString sScript(m_cNoScript.GetResRefStr());
-            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, 0xFFFFFFFF, FALSE);
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, OBJECT_INVALID, FALSE);
         }
         else if (CTrigger* pTrigger = m_pTransitionTrigger)
         {

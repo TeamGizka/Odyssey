@@ -9,9 +9,9 @@
 #include "exo2da.h"
 #include "crules.h"
 
+#define DEATHCOUNTS_COLUMN_APPEARANCE   0
 #define TWODA_DEFEATEDCREATURES     53
 
-//
 //
 //
 //
@@ -124,7 +124,7 @@ CPlayerStats::CPlayerStats()
     {
         CDefeatedCreature* pDefeated = new CDefeatedCreature;
         int nAppearance;
-        pDefeated->m_nAppearance = p2DA->GetINTEntry(i, 0, &nAppearance) ? nAppearance : 0;
+        pDefeated->m_nAppearance = p2DA->GetINTEntry(i, DEATHCOUNTS_COLUMN_APPEARANCE, &nAppearance) ? nAppearance : 0;
         pDefeated->m_nCount = 0;
         m_lDefeated.Add(pDefeated);
     }

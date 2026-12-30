@@ -76,13 +76,13 @@
 
 // The rare animation of the character is played once in so many.
 #define RARE_ANIMATION_CHANCE       50
+#define GENDER_FEMALE               1
 
 extern BOOL Preorder;
 // INFERRED: an unread rectangle in the executable, stored as the other panels store theirs.
 // DEBT: the name, and which of the panels from the amulet to this one it belongs to.
 static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
 
-//
 //
 //
 //
@@ -1385,7 +1385,7 @@ void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
     g_pAppBase->GetGuiManager()->NewKeyBoard(STRREF_ENTER_NAME);
     CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard;
     EXOASSERT(pKeyBoard);
-    pKeyBoard->m_bFemale = nGender == 1 ? TRUE : FALSE;
+    pKeyBoard->m_bFemale = nGender == GENDER_FEMALE ? TRUE : FALSE;
     pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
     pKeyBoard->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardCancel);
     pKeyBoard->SetOriginalText(sName);

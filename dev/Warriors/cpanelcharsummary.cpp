@@ -150,7 +150,7 @@ void CPanelCharSummary::OnBackAccept(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHAR_SUMMARY);
     ((CPanelCharacterSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT))->ClearCustomData();
     ((CPanelCharacterSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_SELECT))->UseCustomData();
-    m_pManager->PlayGuiSound(1);
+    m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
@@ -159,7 +159,7 @@ void CPanelCharSummary::OnOKButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->PlayGuiSound(11);
+        m_pManager->PlayGuiSound(GUI_SOUND_START);
         m_bStarting = TRUE;
         if (m_pManager != NULL && m_pManager->AsWarriorsManager() != NULL)
         {
@@ -377,7 +377,7 @@ void CPanelCharSummary::SetupReboot()
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     int nScreenSet = GetLoadingScreenSet();
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(nScreenSet);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
     pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
     pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1, FALSE);

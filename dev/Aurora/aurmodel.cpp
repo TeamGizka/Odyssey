@@ -10,6 +10,7 @@
 #include "aurbehavior.h"
 #include "aurtrigger.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "partcollision.h"
 #include "aurcamera.h"
 #include "aurlightmanager.h"
@@ -492,7 +493,7 @@ Model::Model(char* sName)
     m_pfnDestructor = ModelDestructor;
     m_pfnParseField = ModelParseField;
     m_nVertexPool = D3DRender::INVALID_POOL;
-    m_nVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 1, 2, 0, &m_nVertexPool);
+    m_nVertexPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, 1, AurDirectX::RequestPoolManager::POOL_DYNAMIC, 0, &m_nVertexPool);
     m_pnVertexPools = NULL;
     m_nVertexDataSize = 0;
     m_pVertexResource = NULL;
@@ -585,7 +586,6 @@ int Model::AddRef(Model* pModel)
 
 ///////////////////////////////////////////////////////////////////////////////
 //  AurMemUse
-//
 //  The memory a model takes, by kind, and the sum of the kinds.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -1584,7 +1584,7 @@ MdlNodeAnim::MdlNodeAnim(char* sName)
     : MdlNode(sName)
 {
     m_nNodeType = MDLNODE_ANIM_ID;
-    m_nAnimatedNodeType = 1;
+    m_nAnimatedNodeType = MDLNODE_BASE_ID;
     m_nVisemeIndex = 6;
 }
 MdlNodeCollision::MdlNodeCollision(char* sName)
@@ -1737,7 +1737,7 @@ MdlNodeLight::MdlNodeLight(char* sName)
     m_bFadingLight = TRUE;
     m_nNodeType = MDLNODE_LIGHT_ID;
     m_nAffectType = 2;
-    m_nPriority = 5;
+    m_nPriority = DEFAULT_LIGHT_PRIORITY;
     m_fShadowRadius = -1.0f;
     m_fShadowFadeStart = 0.3f;
     m_fShadowAlpha = 0.65f;
@@ -2048,7 +2048,7 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_nPositionOffset = -1;
     m_nNormalOffset = -1;
     m_nColorOffset = -1;
-    m_nTexCoord0Offset = -1;
+    m_nTexCoord0Offset = NO_VERTEX_ARRAY_OFFSET;
     m_nTexCoord1Offset = -1;
     m_nTexCoord2Offset = -1;
     m_nTexCoord3Offset = -1;
@@ -2058,7 +2058,7 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_nReservedE4 = -1;
     m_nAlphaOffset = -1;
     m_nIndexPool = D3DRender::INVALID_POOL;
-    m_nMaterialID = 0xFFFFFFFF;
+    m_nMaterialID = AUR_MATERIAL_ID_NONE;
     m_nVertexFormat = 0;
     m_nTransparencyHint = 0;
     m_nShadow = 0;
@@ -2241,11 +2241,11 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
     {
         unsigned long nBuffer;
         int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        nBuffer = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, 0x42, 0, &nBuffer);
+        nBuffer = D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, 0, &nBuffer);
         int nSourceOffset = m_pVertexData->m_anOffset[0];
         int nSourceSize = m_nVertexCount * m_pVertexData->m_anStride[0];
         unsigned long nSourcePool = m_pModel->AsModel()->m_pnVertexPools[1];
-        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, 0x10);
+        void* pSource = D3DRender::LockPool(nSourcePool, nSourceOffset, nSourceSize, D3DLOCK_READONLY);
         void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
         memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
         D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
@@ -3020,7 +3020,7 @@ Gob::~Gob()
     --g_nCountOfGobs;
     DoIDEvent(AURORA_EVENT_DYING, 0);
     PlayAnimation(0, 1.0f, 0, 0.0f, -1.0f, 0);
-    SetScene(0, 1, 3);
+    SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     SetBehavior(0, true);
     if (m_pRootPart)
     {
@@ -3769,7 +3769,7 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
         }
         if (nHit)
         {
-            if (nHit != -1)
+            if (nHit != HIT_GEOM_EXCLUDED)
             {
                 pInfo->ClearOutput();
                 ((float*)&pInfo->m_vOutputNormal)[(nHit - 1) / 2] = (nHit - 1) % 2 ? 1.0f : -1.0f;
@@ -4121,7 +4121,7 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     }
 
     int nHit = HitCheckGeom(vStart, vEnd, &vEnd, pInfo, fScale);
-    if (nHit && (!pInfo->m_nResult || nHit != -1))
+    if (nHit && (!pInfo->m_nResult || nHit != HIT_GEOM_EXCLUDED))
     {
         pHitPart = this;
         if (m_pNode->m_pModel)
@@ -5155,9 +5155,9 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
         {
             switch (pMaterial->m_nRenderPathID)
             {
-            case 1:
-            case 8:
-            case 17:
+            case RENDER_FLAT:
+            case RENDER_LIGHTMAPPED:
+            case RENDER_FLAT_RIMLIGHT:
                 if (pMaterial->m_nOpacity1 == 1 && pMaterial->m_pTexture0 && pMaterial->m_pTexture0->GetAlphaMean() < 1.0f)
                 {
                     if (sReason)
@@ -5167,9 +5167,9 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
                     return true;
                 }
                 break;
-            case 14:
-            case 15:
-            case 16:
+            case RENDER_FABRIC:
+            case RENDER_FABRIC_LIGHTMAPPED:
+            case RENDER_FRESNEL_LIGHTMAPPED:
                 if (pMaterial->m_pTexture1 && pMaterial->m_pTexture1->GetByteMean() < 1.0f)
                 {
                     if (sReason)
@@ -5179,8 +5179,8 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
                     return true;
                 }
                 break;
-            case 10:
-            case 11:
+            case RENDER_IRRADIANCE_SPHEREMAPPED:
+            case RENDER_IRRADIANCE_SPHEREMAPPED_LIGHT:
                 if (pMaterial->m_pTexture2 && pMaterial->m_pTexture2->GetByteMean() < 1.0f)
                 {
                     if (sReason)
@@ -5190,9 +5190,9 @@ bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
                     return true;
                 }
                 break;
-            case 9:
-            case 12:
-            case 13:
+            case RENDER_OVERLAY_LIGHTMAPPED:
+            case RENDER_GLAZE:
+            case RENDER_GLAZE_LIGHTMAPPED:
                 break;
             default:
                 if (pMaterial->m_pTexture0 && pMaterial->m_pTexture0->GetAlphaMean() < 1.0f)
@@ -5327,7 +5327,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     {
         pReference->m_pReferenceObject = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
         if (pReference->m_pReferenceObject)
-            pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), 0, 3);
+            pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         CreateReferenceObjects(pGob, pPart->m_lstChildren[i]);
@@ -6025,14 +6025,14 @@ char* attach(char* sArguments)
     if (stricmp(sTarget, "null") == 0)
     {
         pGob->SetBehavior(NULL, true);
-        pGob->SetScene(NULL, 1, ATTACH_NO_ORIENTATION);
+        pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         return "unattached object from everything";
     }
 
     Scene* pScene = FindScene(sTarget);
     if (pScene != NULL)
     {
-        pGob->SetScene(pScene, 1, ATTACH_NO_ORIENTATION);
+        pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         return "Success.  Attached to scene.";
     }
 
@@ -6042,7 +6042,7 @@ char* attach(char* sArguments)
         safesprintf(returnvalue, sizeof(returnvalue), "Object '%s' not found.", sTarget);
         return returnvalue;
     }
-    if (pGob->AttachToObject(pTarget, sPart, ATTACH_NORMAL, 3) == NULL)
+    if (pGob->AttachToObject(pTarget, sPart, ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA) == NULL)
     {
         safesprintf(returnvalue, sizeof(returnvalue), "Invalid target for attachment: '%s %s'.", sTarget, sPart);
         return returnvalue;

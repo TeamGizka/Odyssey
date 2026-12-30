@@ -26,7 +26,7 @@
 
 #define CONVERSATION_ANIMATION_OFFSET   1000
 #define CONVERSATION_ANIMATION_FLAGS    0x800
-#define CONVERSATION_VO_FADE_TIME       342
+#define ANIMATION_CONVERSATION_VO       342
 #define CONVERSATION_CLICK_DEAD_TIME    500
 #define CONVERSATION_LOOK_AT_RANGE      4.0f
 
@@ -130,7 +130,7 @@ void CConversation::Cleanup()
     {
         float fDuration;
         DisplayFloatingText(m_oidLastObject, CExoLocString(), m_oidLastObject, m_nCurrentPlayerGender, "", FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
-        g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
     }
 
     if (m_pTags)
@@ -885,7 +885,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                 }
 
                 if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pObject->GetAnimBase() &&
-                    m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(0xFF)->GetEmotionalState())
+                    m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetEmotionalState())
                 {
                     if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
                         pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, TRUE, 0.0f);

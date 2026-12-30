@@ -4,6 +4,7 @@
 #include <math.h>
 #include "aurora.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "aurtexman.h"
 #include "aurwindmanager.h"
 #include "aurscene.h"
@@ -275,9 +276,9 @@ void CAurTriangleBin::CreateArrays()
     int nVertices = m_nTriangles * 3 * 2;
     int nTextureStride = m_nVertexSize - sizeof(Vector);
     int nTextureSize = nVertices * nTextureStride;
-    D3DRender::RequestPool(Aurora::POOL_VERTEX, nVertices * sizeof(Vector), 66, 0,
+    D3DRender::RequestPool(Aurora::POOL_VERTEX, nVertices * sizeof(Vector), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                            &m_nVertexPool);
-    D3DRender::RequestPool(Aurora::POOL_VERTEX, nTextureSize, 66, 0,
+    D3DRender::RequestPool(Aurora::POOL_VERTEX, nTextureSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, 0,
                            &m_nTexturePool);
     m_pVertices = new Vector[nVertices];
     if ((nVertices * sizeof(Vector) != 0 && m_nVertexPool == (unsigned long)-1) ||
@@ -568,7 +569,7 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
             if (m_pAABB->m_pTexture1 != NULL && !m_pAABB->m_pTexture1->IsInvalid())
             {
                 int nTextureStride = m_nVertexSize - sizeof(Vector);
-                D3DRender::SetVertexShaderConstant(94, 0.0f, 0.0f, 0.0f, fAlpha);
+                D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_DIFFUSE, 0.0f, 0.0f, 0.0f, fAlpha);
                 float afConstant[4];
                 afConstant[0] = 0.0f;
                 afConstant[1] = 0.0f;

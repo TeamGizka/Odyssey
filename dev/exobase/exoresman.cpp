@@ -604,7 +604,7 @@ char* RIMStopTracking(char* sArguments)
 // PC 0x00654D20
 CResRef::CResRef()
 {
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         m_resRef[i] = 0;
     }
@@ -627,11 +627,11 @@ CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
 {
     if (pResRef)
     {
-        EXOWARNING(nLength <= 16, "String passed into CResRef is being truncated");
-        unsigned char nRemaining = 16 - (nLength < 16 ? nLength : 16);
-        memset(m_resRef + 16 - nRemaining, 0, nRemaining);
-        memcpy(m_resRef, pResRef, 16 - nRemaining);
-        for (unsigned int i = 0; i < 16; ++i)
+        EXOWARNING(nLength <= RESREF_LENGTH, "String passed into CResRef is being truncated");
+        unsigned char nRemaining = RESREF_LENGTH - (nLength < RESREF_LENGTH ? nLength : RESREF_LENGTH);
+        memset(m_resRef + RESREF_LENGTH - nRemaining, 0, nRemaining);
+        memcpy(m_resRef, pResRef, RESREF_LENGTH - nRemaining);
+        for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
         {
             if (!m_resRef[i])
             {
@@ -646,7 +646,7 @@ CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
     }
     else
     {
-        for (unsigned int i = 0; i < 16; ++i)
+        for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
         {
             m_resRef[i] = 0;
         }
@@ -658,8 +658,8 @@ void CResRef::CopyToString(CExoString& sString) const
 {
     char szResRef[17];
 
-    memcpy(szResRef, m_resRef, 16);
-    szResRef[16] = 0;
+    memcpy(szResRef, m_resRef, RESREF_LENGTH);
+    szResRef[RESREF_LENGTH] = 0;
     sString = szResRef;
 }
 
@@ -671,8 +671,8 @@ CResRef::CResRef(unsigned char* pResRef)
 // PC 0x00654E70
 void CResRef::CopyToString(char* pString) const
 {
-    memcpy(pString, m_resRef, 16);
-    pString[16] = 0;
+    memcpy(pString, m_resRef, RESREF_LENGTH);
+    pString[RESREF_LENGTH] = 0;
 }
 
 // PC 0x0043F350
@@ -684,8 +684,8 @@ unsigned char* CResRef::GetResRef() const
 // PC 0x00654EA0
 char* CResRef::GetResRefStr() const
 {
-    memcpy(RETURN_BUFFER, m_resRef, 16);
-    RETURN_BUFFER[16] = 0;
+    memcpy(RETURN_BUFFER, m_resRef, RESREF_LENGTH);
+    RETURN_BUFFER[RESREF_LENGTH] = 0;
     return RETURN_BUFFER;
 }
 
@@ -705,7 +705,7 @@ BOOL CResRef::IsValid() const
 unsigned char CResRef::GetLength() const
 {
     unsigned char nLength = 0;
-    while (nLength < 16 && m_resRef[nLength])
+    while (nLength < RESREF_LENGTH && m_resRef[nLength])
     {
         nLength++;
     }
@@ -723,9 +723,9 @@ int CResRef::operator!=(const CExoString& sString) const
     const char* pString = sString.CStr();
     unsigned int nLength = sString.GetLength() + 1;
 
-    if (nLength > 16)
+    if (nLength > RESREF_LENGTH)
     {
-        nLength = 16;
+        nLength = RESREF_LENGTH;
     }
 
     return memcmp(pString, m_resRef, nLength) != 0;
@@ -734,7 +734,7 @@ int CResRef::operator!=(const CExoString& sString) const
 // PC 0x00654F00
 int CResRef::operator!=(char* pString) const
 {
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         int nChar = (pString[i] >= 'a' && pString[i] <= 'z') ? pString[i] - 32 : pString[i];
         int nOther = (m_resRef[i] >= 'a' && m_resRef[i] <= 'z') ? m_resRef[i] - 32 : m_resRef[i];
@@ -756,7 +756,7 @@ int CResRef::operator!=(char* pString) const
 // PC 0x00654F60
 int CResRef::operator==(const CResRef& other) const
 {
-    return memcmp(other.m_resRef, m_resRef, 16) == 0;
+    return memcmp(other.m_resRef, m_resRef, RESREF_LENGTH) == 0;
 }
 
 // PC 0x00654F80
@@ -765,9 +765,9 @@ int CResRef::operator==(const CExoString& sString) const
     const char* pString = sString.CStr();
     unsigned int nLength = sString.GetLength() + 1;
 
-    if (nLength > 16)
+    if (nLength > RESREF_LENGTH)
     {
-        nLength = 16;
+        nLength = RESREF_LENGTH;
     }
 
     return memcmp(pString, m_resRef, nLength) == 0;
@@ -776,7 +776,7 @@ int CResRef::operator==(const CExoString& sString) const
 // PC 0x00654FC0
 int CResRef::operator==(char* pString) const
 {
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         int nChar = (pString[i] >= 'a' && pString[i] <= 'z') ? pString[i] - 32 : pString[i];
         int nOther = (m_resRef[i] >= 'a' && m_resRef[i] <= 'z') ? m_resRef[i] - 32 : m_resRef[i];
@@ -803,15 +803,15 @@ int CResRef::operator!()
 // PC 0x00655020
 CResRef CResRef::operator=(const CResRef& other)
 {
-    memcpy(m_resRef, other.m_resRef, 16);
+    memcpy(m_resRef, other.m_resRef, RESREF_LENGTH);
     return *this;
 }
 
 // PC 0x00655060
 CResRef CResRef::operator=(unsigned char* pResRef)
 {
-    memcpy(m_resRef, pResRef, 16);
-    for (unsigned int i = 0; i < 16; ++i)
+    memcpy(m_resRef, pResRef, RESREF_LENGTH);
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         if (!m_resRef[i])
         {
@@ -883,22 +883,22 @@ CResRef CResRef::operator=(unsigned char* pResRef)
 CResRef CResRef::operator=(const CExoString& sString)
 {
     unsigned int nLength = sString.GetLength();
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         m_resRef[i] = 0;
     }
 
     if (nLength > 0)
     {
-        if (nLength > 16)
+        if (nLength > RESREF_LENGTH)
         {
             CExoString sMessage;
             sMessage.Format("String (%s) passed into CResRef is being truncated", sString.CStr());
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
         }
         char* pString = sString.CStr();
-        memcpy(m_resRef, pString, min(16, nLength));
-        for (unsigned int i = 0; i < min(16, nLength); ++i)
+        memcpy(m_resRef, pString, min(RESREF_LENGTH, nLength));
+        for (unsigned int i = 0; i < min(RESREF_LENGTH, nLength); ++i)
         {
             if (m_resRef[i] > 'a' - 1 && m_resRef[i] < 'z' + 1)
                 m_resRef[i] -= 'a' - 'A';
@@ -910,7 +910,7 @@ CResRef CResRef::operator=(const CExoString& sString)
 // PC 0x00655210
 CResRef CResRef::operator=(char* pString)
 {
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         m_resRef[i] = 0;
     }
@@ -918,7 +918,7 @@ CResRef CResRef::operator=(char* pString)
     {
         for (unsigned int i = 0; pString[i] != '\0'; ++i)
         {
-            if (i >= 16)
+            if (i >= RESREF_LENGTH)
             {
                 CExoString sMessage;
                 sMessage.Format("String (%s) passed into CResRef is being truncated", pString);
@@ -941,14 +941,14 @@ CResRef CResRef::operator+=(const CExoString& sString)
     CExoString sTemp;
     {
         char szResRef[17];
-        memcpy(szResRef, m_resRef, 16);
-        szResRef[16] = 0;
+        memcpy(szResRef, m_resRef, RESREF_LENGTH);
+        szResRef[RESREF_LENGTH] = 0;
         sTemp = szResRef;
     }
     sTemp = sTemp + sString;
     sTemp = sTemp.UpperCase();
 
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < RESREF_LENGTH; ++i)
     {
         m_resRef[i] = 0;
     }
@@ -964,7 +964,7 @@ CResRef CResRef::operator+=(const CExoString& sString)
 
 void CResRef::GetResRef(unsigned char* pResRef) const
 {
-    memcpy(pResRef, m_resRef, 16);
+    memcpy(pResRef, m_resRef, RESREF_LENGTH);
 }
 
 // PC 0x006554A0
@@ -1313,7 +1313,7 @@ BOOL CExoResMan::AddResourceImageFile(const CExoString& sFileName,
                                       BOOL bBackgroundLoad, BOOL bAutoRemove,
                                       BOOL bReserved)
 {
-    if (GetResourceImageFileState(sFileName) != 3)
+    if (GetResourceImageFileState(sFileName) != RESOURCE_IMAGE_FILE_LOADED)
     {
         return AddKeyTable(sFileName, TABLE_RESOURCE_IMAGE, bBackgroundLoad, 0,
                            bAutoRemove, bReserved);
@@ -1990,7 +1990,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
         return 0;
     }
 
-    if (!(pRes->m_nFlags & 0x14))
+    if (!(pRes->m_nFlags & (CRes::FLAG_SERVICED | RES_STATUS_PINNED)))
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::CancelRequest(): The resource is neither in demand or request.");
         return 0;
@@ -2013,10 +2013,10 @@ int CExoResMan::CancelRequest(CRes* pRes)
 
         switch (pRes->m_nResId >> 30)
         {
-        case 0:
+        case RESID_SOURCE_BIF:
             pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
             break;
-        case 3:
+        case RESID_SOURCE_DIRECTORY:
             if (m_pCurrentAsyncFile != NULL && pRes->m_nRequestCount == 0)
             {
                 delete m_pCurrentAsyncFile;
@@ -2115,7 +2115,7 @@ void* CExoResMan::Demand(CRes* pRes)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
 
-    if (pRes->m_nFlags & 0x10)
+    if (pRes->m_nFlags & RES_STATUS_PINNED)
     {
         //
         //
@@ -2134,7 +2134,7 @@ void* CExoResMan::Demand(CRes* pRes)
             Sleep(5);
         }
 
-        m_pCurrentAsyncRes->m_nFlags &= ~0x10;
+        m_pCurrentAsyncRes->m_nFlags &= ~RES_STATUS_PINNED;
         m_pCurrentAsyncRes->m_nFlags |= CRes::FLAG_SERVICED;
 
         CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
@@ -2146,14 +2146,14 @@ void* CExoResMan::Demand(CRes* pRes)
 
         switch (m_pCurrentAsyncRes->m_nResId >> 30)
         {
-        case 3:
+        case RESID_SOURCE_DIRECTORY:
             delete m_pCurrentAsyncFile;
             break;
-        case 1:
-        case 2:
+        case RESID_SOURCE_RESOURCE_IMAGE:
+        case RESID_SOURCE_ENCAPSULATED:
             pTable->m_pExoPackedFile[0]->DeleteRefCount();
             break;
-        case 0:
+        case RESID_SOURCE_BIF:
             pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
             break;
         }
@@ -2221,16 +2221,16 @@ void* CExoResMan::Demand(CRes* pRes)
 
     switch (pRes->m_nResId >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         bServiced = ServiceFromDirectory(pRes, FALSE);
         break;
-    case 2:
+    case RESID_SOURCE_ENCAPSULATED:
         bServiced = ServiceFromEncapsulated(pRes, FALSE);
         break;
-    case 1:
+    case RESID_SOURCE_RESOURCE_IMAGE:
         bServiced = ServiceFromImage(pRes, FALSE);
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         bServiced = ServiceFromResFile(pRes, FALSE);
         break;
     default:
@@ -2284,13 +2284,13 @@ void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
     {
         if (pRes->m_nDemands > 0)
         {
-            pRes->m_nFlags |= 0x100;
+            pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
         }
         else if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
         {
             Free(pRes, FALSE);
         }
-        else if (pRes->m_nFlags & 0x14)
+        else if (pRes->m_nFlags & (CRes::FLAG_SERVICED | RES_STATUS_PINNED))
         {
             if (pRes->m_pResource != NULL)
             {
@@ -2377,7 +2377,7 @@ return FALSE;
 // PC 0x00657520
 BOOL CExoResMan::ResourceImageFileExists(CExoString& sFileName)
 {
-    return GetResourceImageFileState(sFileName) == 3;
+    return GetResourceImageFileState(sFileName) == RESOURCE_IMAGE_FILE_LOADED;
 }
 
 //
@@ -2551,22 +2551,22 @@ int CExoResMan::GetResourceImageFileState(const CExoString& sFileName)
 
     if (pTable == NULL)
     {
-        return 0;
+        return RESOURCE_IMAGE_FILE_NOT_FOUND;
     }
 
     if (pTable->m_bLoaded)
     {
-        return 3;
+        return RESOURCE_IMAGE_FILE_LOADED;
     }
 
     if (pTable->IsBackgroundLoadComplete())
     {
-        return 2;
+        return RESOURCE_IMAGE_FILE_READY;
     }
 
     if (pTable->m_bBackgroundLoad)
     {
-        return 1;
+        return RESOURCE_IMAGE_FILE_LOADING;
     }
 
     CExoString sMessage;
@@ -2614,7 +2614,7 @@ BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, RESTYPE nType, CResRef& cN
         nNumber = atoi(&szResRef[nSplit]) + 1;
     }
 
-    int nDigits = 16 - nPrefixLength;
+    int nDigits = RESREF_LENGTH - nPrefixLength;
     int nMaxNumber = (int)pow(10.0f, (float)(nDigits < 8 ? nDigits : 8));
     for (; nNumber < nMaxNumber; nNumber++)
     {
@@ -2671,7 +2671,7 @@ BOOL CExoResMan::Free(CRes* pRes, BOOL bFreeData)
         {
             pRes->OnResourceFreed();
 
-            if (pRes->m_nFlags & 0x10)
+            if (pRes->m_nFlags & RES_STATUS_PINNED)
             {
                 return FALSE;
             }
@@ -2683,7 +2683,7 @@ BOOL CExoResMan::Free(CRes* pRes, BOOL bFreeData)
                 FreeResourceData(pRes);
             }
 
-            pRes->m_nFlags &= ~0x114;
+            pRes->m_nFlags &= ~(CRes::FLAG_SERVICED | RES_STATUS_PINNED | RES_STATUS_DEMANDED_IN_OLD_TABLE);
 
             return TRUE;
         }
@@ -2774,18 +2774,18 @@ BOOL CExoResMan::FreeChunk()
 
     while (pRes != NULL)
     {
-        if (m_lstToBeFreed.GetHeadPos() == NULL || nFreed >= 0x100000)
+        if (m_lstToBeFreed.GetHeadPos() == NULL || nFreed >= RES_FREE_CHUNK_SIZE)
         {
             break;
         }
 
-        if (pRes->m_nFlags & 0x10)
+        if (pRes->m_nFlags & RES_STATUS_PINNED)
         {
             pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
         }
         else if (pRes->m_nDemands > 0)
         {
-            pRes->m_nFlags &= ~0x100;
+            pRes->m_nFlags &= ~RES_STATUS_DEMANDED_IN_OLD_TABLE;
             CExoLinkedListNode* pRemove = pPos;
             pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
             m_lstToBeFreed.Remove(pRemove);
@@ -2796,7 +2796,7 @@ BOOL CExoResMan::FreeChunk()
             nFreed -= m_nAvailableMemory;
             FreeResourceData(pRes);
             nFreed += m_nAvailableMemory;
-            pRes->m_nFlags &= ~0x114;
+            pRes->m_nFlags &= ~(CRes::FLAG_SERVICED | RES_STATUS_PINNED | RES_STATUS_DEMANDED_IN_OLD_TABLE);
             CExoLinkedListNode* pRemove = pPos;
             pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
             m_lstToBeFreed.Remove(pRemove);
@@ -3409,9 +3409,9 @@ void CExoResMan::GetResRefFromFile(CResRef& cResRef,
     }
     else
     {
-        if (nDot > 16)
+        if (nDot > RESREF_LENGTH)
         {
-            nDot = 16;
+            nDot = RESREF_LENGTH;
         }
 
         cResRef = sFileName.SubString(0, nDot);
@@ -3442,16 +3442,16 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
 
     switch (pRes->m_nResId >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         pList = &m_lstDirectories;
         break;
-    case 2:
+    case RESID_SOURCE_ENCAPSULATED:
         pList = &m_lstEncapsulated;
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         pList = &m_lstKeyTables;
         break;
-    case 1:
+    case RESID_SOURCE_RESOURCE_IMAGE:
         pList = &m_lstResourceImages;
         break;
     }
@@ -3498,7 +3498,7 @@ BOOL CExoResMan::Malloc(CRes* pRes)
     }
     else if (pRes->m_bAllocSuffix)
     {
-        pRes->m_pResource = new char[pRes->m_nSize + 10];
+        pRes->m_pResource = new char[pRes->m_nSize + RES_HEADER_DATA_SIZE];
     }
     else
     {
@@ -3955,9 +3955,9 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
         pRes->m_pKeyEntry->m_pRes = NULL;
     }
     pRes->Dump(TRUE);
-    if (pRes->m_nFlags & 0x8)
+    if (pRes->m_nFlags & RES_STATUS_FROM_RAW)
     {
-        pRes->m_nFlags |= 0x200;
+        pRes->m_nFlags |= RES_STATUS_ORPHANED;
     }
     return 0;
 }
@@ -4021,10 +4021,10 @@ int CExoResMan::Release(CRes* pRes)
 
     pRes->m_nDemands = 0;
 
-    if (pRes->m_nFlags & 0x100)
+    if (pRes->m_nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
         Dump(pRes, FALSE);
-        pRes->m_nFlags &= ~0x100;
+        pRes->m_nFlags &= ~RES_STATUS_DEMANDED_IN_OLD_TABLE;
         if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
                 pTable->m_pExoPackedFile[0]->m_nRefCount <= 0)
         {
@@ -4034,7 +4034,7 @@ int CExoResMan::Release(CRes* pRes)
     else
     {
         m_lstToBeFreed.AddHead(pRes);
-        pRes->m_nFlags |= 0x100;
+        pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
         if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
                 pTable->m_pExoPackedFile[0]->m_nRefCount <= 0)
         {
@@ -4182,16 +4182,16 @@ BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
     int nResult = 0;
     switch (pRes->m_nResId >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         nResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
         break;
-    case 2:
+    case RESID_SOURCE_ENCAPSULATED:
         nResult = ServiceFromEncapsulatedRaw(pRes, nSize, pBuffer);
         break;
-    case 1:
+    case RESID_SOURCE_RESOURCE_IMAGE:
         nResult = ServiceFromImageRaw(pRes, nSize, pBuffer);
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         nResult = ServiceFromResFileRaw(pRes, nSize, pBuffer);
         break;
     }
@@ -4225,11 +4225,11 @@ BOOL CExoResMan::Request(CRes* pRes)
 
     switch (pRes->m_nResId >> 30)
     {
-    case 0:
+    case RESID_SOURCE_BIF:
         pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->AddRefCount();
         break;
-    case 1:
-    case 2:
+    case RESID_SOURCE_RESOURCE_IMAGE:
+    case RESID_SOURCE_ENCAPSULATED:
         pTable->m_pExoPackedFile[0]->AddRefCount();
         break;
     }
@@ -4898,7 +4898,7 @@ void CExoResMan::Update(unsigned long nTime)
         return;
     }
 
-    if (m_pCurrentAsyncRes->m_nFlags & 0x10)
+    if (m_pCurrentAsyncRes->m_nFlags & RES_STATUS_PINNED)
     {
         if (m_pCurrentAsyncFile == NULL)
         {
@@ -4935,7 +4935,7 @@ void CExoResMan::Update(unsigned long nTime)
         bStarted = ServiceFromEncapsulated(m_pCurrentAsyncRes, TRUE);
     }
 
-    m_pCurrentAsyncRes->m_nFlags &= ~0x10;
+    m_pCurrentAsyncRes->m_nFlags &= ~RES_STATUS_PINNED;
     m_pCurrentAsyncRes->m_nFlags |= CRes::FLAG_SERVICED;
 
     CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
@@ -4947,17 +4947,17 @@ void CExoResMan::Update(unsigned long nTime)
 
     switch (m_pCurrentAsyncRes->m_nResId >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         if (m_pCurrentAsyncFile != NULL)
         {
             delete m_pCurrentAsyncFile;
         }
         break;
-    case 1:
-    case 2:
+    case RESID_SOURCE_RESOURCE_IMAGE:
+    case RESID_SOURCE_ENCAPSULATED:
         pTable->m_pExoPackedFile[0]->DeleteRefCount();
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
         break;
     }
@@ -5011,16 +5011,16 @@ void CExoResMan::Update(unsigned long nTime)
 
     switch (m_pCurrentAsyncRes->m_nResId >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         bStarted = ServiceFromDirectory(m_pCurrentAsyncRes, TRUE);
         break;
-    case 2:
+    case RESID_SOURCE_ENCAPSULATED:
         bStarted = ServiceFromEncapsulated(m_pCurrentAsyncRes, TRUE);
         break;
-    case 1:
+    case RESID_SOURCE_RESOURCE_IMAGE:
         bStarted = ServiceFromImage(m_pCurrentAsyncRes, TRUE);
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         bStarted = ServiceFromResFile(m_pCurrentAsyncRes, TRUE);
         break;
     }
@@ -5028,7 +5028,7 @@ void CExoResMan::Update(unsigned long nTime)
 //
     if (bStarted)
     {
-        m_pCurrentAsyncRes->m_nFlags |= 0x10;
+        m_pCurrentAsyncRes->m_nFlags |= RES_STATUS_PINNED;
     }
     else
     {
@@ -5117,23 +5117,23 @@ BOOL CExoResMan::ServiceCurrentAsyncRes()
 
     switch (m_pCurrentAsyncRes->GetID() >> 30)
     {
-    case 3:
+    case RESID_SOURCE_DIRECTORY:
         if (m_pCurrentAsyncFile != NULL)
         {
             delete m_pCurrentAsyncFile;
             m_pCurrentAsyncFile = NULL;
         }
         break;
-    case 1:
-    case 2:
+    case RESID_SOURCE_RESOURCE_IMAGE:
+    case RESID_SOURCE_ENCAPSULATED:
         pTable->m_pExoPackedFile[0]->DeleteRefCount();
         break;
-    case 0:
+    case RESID_SOURCE_BIF:
         pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
         break;
     }
 
-    m_pCurrentAsyncRes->m_nFlags &= ~0x10;
+    m_pCurrentAsyncRes->m_nFlags &= ~RES_STATUS_PINNED;
     m_pCurrentAsyncRes->m_nFlags |= CRes::FLAG_SERVICED;
 
     if (m_pCurrentAsyncRes->m_pResource != NULL)

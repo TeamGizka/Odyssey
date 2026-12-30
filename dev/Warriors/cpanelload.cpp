@@ -353,7 +353,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
             ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
             ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
             {
@@ -528,7 +528,7 @@ void CPanelLoad::SetPanelMode()
 
 void CPanelLoad::OnPlotButton(CGuiControl* pControl, long nParam)
 {
-    g_pExoSound->Play2DOneShotCue("gui_button_a", (unsigned long)-1);
+    g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
     m_bPlotMode = !m_bPlotMode;
     SetPanelMode();
 }
@@ -1073,7 +1073,7 @@ void CPanelSave::OnSaveGameConfirmation(CGuiControl* pControl, long nParam)
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_SAVING, FALSE);
         unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         UpdateScreen(FALSE, bPresent);
-        pCampaign->Save(m_sNewSaveName, 0);
+        pCampaign->Save(m_sNewSaveName, SAVETYPE_NORMAL);
         int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nStart) / 1000);
         nWait = max(nWait, 0);
         for (int nStep = SAVE_SCREEN_STEPS; nStep > 0; nStep--)
@@ -1118,7 +1118,7 @@ void CPanelSave::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_b", (unsigned long)-1);
+        g_pExoSound->Play2DOneShotCue("gui_button_b", SOUND_CUE_DEFAULT_FLAGS);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE);
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
         ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);

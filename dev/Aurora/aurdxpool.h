@@ -36,6 +36,8 @@ public:
 
     enum PoolUsage
     {
+        POOL_DYNAMIC = 0x02,
+        POOL_NPATCHES = 0x08,
         POOL_COLOR = 0x40,
         POOL_NO_DEVICE_BUFFER = 0x80
     };

@@ -529,9 +529,9 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
 
     if (m_pGob != NULL)
     {
-        m_pGob->AttachToScene(currentscene, 3);
+        m_pGob->AttachToScene(currentscene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         m_pGob->SetObjectScale(fScale, true);
-        m_pGob->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, NULL);
+        m_pGob->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
         m_pGob->SetPosition(m_vPosition);
         m_pGob->SetOrientation(Quaternion(m_vHeading, m_fRotation) * m_qOrientation);
     }
@@ -2005,14 +2005,14 @@ void PartEmitter::StartEmitterLayer()
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, true, NULL, NULL, NULL, NULL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_NONE, true, NULL, NULL, NULL, NULL);
 }
 // PC 0x00632310
 void PartEmitter::StopEmitterLayer()
 {
     D3DRender::SetDepthMask(TRUE);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, false, NULL, NULL, NULL, NULL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_NONE, false, NULL, NULL, NULL, NULL);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_NORMAL);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
@@ -2350,7 +2350,7 @@ void PartEmitter::chkParticleLife(float fTimeStep)
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
                         if (pGob != NULL)
                         {
-                            pGob->AttachToScene(NULL, 3);
+                            pGob->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
                         }
                     }
                     m_lstActive.m_nCount--;
@@ -2485,7 +2485,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
                         if (pGob != NULL)
                         {
-                            pGob->AttachToScene(NULL, 3);
+                            pGob->AttachToScene(NULL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
                         }
                     }
                     m_lstActive.m_nCount--;

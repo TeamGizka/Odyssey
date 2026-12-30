@@ -33,6 +33,34 @@
 #define MENU_MIN_FREE_DISK_SPACE    26214400
 #define MENU_FREE_DISK_SPACE_NEEDED 52428800
 #define MENU_MAX_SAVE_FILES         4096
+#define STRREF_CLICK_TO_BEGIN         110
+#define STRREF_NEW_GAME               111
+#define STRREF_LOAD_GAME              112
+#define STRREF_MINIGAMES              114
+#define STRREF_OPTIONS                116
+#define STRREF_CONFIRM_NEW_GAME       122
+#define STRREF_SAVE_GAME              128
+#define STRREF_JOURNAL                192
+#define STRREF_CHARACTER              345
+#define STRREF_NEW_GAME_DESC          1564
+#define STRREF_LOAD_GAME_DESC         1567
+#define STRREF_MINIGAMES_DESC         1568
+#define STRREF_OPTIONS_DESC           2102
+#define STRREF_CHARACTER_RECORD       4922
+#define STRREF_JIN_LIN                5560
+#define STRREF_STYLES                 5662
+#define STRREF_CREDITS                15709
+#define STRREF_GAME_DEMOS             16590
+#define STRREF_EXIT_DESC              26368
+#define STRREF_CREDITS_DESC           33212
+#define STRREF_NO_DISK_SPACE_MINIGAME 104773
+#define STRREF_EXIT                   112745
+#define STRREF_WEB_SITE               115425
+#define STRREF_TRAILER                118806
+#define STRREF_TRAILER_DESC           118807
+#define STRREF_NO_DISK_SPACE          122686
+#define STRREF_CONFIRM_QUIT           130248
+#define STRREF_CREDITS_DISABLED       130644
 
 
 
@@ -43,34 +71,6 @@ int CPanelMenu::m_nLastUsedButtonIndex = 0;
 static CGuiExtent s_cShowMenuTitle(54, 158, 256, 64);
 static CGuiExtent s_cHideMenuTitle(134, 159, 372, 93);
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -543,7 +543,7 @@ CPanelMenu::~CPanelMenu()
 
     CExoString sImage;
     sImage.Format(MENU_RESOURCE_IMAGE);
-    if (g_pExoResMan->GetResourceImageFileState(sImage) == CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+    if (g_pExoResMan->GetResourceImageFileState(sImage) == RESOURCE_IMAGE_FILE_LOADED)
     {
         g_pExoResMan->RemoveResourceImageFile(sImage);
     }
@@ -555,13 +555,13 @@ BOOL CPanelMenu::IsRingPanel(unsigned long nStrRef)
     switch (nStrRef)
     {
     case 0:
-    case 112:
-    case 116:
-    case 128:
-    case 192:
-    case 4922:
-    case 5560:
-    case 5662:
+    case STRREF_LOAD_GAME:
+    case STRREF_OPTIONS:
+    case STRREF_SAVE_GAME:
+    case STRREF_JOURNAL:
+    case STRREF_CHARACTER_RECORD:
+    case STRREF_JIN_LIN:
+    case STRREF_STYLES:
         return TRUE;
     }
     return FALSE;
@@ -581,7 +581,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MODULE_LOAD);
         }
         break;
-    case 112:
+    case STRREF_LOAD_GAME:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
@@ -592,7 +592,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
         }
         break;
-    case 116:
+    case STRREF_OPTIONS:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
@@ -602,7 +602,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS);
         }
         break;
-    case 128:
+    case STRREF_SAVE_GAME:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE, 0);
@@ -612,7 +612,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE);
         }
         break;
-    case 192:
+    case STRREF_JOURNAL:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL, 0);
@@ -622,7 +622,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_JOURNAL);
         }
         break;
-    case 4922:
+    case STRREF_CHARACTER_RECORD:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_RECORD, 0);
@@ -632,7 +632,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_RECORD);
         }
         break;
-    case 5560:
+    case STRREF_JIN_LIN:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MAP, 0);
@@ -642,7 +642,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_MAP);
         }
         break;
-    case 5662:
+    case STRREF_STYLES:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
@@ -652,7 +652,7 @@ void CPanelMenu::ActivatePanel(unsigned long nStrRef, BOOL bActivate)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STYLE);
         }
         break;
-    case 15709:
+    case STRREF_CREDITS:
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
@@ -682,7 +682,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
     if (nParam > 0)
     {
         g_pAppBase->m_nMainMenuSelection = m_lbButtons.GetSelectedItem();
-        E3 = FALSE;
+        E3 = BUILDTYPE_NORMAL;
 
         if (pControl->AsButton() != NULL)
         {
@@ -694,31 +694,31 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
 
             switch (((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef)
             {
-            case 111:       // New Game
+            case STRREF_NEW_GAME:       // New Game
                 StartNewGame();
                 break;
-            case 112:       // Load Game
+            case STRREF_LOAD_GAME:       // Load Game
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
                 ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
                 break;
-            case 128:       // Save Game
+            case STRREF_SAVE_GAME:       // Save Game
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE, 0);
                 break;
-            case 116:       // Options
+            case STRREF_OPTIONS:       // Options
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
                 break;
-            case 114:       // Play Mini-games
+            case STRREF_MINIGAMES:       // Play Mini-games
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME, 0);
                 break;
-            case 192:       // Journal
+            case STRREF_JOURNAL:       // Journal
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL, 0);
                 break;
@@ -726,27 +726,27 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD, 0);
                 break;
-            case 345:       // Character
+            case STRREF_CHARACTER:       // Character
                 break;
-            case 5662:      // Styles
+            case STRREF_STYLES:      // Styles
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
                 break;
-            case 5560:      // Jin Lin
+            case STRREF_JIN_LIN:      // Jin Lin
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MAP, 0);
                 break;
-            case 4922:      // Character Record
+            case STRREF_CHARACTER_RECORD:      // Character Record
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_SELECT, 0);
                 break;
-            case 15709:     // Game Credits
+            case STRREF_CREDITS:     // Game Credits
                 if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                     EXOASSERT(pConfirmation != NULL);
-                    pConfirmation->SetTextLabel(130644);
+                    pConfirmation->SetTextLabel(STRREF_CREDITS_DISABLED);
                     pConfirmation->HideCancelButton(TRUE);
                 }
                 else
@@ -765,13 +765,13 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pExoSound->Pause(FALSE);
                 CGuiManager::m_MouseInfo.ShowMouseCursor();
                 break;
-            case 118806:    // Play Trailer
+            case STRREF_TRAILER:    // Play Trailer
                 g_pAppBase->ActivateAttractMode();
                 break;
-            case 112745:    // Exit
+            case STRREF_EXIT:    // Exit
                 Exit(pControl, nParam);
                 break;
-            case 16590:     // Game Demos
+            case STRREF_GAME_DEMOS:     // Game Demos
                 g_pAppBase->SetRebootInfo(new CRebootInfoDemos, FALSE);
                 break;
             default:
@@ -809,7 +809,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     int nNeeded = MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart;
                     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
                     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                    pConfirmation->SetTextLabel(122686);
+                    pConfirmation->SetTextLabel(STRREF_NO_DISK_SPACE);
                     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                     m_bDiskSpaceChecked = TRUE;
                     return;
@@ -819,7 +819,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelSave::MAXAUTOSAVESLOTS + 1 - MENU_MAX_SAVE_FILES));
                     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                    pConfirmation->SetTextLabel(104773);
+                    pConfirmation->SetTextLabel(STRREF_NO_DISK_SPACE_MINIGAME);
                     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                     m_bDiskSpaceChecked = TRUE;
                     return;
@@ -898,7 +898,7 @@ void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirmation != NULL);
-        pConfirmation->SetTextLabel(130248);
+        pConfirmation->SetTextLabel(STRREF_CONFIRM_QUIT);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMenu::OnQuitConfirmation);
@@ -926,12 +926,12 @@ void CPanelMenu::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_b", (unsigned long)-1);
+        g_pExoSound->Play2DOneShotCue("gui_button_b", SOUND_CUE_DEFAULT_FLAGS);
         if (m_bMenuShown)
         {
             ShowMenu(FALSE, 0.5f);
-            m_lblLegend.m_cText.m_cParams.SetStrRef(110);
-            m_lblLegends.m_cText.m_cParams.SetStrRef(110);
+            m_lblLegend.m_cText.m_cParams.SetStrRef(STRREF_CLICK_TO_BEGIN);
+            m_lblLegends.m_cText.m_cParams.SetStrRef(STRREF_CLICK_TO_BEGIN);
         }
     }
 }
@@ -951,7 +951,7 @@ void CPanelMenu::OnNewGameConfirmation(CGuiControl* pControl, long nParam)
     {
         CExoString sImage;
         sImage.Format(MENU_RESOURCE_IMAGE);
-        if (g_pExoResMan->GetResourceImageFileState(sImage) != CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+        if (g_pExoResMan->GetResourceImageFileState(sImage) != RESOURCE_IMAGE_FILE_LOADED)
         {
             g_pExoResMan->AddResourceImageFile(sImage, TRUE, TRUE, TRUE);
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_HIDE_LOAD, 0);
@@ -990,7 +990,7 @@ void CPanelMenu::StartNewGame()
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-        pConfirmation->SetTextLabel(122);
+        pConfirmation->SetTextLabel(STRREF_CONFIRM_NEW_GAME);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
         pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMenu::OnNewGameConfirmation);
     }
@@ -1035,7 +1035,7 @@ void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
 
         if (!bShow)
         {
-            m_lblHelp.m_cText.m_cParams.SetStrRef(115425);
+            m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_WEB_SITE);
         }
         else
         {
@@ -1053,18 +1053,18 @@ void CPanelMenu::InitMenuItems()
     aButtonStrRefPreGame.num = 0;
     if (Kiosk)
     {
-        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(118806, 118807));    // Play Trailer
-        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_TRAILER, STRREF_TRAILER_DESC));    // Play Trailer
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));     // Exit
     }
     else
     {
-        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(112, 1567));         // Load Game
-        aButtonStrRefPreGame.Add(CMenuItem(114, 1568));         // Play Mini-games
-        aButtonStrRefPreGame.Add(CMenuItem(116, 2102));         // Options
-        aButtonStrRefPreGame.Add(CMenuItem(15709, 33212));      // Game Credits
-        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_LOAD_GAME, STRREF_LOAD_GAME_DESC));         // Load Game
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_MINIGAMES, STRREF_MINIGAMES_DESC));         // Play Mini-games
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_OPTIONS, STRREF_OPTIONS_DESC));         // Options
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_CREDITS, STRREF_CREDITS_DESC));      // Game Credits
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));     // Exit
     }
 }
 
@@ -1196,7 +1196,7 @@ void CPanelMenu::Update(float fElapsed)
         {
             CExoString sImage;
             sImage.Format(MENU_RESOURCE_IMAGE);
-            if (g_pExoResMan->GetResourceImageFileState(sImage) != CExoResMan::ASYNC_MODULE_IMAGE_LOADED)
+            if (g_pExoResMan->GetResourceImageFileState(sImage) != RESOURCE_IMAGE_FILE_LOADED)
             {
                 g_pExoResMan->AddResourceImageFile(sImage, FALSE, TRUE, TRUE);
             }

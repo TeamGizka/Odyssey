@@ -278,7 +278,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
             BOOL bChange = (unsigned char)nHenchman != pPlayer->GetCurrentHenchman() || (unsigned char)nSubtype != pPlayer->GetCurrentHenchmanSubtype();
             int nState = nHenchman != -1;
             if (bChange && pPlayer->GetHenchmanState(nHenchman, nSubtype) == nState && !pPlayer->IsCurrentHenchmanLocked() ||
-                nHenchman == HENCHMAN_STORE && pPlayer->GetHenchmanState(HENCHMAN_STORE, nSubtype) != 0)
+                nHenchman == HENCHMAN_STORE && pPlayer->GetHenchmanState(HENCHMAN_STORE, nSubtype) != HENCHMAN_STATE_UNAVAILABLE)
             {
                 if (nHenchman == HENCHMAN_STORE)
                 {
@@ -323,7 +323,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
                 }
                 m_cQuoteCue.Stop(TRUE);
-                g_pExoSound->Play2DCue(&m_cQuoteCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), (unsigned int)-1, FALSE, FALSE);
+                g_pExoSound->Play2DCue(&m_cQuoteCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), SOUND_CUE_DEFAULT_FLAGS, FALSE, FALSE);
             }
             else
             {
@@ -471,7 +471,7 @@ void CPanelHenchmen::SetDescription(int nHenchman)
         CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
         pLabel = new CGuiLabel;
         pLabel->Initialize(pProto->m_cExtent, pProto);
-        if (pPlayer->GetHenchmanState(nHenchman, 0) == 0)
+        if (pPlayer->GetHenchmanState(nHenchman, 0) == HENCHMAN_STATE_UNAVAILABLE)
         {
             if (Kiosk)
             {

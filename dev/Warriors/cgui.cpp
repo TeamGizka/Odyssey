@@ -20,8 +20,8 @@
 #include "cpanelhelpbar.h"
 
 #define LAST_MOUSE_BUTTON           2
-#define GUIEVENT_RSTICK_LEFT        19
-#define GUIEVENT_RSTICK_RIGHT       23
+//
+//
 
 extern int MouseX;
 extern int MouseY;
@@ -494,7 +494,7 @@ void CGuiPanel::HandleInputEvent(int nEvent, long nParam)
     int nEvents = m_lEvents.num;
     CGuiObject* pTarget = m_pActiveControl;
 
-    if ((nEvent >= 0 && nEvent <= 4) ||
+    if ((nEvent >= GUIACTION_MOUSE_LEFT && nEvent <= GUIACTION_WHEEL_DOWN) ||
         (nEvent >= GUIEVENT_MOUSE_FIRST && nEvent <= GUIEVENT_MOUSE_LAST) ||
         (nEvent >= GUIEVENT_SELECT && nEvent <= GUIEVENT_SELECT_UP))
     {
@@ -1339,7 +1339,7 @@ void CGuiManager::PlayGuiSound(char nSound)
 {
     if (nSound >= 0 && nSound < m_nGuiSounds)
     {
-        g_pExoSound->Play2DOneShotCue(m_psGuiSounds[nSound], -1);
+        g_pExoSound->Play2DOneShotCue(m_psGuiSounds[nSound], SOUND_CUE_DEFAULT_FLAGS);
     }
 }
 
@@ -2628,7 +2628,7 @@ void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
                 break;
             }
         }
-        m_nWheel = pTrigger[3].m_nState + pTrigger[4].m_nState;
+        m_nWheel = pTrigger[GUIACTION_WHEEL_UP].m_nState + pTrigger[GUIACTION_WHEEL_DOWN].m_nState;
         if (m_nWheel)
         {
             m_bWheelEvent = TRUE;

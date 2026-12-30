@@ -38,6 +38,10 @@ struct CWorldMapAreaStorage
 #define WORLDMAP_VIEW_WORLD     0
 #define WORLDMAP_VIEW_AREA      1
 #define WORLDMAP_NUM_CLOUDS     4
+#define AREA_STATE_NOT_VISITED      0
+#define AREA_STATE_VISITED          1
+#define AREA_STATE_INACTIVE         2
+#define AREA_STATE_INVISIBLE        3
 
 class CPanelWorldMap : public CGuiPanel
 {

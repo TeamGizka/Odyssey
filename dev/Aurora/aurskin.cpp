@@ -9,6 +9,7 @@
 #include "aurglext.h"
 #include "aurvertexprog.h"
 #include "aurrenderdx.h"
+#include "aurdxpool.h"
 #include "aurskin.h"
 #include <string.h>
 
@@ -51,7 +52,7 @@ Part* MdlNodeSkin::InternalCreateInstance()
 
 static unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
 {
-    return D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, 66, 0, pnPool);
+    return D3DRender::RequestPool(Aurora::POOL_VERTEX, nSize, AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, 0, pnPool);
 }
 
 template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)
@@ -297,12 +298,12 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
         for (int k = 0; k < 4; k++)
         {
             float fWeight = weight.m_afWeights[k];
-            int nBone = -1;
+            int nBone = UNMAPPED_BONE;
             if (fWeight != 0.0f)
             {
                 int nNode = weight.m_anBoneIndices[k];
                 nBone = m_pnBoneMap[nNode];
-                if (nBone == -1)
+                if (nBone == UNMAPPED_BONE)
                 {
                     m_pnBoneMap[nNode] = nBones;
                     nBone = nBones++;
@@ -316,7 +317,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
                     }
                 }
             }
-            if (nBone == -1)
+            if (nBone == UNMAPPED_BONE)
             {
                 ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(0);
                 ((float*)(pVertex + m_nSkinWeightOffset))[k] = 0.0f;
@@ -648,7 +649,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         for (i = 0; i < pNode->m_nBoneMap; i++)
         {
             int nBone = pNode->m_pnBoneMap[i];
-            if (nBone != -1)
+            if (nBone != UNMAPPED_BONE)
             {
                 Vector& vRefInv = pNode->m_lstTBoneRefInv[i];
                 Vector vLocal = tbones[i] + qbones[i] * vRefInv;
@@ -751,17 +752,17 @@ void RenderSkinnedVP(PartSkin* pPart)
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
     }
 
-    int nRenderPath = 1;
+    int nRenderPath = RENDER_FLAT;
     if (pMaterial != NULL)
     {
         nRenderPath = pMaterial->m_nRenderPathID;
     }
     switch (nRenderPath)
     {
-    case 10:
+    case RENDER_IRRADIANCE_SPHEREMAPPED:
         RenderIrradianceSphereMapped(pPart, true);
         break;
-    case 11:
+    case RENDER_IRRADIANCE_SPHEREMAPPED_LIGHT:
     {
         int nRimLighting = enablerimlighting;
         enablerimlighting = 0;
@@ -769,19 +770,19 @@ void RenderSkinnedVP(PartSkin* pPart)
         enablerimlighting = nRimLighting;
         break;
     }
-    case 14:
+    case RENDER_FABRIC:
         RenderFabric(pPart);
         break;
-    case 15:
+    case RENDER_FABRIC_LIGHTMAPPED:
         RenderFabricLightMapped(pPart);
         break;
-    case 17:
+    case RENDER_FLAT_RIMLIGHT:
         RenderFlatRimLight(pPart);
         break;
-    case 18:
+    case RENDER_FLAT_RIMLIGHT_TINT_MASK:
         RenderFlatRimLightTintMask(pPart);
         break;
-    case 12:
+    case RENDER_GLAZE:
         D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
         RenderGlazeEnv(pPart, true);
         D3DRender::SetDepthMask(FALSE);
@@ -792,14 +793,14 @@ void RenderSkinnedVP(PartSkin* pPart)
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
         D3DRender::SetDepthMask(TRUE);
-        D3DRender::SetStencilMask(255);
+        D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
         D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
         D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
         break;
-    case 19:
+    case RENDER_BUMPED_IRRADIANCE:
         RenderBumpedIrradiance(pPart);
         break;
-    case 13:
+    case RENDER_GLAZE_LIGHTMAPPED:
     {
         D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
         int nRimLighting = enablerimlighting;
@@ -813,13 +814,13 @@ void RenderSkinnedVP(PartSkin* pPart)
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
         D3DRender::SetDepthMask(TRUE);
-        D3DRender::SetStencilMask(255);
+        D3DRender::SetStencilMask(STENCIL_WRITE_MASK);
         D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
         D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
         enablerimlighting = nRimLighting;
         break;
     }
-    case 8:
+    case RENDER_LIGHTMAPPED:
         RenderLightMapped(pPart);
         break;
     default:

@@ -877,14 +877,14 @@ int CXbInput::GetRawValue(_XINPUT_GAMEPAD* pGamepad, int nControl)
             if (pGamepad->sMouseWheel < 0)
                 return pGamepad->sMouseWheel;
             break;
-        case CONTROL_A: return pGamepad->bAnalogButtons[0];
-        case CONTROL_B: return pGamepad->bAnalogButtons[1];
-        case CONTROL_X: return pGamepad->bAnalogButtons[2];
-        case CONTROL_Y: return pGamepad->bAnalogButtons[3];
-        case CONTROL_BLACK: return pGamepad->bAnalogButtons[4];
-        case CONTROL_WHITE: return pGamepad->bAnalogButtons[5];
-        case CONTROL_LEFT_TRIGGER: return pGamepad->bAnalogButtons[6];
-        case CONTROL_RIGHT_TRIGGER: return pGamepad->bAnalogButtons[7];
+        case CONTROL_A: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_A];
+        case CONTROL_B: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_B];
+        case CONTROL_X: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_X];
+        case CONTROL_Y: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_Y];
+        case CONTROL_BLACK: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_BLACK];
+        case CONTROL_WHITE: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_WHITE];
+        case CONTROL_LEFT_TRIGGER: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER];
+        case CONTROL_RIGHT_TRIGGER: return pGamepad->bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER];
         case CONTROL_THUMB_LX: return pGamepad->sThumbLX;
         case CONTROL_THUMB_LY: return pGamepad->sThumbLY;
         case CONTROL_THUMB_RX: return pGamepad->sThumbRX;

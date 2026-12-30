@@ -290,7 +290,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         {
             int nMove = pTrigger[nAction].m_nState;
             m_nMoveX = nMove;
-            if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
+            if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
             {
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
@@ -334,7 +334,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         {
             int nMove = pTrigger[nAction].m_nState;
             m_nMoveY = nMove;
-            if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
+            if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
             {
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
@@ -416,7 +416,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (!CCrustEffect::IsEffectActive(pFocusPlayer->GetId(), CRUST_EFFECT_FOCUS_EMPTY, FALSE))
                                 {
-                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                                 }
                                 break;
                             }
@@ -512,7 +512,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 {
                                     if (!CCrustEffect::IsEffectActive(pPlayer->GetId(), CRUST_EFFECT_NO_CHI, TRUE))
                                     {
-                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                                         CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                                     }
                                 }
@@ -725,7 +725,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             }
                             else
                             {
-                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
                                 CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                             }
                         }

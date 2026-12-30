@@ -11,7 +11,10 @@
 
 #define RESTYPE_CRE 2026
 #define RESTYPE_UTC 2027
-
+#define RESOURCE_IMAGE_FILE_NOT_FOUND 0
+#define RESOURCE_IMAGE_FILE_LOADING   1
+#define RESOURCE_IMAGE_FILE_READY     2
+#define RESOURCE_IMAGE_FILE_LOADED    3
 
 enum ExoResourceType
 {
@@ -21,9 +24,7 @@ enum ExoResourceType
     RESTYPE_INI = 7,
     RESTYPE_MP3 = 8,
 
-
     RESTYPE_BMU = 8,
-
 
     RESTYPE_TXT = 10,
     RESTYPE_PVD = 11,
@@ -31,7 +32,6 @@ enum ExoResourceType
     RESTYPE_MDL = 2002,
     RESTYPE_NSS = 2009,
     RESTYPE_NCS = 2010,
-
 
     RESTYPE_MOD = 2011,
     RESTYPE_IFO = 2014,
@@ -124,6 +124,21 @@ enum ExoResourceType
 #define RESTYPE_WMA 3006
 #define RESTYPE_CWD 3007
 #define RESTYPE_PRO 3008
+#define EXO2DA_FILE_TYPE                 0x20414432
+#define EXO2DA_FILE_VERSION              0x302E3256
+#define EXO2DA_FILE_VERSION_BINARY       0x622E3256
+#define TGA_HEADER_SIZE                  18
+#define RESREF_LENGTH               16
+#define RESID_SOURCE_BIF                 0
+#define RESID_SOURCE_RESOURCE_IMAGE      1
+#define RESID_SOURCE_ENCAPSULATED        2
+#define RESID_SOURCE_DIRECTORY           3
+#define RES_STATUS_FROM_RAW              0x0008
+#define RES_STATUS_PINNED                0x0010
+#define RES_STATUS_DEMANDED_IN_OLD_TABLE 0x0100
+#define RES_STATUS_ORPHANED              0x0200
+#define RES_FREE_CHUNK_SIZE              0x100000
+#define RES_HEADER_DATA_SIZE             10
 #define RESTYPE_AOE 3009
 #define RESTYPE_APL 3014
 #define RESTYPE_CAM 3019
@@ -142,12 +157,7 @@ class CResGFF;
 
 #include "exobase.h"
 
-
 const unsigned short RESTYPE_ARE = 2012;
-
-
-
-
 
 class CExoString;
 
@@ -163,7 +173,6 @@ public:
     char* GetResRefStr() const;
     void GetResRef(unsigned char* pResRef) const;
     void CopyToString(char* pString) const;
-
 
     void CopyToString(CExoString& sString) const;
     BOOL IsValid() const;
@@ -181,19 +190,10 @@ public:
     int operator!=(const CExoString& sString) const;
     int operator!();
 
-    unsigned char m_resRef[16];
-
+    unsigned char m_resRef[RESREF_LENGTH];
 
     static char RETURN_BUFFER[17];
-    //
 };
-
-
-
-
-
-
-
 
 
 
@@ -1078,7 +1078,7 @@ struct CExoKeyFileHeader
 #define KEYFILE_KEYENTRY_SIZE 22
 struct CExoKeyFileKeyEntry
 {
-    unsigned char szResRef[16];
+    unsigned char szResRef[RESREF_LENGTH];
     unsigned short nType;
     unsigned int nId;
 };
@@ -1116,7 +1116,7 @@ struct CExoEncapsulatedFileHeader
 
 struct CExoEncapsulatedFileKey
 {
-    unsigned char szResRef[16];
+    unsigned char szResRef[RESREF_LENGTH];
     unsigned int nResId;
     unsigned short nResType;
     unsigned short nUnused;
@@ -1254,7 +1254,7 @@ struct CExoResourceImageFileHeader
 
 struct CExoResourceImageFileEntry
 {
-    char m_szResRef[16];
+    char m_szResRef[RESREF_LENGTH];
     unsigned short m_nType;
     unsigned short m_nReserved;
     unsigned int m_nId;

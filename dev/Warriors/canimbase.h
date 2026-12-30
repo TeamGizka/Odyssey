@@ -23,11 +23,14 @@ class Gob;
 // What the models of an object are of
 #define ANIMATION_TYPE_DOOR             1
 #define ANIMATION_TYPE_VISUALEFFECT     2
+#define ANIMATION_TYPE_CREATURE         3
 #define ANIMATION_TYPE_PLACEABLE        4
 #define ANIMATION_TYPE_PROJECTILE       5
 #define ANIMATION_TYPE_TRIGGER          6
 #define ANIMATION_TYPE_CREATURE_HEAD    8
 #define ANIMATION_TYPE_POWERUP          9
+#define ANIMBASE_MODEL_HEAD     254
+#define ANIMBASE_MODEL_BODY     255
 
 struct CAnimBaseEnvMap
 {
@@ -46,7 +49,7 @@ public:
 
     virtual BOOL SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     // PC 0x004F5E10
-    virtual ~CAnimBase() { UnloadModel(255); }
+    virtual ~CAnimBase() { UnloadModel(ANIMBASE_MODEL_BODY); }
     virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
@@ -104,9 +107,6 @@ class CAnimBasePowerUp : public CAnimBase
 public:
     CAnimBasePowerUp() { m_nAnimationType = ANIMATION_TYPE_POWERUP; }
 };
-
-#define ANIMBASE_MODEL_HEAD     254
-#define ANIMBASE_MODEL_BODY     255
 
 // The animation modifier flags of a creature
 #define ANIMMOD_FLAG_IDLE       0x0004

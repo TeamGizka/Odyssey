@@ -11,15 +11,15 @@
 #include "Lti/RenderSystem.h"
 #include "cguimanager.h"
 
+#define GUIACTION_MOUSE_LEFT        0
+#define GUIACTION_WHEEL_DOWN        4
+
 extern int doframebuffer;
 
 float CGuiListBox::m_fArrowAlpha = 1.0f;
 float CGuiListBox::m_fArrowAlphaPulseTime = 0.75f;
 bool CGuiListBox::m_bArrowAlphaPulseUp;
 
-//
-//
-//
 //
 //
 //
@@ -1885,7 +1885,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
     int nX;
     int nY;
 
-    if (nEvent >= 0 && nEvent <= 4){
+    if (nEvent >= GUIACTION_MOUSE_LEFT && nEvent <= GUIACTION_WHEEL_DOWN){
         nX = CGuiManager::m_MouseInfo.m_nX;
         nY = CGuiManager::m_MouseInfo.m_nY;
         CGuiManager::m_MouseInfo.GetGUILocalCoords(

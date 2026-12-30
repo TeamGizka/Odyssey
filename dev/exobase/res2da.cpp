@@ -57,17 +57,17 @@ BOOL CRes2DA::OnResourceServiced()
 
     m_n2DASize = m_nSize - 8;
     m_p2DAHeader = (unsigned int)pData;
-    if (pData[0] != 0x20414432)
+    if (pData[0] != EXO2DA_FILE_TYPE)
     {
         OnResourceFreed();
         return FALSE;
     }
 
-    if (pData[1] == 0x622E3256)
+    if (pData[1] == EXO2DA_FILE_VERSION_BINARY)
     {
         m_bPacked = TRUE;
     }
-    else if (pData[1] != 0x302E3256)
+    else if (pData[1] != EXO2DA_FILE_VERSION)
     {
         OnResourceFreed();
         return FALSE;

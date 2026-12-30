@@ -12,6 +12,16 @@
 #include "cguimessagebox.h"
 #include "cappbase.h"
 #include "crules.h"
+#define STRREF_HELP_BACKSPACE       302
+#define STRREF_HELP_SPACE           65953
+#define STRREF_ENTER_NAME           84327
+#define STRREF_DISCARD_NAME         123705
+#define STRREF_HELP_BACK            130059
+#define STRREF_HELP_ACCEPT          130126
+#define STRREF_HELP_CLEAR           130269
+#define STRREF_HELP_DEFAULT         130270
+#define STRREF_HELP_RANDOM          130271
+#define STRREF_HELP_KEYBOARD        130272
 
 // PC 0x0052F6C0
 void CGuiKeyBoardSymbols::SetOriginalText(CExoString sText)
@@ -47,7 +57,7 @@ CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned long nTitleStrRe
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
-    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_KEYBOARD);
     InitControl(m_lblTitle, "TitleLabel", TRUE);
     m_lblTitle.m_cText.m_cParams.SetStrRef(nTitleStrRef);
     InitControl(m_lblText, "LabelText", TRUE);
@@ -101,29 +111,29 @@ void CGuiKeyBoard::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnBack)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else if (pControl == &m_btnDone)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130126);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
     }
     else if (pControl == &m_btnClear)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130269);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CLEAR);
     }
     else if (pControl == &m_btnDefault)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130270);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_DEFAULT);
     }
     else if (pControl == &m_btnRandom)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130271);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_RANDOM);
     }
 }
 
 void CGuiKeyBoard::OnExit(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_KEYBOARD);
 }
 
 // PC 0x0052F7C0
@@ -209,7 +219,7 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(84327);
+            pConfirm->SetTextLabel(STRREF_ENTER_NAME);
             pConfirm->HideCancelButton(TRUE);
         }
         else
@@ -352,7 +362,7 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     m_btnAlpha.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnBackButton);
     m_btnAlpha.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnEnter);
     m_btnAlpha.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnExit);
-    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_KEYBOARD);
     InitControl(m_btnSpace, "SpaceButton", TRUE);
     m_btnSpace.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSpaceBar);
     m_btnSpace.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSpaceBar);
@@ -416,11 +426,11 @@ void CGuiKeyBoardSymbols::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnCancel)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACK);
     }
     else if (pControl == &m_btnBackspace)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(302);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_BACKSPACE);
     }
     else if (pControl == &m_btnAlpha)
     {
@@ -429,26 +439,26 @@ void CGuiKeyBoardSymbols::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_btnDone)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130126);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_ACCEPT);
     }
     else if (pControl == &m_btnSpace)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(65953);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SPACE);
     }
     else if (pControl == &m_btnClear)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130269);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_CLEAR);
     }
     else if (pControl == &m_btnDefault)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(130270);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_DEFAULT);
     }
 }
 
 // PC 0x0052FD90
 void CGuiKeyBoardSymbols::OnExit(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_KEYBOARD);
 }
 
 // PC 0x0052FDB0
@@ -498,7 +508,7 @@ void CGuiKeyBoardSymbols::OnExitKeyboard(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(123705);
+            pConfirm->SetTextLabel(STRREF_DISCARD_NAME);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnCancelAccept);
         }
         else
@@ -627,7 +637,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(84327);
+            pConfirm->SetTextLabel(STRREF_ENTER_NAME);
             pConfirm->HideCancelButton(TRUE);
         }
         else
@@ -795,7 +805,7 @@ void CGuiKeyBoard::OnBackButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(123705);
+            pConfirm->SetTextLabel(STRREF_DISCARD_NAME);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoard::OnCancelAccept);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnCancelAccept);
         }

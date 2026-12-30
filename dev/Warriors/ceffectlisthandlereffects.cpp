@@ -416,7 +416,7 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_CRUSTEFFECT, &nCrustEffect);
         if (nCrustEffect > 0)
         {
-            CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
         }
 
         int nStatus = 0;
@@ -721,7 +721,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
                 }
                 if (nCrust > 0)
                 {
-                    CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, -2, FALSE, FALSE, TRUE);
+                    CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, FALSE, FALSE, TRUE);
                 }
                 int nTexture = 0;
                 pTable->GetINTEntry(nRow, "TextureReplace", &nTexture);
@@ -1021,19 +1021,19 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
                     float fModifier = 1.0f;
                     switch (nDamageType)
                     {
-                        case 0:
+                        case STAT_HEALTH:
                             nStatus = STATUS_POISON_HEALTH;
                             fModifier = pStyle ? pStyle->m_fHealthDamageModifier : 0.0f;
                             break;
-                        case 1:
+                        case STAT_CHI:
                             nStatus = STATUS_POISON_CHI;
                             fModifier = pStyle ? pStyle->m_fChiDamageModifier : 0.0f;
                             break;
-                        case 2:
+                        case STAT_FOCUS:
                             nStatus = STATUS_POISON_FOCUS;
                             fModifier = pStyle ? pStyle->m_fFocusDamageModifier : 0.0f;
                             break;
-                        case 3:
+                        case STAT_DRUNK:
                             nStatus = STATUS_POISON_DRUNK;
                             fModifier = pStyle ? pStyle->m_fDrunkDamageModifier : 0.0f;
                             break;
@@ -1051,7 +1051,7 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
             pTable->GetINTEntry(nRow, nColumn, &nCrust);
             if (nCrust > 0)
             {
-                CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+                CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
             }
             int nSound = 0;
             pTable->GetINTEntry(nRow, POISON_COLUMN_SOUND, &nSound);
@@ -1116,16 +1116,16 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
                     int n2DAEffect = 0;
                     switch (nStat)
                     {
-                        case 0:
+                        case STAT_HEALTH:
                             n2DAEffect = EFFECT_2DA_DAMAGEHEALTHNOANIM;
                             break;
-                        case 1:
+                        case STAT_CHI:
                             n2DAEffect = EFFECT_2DA_DAMAGECHI;
                             break;
-                        case 2:
+                        case STAT_FOCUS:
                             n2DAEffect = EFFECT_2DA_DAMAGEFOCUS;
                             break;
-                        case 3:
+                        case STAT_DRUNK:
                             n2DAEffect = EFFECT_2DA_DAMAGEDRUNK;
                             break;
                     }
@@ -1164,16 +1164,16 @@ int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGame
                     int nStatus = 0;
                     switch (nStat)
                     {
-                        case 0:
+                        case STAT_HEALTH:
                             nStatus = STATUS_POISON_HEALTH;
                             break;
-                        case 1:
+                        case STAT_CHI:
                             nStatus = STATUS_POISON_CHI;
                             break;
-                        case 2:
+                        case STAT_FOCUS:
                             nStatus = STATUS_POISON_FOCUS;
                             break;
-                        case 3:
+                        case STAT_DRUNK:
                             EXOLOG("OnRemoveEffectDamageOverTime: drunk damage %d\n", nDamage);
                             break;
                     }
@@ -1353,7 +1353,7 @@ int CEffectListHandler::OnApplyEffectTransformation(CGameObject* pObject, CGameE
             if (nVisualEffect > 0)
             {
                 pCreature->VisualEffect_Create(nFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
-                CFloatyManager().ShowAllElements(FALSE, 16);
+                CFloatyManager().ShowAllElements(FALSE, TRANSFORMATION_HIDE_REASON);
             }
             pCreature->SetStatus(STATUS_NO_TRANSFORMATION, TRUE, nAppearance, 2.0f);
             pCreature->SetStatus(STATUS_TRANSFORM_START, TRUE, pEffect->GetInteger(1), 2.0f);
@@ -2080,7 +2080,7 @@ int CEffectListHandler::OnApplyEffectArmor(CGameObject* pObject, CGameEffect* pE
                 pDamageArmor->GetINTEntry(nRow, DAMAGEARMOR_COLUMN_DURATIONVFX, &nCrustEffect);
                 if (nCrustEffect > 0)
                 {
-                    CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
                 }
                 pCreature->SetStatus(STATUS_DAMAGE_ARMOR, TRUE, nRow, 2.0f);
                 nResult = STORE_EFFECT;
@@ -3235,7 +3235,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                     }
                 }
             }
-            pCreature->SetEmotion((ECreatureEmotions)6, FALSE, 0.0f);
+            pCreature->SetEmotion(CREATURE_EMOTION_RESET, FALSE, 0.0f);
             if (pCreature->GetIsSelectedHenchman())
             {
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanDead(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchman());
@@ -3998,7 +3998,7 @@ int CEffectListHandler::OnApplyEffectChiCharged(CGameObject* pObject, CGameEffec
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "pObject MUST be the player creature!\n");
             return DELETE_EFFECT;
         }
-        CCrustEffect::Create(pCreature->GetChiEffectID(), pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(pCreature->GetChiEffectID(), pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
     }
     return DELETE_EFFECT;
 }
@@ -4390,7 +4390,7 @@ int CEffectListHandler::OnApplyEffectStatBattery(CGameObject* pObject, CGameEffe
                 pEffect->m_bImmediatePulse = TRUE;
                 int nCrustEffect = 0;
                 pStatBattery->GetINTEntry(nRow, "DurationVFXCrust", &nCrustEffect);
-                CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+                CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
                 pCreature->m_bDisplayStatusFloaties = FALSE;
                 pCreature->SetStatus(STATUS_HELPLESS, TRUE, (unsigned long)-1, 2.0f);
                 pCreature->m_bDisplayStatusFloaties = TRUE;
@@ -4463,16 +4463,16 @@ int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject,
                 int n2DAEffect = 0;
                 switch (nStat)
                 {
-                    case 0:
+                    case STAT_HEALTH:
                         n2DAEffect = EFFECT_2DA_DAMAGEHEALTHNOANIM;
                         break;
-                    case 1:
+                    case STAT_CHI:
                         n2DAEffect = EFFECT_2DA_DAMAGECHI;
                         break;
-                    case 2:
+                    case STAT_FOCUS:
                         n2DAEffect = EFFECT_2DA_DAMAGEFOCUS;
                         break;
-                    case 3:
+                    case STAT_DRUNK:
                         n2DAEffect = EFFECT_2DA_DAMAGEDRUNK;
                         break;
                 }
@@ -4824,16 +4824,16 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                         int n2DAEffect = 0;
                         switch (nStat)
                         {
-                            case 0:
+                            case STAT_HEALTH:
                                 n2DAEffect = EFFECT_2DA_MODIFYHEALTH;
                                 break;
-                            case 1:
+                            case STAT_CHI:
                                 n2DAEffect = EFFECT_2DA_MODIFYCHI;
                                 break;
-                            case 2:
+                            case STAT_FOCUS:
                                 n2DAEffect = EFFECT_2DA_MODIFYFOCUS;
                                 break;
-                            case 3:
+                            case STAT_DRUNK:
                                 n2DAEffect = EFFECT_2DA_MODIFYDRUNK;
                                 break;
                         }
@@ -4887,7 +4887,7 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                         {
                             if (!CCrustEffect::IsEffectActive(pCreator->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))
                             {
-                                CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, -2, TRUE, FALSE, TRUE);
+                                CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
                             }
                         }
                     }
@@ -4952,19 +4952,19 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
                         int nAmount = 0;
                         switch (nStat)
                         {
-                            case 0:
+                            case STAT_HEALTH:
                                 n2DAEffect = EFFECT_2DA_MODIFYHEALTH;
                                 nAmount = (int)(pCreature->GetHealthBase() * (nPercentage * 0.01f));
                                 break;
-                            case 1:
+                            case STAT_CHI:
                                 n2DAEffect = EFFECT_2DA_MODIFYCHI;
                                 nAmount = (int)(pCreature->GetChiBase() * (nPercentage * 0.01f));
                                 break;
-                            case 2:
+                            case STAT_FOCUS:
                                 n2DAEffect = EFFECT_2DA_MODIFYFOCUS;
                                 nAmount = (int)(pCreature->GetFocusBase() * (nPercentage * 0.01f));
                                 break;
-                            case 3:
+                            case STAT_DRUNK:
                                 n2DAEffect = EFFECT_2DA_MODIFYDRUNK;
                                 nAmount = (int)(pCreature->GetDrunkBase() * (nPercentage * 0.01f));
                                 break;
@@ -5408,7 +5408,7 @@ int CEffectListHandler::OnPulseEffectReleasePowerUp(CGameObject* pObject, CGameE
                 {
                     if (!CCrustEffect::IsEffectActive(pCreator->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))
                     {
-                        CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, -2, TRUE, FALSE, TRUE);
+                        CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
                     }
                 }
             }
@@ -5437,7 +5437,7 @@ int CEffectListHandler::OnApplyEffectCrustEffect(CGameObject* pObject, CGameEffe
 {
     if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
-        CCrustEffect::Create(pEffect->GetRowIndex(), pObject->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(pEffect->GetRowIndex(), pObject->GetId(), EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
     }
     return DELETE_EFFECT;
 }
@@ -5631,7 +5631,7 @@ int CEffectListHandler::OnApplyEffectUnblockable(CGameObject* pObject, CGameEffe
         {
             CCrustEffect::Finish(pObject->GetId(), CRUST_EFFECT_GENERIC_UNBLOCKABLE, FALSE);
         }
-        CCrustEffect::Create(CRUST_EFFECT_UNBLOCKABLE_STATUS, pObject->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(CRUST_EFFECT_UNBLOCKABLE_STATUS, pObject->GetId(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
         nResult = STORE_EFFECT;
     }
     return nResult;
@@ -5674,7 +5674,7 @@ int CEffectListHandler::OnApplyEffectStatShield(CGameObject* pObject, CGameEffec
         pStatShield->GetINTEntry(nRow, "DurationCrust", &nCrustEffect);
         if (nCrustEffect > 0)
         {
-            CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
         }
         nResult = STORE_EFFECT;
     }

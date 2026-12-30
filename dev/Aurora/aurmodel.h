@@ -561,6 +561,10 @@ public:
 #define VERTEX_FORMAT_TANGENT_SPACE 0x0080
 #define VERTEX_FORMAT_ALPHA 0x0800
 #define VERTEX_FORMAT_TANGENT_BASIS 0x0800
+#define NO_VERTEX_ARRAY_OFFSET      -1
+#define UNMAPPED_BONE               -1
+#define HIT_GEOM_EXCLUDED           -1
+#define DEFAULT_LIGHT_PRIORITY      5
 
 // The interleaved vertex streams of a mesh: stream 0 is the mesh's own, 1 to 3 lie in the model's pools.
 struct VertexStreams
@@ -692,7 +696,6 @@ public:
 
 void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
                  const Vector& vTranslation, const Quaternion& qRotation);
-
 
 #define MDL_MAX_SKIN_BONES 48
 
@@ -1227,7 +1230,6 @@ enum DanglyBoneAnimationState
     DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL = 1
 };
 
-
 class PartDanglyBone : public Part
 {
 public:
@@ -1284,7 +1286,6 @@ public:
     SafePointer<PartLight> m_pShadowLight;
     float m_fShadowAlpha;
 };
-
 
 class AddInAnimData
 {

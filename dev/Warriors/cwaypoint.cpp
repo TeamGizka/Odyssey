@@ -97,7 +97,7 @@ CResRef CWaypoint::GetMapNoteIcon()
     C2DA* pMapPins = g_pRules->Get2DArrays()->Get2DA(TWODA_MAPPINS);
     CResRef cIcon;
     CExoString sIcon;
-    if (!pMapPins->GetCExoStringEntry(m_nMapNoteType, 1, &sIcon))
+    if (!pMapPins->GetCExoStringEntry(m_nMapNoteType, MAPPINS_COLUMN_TGA, &sIcon))
     {
         sIcon = "ui_mapnote";
     }

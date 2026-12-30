@@ -32,7 +32,7 @@ public:
 inline void CManagerWarriors::ShowSplashScreens(const CResRef& c2DA)
 {
     m_pSplashScreens = new CPanelSplashScreens(this, c2DA);
-    AddPanel(m_pSplashScreens, TRUE, TRUE);
+    AddPanel(m_pSplashScreens, GUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 
 #endif

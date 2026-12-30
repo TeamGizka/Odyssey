@@ -34,6 +34,14 @@
 #include "cstatuslist.h"
 #include "ctrigger.h"
 
+#define CAMMOVEBEHAVIOR_COLUMN_FOLLOWPLAYER 1
+#define CAMMOVEBEHAVIOR_COLUMN_DISTFACTOR 2
+#define CAMMOVEBEHAVIOR_COLUMN_CAMERAHEIGHT 3
+#define CAMMOVEBEHAVIOR_COLUMN_TARGETHEIGHT 4
+#define CAMMOVEBEHAVIOR_COLUMN_CAMANGLE 5
+#define CAMMOVEBEHAVIOR_COLUMN_OPPOSITEANGLE 6
+#define CAMMOVEBEHAVIOR_COLUMN_FINDANGLE 7
+#define CAMMOVEBEHAVIOR_COLUMN_FORCEANGLE 8
 #define CAMERA_HOOK                         "camerahook"
 #define HALO_HOOK                           "halohook"
 
@@ -76,14 +84,6 @@ extern int WindowActive;
 
 // What the camera stick gave the last time
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1658,7 +1658,7 @@ BOOL CCameraCombat::AdjustCameraAngle(float fDistance)
         {
             fLimit = -fLimit;
         }
-        if (m_pMoveCamera->IsFreeBehavior() || m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_DEFAULT)
+        if (m_pMoveCamera->IsFreeBehavior() || m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_FOCUS)
         {
             if (m_nOrbitAngle)
             {
@@ -1684,9 +1684,9 @@ BOOL CCameraCombat::AdjustCameraAngle(float fDistance)
         if (m_nReserved124 || m_bKeepFocus || m_nReserved208 || IsOrbiting() || fabs(m_fAngle) > fabs(fLimit))
         {
             float fStep;
-            if (!m_pMoveCamera->IsFreeBehavior() && m_pMoveCamera->m_nBehavior != COMBAT_CAMERA_BEHAVIOR_DEFAULT && m_bKeepFocus)
+            if (!m_pMoveCamera->IsFreeBehavior() && m_pMoveCamera->m_nBehavior != COMBAT_CAMERA_BEHAVIOR_FOCUS && m_bKeepFocus)
             {
-                if (m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_SWITCH_SIDE)
+                if (m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_ROTATION)
                 {
                     fStep = 5.0f;
                 }
@@ -1696,7 +1696,7 @@ BOOL CCameraCombat::AdjustCameraAngle(float fDistance)
                 }
                 m_nReserved100 = 0;
             }
-            else if (!m_pMoveCamera->IsFreeBehavior() && m_pMoveCamera->m_nBehavior != COMBAT_CAMERA_BEHAVIOR_DEFAULT && m_nReserved208)
+            else if (!m_pMoveCamera->IsFreeBehavior() && m_pMoveCamera->m_nBehavior != COMBAT_CAMERA_BEHAVIOR_FOCUS && m_nReserved208)
             {
                 fStep = 0.0f;
                 UpdateAngle(COMBAT_CAMERA_ANGLE_EXACT, TRUE, FALSE);
@@ -1723,7 +1723,7 @@ BOOL CCameraCombat::AdjustCameraAngle(float fDistance)
             {
                 fStep = 0.0f;
             }
-            if (m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_SWITCH_SIDE)
+            if (m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_ROTATION)
             {
                 m_fDefaultAngle = -m_fDefaultAngle;
             }
@@ -2238,16 +2238,16 @@ void CCameraCombat::SetBehaviorParameters(BOOL bInstant)
     int nKeepAngle = 0;
     int nRow = m_pMoveCamera->GetBehavior();
     C2DA* pTable = g_pRules->Get2DArrays()->GetCamMoveBehaviorTable();
-    pTable->GetINTEntry(nRow, 1, &bFollowPlayer);
-    pTable->GetFLOATEntry(nRow, 4, &fFocus2);
-    pTable->GetINTEntry(nRow, 6, &bMirror);
-    pTable->GetINTEntry(nRow, 7, &nKeepAngle);
+    pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_FOLLOWPLAYER, &bFollowPlayer);
+    pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_TARGETHEIGHT, &fFocus2);
+    pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_OPPOSITEANGLE, &bMirror);
+    pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_FINDANGLE, &nKeepAngle);
     if ((bInstant && m_pMoveCamera->IsFreeBehavior()) ||
         !m_pMoveCamera->IsFreeBehavior())
     {
-        pTable->GetFLOATEntry(nRow, 2, &fFocus0);
-        pTable->GetFLOATEntry(nRow, 3, &fFocus1);
-        pTable->GetFLOATEntry(nRow, 5, &fAngle);
+        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_DISTFACTOR, &fFocus0);
+        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_CAMERAHEIGHT, &fFocus1);
+        pTable->GetFLOATEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_CAMANGLE, &fAngle);
         if (m_pMoveCamera->IsFreeBehavior())
         {
             m_fReserved184 = fFocus0;
@@ -2301,7 +2301,7 @@ void CCameraCombat::SetBehaviorParameters(BOOL bInstant)
             m_fMaxAngle = m_fDefaultAngle;
         }
         bInstant = FALSE;
-        pTable->GetINTEntry(nRow, 8, &bInstant);
+        pTable->GetINTEntry(nRow, CAMMOVEBEHAVIOR_COLUMN_FORCEANGLE, &bInstant);
         if (bInstant)
         {
             m_fAngle = m_fDefaultAngle;
@@ -2322,17 +2322,17 @@ void CCameraCombat::SetCombatCameraBehavior(int nBehavior, BOOL bInstant)
     {
         if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_OID)
         {
-            nBehavior = COMBAT_CAMERA_BEHAVIOR_DEFAULT;
+            nBehavior = COMBAT_CAMERA_BEHAVIOR_FOCUS;
         }
         else
         {
             switch (m_nDefaultBehavior)
             {
             case 0:
-                nBehavior = COMBAT_CAMERA_BEHAVIOR_NO_FOCUS;
+                nBehavior = COMBAT_CAMERA_BEHAVIOR_DEFAULTCLOSE;
                 break;
             case 2:
-                nBehavior = COMBAT_CAMERA_BEHAVIOR_CLOSE;
+                nBehavior = COMBAT_CAMERA_BEHAVIOR_DEFAULTFAR;
                 break;
             }
         }
@@ -2375,7 +2375,7 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
     {
         pPlayer = m_pTarget2->AsCPlayerCreature();
     }
-    if (m_bFollowPlayer && m_nBehavior != COMBAT_CAMERA_BEHAVIOR_ONE_TARGET)
+    if (m_bFollowPlayer && m_nBehavior != COMBAT_CAMERA_BEHAVIOR_NOTARGET)
     {
         if (pPlayer != NULL)
         {
@@ -2389,15 +2389,15 @@ Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oi
         {
             return OneTargetRectFollowPlayer(pPlayer->m_oidSelf);
         }
-        if (m_nBehavior == COMBAT_CAMERA_BEHAVIOR_ONE_TARGET)
+        if (m_nBehavior == COMBAT_CAMERA_BEHAVIOR_NOTARGET)
         {
-            m_pCombatCamera->SetCombatCameraBehavior(0, FALSE);
+            m_pCombatCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT, FALSE);
         }
         return TwoTargetRect();
     }
-    if (m_nBehavior != COMBAT_CAMERA_BEHAVIOR_ONE_TARGET)
+    if (m_nBehavior != COMBAT_CAMERA_BEHAVIOR_NOTARGET)
     {
-        m_pCombatCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_ONE_TARGET, FALSE);
+        m_pCombatCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_NOTARGET, FALSE);
     }
     if (m_pTarget1 != NULL)
     {

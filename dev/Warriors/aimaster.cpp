@@ -772,7 +772,7 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
 // PC 0x00401B30
 BOOL CAIMaster::AddObject(CGameObject* pObject, int nAILevel)
 {
-    if (nAILevel > 4 || nAILevel < 0 || pObject == NULL)
+    if (nAILevel > AI_LEVEL_VERY_HIGH || nAILevel < 0 || pObject == NULL)
     {
         return FALSE;
     }
@@ -794,7 +794,7 @@ BOOL CAIMaster::AddObject(CGameObject* pObject, int nAILevel)
 BOOL CAIMaster::RemoveObject(CGameObject* pObject)
 {
     int nAILevel = pObject->GetAILevel();
-    if (nAILevel <= 4 && nAILevel >= 0)
+    if (nAILevel <= AI_LEVEL_VERY_HIGH && nAILevel >= 0)
     {
         return m_aAILists[nAILevel].RemoveObject(pObject->GetId());
     }
@@ -809,7 +809,7 @@ BOOL CAIMaster::SetAILevel(CGameObject* pObject, int nAILevel)
         return TRUE;
     }
 
-    if (nAILevel <= 4 && nAILevel >= 0)
+    if (nAILevel <= AI_LEVEL_VERY_HIGH && nAILevel >= 0)
     {
         return AddObject(pObject, nAILevel);
     }

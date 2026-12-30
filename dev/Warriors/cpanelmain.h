@@ -478,7 +478,7 @@ public:
 inline void CManagerWarriors::NewCurrentSelectedObject()
 {
     m_pPanel100 = new CPanelCurrentSelectedObject(this);
-    AddPanel(m_pPanel100, FALSE, TRUE);
+    AddPanel(m_pPanel100, 0, TRUE);
 }
 
 #endif

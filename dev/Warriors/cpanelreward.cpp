@@ -13,6 +13,9 @@
 #include "crules.h"
 #include "cwartlktable.h"
 #include "../script/script.h"
+#define STRREF_REWARD_XP            46320
+#define STRREF_REWARD_SILVER        46321
+#define STRREF_STYLE_GAINED         129030
 
 // PC 0x0057FE30
 CPanelReward::CPanelReward(CManagerWarriors* pManager)
@@ -183,7 +186,7 @@ void CPanelReward::AddRewards(int nXP, int nSilver, int nItem)
 void CPanelReward::AddRewardXP(int nXP)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(46320, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_XP, TRUE, 0);
     sText.Format(sFormat.CStr(), nXP);
     AddDescLabel(sText, "ui_ex_xpoints");
 }
@@ -192,7 +195,7 @@ void CPanelReward::AddRewardXP(int nXP)
 void CPanelReward::AddRewardSilver(int nSilver)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(46321, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_SILVER, TRUE, 0);
     sText.Format(sFormat.CStr(), nSilver);
     AddDescLabel(sText, "ui_i_money");
 }
@@ -219,7 +222,7 @@ void CPanelReward::AddRewardStyle(unsigned long nStyle)
     {
         unsigned int nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
         CExoString sIcon(pCombat->GetStyleIcon(nStyle).GetResRefStr());
-        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(129030, TRUE, 0);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_GAINED, TRUE, 0);
         sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0);
         AddDescLabel(sText, sIcon);
     }
@@ -304,7 +307,7 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
         CGuiExtent cProtoExtent = pProto->m_cExtent;
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
         pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, FALSE);
-        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, 1);
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, GUI_BORDER_FILL_MODE_CENTER);
         pButton->m_bFixedIconSize = TRUE;
         pButton->m_cText.m_cParams.SetText(sText);
         CGuiExtent cExtent = pButton->m_cExtent;

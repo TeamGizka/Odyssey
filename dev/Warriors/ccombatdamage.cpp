@@ -165,7 +165,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                     if (m_pCreature->GetAppearance())
                     {
                         CWalkHitInfo cHitInfo;
-                        cHitInfo.m_nCheckType = m_pCreature->AsCPlayerCreature() ? 4 : 1;
+                        cHitInfo.m_nCheckType = m_pCreature->AsCPlayerCreature() ? CWalkHitInfo::CHECK_NOT_DRIVABLE : CWalkHitInfo::CHECK_NOT_WALKABLE;
                         if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->GetAppearance()->GetHeight(), &cHitInfo, m_pCreature->GetId(), FALSE) != TRUE)
                         {
                             Vector vHit = cHitInfo.m_vHitPosition;
