@@ -57,6 +57,12 @@ public:
     virtual void StopAnimation(int nAnimation);
 
     bool HasSkeleton() const;
+    void ClearMotionTargets()
+    {
+        m_bHasTargetPosition = false;
+        m_bHasTargetFacing = false;
+        m_bMoving = false;
+    }
     static AnimBase* Create(int nAnimBaseType);
     static void ReleaseObject(void* pObject);
     static bool IsLoopingAnimation(int nAnimation);

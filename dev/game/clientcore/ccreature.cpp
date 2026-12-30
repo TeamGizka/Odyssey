@@ -160,6 +160,27 @@ void CCCreature::SetLookAtEnabled(bool a_bEnabled)
     }
 }
 
+// PC 0x0069EAA0
+void CCCreature::SetLookAtTarget(unsigned int a_oidTarget, int a_nPriority)
+{
+    GetLookAtController()->SetLookAtTarget(a_oidTarget, a_nPriority);
+}
+
+// PC 0x0069EAC0
+void CCCreature::SetLookAtDirection(float a_fYaw, float a_fPitch)
+{
+    GetLookAtController()->SetLookAtDirection(a_fYaw, a_fPitch);
+}
+
+// PC 0x0069EAF0
+void CCCreature::UpdateLookAt(float a_fDeltaTime)
+{
+    if (m_bLookAtEnabled && GetLookAtController() != NULL)
+    {
+        GetLookAtController()->ApplyGameLogicTargetting(a_fDeltaTime);
+    }
+}
+
 // PC 0x0069EB30
 void CCCreature::OnEffectsChanged()
 {
@@ -201,6 +222,31 @@ void CCCreature::SetTurning(bool a_bTurning)
 {
     m_bTurnStateSet = true;
     m_bTurning = a_bTurning;
+}
+
+// PC 0x0069EE80
+BOOL CCCreature::AddStartConversationCommand(unsigned int a_oidTarget, BOOL a_bAddToFront, BOOL a_bStatic, const ECBase::ECString& a_sDialogFile)
+{
+    CDataArrays* pParameters = new CDataArrays();
+    pParameters->SetObjectID(0, a_oidTarget);
+    pParameters->SetString(0, a_sDialogFile);
+    AddCommand(COMMAND_TYPE_START_CONVERSATION, pParameters, a_bAddToFront, a_bStatic, FALSE, ADD_BEHAVIOR_DEFAULT, true);
+    return TRUE;
+}
+
+// PC 0x0069F030
+bool CCCreature::IsHumanoidAppearance(int a_nAppearanceType)
+{
+    bool bHumanoid = false;
+    ECBase::ECString sModelTree;
+    if (g_pRules != NULL && g_pRules->Get2DAString(TWODA_APPEARANCE, a_nAppearanceType, TWODA_COLUMN_COMBAT_MODEL_TREE, sModelTree))
+    {
+        if (sModelTree.Find(ECBase::ECString("combat_humanoid")) != -1)
+        {
+            bHumanoid = true;
+        }
+    }
+    return bHumanoid;
 }
 
 // PC 0x0069F170
@@ -681,6 +727,17 @@ int CCCreature::GetDecayBehaviour() const
     int nDecayBehaviour = 0;
     pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_DECAY_BEHAVIOUR, nDecayBehaviour);
     return nDecayBehaviour;
+}
+
+// PC 0x006A3CD0
+void CCCreature::ClearMotion()
+{
+    AnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase != NULL)
+    {
+        pAnimBase->ClearMotionTargets();
+        pAnimBase->m_nMotionType = 0;
+    }
 }
 
 // PC 0x006A4270

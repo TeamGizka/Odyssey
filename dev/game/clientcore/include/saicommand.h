@@ -182,6 +182,7 @@ public:
     BOOL ExecuteEffectCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ExecuteFlyCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearGenericCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearAttackCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearMoveToPointCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearMoveToMultiplePointsCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearMoveToObjectCommand(CSAICommand* pCommand, CCObject* pObject);

@@ -229,6 +229,9 @@ public:
     void Enable();
     void Disable();
     void Clear();
+    void SetLookAtDirection(float a_fYaw, float a_fPitch);
+    void SetLookAtTarget(unsigned int a_oidTarget, int a_nPriority);
+    void ApplyGameLogicTargetting(float a_fDeltaTime);
 
     unsigned char m_aControllerData[364];
 };
@@ -339,6 +342,10 @@ public:
     void SetGroundRing(int a_nEffect, bool a_bForce);
     void RefreshLookAt();
     PartLookAtController* GetLookAtController();
+    void SetLookAtTarget(unsigned int a_oidTarget, int a_nPriority);
+    void SetLookAtDirection(float a_fYaw, float a_fPitch);
+    void UpdateLookAt(float a_fDeltaTime);
+    BOOL AddStartConversationCommand(unsigned int a_oidTarget, BOOL a_bAddToFront, BOOL a_bStatic, const ECBase::ECString& a_sDialogFile);
     void UpdateMovementController(bool a_bAnimated);
     MovementController* GetMovementController()
     {
@@ -351,6 +358,8 @@ public:
     void ReleaseSelectionFloaty();
     CCCreatureStats* GetPlayerStats();
     bool IsHumanoid() const;
+    BOOL GetRangeWeaponEquipped() const;
+    void ClearMotion();
     static bool IsHumanoidAppearance(int a_nAppearanceType);
     void ClearPerceptionList();
     virtual void SetHighlightable(bool bHighlightable);

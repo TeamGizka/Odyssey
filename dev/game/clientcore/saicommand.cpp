@@ -419,6 +419,21 @@ CSAISubActionQueue::~CSAISubActionQueue()
     }
 }
 
+// PC 0x00746B30
+BOOL CSCommandHandler::ClearAttackCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL)
+    {
+        if (m_nClearResult != COMMAND_SUCCESSFUL && pCreature->GetRangeWeaponEquipped() == TRUE)
+        {
+            pCreature->PlayAnimation(1, 1.0f, -2.0f, true);
+        }
+        pCreature->ClearMotion();
+    }
+    return ClearGenericCommand(pCommand, pObject);
+}
+
 // PC 0x00746D60
 BOOL CSCommandHandler::ClearMoveToPointCommand(CSAICommand* pCommand, CCObject* pObject)
 {
