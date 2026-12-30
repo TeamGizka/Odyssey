@@ -1,5 +1,6 @@
 #include "aurora.h"
 #include "aurtexman.h"
+#include "aurtexcontrol.h"
 #include "aurmodel.h"
 #include "aurio.h"
 
