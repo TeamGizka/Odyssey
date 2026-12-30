@@ -1,44 +1,19 @@
 # Target helpers for the project directories under dev/.
 
-# jade_library(<name> <include text> <processor option> <source>...): an engine or game library, compiled with the
-# platform settings.
-# <include text> is the include option of the original project, as text relative to the project directory
-# ("..\\commoninclude" or "../commoninclude"): the compiler writes it into the __FILE__ of every header found through it.
-# <processor option> is "/G7" for a project optimized for the Pentium 4, "" for one left at the default.
-# The sources are all the files of the original project in the order of their objects in the executable; a file
-# that has not been carried over yet is skipped.
+# jade_library(<name> <include text> <processor option> <source>...)
+#   An engine or game library, compiled with the platform settings. The sources are listed in the order of their
+#   objects in the executable.
+#   <include text> is the include option of the original project, relative to the project directory
+#   ("..\\commoninclude" or "../commoninclude"): the compiler writes it into the __FILE__ of every header it finds there.
+#   <processor option> is "/G7" for a project optimized for the Pentium 4, "" for one left at the default.
 function(jade_library name include_text processor_option)
-  set(sources "")
-  foreach(source IN LISTS ARGN)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
-      list(APPEND sources "${source}")
-    endif()
-  endforeach()
-  if(NOT sources)
-    return()
-  endif()
-  add_library(${name} STATIC ${sources})
+  add_library(${name} STATIC ${ARGN})
   target_compile_options(${name} PRIVATE ${JADE_COMPILE_OPTIONS} ${processor_option} "/I${include_text}")
   target_compile_definitions(${name} PRIVATE ${JADE_COMPILE_DEFINITIONS})
 endfunction()
 
-# jade_program(<name> <project> <resource script> <library project>...): the executable, linked from the objects of its own
-# project and the libraries of the others, in the order the linker searched them. As in the original project it
-# is written to the project's Ship directory. It needs the extracted resources and the import libraries of Bink and Vorbis
-# (cmake/ThirdParty.cmake); without them only the libraries are built.
-function(jade_program name project resource_script)
-  foreach(needed "${CMAKE_CURRENT_SOURCE_DIR}/${project}/res" "${BINK_LIB_DIR}/binkw32.lib"
-      "${VORBIS_LIB_DIR}/vorbisfile.lib")
-    if(NOT EXISTS "${needed}")
-      message(STATUS "${name}.exe is not linked: ${needed} does not exist (see README.md)")
-      return()
-    endif()
-  endforeach()
-  enable_language(RC)
-  string(TOLOWER "${project}" objects)
-  add_executable(${name} ${JADE_EXECUTABLE_KIND} "$<TARGET_OBJECTS:${objects}>" "${project}/${resource_script}")
+# jade_executable(<name> <object or resource script>...)
+function(jade_executable name)
+  add_executable(${name} ${JADE_EXECUTABLE_KIND} ${ARGN})
   target_link_options(${name} PRIVATE ${JADE_LINK_OPTIONS})
-  target_link_libraries(${name} PRIVATE ${ARGN} ${JADE_LINK_LIBRARIES})
-  target_link_directories(${name} PRIVATE "${DIRECTX_DIR}/Lib/x86" "${DBGHELP_DIR}/Lib" "${BINK_LIB_DIR}" "${VORBIS_LIB_DIR}")
-  set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${project}/Ship")
 endfunction()

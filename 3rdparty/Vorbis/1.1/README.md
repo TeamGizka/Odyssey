@@ -22,6 +22,3 @@ The version: `vorbis.dll` beside the game carries the text `Xiph.Org libVorbis I
 and `ogg/os_types.h` of libogg, `vorbis/codec.h` and `vorbis/vorbisfile.h` of libvorbis, from the source releases of
 Xiph.Org (https://downloads.xiph.org/releases/). Which release does not matter here: the two Vorbis headers are the same
 files in libvorbis 1.1.0, 1.1.1 and 1.1.2, and the two Ogg headers in libogg 1.1.2 and 1.1.3.
-
-With the environment variable `VORBIS_DIR` set, the build takes `vorbisfile.lib` from that directory instead, and
-the headers too if `ogg/` and `vorbis/` stand in it; otherwise they come from `include/` here.

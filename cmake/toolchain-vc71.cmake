@@ -1,10 +1,11 @@
-# Toolchain: Visual Studio .NET 2003 (Visual C++ 7.1: cl 13.10.3077, link 7.10.3077).
+# Toolchain: Visual Studio .NET 2003 (Visual C++ 7.1: cl 13.10.3077, link 7.10.3077) with its Platform SDK.
 #
-# The environment variable VS2003_ROOT names the "Microsoft Visual Studio .NET 2003" directory of the install
-# (the one holding Vc7 and Common7). CMakePresets.json takes PATH, INCLUDE and LIB from it.
+# The environment variable VS2003_ROOT names the "Microsoft Visual Studio .NET 2003" directory of the install (the one
+# that holds Vc7 and Common7). CMakePresets.json takes PATH, INCLUDE and LIB from it.
 
 if("$ENV{VS2003_ROOT}" STREQUAL "")
-  message(FATAL_ERROR "Set the environment variable VS2003_ROOT to the \"Microsoft Visual Studio .NET 2003\" directory.")
+  message(FATAL_ERROR "Set the environment variable VS2003_ROOT to the \"Microsoft Visual Studio .NET 2003\" "
+                      "directory of the install (the one that holds Vc7 and Common7).")
 endif()
 file(TO_CMAKE_PATH "$ENV{VS2003_ROOT}" VS2003_ROOT)
 
@@ -24,21 +25,11 @@ set(CMAKE_LINKER       "${VC71_BIN}/link.exe")
 set(CMAKE_AR           "${VC71_BIN}/lib.exe")
 set(CMAKE_MT           "")
 
-# The DirectX SDK comes first, as in the include directories of the original Visual Studio setup.
-include("${CMAKE_CURRENT_LIST_DIR}/ThirdParty.cmake")
-if(NOT EXISTS "${DIRECTX_DIR}/Include/d3dx9.h")
-  message(FATAL_ERROR "${DIRECTX_DIR}/Include/d3dx9.h does not exist: copy the DirectX SDK (February 2006) to "
-                      "3rdparty/DirectX/9.0c-feb2006 (see its README.md) or set the environment variable DXSDK_DIR.")
-endif()
-# The image's dbghelp.h and dbghelp.lib are those of Debugging Tools for Windows 6.5.3.8 (2005): IMAGEHLP_MODULE64 is
-# 0x688 bytes in LtiDebug_DumpStack and the seven dbghelp.dll import hints equal that library's. They stand ahead of the
-# Platform SDK of Visual C++ 7.1 (an older dbghelp.h, API version 9).
-if(NOT EXISTS "${DBGHELP_DIR}/include/dbghelp.h")
-  message(FATAL_ERROR "${DBGHELP_DIR}/include/dbghelp.h does not exist (Debugging Tools for Windows 6.5.3.8, see "
-                      "3rdparty/DbgHelp/6.5.3.8/README.md).")
-endif()
-set(VC71_INCLUDES "${DIRECTX_DIR}/Include" "${VC71_ROOT}/include" "${DBGHELP_DIR}/Include" "${VC71_ROOT}/PlatformSDK/Include"
-  "${BINK_INCLUDE_DIR}" "${VORBIS_INCLUDE_DIR}")
+# Headers: the Visual C++ 7.1 CRT and STL, then the Platform SDK. The SDKs of 3rdparty/ stand between and around them
+# (dev/CMakeLists.txt). Libraries are found through LIB (CMakePresets.json).
+set(VC71_INCLUDE "${VC71_ROOT}/include")
+set(PSDK71_INCLUDE "${VC71_ROOT}/PlatformSDK/Include")
+set(VC71_INCLUDES "${VC71_INCLUDE}" "${PSDK71_INCLUDE}")
 set(CMAKE_C_STANDARD_INCLUDE_DIRECTORIES   ${VC71_INCLUDES})
 set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${VC71_INCLUDES})
 set(CMAKE_RC_STANDARD_INCLUDE_DIRECTORIES  ${VC71_INCLUDES})

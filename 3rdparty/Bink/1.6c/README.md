@@ -22,6 +22,3 @@ not excluded.
 - `radbase.h` is that of the Bink 1.6b SDK (BinkSDK, branch `1.6b`, `sdk/radbase.h`). It is not shown to be the 1.6c
   file, but it fits: the branch `1.8d` has the same text, and `bink.h` of 1.6c uses nothing from it that `bink.h` of
   1.6b does not use.
-
-With the environment variable `BINKSDK_DIR` set, the build takes `binkw32.lib` from that directory instead, and the two
-headers too if they stand beside it; otherwise the headers come from `include/` here.

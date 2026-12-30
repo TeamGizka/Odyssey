@@ -6,5 +6,3 @@ JadeEmpire.exe imports. `Include/` is the SDK's whole directory: it is searched 
 
 The files were unpacked from the SDK's installer, `dxsdk_feb2006.exe` (353,500,904 bytes, SHA-1
 `c7d6182451e62ad9f4d76a47382e67cb24b2a11f`).
-
-With the environment variable `DXSDK_DIR` set, the build takes the SDK from that directory instead.
