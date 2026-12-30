@@ -1133,6 +1133,70 @@ void CCCreature::ClearMotion()
     }
 }
 
+// PC 0x006A3DC0
+bool CCCreature::IsInMeleeRange(CCObject* a_pTarget)
+{
+    bool bInRange = true;
+    if (a_pTarget->m_nObjectType == C_OBJECT_TYPE_CREATURE)
+    {
+        float fRange = GetCombinedPersonalSpace(this, a_pTarget) + 1.2f;
+        Math::Vector3f vDelta = a_pTarget->GetPosition(m_vPosition);
+        vDelta = m_vPosition - vDelta;
+        vDelta.z = 0.0f;
+        float fDistance = sqrtf(vDelta.y * vDelta.y + vDelta.x * vDelta.x + vDelta.z * vDelta.z);
+        float fMaxRange = fRange + 1.0f;
+        if (fDistance > fMaxRange)
+        {
+            bInRange = false;
+        }
+    }
+    return bInRange;
+}
+
+// PC 0x006A3E80
+bool CCCreature::IsCloseToCamera() const
+{
+    if (!CCObject::IsCloseToCamera())
+    {
+        return false;
+    }
+    if (GetParty() == NULL)
+    {
+        return false;
+    }
+    if (m_bPerceivedByParty)
+    {
+        return true;
+    }
+    return false;
+}
+
+// PC 0x006A3EB0
+void CCCreature::LoadEquipmentLayout()
+{
+    C2DASource* pLayouts = g_pRules->m_p2DArrays->Get2DA(TWODA_EQUIPMENT_LAYOUT);
+    if (pLayouts == NULL)
+    {
+        return;
+    }
+    int nRows = pLayouts->GetRowCount();
+    for (int nRow = 0; nRow < nRows; nRow++)
+    {
+        ECBase::ECString sTag;
+        pLayouts->GetStringByRowId(nRow, TWODA_COLUMN_TAG, sTag);
+        if (m_sTag == sTag || nRow == 0)
+        {
+            int nLayout;
+            BOOL bEnableWeaponSets;
+            pLayouts->GetIntegerByRowId(nRow, TWODA_COLUMN_LAYOUT, nLayout);
+            pLayouts->GetIntegerByRowId(nRow, TWODA_COLUMN_ENABLE_WEAPON_SETS, bEnableWeaponSets);
+            m_attrEquipmentLayout.Set(nLayout);
+            m_attrCanSwitchWeaponSets.Set(bEnableWeaponSets != FALSE);
+            pLayouts->GetIntegerByRowId(nRow, TWODA_COLUMN_AVAILABLE_EQUIPMENT_SLOTS, m_nAvailableEquipmentSlots);
+        }
+    }
+}
+
 // PC 0x006A40D0
 bool CCCreature::GetAttackResult(int* a_pResult, int* a_pHands)
 {
@@ -1172,6 +1236,30 @@ bool CCCreature::GetAttackResult(int* a_pResult, int* a_pHands)
     }
     *a_pResult = CombineAttackResults(nMainResult, nOffResult);
     return true;
+}
+
+// PC 0x006A41A0
+int CCCreature::PlayAttackAnimation(int a_nAnimation)
+{
+    if (!IsAnimationLooping(a_nAnimation))
+    {
+        a_nAnimation = ANIMATION_ATTACK_V1;
+    }
+    float fSpeed = 1.0f;
+    int nLength = GetAnimationLength(a_nAnimation);
+    int nBlendTime = GetBlendTime(nLength, -2.0f);
+    if (m_pCombatController != NULL)
+    {
+        int nDuration = m_pCombatController->m_nAttackDuration;
+        if (nDuration > 0)
+        {
+            nBlendTime = GetBlendTime(nDuration, -2.0f);
+            fSpeed = (float)(nLength - nBlendTime) / nDuration;
+            nLength = nBlendTime + nDuration;
+        }
+    }
+    PlayAnimation(a_nAnimation, fSpeed, (float)(1000.0 / nBlendTime), true);
+    return nLength - nBlendTime;
 }
 
 // PC 0x006A4270
@@ -1546,6 +1634,83 @@ void CCCreature::SetCurrentHealth(int nHealth, bool bNotify)
     {
         m_attrStats.Get()->SetCurrentValue(PROPERTY_DEPLETABLE_HEALTH, (float)nHealth, bNotify);
     }
+}
+
+// PC 0x006A8680
+float CCCreature::GetWeaponAttackRating(BOOL a_bRightHandWeapon)
+{
+    float fAttackRating = 0.0f;
+    unsigned int oidMainHand;
+    unsigned int oidOffHand;
+    GetEquippedWeaponIds(oidMainHand, oidOffHand);
+    CCItem* pWeapon;
+    if (a_bRightHandWeapon == TRUE)
+    {
+        pWeapon = g_pAppManager->GetItemById(oidMainHand);
+    }
+    else
+    {
+        pWeapon = g_pAppManager->GetItemById(oidOffHand);
+    }
+    if (pWeapon != NULL)
+    {
+        g_pRules->Get2DAFloat(TWODA_BASEITEMS, pWeapon->m_nBaseItem, TWODA_COLUMN_COMBAT_RATING, fAttackRating);
+    }
+    return fAttackRating;
+}
+
+// PC 0x006A86F0
+int CCCreature::GetWeaponBaseDamage(BOOL a_bRightHandWeapon)
+{
+    int nBaseDamage = 0;
+    unsigned int oidMainHand;
+    unsigned int oidOffHand;
+    GetEquippedWeaponIds(oidMainHand, oidOffHand);
+    CCItem* pWeapon;
+    if (a_bRightHandWeapon == TRUE)
+    {
+        pWeapon = g_pAppManager->GetItemById(oidMainHand);
+    }
+    else
+    {
+        pWeapon = g_pAppManager->GetItemById(oidOffHand);
+    }
+    if (pWeapon != NULL)
+    {
+        unsigned short nBaseItem = pWeapon->m_nBaseItem;
+        if (!g_pRules->Get2DAInteger(TWODA_BASEITEMS, nBaseItem, TWODA_COLUMN_BASE_DAMAGE, nBaseDamage))
+        {
+            return 0;
+        }
+    }
+    return nBaseDamage;
+}
+
+// PC 0x006A8770
+float CCCreature::GetWeaponStrengthModifier(BOOL a_bRightHandWeapon)
+{
+    float fStrengthModifier = 0.0f;
+    unsigned int oidMainHand;
+    unsigned int oidOffHand;
+    GetEquippedWeaponIds(oidMainHand, oidOffHand);
+    CCItem* pWeapon;
+    if (a_bRightHandWeapon == TRUE)
+    {
+        pWeapon = g_pAppManager->GetItemById(oidMainHand);
+    }
+    else
+    {
+        pWeapon = g_pAppManager->GetItemById(oidOffHand);
+    }
+    if (pWeapon != NULL)
+    {
+        unsigned short nBaseItem = pWeapon->m_nBaseItem;
+        if (!g_pRules->Get2DAFloat(TWODA_BASEITEMS, nBaseItem, TWODA_COLUMN_STRENGTH_MODIFIER, fStrengthModifier))
+        {
+            return 0.0f;
+        }
+    }
+    return fStrengthModifier;
 }
 
 // PC 0x006A8A40

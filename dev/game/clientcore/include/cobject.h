@@ -143,7 +143,7 @@ public:
     virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
     virtual void GetDebugString(ECBase::ECString& sDebug);
 
-    virtual Math::Vector3f GetPosition(int nSpace) const;
+    virtual Math::Vector3f GetPosition(const Math::Vector3f& vFrom) const;
     virtual void SetFacing(float fFacing);
     virtual void OnPositionChanged(const Math::Vector3f& vOldPosition, bool bTeleport);
     virtual void OnOrientationChanged();

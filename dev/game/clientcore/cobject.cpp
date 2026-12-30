@@ -2409,7 +2409,7 @@ float CCObject::GetHeightOffset(int nSpace) const
 }
 
 // PC 0x0069A090
-Math::Vector3f CCObject::GetPosition(int nSpace) const
+Math::Vector3f CCObject::GetPosition(const Math::Vector3f& vFrom) const
 {
     return Math::Vector3f(m_vPosition.x, m_vPosition.y, m_vPosition.z);
 }

@@ -79,7 +79,8 @@ enum
 enum
 {
     ANIMATION_IDLE_TWITCH_V1 = 640,
-    ANIMATION_IDLE_TWITCH_COUNT = 5
+    ANIMATION_IDLE_TWITCH_COUNT = 5,
+    ANIMATION_ATTACK_V1 = 107
 };
 
 enum
@@ -478,6 +479,12 @@ public:
     void SetEffectsActive(bool a_bActive);
     bool GetOverrideTree(ECBase::ECString& a_sTree) const;
     bool HasTurnAttacks() const;
+    int PlayAttackAnimation(int a_nAnimation);
+    bool IsInMeleeRange(CCObject* a_pTarget);
+    void LoadEquipmentLayout();
+    float GetWeaponAttackRating(BOOL a_bRightHandWeapon);
+    int GetWeaponBaseDamage(BOOL a_bRightHandWeapon);
+    float GetWeaponStrengthModifier(BOOL a_bRightHandWeapon);
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
@@ -556,6 +563,7 @@ public:
     void ClearPerceptionList();
     virtual void SetHighlightable(bool bHighlightable);
     virtual void SetHovered(bool bHovered);
+    virtual bool IsCloseToCamera() const;
     void InitHeartbeat(float a_fInterval);
     void EndHeartbeat();
     virtual void SetInteractive(bool bInteractive);
@@ -623,7 +631,9 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInCombat;
-    unsigned char m_aActionState[216];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipmentLayout;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCanSwitchWeaponSets;
+    unsigned char m_aActionState[184];
     ShortArrayAttribute m_attrMinimizedSkillHeaders;
     ShortArrayAttribute m_attrMinimizedTalentHeaders;
     NodeAttachSystem m_NodeAttachSystem;
@@ -673,7 +683,8 @@ public:
     bool          m_bWeaponTrailEnabled;
     unsigned char m_aGroundState[2];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
-    unsigned char m_aSelectionState[4];
+    bool          m_bPerceivedByParty;
+    unsigned char m_aSelectionState[3];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCanLevelUp;
     unsigned char m_aLevelUpState[20];
     ECBase::ECDynArray<unsigned int> m_aTriggers;
@@ -704,7 +715,8 @@ public:
     unsigned char m_aCreatureDataTail[23];
     float         m_fHeartbeatInterval;
     float         m_fHeartbeatTimer;
-    unsigned char m_aHeartbeatState[20];
+    unsigned char m_aHeartbeatState[16];
+    int           m_nAvailableEquipmentSlots;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
     unsigned char m_aCreatureTail[12];
     Math::Vector3f m_vRoamLocation;
