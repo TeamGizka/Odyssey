@@ -233,7 +233,7 @@ int g_DIKF6WASUP = 1;
 
 
 
-extern const BOOL EnableDebugMenu = FALSE;
+const BOOL EnableDebugMenu = FALSE;
 const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
 const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MAX_DISTANCE = 2.5f;
 const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MIN_DISTANCE = 2.0f;

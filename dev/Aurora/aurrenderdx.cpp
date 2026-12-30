@@ -276,7 +276,7 @@ inline void D3DRender::Scale(float fX, float fY, float fZ)
     }
 }
 
-extern const DWORD blendTranslationTable[];
+//
 
 // PC 0x005C7A80
 inline void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)

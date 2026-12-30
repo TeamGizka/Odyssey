@@ -4,12 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Lti/RenderSystem.h"
 
-class RenderSystem
-{
-public:
-    static void Log(const char* sFormat, ...);
-};
+//
+//
+//
+//
 
 //
 #define EXOBASE_RESOURCE_TYPE_COUNT 101

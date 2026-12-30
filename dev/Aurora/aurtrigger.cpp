@@ -7,7 +7,7 @@
 #include "partcollision.h"
 
 MdlNodeTrigger global_nodetrigger("trigger");
-extern const float parttriggeralpha = 0.0f;
+const float parttriggeralpha = 0.0f;
 
 // PC 0x00617980
 PartTrigger::PartTrigger(MdlNode* pNode)

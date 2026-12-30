@@ -10,12 +10,12 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "SoundAPI.h"
 
 #define DEBUG_STRING_LENGTH         512
 #define WAVE_FORMAT_SIZE            18
 #define ALIGN_SAMPLES(nSize)        (((nSize) + 3) & ~3)
 
-extern BOOL g_bNoSound;
 
 //
 //

@@ -203,7 +203,7 @@ const Vector focusmodesatcolor1(1.0f, 1.0f, 1.0f);
 const Vector focusmodesatcolor2(1.0f, 1.0f, 1.0f);
 const float focusmodesat1 = 0.0f;
 const float focusmodesat2 = 0.4f;
-extern const int focusmodefuzzyness = 4;
+const int focusmodefuzzyness = 4;
 bool g_bLaunchedByJade = false;
 bool g_PrevJadeTimeout = false;
 static float s_fHenchmenRimTime = 0.0f;

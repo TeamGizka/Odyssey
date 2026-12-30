@@ -12,11 +12,12 @@
 #include "aurora.h"
 #include "aurrenderdx.h"
 #include "aurdraw.h"
+#include "aurconsole.h"
 
 #define AUR_RIM_LIGHT_MAXIMUM_PRIORITY 0.5625
 #define AUR_MAX_ILLUMINATION_LIGHTS 3
 const float AUR_AMBIENT_FADE_RATE = 3.0f;
-extern const float lightfadespeed = 3.0f;
+const float lightfadespeed = 3.0f;
 #define AUR_DEBUG_LIGHT_HEIGHT 1.75f
 
 Vector headlightdiffuse(0.8f, 0.8f, 0.8f);
@@ -24,7 +25,6 @@ Vector headlightambient(0.2f, 0.2f, 0.2f);
 
 int enablerimlighting = 1;
 extern const int enablelighting;
-extern char* g_sConsoleBuffer;
 
 //
 //

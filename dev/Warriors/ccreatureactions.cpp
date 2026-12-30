@@ -9,6 +9,7 @@
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
+#include "../Aurora/aurconsole.h"
 #include "cappbase.h"
 #include "canimbase.h"
 #include "ccampaign.h"
@@ -63,7 +64,6 @@
 #define RANDOM_WALK_SHORTEN                 0.75f
 #define RANDOM_WALK_MIN_DISTANCE            0.5f
 #define CONSOLE_BUFFER_SIZE                 1024
-extern char* g_sConsoleBuffer;
 #define PATH_MAX_NODES_HENCHMAN             200
 #define MOVE_TO_POINT_JUMP_RANGE            1000.0f
 #define MOVE_TO_POINT_NEIGHBOUR_RANGE       0.25f

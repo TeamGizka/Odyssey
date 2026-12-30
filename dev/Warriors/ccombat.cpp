@@ -48,7 +48,7 @@ BOOL g_bDisplayProbabilities = FALSE;
 #define MIN_CLOSE_TARGETS           3
 #define TARGET_CHANGE_DELAY         30
 #define TARGET_RANGE_CLOSE          6.0f
-extern const int dumpState = 0;
+const int dumpState = 0;
 const float TARGET_RANGE_WIDE = 20.0f;
 #define TARGET_ANGLE_TOLERANCE      DEG_TO_RAD
 #define TARGET_ANGLE_LIMIT          (359.0f * DEG_TO_RAD)

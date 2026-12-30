@@ -8,13 +8,13 @@
 #include "resgff.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurgui.h"
+#include "../Aurora/aurrenderdx.h"
 #include "Lti/RenderSystem.h"
 #include "cguimanager.h"
 
 #define GUIACTION_MOUSE_LEFT        0
 #define GUIACTION_WHEEL_DOWN        4
 
-extern int doframebuffer;
 
 float CGuiListBox::m_fArrowAlpha = 1.0f;
 float CGuiListBox::m_fArrowAlphaPulseTime = 0.75f;

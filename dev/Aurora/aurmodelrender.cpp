@@ -16,19 +16,20 @@
 #include "aurtexcontrol.h"
 #include "aurshadowmanager.h"
 #include "aurskin.h"
+#include "aurconsole.h"
 
 #include <string.h>
 #include <math.h>
 
 #pragma inline_recursion(on)
 const int enableenvmap = 1;
-extern const int renderaabb;
+//
 extern const float g_fTransparentLastMax;
 extern const int renderskin;
 extern const int gpushadows;
 extern const int wireframe;
 const int enablerenderenv = 1;
-extern const int usearbvertexprograms = 0;
+const int usearbvertexprograms = 0;
 extern const int enablelightmap = 1;
 extern const int enablelighting = 1;
 extern const int forcedoublesided = 0;
@@ -41,7 +42,6 @@ static void ImmVertex3f(float fX, float fY, float fZ);
 //
 //
 extern List<Gob*> gobs;
-extern char* g_sConsoleBuffer;
 const int weapontrailrender = 1;
 int counttrans = 0;
 int countgobs = 0;

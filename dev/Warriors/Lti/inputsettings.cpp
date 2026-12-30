@@ -16,7 +16,7 @@
 #define JOYSTICK_XBOX360_B      12
 
 //
-extern const int default_keyconfig[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS] =
+const int default_keyconfig[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS] =
 {
     { 0, DIK_W, DIK_UP },
     { 0, DIK_S, DIK_DOWN },
@@ -144,7 +144,7 @@ const char* config_names[NUM_KEY_SETTINGS] =
 };
 
 //
-extern const JoystickInfo DefaultCtrlMaps[NUM_JOYSTICKS] =
+const JoystickInfo DefaultCtrlMaps[NUM_JOYSTICKS] =
 {
     { "Unknown Controller",
       { 0, 4, 8, 20, 58, 59, 32, 32, 32, 32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57 } },

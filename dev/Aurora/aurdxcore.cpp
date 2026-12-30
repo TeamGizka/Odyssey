@@ -18,6 +18,7 @@
 #include "aurscene.h"
 #include "aurgui.h"
 #include "aurmaterial.h"
+#include "aurconsole.h"
 
 void FCString_Clean();
 
@@ -58,8 +59,7 @@ struct ConvolutionVertex
     D3DXVECTOR2 texcoord2;
     D3DXVECTOR2 texcoord3;
 };
-extern char returnvalue[1024];
-extern char* g_sConsoleBuffer;
+//
 
 extern unsigned int g_rgbaPauseOverlayColor;
 IDirect3D9* D3DRender::cm_lpd3d;
@@ -327,7 +327,7 @@ const D3DRENDERSTATETYPE enableTranslationTable[] =
     D3DRS_STENCILENABLE, D3DRS_ZENABLE, D3DRS_FORCE_DWORD, D3DRS_NORMALIZENORMALS, D3DRS_FOGSTART,
     D3DRS_FOGEND, D3DRS_FOGDENSITY, D3DRS_FOGCOLOR, D3DRS_FORCE_DWORD
 };
-extern const DWORD texParamTargetTranslationTable[] =
+const DWORD texParamTargetTranslationTable[] =
 {
     D3DRTYPE_FORCE_DWORD, D3DRTYPE_FORCE_DWORD, D3DCUBEMAP_FACE_POSITIVE_X, D3DCUBEMAP_FACE_NEGATIVE_X, D3DCUBEMAP_FACE_POSITIVE_Y,
     D3DCUBEMAP_FACE_NEGATIVE_Y, D3DCUBEMAP_FACE_POSITIVE_Z, D3DCUBEMAP_FACE_NEGATIVE_Z
@@ -337,13 +337,13 @@ const DWORD blendTranslationTable[] =
     D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLEND_ZERO,
     D3DBLEND_SRCCOLOR, D3DBLEND_DESTCOLOR, D3DBLEND_INVDESTALPHA, D3DBLEND_DESTALPHA
 };
-extern const DWORD transformTranslationTable[] = { D3DTS_VIEW, D3DTS_PROJECTION, D3DTS_WORLD };
+const DWORD transformTranslationTable[] = { D3DTS_VIEW, D3DTS_PROJECTION, D3DTS_WORLD };
 const DWORD cmpTranslationTable[] =
 {
     D3DCMP_NEVER, D3DCMP_LESS, D3DCMP_EQUAL, D3DCMP_LESSEQUAL,
     D3DCMP_GREATER, D3DCMP_NOTEQUAL, D3DCMP_GREATEREQUAL, D3DCMP_ALWAYS
 };
-extern const DWORD fogModeTranslationTable[] = { D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2 };
+const DWORD fogModeTranslationTable[] = { D3DFOG_LINEAR, D3DFOG_EXP, D3DFOG_EXP2 };
 const DWORD cullTranslationTable[] = { D3DCULL_CCW, D3DCULL_CW };
 const DWORD stencilOpTranslationTable[] =
 {
@@ -351,7 +351,7 @@ const DWORD stencilOpTranslationTable[] =
     D3DSTENCILOP_INVERT
 };
 const DWORD fillTranslationTable[] = { D3DFILL_POINT, D3DFILL_WIREFRAME, D3DFILL_SOLID };
-extern const DWORD facingTranslationTable[] = { D3DCULL_CW, D3DCULL_CCW, D3DCULL_NONE };
+const DWORD facingTranslationTable[] = { D3DCULL_CW, D3DCULL_CCW, D3DCULL_NONE };
 const D3DPRIMITIVETYPE primTypeTranslationTable[] =
 {
     D3DPT_POINTLIST, D3DPT_LINELIST, D3DPT_LINESTRIP, D3DPT_TRIANGLELIST, D3DPT_TRIANGLESTRIP,
@@ -368,7 +368,7 @@ const D3DFORMAT textureFormatTranslationTable[] =
 };
 //
 const float PLACEHOLDER_EDGE_DISTANCE = 15.0f;
-extern const int multmatrix = 1;
+const int multmatrix = 1;
 
 //
 //

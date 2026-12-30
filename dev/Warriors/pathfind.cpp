@@ -13,7 +13,7 @@
 #include "cplayercreature.h"
 #include "ctrigger.h"
 
-extern const BOOL RenderHexGrid = FALSE;
+const BOOL RenderHexGrid = FALSE;
 
 //
 //

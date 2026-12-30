@@ -5,13 +5,13 @@
 //
 
 #include "exobase.h"
+#include "cappbase.h"
 #include "cguimanager.h"
 #include "cpanele3disabled.h"
 #define STRREF_DISABLED             114868
 #define STRREF_DISABLED_IN_DEMO     117002
 
 //
-extern int E3;
 
 // PC 0x0054F4E0
 CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)

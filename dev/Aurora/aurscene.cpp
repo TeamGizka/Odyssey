@@ -35,9 +35,9 @@ int enableemitters = 1;
 extern List<Gob*> gobs;
 int GobEmitterCompare(const void* pFirst, const void* pSecond);
 int SingleEmitterCompare(const void* pA, const void* pB);
-extern int g_nRenderedTriangles;
-extern int g_nRenderedParts;
-extern int g_nRenderedVertices;
+//
+//
+//
 const int hitcheckflare = 1;
 Scene* currentscene = NULL;
 int g_bInScreenshotMode = 0;

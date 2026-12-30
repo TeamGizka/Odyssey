@@ -13,6 +13,7 @@ class CAurScene;
 #define TRIGGER_BOUNDS_LIMIT 100000.0f
 #define TRIGGER_DECOMPOSE_LIMIT 1000000.0f
 #define TRIGGER_DECOMPOSE_BOTTOM -1000.0f
+extern const float parttriggeralpha;
 
 class MdlNodeTrigger : public MdlNode
 {
@@ -38,7 +39,6 @@ public:
     List<Vector> m_lstHighlightSide;
     void* m_pHitData;
     bool m_bHighlighted;
-//
     float m_fHighlightOffset;
     bool m_bHighlightReverse;
 //

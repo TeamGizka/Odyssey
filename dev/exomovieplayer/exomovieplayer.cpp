@@ -62,7 +62,7 @@
 //
 //
 //
-extern bool g_ShuttingDown;
+//
 
 //
 //

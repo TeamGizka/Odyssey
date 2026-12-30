@@ -1,12 +1,12 @@
 #include "exobase.h"
 #include <stdlib.h>
 #include <string.h>
+#include "Lti/RenderSystem.h"
 
-class RenderSystem
-{
-public:
-    static void Log(const char* sFormat, ...);
-};
+//
+//
+//
+//
 
 //
 #define EXOFILE_ASYNC_BLOCK_SIZE 1024

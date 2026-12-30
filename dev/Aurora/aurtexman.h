@@ -368,7 +368,7 @@ struct FontQuad
 };
 
 extern int countbinds;
-extern int currenttextime;
+//
 extern int texcurrentframe;
 extern int g_DeleteBasicTextures;
 

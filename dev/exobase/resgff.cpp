@@ -3,12 +3,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include "Lti/RenderSystem.h"
 
-class RenderSystem
-{
-public:
-    static void Log(const char* sFormat, ...);
-};
+//
+//
+//
+//
 
 //
 //

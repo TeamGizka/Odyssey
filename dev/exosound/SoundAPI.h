@@ -68,7 +68,7 @@ unsigned long SOUNDAPI_GetNotification(int* pnType, _PCSoundCue** ppCue, void** 
 void SOUNDAPI_JitterVolumes();
 unsigned long SOUNDAPI_GetStatus(unsigned long nSound);
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags);
-//
+extern BOOL g_bNoSound;
 struct _SOUND_VECTOR
 {
     float x;                                // +0

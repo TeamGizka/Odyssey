@@ -13,9 +13,9 @@ class CExoString;
 //
 //
 
-extern int E3;
-extern int Kiosk;
-extern int CoverMount;
+//
+//
+//
 extern BOOL Preorder;
 
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer

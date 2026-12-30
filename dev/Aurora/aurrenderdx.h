@@ -277,25 +277,25 @@ extern const DWORD cmpTranslationTable[];
 extern const DWORD cullTranslationTable[];
 extern const DWORD stencilOpTranslationTable[];
 extern const D3DSAMPLERSTATETYPE texParamTranslationTable[];
+extern const DWORD texParamTargetTranslationTable[];
+extern const DWORD fogModeTranslationTable[];
+extern const DWORD blendTranslationTable[];
+extern const DWORD transformTranslationTable[];
+extern const DWORD facingTranslationTable[];
+extern const int multmatrix;
+extern const int usearbvertexprograms;
+extern const int renderaabb;
 
 class AuroraShaderObject
 {
 public:
     AuroraShaderObject();
-//
-//
-//
-//
     ~AuroraShaderObject();
-//
-//
-//
 
     IDirect3DVertexDeclaration9* m_pDeclaration;
     IDirect3DVertexShader9* m_pVertexShader;
 };
 
-//
 struct PixelShaderLoad
 {
     const char* m_sFileName;

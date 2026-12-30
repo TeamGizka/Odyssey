@@ -2303,5 +2303,5 @@ char* ReinitializeStyles(char* sArguments)
     return "Success";
 }
 
-extern const int combatinputstyle = 0x2F;
-extern const int combatinputstylemaxmoves = 3;
+const int combatinputstyle = 0x2F;
+const int combatinputstylemaxmoves = 3;

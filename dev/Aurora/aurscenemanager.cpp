@@ -38,7 +38,7 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes);
 //
 #define AUR_SORTED_BUCKET_PARTICLES 3
-extern const int renderaabb = 0;
+const int renderaabb = 0;
 //
 const float GRASS_DESTROY_RANGE_SQUARED = 2.25f;
 extern const float g_fTransparentLastMax = 0.7f;

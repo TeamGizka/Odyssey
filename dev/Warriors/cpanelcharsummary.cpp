@@ -17,6 +17,7 @@
 #include "ccombat.h"
 #include "crebootinfo.h"
 #include "cwartlktable.h"
+#include "../Aurora/aurrenderdx.h"
 
 #define STRREF_HELP_ACCEPT          130126
 #define STRREF_HELP_BACK            130127
@@ -35,7 +36,6 @@
 #define PLAYERS_APPEARANCE          1
 #define PLAYERS_LOADING_SCREEN      18
 
-extern int doframebuffer;
 BOOL g_bStartNewGame = TRUE;
 
 // PC 0x00540190

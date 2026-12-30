@@ -12,6 +12,7 @@
 #include "xbinput.h"
 #include "Lti/RenderSystem.h"
 #include "../Math3D/math3d.h"
+#include "../Aurora/aurrenderdx.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/cguimanager.h"
 #include "../Warriors/cguikeyboard.h"
@@ -35,7 +36,6 @@ struct XINPUT_VIBRATION
 extern "C" DWORD WINAPI XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION* pVibration);
 
 //
-extern bool g_bDxScreenshot;
 //
 //
 

@@ -12,6 +12,8 @@
 #include "aurvertexprog.h"
 #include "auremitter.h"
 #include "aurgrass.h"
+#include "aurconsole.h"
+#include "aurscenemanager.h"
 #include "Lti\Dx9_State.h"
 
 //
@@ -25,9 +27,7 @@ float CAurTriangleBin::m_fNearRadiusSquared = 225.0f;
 float CAurTriangleBin::m_fFarRadiusSquared = 900.0f;
 
 extern const int enablelightmap;
-extern List<CAurTriangleBin*> g_binbucket;
-extern char returnvalue[1024];
-extern char* g_sConsoleBuffer;
+//
 
 const int enablegrasswind = 1;
 //
