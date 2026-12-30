@@ -6,4 +6,4 @@ the shipped one. `include/` holds the public headers of that branch (bink.h, rad
 from the DLL.
 
 Kept for reference; the build does not use it. The game was linked with the import library of an earlier version, see
-`../1.6b/README.md`.
+`../1.6c/README.md`.

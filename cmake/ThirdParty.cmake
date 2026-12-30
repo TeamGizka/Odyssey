@@ -13,7 +13,7 @@ function(jade_sdk_directory result variable directory)
 endfunction()
 
 jade_sdk_directory(DIRECTX_DIR DXSDK_DIR "DirectX/9.0c-feb2006")
-jade_sdk_directory(BINK_LIB_DIR BINKSDK_DIR "Bink/1.6b/lib")
+jade_sdk_directory(BINK_LIB_DIR BINKSDK_DIR "Bink/1.6c/lib")
 jade_sdk_directory(VORBIS_LIB_DIR VORBIS_DIR "Vorbis/1.1/lib")
 
 # dbghelp.h and dbghelp.lib belong in 3rdparty/DbgHelp/6.5.3.8. Without them there, a compiler folder that someone gave a
