@@ -1553,7 +1553,6 @@ public:
     virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
     virtual bool ISRIsGob() { return true; }
-
     void SetScene(Scene* pScene, int nBucket, int nFlags);
     void BillBoard(Camera* pCamera);
     void ProcessGob();
@@ -1722,5 +1721,6 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample);
 extern List<Model*> Models;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 extern int exportmembers;
+void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 
 #endif

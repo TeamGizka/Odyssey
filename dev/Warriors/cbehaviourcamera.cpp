@@ -376,7 +376,7 @@ void CCameraOnAStick::SetCameraStyle(int nStyle)
 {
     if (m_nStyle != nStyle)
     {
-        C2DA* p2DA = g_pRules->Get2DArrays()->m_l2DAs[CAMERA_STYLE_TABLE];
+        C2DA* p2DA = g_pRules->Get2DArrays()->m_lTables[CAMERA_STYLE_TABLE];
         if (p2DA == NULL)
         {
             m_nStyle = CAMERA_STYLE_UNINITIALIZED;

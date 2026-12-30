@@ -177,9 +177,6 @@ public:
 
 //
 //
-//
-//
-//
 
 class CRewardFeedback
 {
@@ -450,8 +447,6 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     CStyleDescriptor* GetValidStyleDescriptor(int);
-    //
-    //
     void LogPlayerStat(const CExoString& sStat, int nValue);
     void RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
@@ -495,9 +490,11 @@ public:
     char* m_pPlayerControl;                     // +2028
     CJournal* m_pJournal;                       // +2032
     CExoLocString m_lsFullName;                 // +2036
-//
     unsigned long m_nExperience;                // +2056
-    unsigned char m_nSkinColor, m_nHairColor, m_nTatoo1Color, m_nTatoo2Color; // +2060
+    unsigned char m_nSkinColor;                 // +2060
+    unsigned char m_nHairColor;                 // +2061
+    unsigned char m_nTatoo1Color;               // +2062
+    unsigned char m_nTatoo2Color;               // +2063
     CStyleMapping m_cStyleMapping;              // +2064
     unsigned char m_pLevelUpPoints[6];          // +2112
     unsigned char m_nLevel;                     // +2118
@@ -522,7 +519,10 @@ public:
     unsigned int m_nTargetFloaty;               // +2424
     unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }
     BOOL m_bWalking;                            // +2428
-    float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2432
+    float m_fTurnInput;                         // +2432
+    float m_fLookInput;                         // +2436
+    float m_fPreviousTurnInput;                 // +2440
+    float m_fPreviousLookInput;                 // +2444
     BOOL m_bInDialog;                           // +2448
     BOOL m_bRestoreCameraPending;               // +2452
     CAmulet m_cAmulet;                          // +2456

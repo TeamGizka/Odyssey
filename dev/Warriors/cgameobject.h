@@ -73,16 +73,16 @@ class CAnimBase;
 class CGameObject
 {
 public:
-    //
-    //
-    //
     static const int ACTION_IN_PROGRESS;
     static const int ACTION_COMPLETE;
     static const int ACTION_FAILED;
 
 
     static CExoLocString BLANKNAME;
-    static Vector HILITE_RED, HILITE_GREEN, HILITE_BLUE, HILITE_CYAN;
+    static Vector HILITE_RED;
+    static Vector HILITE_GREEN;
+    static Vector HILITE_BLUE;
+    static Vector HILITE_CYAN;
 
     // PC 0x0040ECA0
     BOOL GetBit(unsigned long nBit) const

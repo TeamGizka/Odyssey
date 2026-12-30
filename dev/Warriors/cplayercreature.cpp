@@ -201,7 +201,7 @@ int g_DIKF6WASUP = 1;
 //
 #define PLAYER_SAFE_RANGE               1000.0f
 
-extern BOOL g_bOverrideStartPosition;
+//
 //
 #define HENCHMAN_TRIGGER_RANGE      100.0f
 //
@@ -217,7 +217,7 @@ extern BOOL g_bOverrideStartPosition;
 #define CRUST_EFFECT_FOCUS_EMPTY        181
 //
 #define COMBAT_END_TIMEOUT              300
-extern Vector g_vPlayerStartPosition;
+//
 //
 //
 //
@@ -523,7 +523,7 @@ bool g_EndingCombat = false;
 // PC 0x004E9700
 C2DA* CTwoDimArrays::GetHenchStatesTable()
 {
-    return m_l2DAs[TWODA_HENCHSTATES];
+    return m_lTables[TWODA_HENCHSTATES];
 }
 
 // PC 0x004E9740

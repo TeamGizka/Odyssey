@@ -162,7 +162,7 @@
 #define CRUST_PLOT_GIVER                124
 #define CRUST_TRAVEL_GIVER              179
 
-void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
+//
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 //
 #define STYLE_FIRE              5

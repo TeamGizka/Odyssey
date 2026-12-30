@@ -1,7 +1,7 @@
 #include "exobase.h"
 #include "twodimarrays.h"
 #include <new>
-
+extern BOOL gUsingDVD;
 // PC 0x0065E050
 CTwoDimArrays::CTwoDimArrays()
 {

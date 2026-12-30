@@ -298,10 +298,10 @@ public:
 //
 //
 //
-//
-//
 extern BOOL g_bArtistOverride;
 extern CResRef g_cOverrideLayout;
+extern BOOL g_bOverrideStartPosition;
+extern Vector g_vPlayerStartPosition;
 // PC 0x00423B60
 inline CResRef* CArea::GetLayout()
 {
