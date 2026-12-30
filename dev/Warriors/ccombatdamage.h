@@ -124,7 +124,7 @@ public:
     void ResolveKnockbackAnimation(int nDirection);
 
     void ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMainTarget);
-    BOOL CreateKnockbackEffect(int, const CObjectId&, int);
+    BOOL CreateKnockbackEffect(int nAnimation, const CObjectId& oidCreator, int nType);
 
     int m_nRow;                             // +0
     BOOL m_bKnockbackMove;                  // +4

@@ -68,5 +68,5 @@ public:
     BOOL m_bInvulnerable;                   // +40
     BOOL m_bVulnerable;                     // +44
 };
-
+extern const int infinitefocus;
 #endif

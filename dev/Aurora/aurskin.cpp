@@ -374,7 +374,7 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
 
             VertexData* pVertex = new VertexData(*pPosition, *pNormal, pTexture0, pTexture1, pTexture2, pTexture3,
                                                  NULL, pfAlpha);
-            int bFound = FALSE;
+            BOOL bFound = FALSE;
             for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)

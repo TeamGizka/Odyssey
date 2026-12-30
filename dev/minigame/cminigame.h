@@ -140,10 +140,10 @@ public:
     void StopGracefully();
     void StartCombatMusic();
     void Restart();
-    void CancelExit(void*, int);
-    void ConfirmExit(void*, int);
+    void CancelExit(void* pControl, int nParam);
+    void ConfirmExit(void* pControl, int nParam);
     void GetClipDist(float* pfNear, float* pfFar);
-    int GetMissionGroup(int);
+    int GetMissionGroup(int nMission);
     void LoadResources();
     void Resume();
     void SetCameraAngle(float fAngle);

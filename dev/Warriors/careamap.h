@@ -43,10 +43,10 @@ public:
         if (nParam > 0 && !m_bMiniMap)
             SetMiniMapMode(TRUE);
     }
-    void ClearFOWCell(int, int);
+    void ClearFOWCell(int nX, int nY);
     void DrawFogOfWar();
     void LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes);
-    void MapSpaceToWorldSpace(const Vector&, Vector&);
+    void MapSpaceToWorldSpace(const Vector& vMap, Vector& vWorld);
     void SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes);
     void SetAllFOWCell();
 

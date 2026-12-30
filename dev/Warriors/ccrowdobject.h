@@ -100,8 +100,8 @@ public:
                  CResCrowdObject* pRes, CCrowdObject* pCrowd, Vector vFollower);
     void CleanVisualize();
     void Init();
-    Vector SteerConstrain(Vector);
-    Vector SteerRandom(Vector);
+    Vector SteerConstrain(Vector vSteer);
+    Vector SteerRandom(Vector vSteer);
     Vector SteerWander();
 
     //

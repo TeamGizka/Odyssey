@@ -324,7 +324,7 @@ public:
     static void SetCharacterFadeDistance(float fNear, float fFar);
     static int Get2PassOcean();
     static float GetAnimateHierarchyLODFar();
-    static void GetBrightenCurves(unsigned char*, unsigned char*, unsigned char*);
+    static void GetBrightenCurves(unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue);
     static float GetClothLODFar();
     static float GetDanglyBoneLODFar();
     static float GetGrassBinSize();
@@ -332,7 +332,7 @@ public:
     static float GetGrassNearClip();
     static float GetShadowLODFar();
     static float GetWindUpdateLODFar();
-    static void SetBrightenCurves(const unsigned char*, const unsigned char*, const unsigned char*, float);
+    static void SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen, const unsigned char* pBlue, float fBrighten);
     static void SetBrightenDefault(float fBrightenDefault);
     static void SetGrassFarClip(float fGrassFarClip);
     static void SetGrassNearClip(float fGrassNearClip);

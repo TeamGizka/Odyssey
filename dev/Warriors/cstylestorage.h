@@ -76,10 +76,10 @@ public:
 
     BOOL LoadMoveArrayImage(unsigned char* pImage);
     BOOL GetMoveExists(int nMove);
-    BOOL CalculateComboDescriptionWithPrerequisites(int);
-    BOOL CalculateExistentComboDescriptionWithPrerequisites(int);
-    BOOL DumpMoveArrayImage(const char*);
-    CMoveStorage* GetMoveByExistentIndex(int);
+    BOOL CalculateComboDescriptionWithPrerequisites(int nMove);
+    BOOL CalculateExistentComboDescriptionWithPrerequisites(int nIndex);
+    BOOL DumpMoveArrayImage(const char* szFile);
+    CMoveStorage* GetMoveByExistentIndex(int nIndex);
     int GetNumExistentMoves();
 
 //

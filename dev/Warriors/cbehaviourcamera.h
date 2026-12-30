@@ -120,8 +120,8 @@ public:
     void Activate(float fYaw, float fPitch);
     void Deactivate();
     Vector GetPosition(float fTimeStep);
-    float GetPitch(float, float, float);
-    float GetYaw(float, float, float);
+    float GetPitch(float fTimeStep, float fLook, float fPitch);
+    float GetYaw(float fTimeStep, float fTurn, float fYaw);
 
     void SetTarget(CAurObject* pTarget)
     {
@@ -157,7 +157,7 @@ public:
     }
 
     void HandleInput(float fMoveForward, float fMoveSide, float fTurn, float fLook, float fTimeStep);
-    void Activate(float, float);
+    void Activate(float fYaw, float fPitch);
 
     void SetTarget(CAurObject* pTarget)
     {

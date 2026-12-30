@@ -268,7 +268,7 @@ public:
     void NewCombatStyleSelector();
     void NewCurrentSelectedObject();
     void NewStyleLevelUp(CStyleDescriptorSimple* pStyle);
-    void FadeCycle(float, float, Vector);
+    void FadeCycle(float fFadeStart, float fFadeLength, Vector vColor);
     void ResetFade();
 
     CGuiFade* m_pFade;                      // +80

@@ -51,7 +51,7 @@ public:
     void ClearMaterialRequirements();
     void SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired);
     bool MatchesMaterialRequirements(int nMaterial);
-    bool GetMaterialRequirement(AuroraFaceMaterialProperty, bool);
+    bool GetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired);
 
     int m_nType;
     AuroraFaceMaterialProperty m_anRequiredProperties[MAX_MATERIAL_REQUIREMENTS];
@@ -437,7 +437,7 @@ public:
     void SetupOceanVerts();
     int QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom);
     void RenderRoomBBoxes();
-    void SetOceanTesselation(int, int);
+    void SetOceanTesselation(int nHeight, int nWidth);
     void SetOceanUVDir(float fDirX, float fDirY)
     {
         m_fOceanUVDirX = fDirX;

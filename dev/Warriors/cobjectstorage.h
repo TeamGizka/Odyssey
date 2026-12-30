@@ -93,7 +93,7 @@ public:
     CGameObject* GetPrev(unsigned long& nIterator);
 
     void Clean();
-    int GetAllInArc(const Vector&, const Vector&, float, float, CObjectId**);
+    int GetAllInArc(const Vector& vPosition, const Vector& vDirection, float fRange, float fCosArc, CObjectId** ppList);
 
     CGameObject** m_pObjects;               // +0
     unsigned int m_nStaticList;             // +4
@@ -153,7 +153,7 @@ public:
     CGameObject* GetGameObject(const CObjectId& oid);
     CObjectId GetNearestSelectable(unsigned long nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, BOOL bPrevious);
     BOOL LoadAreaSave(CResGFF* pRes, const CExoString& sArea);
-    int GetAllInArc(unsigned long, const Vector&, const Vector&, unsigned long, float, float, BOOL, CObjectId**);
+    int GetAllInArc(unsigned long nArea, const Vector& vPosition, const Vector& vDirection, unsigned long nObjectType, float fRange, float fArc, BOOL bRadians, CObjectId** ppList);
     CProjectile* GetProjectile(const CObjectId& oid);
 
     CObjectStorageLists m_lPlayerCreatures; // +0

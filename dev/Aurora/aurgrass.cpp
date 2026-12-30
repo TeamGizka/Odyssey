@@ -168,7 +168,7 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB, const Vector& vMinimum, const 
 CAurTriangleBin::~CAurTriangleBin()
 {
     DestroyGrassPolys();
-    if (m_pTexture != 0)
+    if (m_pTexture != NULL)
     {
         AurTextureRelease(m_pTexture);
         m_pTexture = 0;

@@ -225,8 +225,8 @@ public:
     void ModSubtitleText(int nAmount);
     void ConfirmSaveChanges();
     void WriteOptions();
-    void AdjustSlider(int, CGuiSlider*);
-    void ModDamageText(int);
+    void AdjustSlider(int nAmount, CGuiSlider* pSlider);
+    void ModDamageText(int nAmount);
     void OnControlSelect(CGuiControl* pControl, long nParam);
     void OnOkButton(CGuiControl* pControl, long nParam);
     void OnResetSlider(CGuiControl* pControl, long nParam);

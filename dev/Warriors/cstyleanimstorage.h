@@ -165,7 +165,7 @@ public:
 
     CAnimMoveStorage* GetMoveByIndex(int nIndex);
     BOOL LoadAnimArrayImage(unsigned char* pImage);
-    BOOL DumpAnimArrayImage(const char*);
+    BOOL DumpAnimArrayImage(const char* szFileName);
     int GetNumMoves() const { return m_nNumMoves; }
 
     CAnimMoveStorage* m_pMoves;             // +0

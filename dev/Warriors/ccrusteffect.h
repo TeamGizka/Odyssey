@@ -116,10 +116,10 @@ public:
     void Activate(BOOL bRealTime);
     void Deactivate();
     static void ActivatePendingEffects(CObjectId oidObject);
-    BOOL AddVisualEffectPositional(int, int, Vector&, int);
-    static CCrustEffect* CreateFireAndForget(int, Vector&, EffectLodability, int);
-    static CCrustEffect* CreatePositional(int, Vector&, EffectLodability, int);
-    static void FinishWithAnimation(CCrustEffect*, CExoString&, BOOL);
+    BOOL AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, BOOL bSound);
+    static CCrustEffect* CreateFireAndForget(int nVisualEffect, Vector& vPosition, EffectLodability nLod, int nDuration);
+    static CCrustEffect* CreatePositional(int nEffect, Vector& vPosition, EffectLodability nLod, int nDuration);
+    static void FinishWithAnimation(CCrustEffect* pEffect, CExoString& sAnimation, BOOL bInstant);
     BOOL LodAllowsSound();
     static BOOL ReattachCrustEffects(CObjectId oidObject);
     void UpdateAnimationSpeeds();

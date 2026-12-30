@@ -40,8 +40,8 @@ public:
     void AddRewardStyle(unsigned long nStyle);
     void RemoveItem(int nItem);
     void AddText(int nStrRef, CExoString sIcon);
-    void AddIconLabel(CExoString);
-    void AddRewards(int, int, int);
+    void AddIconLabel(CExoString sIcon);
+    void AddRewards(int nXP, int nSilver, int nItem);
     void SetScript(CExoString sScript)
     {
         m_sScript = sScript;

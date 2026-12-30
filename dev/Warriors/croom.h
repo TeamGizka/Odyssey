@@ -74,11 +74,11 @@ public:
     void CalculateRoomBorder();
     void ClearAmpSettings();
     BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd, Vector& vClippedStart, Vector& vClippedEnd, float& fStartT, float& fEndT, int& nFace);
-    BOOL ComputeClippedLineSegment(Vector, Vector, Vector&, Vector&, int&);
+    BOOL ComputeClippedLineSegment(Vector vStart, Vector vEnd, Vector& vClippedStart, Vector& vClippedEnd, int& nFace);
     void ComputeMeshNormals();
     int GetAdjacentRoom(int nEdge);
     BOOL IsUnloaded();
-    void LoadAmpFile(const CResRef&, int);
+    void LoadAmpFile(const CResRef& cResRef, int nSettings);
     void PlayAnimation(unsigned short nAnimation);
     int SetRoomAdjacency(CRoom& other, int nEdge, int nOtherEdge);
     int WeldRoom(CRoom& other, float fTolerance);
@@ -174,5 +174,5 @@ public:
     CResRef m_cEnvironmentModel;            // +416
     mutable CAurObject* m_pEnvironmentModel;        // +432
 };
-
+void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #endif

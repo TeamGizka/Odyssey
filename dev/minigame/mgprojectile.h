@@ -107,7 +107,7 @@ public:
     virtual void Update(float fDeltaTime);
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
-    void SetInitialVelocity(Vector*);
+    void SetInitialVelocity(Vector* pvPosition);
 
     float m_fTime;                          // +244
     Vector m_vStartVelocity;                // +248
@@ -162,7 +162,7 @@ public:
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
     void ComputeHitPoint();
-    static Vector ComputeTrajectory(Vector&, Vector&, float);
+    static Vector ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fTime);
     Vector GetInitialVelocity();
 
     // PC 0x00681590

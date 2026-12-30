@@ -113,9 +113,9 @@ public:
     void Activate(BOOL bInstant);
     void GetCameraPosition(Vector& vPosition, Vector& vTarget);
     BOOL SetCameraPosition(float fTimeStep);
-    void AdjustDistance(const CActionTrigger*);
-    void AdjustViewAngle(Vector&, Vector&, float);
-    BOOL IsBetween(CGameObject*, CGameObject*, CGameObject*);
+    void AdjustDistance(const CActionTrigger* pTrigger);
+    void AdjustViewAngle(Vector& vPosition, Vector& vTarget, float fDistance);
+    BOOL IsBetween(CGameObject* pObject, CGameObject* pFirst, CGameObject* pSecond);
     BOOL LineIntersect2D(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection);
     void SetOrbitAngle(float fOrbitAngle);
     float GetAngle() { return m_fAngle; }

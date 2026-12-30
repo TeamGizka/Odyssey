@@ -64,7 +64,7 @@ CustomAnimation::CustomAnimation()
 // PC 0x00602B30
 CustomAnimation::~CustomAnimation()
 {
-    if (m_pTree != 0)
+    if (m_pTree != NULL)
     {
         delete m_pTree;
     }
@@ -127,7 +127,7 @@ LookAtAnimation::LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob,
 // PC 0x0060DA10
 LookAtAnimation::~LookAtAnimation()
 {
-    if (m_pOutOfOrderRun != 0)
+    if (m_pOutOfOrderRun != NULL)
     {
         int nIndex = m_pGob->m_lstAnimRuns.m_nCount;
         while (nIndex != 0)
@@ -156,11 +156,11 @@ void LookAtAnimation::Deactivate()
 // PC 0x00602B50
 void LookAtAnimation::Control()
 {
-    if (m_pTarget == 0)
+    if (m_pTarget == NULL)
     {
         Deactivate();
     }
-    if (m_pTarget != 0)
+    if (m_pTarget != NULL)
     {
         Gob* pTarget = (Gob*)(CAurObject*)m_pTarget;
         const Vector& vPosition = pTarget->m_vPosition;
@@ -375,7 +375,7 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
             LookAtAnimation* pLookAtAnimation = m_pLookAtAnimation;
             pLookAtAnimation->m_pOutOfOrderRun = NULL;
             DeleteAnimRun(pRun, false);
-            if (pThis == 0)
+            if (pThis == NULL)
             {
                 return;
             }
@@ -785,7 +785,7 @@ void Gob::DoStringEvent(char* sEvent, void* pData)
             if (pCallBack->m_sEvent[0] == 0 || pCallBack->m_sEvent[0] == '*' || stricmp(pCallBack->m_sEvent, sEvent) == 0)
             {
                 pCallBack->m_pCallBack(this, sEvent, pCallBack->m_pData, pData);
-                if (pThis == 0)
+                if (pThis == NULL)
                 {
                     return;
                 }
@@ -3825,7 +3825,7 @@ void Gob::RemoveAddInAnimationModel(int nIndex)
             {
                 m_lstAnimRuns.DelIndex(nRun);
                 DeleteAnimRun(pRun, false);
-                if (pThis == 0)
+                if (pThis == NULL)
                 {
                     return;
                 }
@@ -3845,7 +3845,7 @@ void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
         safesprintf(sEvent, sizeof(sEvent), "done%s", pRun->m_pAnimation->m_sName);
         DoStringEvent(sEvent, NULL);
     }
-    if (pThis != 0 && bDeleteLookAt)
+    if (pThis != NULL && bDeleteLookAt)
     {
         if (m_pLookAtAnimation != NULL && m_pLookAtAnimation->m_pOutOfOrderRun == pRun)
         {
@@ -4065,7 +4065,7 @@ void Gob::Animate(float fTimeStep)
             return;
         }
         m_pBehavior->Control(fTimeStep);
-        if (pSafeObject == 0)
+        if (pSafeObject == NULL)
         {
             return;
         }
@@ -4087,7 +4087,7 @@ void Gob::Animate(float fTimeStep)
                     m_lstAnimRuns.Remove(pRun);
                     m_pLookAtAnimation->m_pOutOfOrderRun = NULL;
                     DeleteAnimRun(pRun, false);
-                    if (pSafeObject == 0)
+                    if (pSafeObject == NULL)
                     {
                         return;
                     }
@@ -4108,7 +4108,7 @@ void Gob::Animate(float fTimeStep)
     if (bAnimateRuns || bAnimatePhysics)
     {
         AnimateAnimRuns(fAnimationStep, bAnimateRuns, bAnimatePhysics);
-        if (pSafeObject == 0)
+        if (pSafeObject == NULL)
         {
             return;
         }
@@ -4201,7 +4201,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
             List<AnimRun*>& lstRuns = m_lstAnimRuns;
             lstRuns.DelIndex(nRun);
             DeleteAnimRun(pRun, true);
-            if (pThis == 0)
+            if (pThis == NULL)
             {
                 return;
             }
@@ -4212,7 +4212,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
     bool bTransition = false;
     for (nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; --nRun)
     {
-        if (pThis == 0)
+        if (pThis == NULL)
         {
             return;
         }
@@ -4772,7 +4772,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             SafePointer<CAurObject> pThis(this);
             bool bNullCalled = g_bPlayAnimationNullCalled;
             g_bPlayAnimationNullCalled = true;
-            for (int nIndex = m_lstAnimRuns.m_nCount - 1; pThis != 0 && nIndex >= 0; --nIndex)
+            for (int nIndex = m_lstAnimRuns.m_nCount - 1; pThis != NULL && nIndex >= 0; --nIndex)
             {
                 while (nIndex >= m_lstAnimRuns.m_nCount)
                 {
@@ -4796,7 +4796,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
         bool bNullCalled = g_bPlayAnimationNullCalled;
         g_bPlayAnimationNullCalled = true;
         SafePointer<CAurObject> pThis(this);
-        while (pThis != 0 && m_lstAnimRuns.m_nCount != 0)
+        while (pThis != NULL && m_lstAnimRuns.m_nCount != 0)
         {
             AnimRun* pRun = m_lstAnimRuns[m_lstAnimRuns.m_nCount - 1];
             m_lstAnimRuns.m_nCount--;
@@ -4831,11 +4831,11 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             }
         }
     }
-    if (pRun == 0 && stricmp(sName, "current") == 0)
+    if (pRun == NULL && stricmp(sName, "current") == 0)
     {
         pRun = CurrentAnimation(this);
     }
-    if (pRun != 0)
+    if (pRun != NULL)
     {
         m_lstAnimRuns.Remove(pRun);
     }
@@ -4853,7 +4853,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             fBlend -= pAnimation->m_fLength;
         }
     }
-    if (pRun == 0)
+    if (pRun == NULL)
     {
         if (pAnimation == NULL)
         {
@@ -4951,11 +4951,11 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             AnimRun* pOldRun = m_lstAnimRuns[m_lstAnimRuns.m_nCount - 1];
             m_lstAnimRuns.m_nCount--;
             DeleteAnimRun(pOldRun, true);
-            if (pRun == 0 || pThis == 0)
+            if (pRun == NULL || pThis == NULL)
             {
                 if (pnHandle != NULL)
                 {
-                    *pnHandle = (pRun != 0) + 2;
+                    *pnHandle = (pRun != NULL) + 2;
                 }
                 return 0;
             }

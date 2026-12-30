@@ -52,15 +52,15 @@ public:
     void AddSortedByID(CNodeMaterial* pMaterial);
     CNodeMaterial* Add(CNodeMaterial* pMaterial);
     CNodeMaterial* AddByID(CNodeMaterial* pMaterial, unsigned int nID);
-    void AddTempASCIIMaterial(CNodeMaterial*);
+    void AddTempASCIIMaterial(CNodeMaterial* pMaterial);
     void Clear();
-    bool GetHighestUsedMaterialID(unsigned int&);
-    void InternalParseField(char*);
-    void LoadGlobalRepository(const char*);
+    bool GetHighestUsedMaterialID(unsigned int& nID);
+    void InternalParseField(char* sField);
+    void LoadGlobalRepository(const char* sFileName);
     void OutputBinaryMaterials(const char* sDirectory, int nMaterial);
-    void OutputGlobalRepositoryFile(const char*);
+    void OutputGlobalRepositoryFile(const char* sFileName);
     void ResortCustomList();
-    bool TextDump(const char*, int);
+    bool TextDump(const char* sFileName, int nList);
 
     bool m_bBinarize;
     int (*m_pfnCompare)(const void*, const void*);
@@ -122,9 +122,9 @@ public:
     int BindTexture1();
     int BindTexture2();
     int BindTexture3();
-    void PurgeBadTexture(CAurTexture**);
-    void SetAmbient(Vector);
-    void SetDiffuse(Vector);
+    void PurgeBadTexture(CAurTexture** ppTexture);
+    void SetAmbient(Vector vAmbient);
+    void SetDiffuse(Vector vDiffuse);
     void SetDoublesided(int bDoublesided);
     bool SetOpacity1(int nOpacity1);
     bool SetOpacity2(int nOpacity2);
@@ -140,7 +140,6 @@ public:
     float m_fWaterAlpha;
     bool m_bBumpMapIsSpecular;
     bool m_bDoublesided;
-    short m_nReserved22;
     Vector m_vDecalMultiplier;
     Vector m_vAmbient;
     CAurTexture* m_pTexture0;
@@ -153,6 +152,7 @@ public:
     int m_nDestBlend;
     int m_nRefCount;
 };
+
 
 class CNodeMaterial : public CBaseMaterial
 {

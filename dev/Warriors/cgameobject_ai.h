@@ -322,7 +322,6 @@ public:
     BOOL m_bPlayerVisible;                      // +268
     double m_fTimeFactor;                       // +272
     CVOSoundBank* m_pVOSoundBank;               // +280
-    unsigned char m_pReserved284[4];            // +284
 
     static const int ACTION_IN_PROGRESS;
     static const int ACTION_COMPLETE;
@@ -331,5 +330,6 @@ public:
     static const int AI_UPDATE_STAGGER;
     static const int AI_TIME_SLICE;
 };
+
 
 #endif

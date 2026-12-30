@@ -142,7 +142,7 @@ void CAurInternal::RestoreAuroraDisplayMode()
     ResetGammaRamp(m_fGamma, TRUE);
     if (m_bDisplayModeChanged)
     {
-        DEVMODEA* pDisplayMode = (DEVMODEA*)&m_cDisplayMode[0];
+        DEVMODEA* pDisplayMode = &m_cDisplayMode;
         if (ChangeDisplaySettingsA(pDisplayMode, CDS_TEST) == DISP_CHANGE_SUCCESSFUL)
         {
             ChangeDisplaySettingsA(pDisplayMode, CDS_FULLSCREEN);

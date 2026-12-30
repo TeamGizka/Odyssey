@@ -109,7 +109,7 @@ public:
     void SetAllControlsAlpha(float fAlpha);
     void HandleDirectionPress(int nDirection);
     void OnLeftWork(CGuiControl* pControl, long nParam, BOOL bForce);
-    int GetStyleType(int);
+    int GetStyleType(int nStyleId);
     BOOL IsAcceptingInput();
 
 

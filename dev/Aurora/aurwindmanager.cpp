@@ -161,7 +161,7 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
 }
 
 // PC 0x005F3D70
-Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float)
+Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float fTime)
 {
     return pointSourceWindVector(vPosition);
 }

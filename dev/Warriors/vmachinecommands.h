@@ -1793,10 +1793,10 @@ public:
     int ExecuteCommandAddCombatStyle(int nCommandId, int nParameters);
     int ExecuteCommandGetScoreBoardPosition(int nCommandId, int nParameters);
     int ExecuteCommandActionInteractObject(int nCommandId, int nParameters);
-    int ExecuteCommandDeactivateAllHenchmen(int, int);
+    int ExecuteCommandDeactivateAllHenchmen(int nCommandId, int nParameters);
     int ExecuteCommandDeleteVar(int nCommandId, int nParameters);
     int ExecuteCommandGetModule(int nCommandId, int nParameters);
-    int ExecuteCommandGetResistanceOverride(int, int);
+    int ExecuteCommandGetResistanceOverride(int nCommandId, int nParameters);
 };
 extern const float fSepiaDesaturation;
 extern const Vector vSepiaColor;

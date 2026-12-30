@@ -20,7 +20,7 @@ public:
 
     void OnA(CGuiControl* pControl, long nParam);
     void OnB(CGuiControl* pControl, long nParam);
-    void AddArea(int, int, CResRef);
+    void AddArea(int nStrRef, int nArea, CResRef cAreaName);
     void ClosePanel();
     void OnEnter(CGuiControl* pControl, long nParam);
     void RefreshList();

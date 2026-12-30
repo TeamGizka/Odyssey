@@ -57,7 +57,7 @@ public:
     CGuiLabel m_lblText;                    // +2280
     CGuiLabel m_lblTitle;                   // +2776
     CResRef m_cBackground;                  // +3272
-    unsigned char m_szSound[16];            // +3288
+    char m_szSound[16];                     // +3288
     int m_nScrollLine;                      // +3304
     BOOL m_bSkippable;                      // +3308
     BOOL m_bFinished;                       // +3312

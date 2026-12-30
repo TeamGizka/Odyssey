@@ -219,9 +219,9 @@ public:
     void GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY);
     void ShowMouseCursor();
     void HideMouseCursor();
-    void DrawCursor(float);
-    int GetMouseTags(CExoString*, int);
-    void SetMouseCursorImage(CExoString, int, int);
+    void DrawCursor(float fElapsed);
+    int GetMouseTags(CExoString* psTags, int nMaxTags);
+    void SetMouseCursorImage(CExoString sImage, int nDeltaX, int nDeltaY);
 
     static CGuiObject* g_pMouseCapture;
 

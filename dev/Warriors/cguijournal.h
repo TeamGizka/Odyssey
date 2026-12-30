@@ -59,7 +59,7 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnSort(CGuiControl* pControl, long nParam);
 
-    void SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>&);
+    void SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>& lControls);
 
     CGuiButton m_btnFilter;                 // +212
     CGuiButton m_btnReview;                 // +920

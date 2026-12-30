@@ -43,7 +43,7 @@ public:
     void BuildItemList();
     void ApplyFilter(BOOL bNext);
     void AddFilter(eFilter nFilter);
-    void RemoveFilter(CPanelInventory::eFilter);
+    void RemoveFilter(CPanelInventory::eFilter nFilter);
 
     eFilter m_nFilter;                      // +212
     CGuiButton m_btnFilter;                 // +216

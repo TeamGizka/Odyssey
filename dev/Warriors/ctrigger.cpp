@@ -1968,7 +1968,7 @@ CTrigger* CTriggerList::GetFirstCombatArea(BOOL bActiveOnly)
 }
 
 // PC 0x004FC770
-BOOL CTriggerList::IsInCombatArea(int bActiveOnly)
+BOOL CTriggerList::IsInCombatArea(BOOL bActiveOnly)
 {
     BOOL bResult = FALSE;
     if (GetCombatArea(0, bActiveOnly))

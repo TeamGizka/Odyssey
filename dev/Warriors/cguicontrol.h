@@ -852,8 +852,8 @@ public:
         m_fAutoScrollSpeed = fSpeed;
     }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
-    void ReplaceControl(int, CGuiControl*, BOOL);
-    void SetupAddedControl(CGuiControl* pControl, int);
+    void ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrganize);
+    void SetupAddedControl(CGuiControl* pControl, int nID);
     BOOL m_bMouseScrolling;
     BOOL m_bMouseSelecting;
     CGuiBorder m_cBorder;

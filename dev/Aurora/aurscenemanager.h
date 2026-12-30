@@ -62,8 +62,8 @@ public:
     void ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Plane>& lstPlanes, Vector& vPosition, float fRadius);
     void ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition);
     void ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins);
-    void ProcessLocalLight(PartLight*, List<Plane>&);
-    void SetRooms(List<CAurRoom*>&);
+    void ProcessLocalLight(PartLight* pLight, List<Plane>& lstPlanes);
+    void SetRooms(List<CAurRoom*>& lstRooms);
     static List<CAurRoom*> cm_lstRoomsEmpty;
     Scene* m_pScene;
     SceneNode* m_pLocalNode;

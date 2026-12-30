@@ -39,7 +39,7 @@ Normal* convertHeightFieldToNormalMap(unsigned char* pHeightField,
 Normal* downSampleNormalMap(Normal* pNormalMap,
     int nWidth, int nHeight, int nDestWidth, int nDestHeight);
 
-int BuildTextureNormalMap(unsigned char*, float, int&, int&, int, int, bool);
+int BuildTextureNormalMap(unsigned char* pHeightField, float fScale, int& nWidth, int& nHeight, int nBPP, int bUpdate, bool bNormalMap);
 void AurTextureSetModeStatic();
 void AurTextureSetModeDynamic();
 int AurTextureSetDim(int nWidth, int nHeight);

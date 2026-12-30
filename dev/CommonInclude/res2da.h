@@ -21,7 +21,7 @@ public:
     BOOL m_bLoaded;
     unsigned long m_n2DASize;
     void* m_p2DAData;
-    unsigned int m_p2DAHeader;
+    unsigned long* m_p2DAHeader;
     BOOL m_bPacked;
 };
 

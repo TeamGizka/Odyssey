@@ -15,7 +15,7 @@
 #include "cappbase.h"
 #include "carea.h"
 #include "ccampaign.h"
-void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
+
 
 // PC 0x00474390
 void FadeFogNear(float fNear, CAurScene* pScene)

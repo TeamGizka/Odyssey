@@ -352,7 +352,7 @@ void MaxTree::ResetFreeLists()
 void MaxTree::operator delete(void* pMemory)
 {
     MaxTree* pTree = (MaxTree*)pMemory;
-    if (pTree == 0)
+    if (pTree == NULL)
         return;
 
     if (pTree->m_nType & BINARY_TYPE_FLAG)
@@ -5878,7 +5878,7 @@ void Gob::EnumParts(Part* pPart, int (*pFilter)(CAurPart*), List<CAurPart*>* pPa
 {
     if (pPart)
     {
-        if (pFilter == 0)
+        if (pFilter == NULL)
             pParts->Add(pPart);
         else if (pFilter(pPart))
             pParts->Add(pPart);

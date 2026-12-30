@@ -38,7 +38,7 @@ const int CPlayerControl::WARDRIVE_DOWN = 0x2000;
 
 //
 const float COMBAT_FORWARD_ANGLE = 60.0f;
-extern const float COMBAT_FACING_ANGLE = 15.0f;
+const float COMBAT_FACING_ANGLE = 15.0f;
 
 static BOOL playerIsEvading = FALSE;
 #define SAME_INPUT_COSINE               0.985f

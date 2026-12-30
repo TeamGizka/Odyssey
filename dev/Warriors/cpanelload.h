@@ -51,7 +51,7 @@ public:
     void SetPanelMode();
     void LoadGames(CGuiListBox* pListBox, int nUnused);
     static void DisplayErrorMessage(unsigned long nError, const CExoString& sSaveName);
-    void LoadGamesFake(CGuiListBox*);
+    void LoadGamesFake(CGuiListBox* pListBox);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void OnPlotButton(CGuiControl* pControl, long nParam);
 
@@ -130,7 +130,7 @@ public:
     static int ValidateFile(const CExoString& sFileName, BOOL bWriteImage);
     static short CompareSaveGames(CGuiFilenameButton* pFirst, CGuiFilenameButton* pSecond);
     static BOOL GetSaveGameTime(CGuiFilenameButton* pButton, FILETIME& cTime);
-    void LoadGamesFake(CGuiListBox*);
+    void LoadGamesFake(CGuiListBox* pListBox);
     static void SortGames(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending);
 
     CGuiButton m_btnSave;                   // +212

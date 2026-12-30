@@ -65,11 +65,11 @@ public:
     BOOL Load2DArrayDataBytes(char* pData, unsigned long nSize, BOOL bPacked);
     void CopyAsFixed(const I2DAProducer* pProducer);
     void Unload2DArray();
-    void CopyAsMutable(const I2DAProducer*);
-    BOOL GetVOIDEntry(int, int, void*, int) const;
+    void CopyAsMutable(const I2DAProducer* pProducer);
+    BOOL GetVOIDEntry(int nRow, int nColumn, void* pValue, int nType) const;
     BOOL IsBinaryVersion() const;
-    BOOL IsEqual(const C2DA&) const;
-    BOOL Load2DArray(const char*);
+    BOOL IsEqual(const C2DA& c2DA) const;
+    BOOL Load2DArray(const char* sFileName);
     BOOL SaveBinary2da(char* sFileName);
     BOOL SetBlankEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel);
     BOOL SetBlankEntry(const CExoString& sRowLabel, int nColumn);
@@ -80,8 +80,8 @@ public:
     BOOL SetCExoStringEntry(int nRow, const CExoString& sColumnLabel, const CExoString& sValue);
     BOOL SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue);
     BOOL SetCExoStringEntry(int nRow, int nColumn, const char* sValue);
-    void SetCExoStringEntryImpl(int, int, const CExoString&);
-    void SetCharStarEntryImpl(int, int, const char*);
+    void SetCExoStringEntryImpl(int nRow, int nColumn, const CExoString& sValue);
+    void SetCharStarEntryImpl(int nRow, int nColumn, const char* sValue);
     BOOL SetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, float fValue);
     BOOL SetFLOATEntry(const CExoString& sRowLabel, int nColumn, float fValue);
     BOOL SetFLOATEntry(int nRow, const CExoString& sColumnLabel, float fValue);

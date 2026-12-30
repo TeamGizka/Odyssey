@@ -67,8 +67,8 @@ public:
     CTask* GetTaskByIdentifier(int nTaskIdentifier);
     void SetActive(BOOL bActive);
     BOOL IsComplete();
-    BOOL AddTask(int);
-    BOOL AddTaskList(int*, int);
+    BOOL AddTask(int nTask);
+    BOOL AddTaskList(int* pnTasks, int nNumTasks);
     void SetOnComplete(CResRef cScript) { m_cOnComplete = cScript; }
 
     CResRef m_cOnComplete;                  // +0
@@ -110,11 +110,11 @@ public:
     BOOL IsActive();
     CTaskGroup* AddNewTaskGroup();
     CTask* AddTask(CExoLocString& lsName);
-    BOOL AddTaskGroup(int*, int);
-    BOOL AddTaskToTaskGroup(int, CTask*);
+    BOOL AddTaskGroup(int* pnTasks, int nNumTasks);
+    BOOL AddTaskToTaskGroup(int nTaskGroup, CTask* pTask);
     int GetNumTaskGroupsCompleted();
     int GetNumTasksCompleted();
-    CTask* GetTaskByName(CExoLocString&);
+    CTask* GetTaskByName(CExoLocString& lsName);
     BOOL AddTaskToTaskGroup(int nTaskGroup, int nTask)
     {
         if (nTaskGroup >= m_lstTaskGroups.GetSize())
@@ -160,12 +160,12 @@ public:
 
     static int QuestCompTimestamp(const void* pElem1, const void* pElem2);
     static int QuestCompImportance(const void* pElem1, const void* pElem2);
-    CTask* AddTask(int, CExoLocString&);
+    CTask* AddTask(int nQuest, CExoLocString& lsName);
     int GetNumQuestsCompleted(EJournalQuestType nType);
     int GetNumTasksCompleted(EJournalQuestType nType, int nQuest);
-    BOOL GetQuestComplete(CResRef&);
-    CTask* GetTaskByName(CExoLocString&);
-    void SetQuestComplete(CResRef&);
+    BOOL GetQuestComplete(CResRef& cResRef);
+    CTask* GetTaskByName(CExoLocString& lsName);
+    void SetQuestComplete(CResRef& cResRef);
 
     CPlayerCreature* m_pPlayerCreature;         // +0
     CExoArrayList<CQuest*> m_lstSortedQuests;   // +4

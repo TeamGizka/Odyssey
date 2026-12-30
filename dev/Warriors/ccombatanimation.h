@@ -62,14 +62,14 @@ public:
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
     void PlayDamageAnimation(int nAnimation, int nType, int nDamage, BOOL bLoop = FALSE);
     void EndCombatMovement();
-    void GetBackupAnim(int, int*);
-    void GetReadyAnimName(int, CExoString&);
-    void GetReadyAnimSpeed(int, float*);
-    void GetReadyTransTime(int, float*);
-    BOOL IsStyleEligibleForQueuing(unsigned long);
+    void GetBackupAnim(int nRow, int* pnTransition);
+    void GetReadyAnimName(int nRow, CExoString& sAnimation);
+    void GetReadyAnimSpeed(int nRow, float* pfSpeed);
+    void GetReadyTransTime(int nRow, float* pfBlendTime);
+    BOOL IsStyleEligibleForQueuing(unsigned long nStyle);
     void PlayCombatMovement();
     void PlayVictoryAnimation();
-    void StopBlockingAnimation(int);
+    void StopBlockingAnimation(int nAnimation);
 
     CCreature* m_pCreature;                 // +0
     int m_nDelayLeft;                       // +4

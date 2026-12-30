@@ -409,7 +409,7 @@ public:
     Quaternion GetModelOrientation(CRoom* pRoom);
     void PointCameraAtPosition(Vector vPosition, float fHeight,
                                Vector* pCameraPosition);
-    void PointCameraAtObject(CAurObject*, float, Vector*);
+    void PointCameraAtObject(CAurObject* pObject, float fHeight, Vector* pCameraPosition);
 
     int GetNumModels() { return m_lModels.num; }
     CAurObject* GetModel(int nModel);

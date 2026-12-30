@@ -162,7 +162,7 @@ public:
     void AddBehavior(CProjectileBehavior* pBehavior);
     BOOL ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
     BOOL ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
-    void SetPosition(const Vector&);
+    void SetPosition(const Vector& vPosition);
 
     CGameObject_Positional m_cPositional;   // +64
     CGameObject_AI m_cAI;                   // +104

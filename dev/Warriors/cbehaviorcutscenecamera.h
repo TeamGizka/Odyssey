@@ -90,7 +90,7 @@ public:
 
     void Clear();
     Vector Update(float fTimeStep);
-    void AddPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float);
+    void AddPath(CObjectId oidWaypoint1, CObjectId oidWaypoint2, CObjectId oidWaypoint3, CObjectId oidWaypoint4, CObjectId oidWaypoint5, CObjectId oidWaypoint6, CObjectId oidWaypoint7, CObjectId oidWaypoint8, float fTime);
 
     BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
@@ -198,14 +198,14 @@ public:
     void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, BOOL bQueued, BOOL bSmooth);
     BOOL DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, BOOL bAnimated, int nSide);
     Vector GetYawPitchRoll();
-    float GetHeadBodyInterp(unsigned char);
-    float GetOffCenterAngle(unsigned char);
-    float GetScreenInterp(unsigned char);
-    float GetSeperationAngle(unsigned char);
-    BOOL HitCheckCreatures(Vector&, CWalkHitInfo*, CGameObject*, CGameObject*);
-    void SetOrientation(Vector, float, BOOL);
-    void SetPseudoRandomParameters(unsigned char&, unsigned char&, unsigned char&, float, float, CGameObject*, float, BOOL, CGameObject*);
-    void SmoothPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float, BOOL);
+    float GetHeadBodyInterp(unsigned char nShotLength);
+    float GetOffCenterAngle(unsigned char nEmphasis);
+    float GetScreenInterp(unsigned char nShotLength);
+    float GetSeperationAngle(unsigned char nEmphasis);
+    BOOL HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo, CGameObject* pSpeaker, CGameObject* pListener);
+    void SetOrientation(Vector vOrientation, float fTime, BOOL bPauseConversation);
+    void SetPseudoRandomParameters(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, BOOL bNewConversation, CGameObject* pListener);
+    void SmoothPath(CObjectId oidWaypoint1, CObjectId oidWaypoint2, CObjectId oidWaypoint3, CObjectId oidWaypoint4, CObjectId oidWaypoint5, CObjectId oidWaypoint6, CObjectId oidWaypoint7, CObjectId oidWaypoint8, float fTime, BOOL bPauseConversation);
     // PC 0x0047A150
     CObjectId GetSpeaker()
     {

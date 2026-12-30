@@ -178,12 +178,12 @@ public:
     void SetAction(CActionTrigger* pAction, int nPort, int nControl, int nMode);
 
     int GetRawValue(XINPUT_GAMEPAD* pGamepad, int nControl);
-    int GetMappedAction(int, int);
-    int GetMappedControl(int, int);
-    BOOL GetXBLInputState(int, XINPUT_STATE*);
-    BOOL HasMUs(int);
-    BOOL IsApproved(unsigned char);
-    void MapControl(int, int, int, int);
+    int GetMappedAction(int nInputClass, int nControl);
+    int GetMappedControl(int nInputClass, int nAction);
+    BOOL GetXBLInputState(int nGamepad, XINPUT_STATE* pState);
+    BOOL HasMUs(int nGamepad);
+    BOOL IsApproved(unsigned char nControllerType);
+    void MapControl(int nInputClass, int nControl, int nAction, int nMode);
 
     int GetTransition(int nLastValue, int nValue);
 

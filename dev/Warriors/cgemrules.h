@@ -29,11 +29,11 @@ public:
     BOOL CheckPlayerBackpackForGems();
     int GetGemItem2daRow();
     CResRef GetIcon();
-    int GetPercentChanceOfCombining(int, BOOL);
+    int GetPercentChanceOfCombining(int nMoney, BOOL bAssumeValid);
     int GetRecipeName();
     int IsSimple();
     BOOL UseRecipeOnPlayer();
-    BOOL UseUnknownRecipeOnPlayer(int);
+    BOOL UseUnknownRecipeOnPlayer(int nMoney);
     CGemRecipe()
     {
         m_nCost = 0;
@@ -64,12 +64,12 @@ public:
 
     void LoadRecipes();
     void PurgeRecipes();
-    BOOL AddGem(int);
+    BOOL AddGem(int nGem);
     int CheckForSpecialRecipe();
     int CheckForStandardRecipe();
     int GetResultingGem();
-    CGemRecipe GetRecipeByIngredients(int*);
-    BOOL RemoveGem(int);
+    CGemRecipe GetRecipeByIngredients(int* pnGems);
+    BOOL RemoveGem(int nGem);
 
     CExoArrayList<int> m_lSelectedGems;     // +0
     int m_nSelectedRecipe;                  // +12

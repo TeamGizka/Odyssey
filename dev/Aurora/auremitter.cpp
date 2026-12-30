@@ -515,7 +515,7 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 // PC 0x006306D0
 ChunkyParticle::~ChunkyParticle()
 {
-    if (m_pGob != 0)
+    if (m_pGob != NULL)
     {
         delete m_pGob;
         m_pGob = 0;
@@ -605,7 +605,7 @@ PartEmitter::~PartEmitter()
         m_lstActive.DelIndex(i);
         delete pParticle;
     }
-    if (m_pWindManager != 0)
+    if (m_pWindManager != NULL)
         m_pWindManager->DeregisterWindyEmitter(this);
     m_EmitterMaterial.ClearTextures();
     if (--totalemitters == 0 && cm_pvParticlePoolBuffer != 0)
@@ -785,7 +785,7 @@ void PartEmitter::MoveFunc(float fTimeStep)
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (pNode->IsPointToPoint())
     {
-        if (m_pTarget == 0)
+        if (m_pTarget == NULL)
         {
             return;
         }
@@ -1123,7 +1123,7 @@ float PartEmitter::GetGobAlpha()
 void PartEmitter::RenderFunc()
 {
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
-    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == 0)
+    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == NULL)
     {
         return;
     }
@@ -1149,7 +1149,7 @@ void PartEmitter::RenderFunc()
         LightningEmitter* pLightning = AsLightningEmitter();
         if (pLightning != NULL)
         {
-            if (m_pTarget == 0)
+            if (m_pTarget == NULL)
             {
                 return;
             }
@@ -2094,7 +2094,7 @@ void PartEmitter::updateParticleFrame(float fTimeStep)
 // PC 0x00633770
 void LightningEmitter::CalculateRadius()
 {
-    if (m_pTarget == 0)
+    if (m_pTarget == NULL)
     {
         m_fRadius = 0.0f;
     }
@@ -2134,7 +2134,7 @@ void PartEmitter::CalculateRadius()
         }
         m_fRadius += (fabs(m_fMass * -9.81f) * fLifeTime * 0.5f + fSpeed) * fLifeTime;
 
-        if (m_pTarget != 0)
+        if (m_pTarget != NULL)
         {
             m_fRadius += 2.0f * magnitude(m_pTarget->GetPosition() - m_vOrigin);
         }
@@ -2186,7 +2186,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
             m_pParent->GetWorld(m_vInheritPosition, qOrientation);
         }
         LightningEmitter* pLightning = AsLightningEmitter();
-        if (pLightning != NULL && m_pTarget != 0)
+        if (pLightning != NULL && m_pTarget != NULL)
         {
             Vector vDirection = m_pTarget->GetPosition() - m_vOrigin;
             pLightning->m_vTargetDirection = vDirection;

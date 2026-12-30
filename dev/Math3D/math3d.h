@@ -110,7 +110,7 @@ public:
     }
 
     Quaternion(Vector vAxis, float fAngle);
-    void operator*=(float);
+    void operator*=(float fScale);
     Vector xdir() const
     {
         return Vector(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ),

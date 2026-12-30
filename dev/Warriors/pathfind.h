@@ -94,8 +94,8 @@ public:
             return (m_pBlocked[nCell >> 5] & (1 << (nCell & 31))) != 0;
         return FALSE;
     }
-    BOOL CheckSegmentEdgeIntercept(unsigned long, Vector&, Vector&);
-    Vector GetVertexFromCenter(Vector, int);
+    BOOL CheckSegmentEdgeIntercept(unsigned long nCell, Vector& vStart, Vector& vEnd);
+    Vector GetVertexFromCenter(Vector vCenter, int nVertex);
     unsigned char GetCellCost(unsigned long nCell) { return m_pCosts[nCell]; }
     // PC 0x00475C50
     void SetAllBlocked(unsigned char nValue)

@@ -27,11 +27,11 @@ public:
     int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, BOOL bKeepCase = FALSE, BOOL bLoadFile = FALSE);
     int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, BOOL bLoadFile);
     int CountSectionHeaders(char* szFile, BOOL bLoadFile);
-    int WriteIniEntry(char*, char*, char*, char*);
+    int WriteIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry);
 
     char* m_pBuffer;                        // +0
     char* m_pBufferEnd;                     // +4
-    int m_bNewLineOnly;                     // +8
+    BOOL m_bNewLineOnly;                    // +8
 };
 
 #endif

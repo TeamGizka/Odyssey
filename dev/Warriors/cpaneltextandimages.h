@@ -20,9 +20,9 @@ public:
     int GetOptimalHeight();
     void OnA(CGuiControl* pControl, long nParam);
     void Reorganize();
-    void SetImage1(CResRef, BOOL);
-    void SetImage2(CResRef, BOOL);
-    void SetText(STRREF);
+    void SetImage1(CResRef cImage, BOOL bResize);
+    void SetImage2(CResRef cImage, BOOL bResize);
+    void SetText(STRREF nStrRef);
 
     CGuiLabel m_lblImage1;                  // +212
     CGuiLabel m_lblImage2;                  // +708

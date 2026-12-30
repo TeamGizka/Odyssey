@@ -34,7 +34,7 @@ public:
     void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 };
 
 class MdlNodeCollisionCapsule : public MdlNodeCollision
@@ -44,7 +44,7 @@ public:
     void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     Vector m_vPointB;
 };
@@ -56,7 +56,7 @@ public:
     void InternalParseField(char* sField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     Vector m_vPointB;
     Vector m_vPointC;

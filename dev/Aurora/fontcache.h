@@ -126,8 +126,8 @@ struct ListNode
 class CList
 {
 public:
-    void InsertNode(ListNode*);
-    void MoveNodeToBack(ListNode*);
+    void InsertNode(ListNode* pNode);
+    void MoveNodeToBack(ListNode* pNode);
     CList();
 
     ~CList();
@@ -200,9 +200,9 @@ public:
     CharInfo* PutInCache(const CharPair& cPair);
     int PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont);
     void AddRef();
-    int FindFontInfoOffset(const CharPair&);
-    int IsCharInCache(const CharPair&);
-    void MoveCharToBack(CharPair&);
+    int FindFontInfoOffset(const CharPair& cPair);
+    int IsCharInCache(const CharPair& cPair);
+    void MoveCharToBack(CharPair& cPair);
 
     unsigned int m_nWidth;
     unsigned int m_nHeight;
@@ -254,7 +254,7 @@ public:
     static void UnRegisterFont(unsigned char nFontID);
     static FontInfo* GetFontInfo(unsigned char nFontID);
     static CMetaFont* GetMetaFont(unsigned char nMetaFontID);
-    int GetFontHeight(const CharPair&);
+    int GetFontHeight(const CharPair& cPair);
 
     static char* GetFontInfoLocation(const CharPair& cPair);
 
@@ -307,7 +307,7 @@ public:
     static void ResourceQueueInit();
     static void ResourceQueueClose();
     static void ProcessRequests();
-    static void ResourceRequest(unsigned long, unsigned long, Callback*);
+    static void ResourceRequest(unsigned long nOffset, unsigned long nSize, Callback* pCallback);
 
     static ResourceMap* m_pResourceMap;
     static int m_iMaxLoad;

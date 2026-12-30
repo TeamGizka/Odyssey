@@ -19,7 +19,7 @@ public:
     CPanelHenchmanMode(CManagerWarriors* pManager);
 
     void OnCancel(CGuiControl* pControl, long nParam);
-    void AddEventOk(int, CGuiObject* pObject, PFNGUIEVENT pfnEvent);
+    void AddEventOk(int nEvent, CGuiObject* pObject, PFNGUIEVENT pfnEvent);
     int GetSelectedMode();
     void OnOk(CGuiControl* pControl, long nParam);
     void ResizeToIdeal();

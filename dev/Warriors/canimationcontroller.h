@@ -30,7 +30,7 @@ public:
     int GetAnimationBySpeed(int nDirection, int nPlayFlags, float& fAnimationSpeed);
     BOOL PlayAnimationBySpeed(int nDirection, int nPlayFlags);
     void Deactivate();
-    BOOL Update(unsigned long);
+    BOOL Update(unsigned long nElapsed);
 
     CCreature* m_pCreature;
     int m_nCurrentAnimation;

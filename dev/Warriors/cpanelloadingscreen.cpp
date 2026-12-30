@@ -24,7 +24,7 @@
 #include "exotlktable.h"
 #include "../script/script.h"
 
-void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
+
 
 //
 #define LOADSCREEN_IMAGE                1

@@ -1255,7 +1255,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
 
 //
 // PC 0x0041C4F0
-BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int bAnimated, int nSide)
+BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, BOOL bAnimated, int nSide)
 {
     BOOL bReversed = FALSE;
     BOOL bNewConversation = FALSE;

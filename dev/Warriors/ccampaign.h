@@ -220,18 +220,18 @@ public:
     int GetDialogShotConstraintMinLength();
     void BeginLoadProgress();
     void Clean();
-    void CutscenePropSetOrientation(CExoString&, Vector);
-    void DestroyStaticCResObjects(unsigned long);
+    void CutscenePropSetOrientation(CExoString& sPropTag, Vector vOrientation);
+    void DestroyStaticCResObjects(unsigned long nObjectType);
     void FinishedLoadProgress(); static CExoString GetLoadMovie();
-    CExoString GetAreaNameByNumber(int);
-    CExoString GetAreaNameByTag(CExoString&);
-    unsigned short GetAreaStateByNumber(int);
-    CExoString GetAreaTagByNumber(int);
+    CExoString GetAreaNameByNumber(int nArea);
+    CExoString GetAreaNameByTag(CExoString& sTag);
+    unsigned short GetAreaStateByNumber(int nArea);
+    CExoString GetAreaTagByNumber(int nArea);
     void PrepareSavedGameImage();
     void Restore();
-    BOOL SaveCombatRetryToDisk(CExoString&);
-    void SetAreaNameByNumber(int, CExoString&);
-    void SetAreaStateByNumber(int, unsigned short);
+    BOOL SaveCombatRetryToDisk(CExoString& sSavePath);
+    void SetAreaNameByNumber(int nArea, CExoString& sName);
+    void SetAreaStateByNumber(int nArea, unsigned short nState);
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
     unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
     CAurCamera* GetCamera() { return m_pCamera; }

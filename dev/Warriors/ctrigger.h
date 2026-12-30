@@ -73,7 +73,7 @@ public:
     void IterateOverParticipants();
     void OnEnter(const CObjectId& oidObject);
     void OnExit(const CObjectId& oidObject);
-    void TimeStop(CObjectId&, float);
+    void TimeStop(CObjectId& oidCreator, float fDuration);
 
     BOOL m_bActive;                          // +0
     BOOL m_bSubCombatActive;                 // +4
@@ -361,8 +361,8 @@ public:
         return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData;
     }
     BOOL GetCanFireTrapOnObject(CObjectId oidCreatureEntered, BOOL bForceSet);
-    void SetOrientation(const Vector&);
-    void SetPosition(const Vector&);
+    void SetOrientation(const Vector& vOrientation);
+    void SetPosition(const Vector& vPosition);
 
     CGameObject_AI m_cAI;                   // +64
     CGameObject_Positional m_cPositional;   // +352

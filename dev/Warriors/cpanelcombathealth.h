@@ -24,7 +24,7 @@ public:
     void UpdateStats();
     void ResizeProgressBars();
     void PulseHealth(float fTime);
-    void AllowFadeAway(BOOL);
+    void AllowFadeAway(BOOL bAllow);
 
     CGuiLabel m_lblTimer;                   // +212
     CGuiLabel m_lblCount;                   // +708
@@ -43,11 +43,11 @@ public:
     int m_nTimerMinutes;                    // +6412
     double m_fTimerSeconds;                 // +6416
     int m_nTimerFinishMinutes;              // +6424
-    unsigned char m_pReserved6428[4];       // +6428
     double m_fTimerFinishSeconds;           // +6432
     CResRef m_cTimerScript;                 // +6440
     BOOL m_bStatsChanged;                   // +6456
     int m_nCombatCounter;                   // +6460
 };
+
 
 #endif

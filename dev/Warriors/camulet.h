@@ -39,9 +39,9 @@ public:
     unsigned char GetState() { return m_nType; }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     void AddGemEffects();
-    void CrackGem(int);
-    BOOL GetHealActive(unsigned char);
-    BOOL GetShieldActive(unsigned char);
+    void CrackGem(int nSlot);
+    BOOL GetHealActive(unsigned char nHealType);
+    BOOL GetShieldActive(unsigned char nDamageType);
 
     BOOL m_bActive;                                     // +4
     CGem* m_pPermanentGems[AMULET_NUM_PERMANENT_SLOTS]; // +8

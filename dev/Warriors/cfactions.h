@@ -56,7 +56,7 @@ public:
     void SetReputation(int nFaction, int nOtherFaction, unsigned char nReputation);
     void SaveOverrideList(CResGFF* pGFF);
     void LoadOverrideList(CResGFF* pGFF);
-    int GetFirstHostileFaction(int);
+    int GetFirstHostileFaction(int nFaction);
 
     unsigned short m_nNumFactions;          // +0
     unsigned short m_nNumOtherFactions;     // +2

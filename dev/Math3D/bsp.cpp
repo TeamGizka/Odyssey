@@ -18,11 +18,11 @@ BSPNode::BSPNode(Vector vNormal, float fDistance)
 
 BSPNode::~BSPNode()
 {
-    if (m_pNegative != 0)
+    if (m_pNegative != NULL)
     {
         delete m_pNegative;
     }
-    if (m_pPositive != 0)
+    if (m_pPositive != NULL)
     {
         delete m_pPositive;
     }
@@ -362,7 +362,7 @@ int BSPHitCheck(BSPNode* pNode, Vector vStart, Vector vEnd, Vector* pHit,
         return 0;
     }
 
-    if (pCallback != 0 && (nHit = pCallback(pNode, vStart, vEnd, &vEnd)) != 0)
+    if (pCallback != NULL && (nHit = pCallback(pNode, vStart, vEnd, &vEnd)) != 0)
     {
         *pHit = vEnd;
         nHit = 1;
@@ -370,7 +370,7 @@ int BSPHitCheck(BSPNode* pNode, Vector vStart, Vector vEnd, Vector* pHit,
 
     if (pNode->m_bLeaf)
     {
-        if (pCallback == 0 && pNode->m_bLeaf == 1)
+        if (pCallback == NULL && pNode->m_bLeaf == 1)
         {
             if (pHit != NULL)
             {

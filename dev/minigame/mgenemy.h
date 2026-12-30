@@ -82,7 +82,7 @@ public:
     virtual ~CMGGroundEnemy() {}
 
     virtual void Update(float fDeltaTime);
-    BOOL Spawn(int, Vector&, float);
+    BOOL Spawn(int nType, Vector& vPosition, float fFrequency);
     virtual CMGObject* GetNext() { return this + 1; }
 
     float m_fYaw;                           // +336

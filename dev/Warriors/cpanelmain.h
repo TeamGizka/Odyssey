@@ -29,7 +29,7 @@ public:
     CPanelStatic(CGuiManager* pManager);
 
     void SetRandomStaticImage();
-    void SetRandomImage(int);
+    void SetRandomImage(int nSet);
 
     BOOL m_abImageShown[NUM_STATIC_IMAGES]; // +212
 
@@ -342,7 +342,7 @@ public:
     void AdjustCurrent(int nChange);
     void DoRecommended();
     void PlaceModelView();
-    void CycleHilight(bool);
+    void CycleHilight(bool bUp);
     void GrabModelView();
     void LoadRoom();
     void OnRecommendPoint(CGuiControl* pControl, long nParam);

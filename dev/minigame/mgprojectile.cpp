@@ -554,7 +554,7 @@ int CMGGroundRocket::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTea
     return 0;
 }
 
-void CMGGroundRocket::SetInitialVelocity(Vector*)
+void CMGGroundRocket::SetInitialVelocity(Vector* pvPosition)
 {
     m_vStartVelocity.m_fX = 0.0f;
     m_vStartVelocity.m_fY = g_pMiniGame->m_fScrollSpeed;

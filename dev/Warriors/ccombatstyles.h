@@ -355,12 +355,12 @@ public:
     void ReleaseMove(unsigned long nInput, CPlayerCreature* pCreature);
     int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bRelease);
     void ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature);
-    void ChargeChi(int, CCreature*);
-    int DoComboMoveLookup(unsigned long, int, int, BOOL, int*, CPlayerCreature*);
+    void ChargeChi(int nAnimation, CCreature* pCreature);
+    int DoComboMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bPayCosts, int* pnAnimation, CPlayerCreature* pCreature);
     BOOL DoPreBoundMove();
     void DumpState();
     void PrintLastFiveMoves();
-    void StopChargingChi(int, CCreature*);
+    void StopChargingChi(int nAnimation, CCreature* pCreature);
 
     unsigned int m_nInput;                  // +0
     CSimpleMoveStorage m_cMove;             // +4

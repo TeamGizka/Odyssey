@@ -40,7 +40,7 @@ public:
 
     unsigned char* Height2Channel(unsigned char* pHeight,
                                   unsigned char* pImage);
-    static float GetDeltaT(float);
+    static float GetDeltaT(float fMaxDeltaT);
 
     CAurTexture* m_pTexture;
     int m_nLastUpdate;

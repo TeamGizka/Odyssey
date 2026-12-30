@@ -37,8 +37,8 @@ public:
     void SetPositionFar(const Vector& vPosition);
     void LoadAnimBase(const CResRef& cResRef, unsigned char nType);
     BOOL Deactivate();
-    BOOL SetAnimation(unsigned short);
-    void SetAnimationState(unsigned char);
+    BOOL SetAnimation(unsigned short nAnimation);
+    void SetAnimationState(unsigned char nAnimationState);
 
     CExoString m_sModel;                    // +0
     CGameObject_Positional m_cPositional;   // +12

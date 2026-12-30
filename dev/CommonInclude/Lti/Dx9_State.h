@@ -19,9 +19,9 @@ public:
     };
 
     static void ApplyDefaults();
-    static void DumpRenderStates(FILE*);
-    static void DumpSamplerStates(FILE*, unsigned long);
-    static void DumpTextureStates(FILE*, unsigned long);
+    static void DumpRenderStates(FILE* pFile);
+    static void DumpSamplerStates(FILE* pFile, unsigned long nSampler);
+    static void DumpTextureStates(FILE* pFile, unsigned long nStage);
 
     static void SetRenderState(D3DRENDERSTATETYPE eState, DWORD nValue);
     static void SetTextureStageState(DWORD nStage, D3DTEXTURESTAGESTATETYPE eState, DWORD nValue);

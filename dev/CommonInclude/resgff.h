@@ -352,10 +352,10 @@ public:
     unsigned char m_aLabelBuffer[RESGFF_LABEL_LENGTH];
     char m_cFlags;
     char m_szFileType[4];
-    unsigned char m_aPad91[3];
     BOOL m_bLoaded;
     BOOL m_bResourceLoaded;
     BOOL m_bSelfDemanded;
 };
+
 
 #endif

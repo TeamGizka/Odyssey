@@ -5102,7 +5102,7 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
             return;
         }
         pRoom->m_nLoadState = CAurRoom::ROOM_LOADING;
-        if (pRoom->m_pLoadedCallback != 0)
+        if (pRoom->m_pLoadedCallback != NULL)
         {
             (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
         }
@@ -5319,7 +5319,7 @@ void Scene::UnloadRoom(CAurRoom* pRoom)
     }
 
     pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
-    if (pRoom->m_pLoadedCallback != 0)
+    if (pRoom->m_pLoadedCallback != NULL)
     {
         (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
     }
@@ -6348,7 +6348,7 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     RegisterStaticMaterials(pRoom);
     AurTextureSetModeDynamic();
     pRoom->m_nLoadState = CAurRoom::ROOM_LOADED;
-    if (pRoom->m_pLoadedCallback != 0)
+    if (pRoom->m_pLoadedCallback != NULL)
     {
         (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
     }

@@ -207,7 +207,7 @@ public:
     BOOL ToggleHexGridPatch(int nToggle);
     BOOL AllocPatches(int nPatches);
     class CGridPatch* GetPatch(int nPatch);
-    void SetOrientation(const Vector&);
+    void SetOrientation(const Vector& vOrientation);
 
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }
@@ -231,7 +231,6 @@ public:
     CArtPlaceableMesh* m_pPlaceableMesh;    // +656
     class CGridPatch* m_pPatches;           // +660
     int m_nPatches;                         // +664
-    unsigned char m_pReserved668[4];        // +668
     CGameObject_AI m_cAI;                   // +672
     class CCdTree* m_pCdTree;               // +960
     CCdTree* GetCdTree() const { return m_pCdTree; }
@@ -294,7 +293,8 @@ public:
     BOOL m_bStatueEye;                      // +1432
     float m_fDefaultAlpha;                  // +1436
     CCrustEffect* m_pCrustEffect;           // +1440
-    unsigned char m_pReserved1444[4];       // +1444
 };
+
+
 
 #endif

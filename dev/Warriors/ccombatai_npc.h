@@ -121,13 +121,13 @@ public:
     int InsertPatternIdle(int nDuration);
     int DoHeal();
     int DoSwitchStyle();
-    void CalculateCenter(Vector&, Vector&, Vector&);
+    void CalculateCenter(Vector& vFirst, Vector& vSecond, Vector& vCenter);
     void CleanReflexMovementVariables();
-    BOOL FindInitialPosition(Vector&, Vector&, Vector&);
-    BOOL GetAvoidState(int);
+    BOOL FindInitialPosition(Vector& vFirst, Vector& vSecond, Vector& vPosition);
+    BOOL GetAvoidState(int nState);
     void RemoveAllNeutralStatus();
     BOOL VerifyInCameraCone();
-    BOOL VerifyNPCPosition(Vector&);
+    BOOL VerifyNPCPosition(Vector& vPosition);
 
     CObjectId m_oidCreature;                // +0
     CCreature* m_pCreature;                 // +4

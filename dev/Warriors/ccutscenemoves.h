@@ -59,7 +59,7 @@ public:
     void PostMessage(int nMessage, CCutsceneStyleMove* pMove);
     void StartCreatureMovement(CCreature* pCreature);
     void CalculateNewPosition(CCreature* pCreature, int nMoveState, Vector vPosition);
-    void AddNewCutsceneMoveToTheTop(CCreature*, CCreature*, int, int, int, int, float, BOOL, BOOL);
+    void AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bMoveToTarget, BOOL bTargetReorients);
 
     CExoArrayList<CCutsceneStyleMove> m_lMoves; // +0
 };

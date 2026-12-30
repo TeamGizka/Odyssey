@@ -510,7 +510,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
         }
         if (m_cInputSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] == DIJOFS_POV(0))
         {
-            long nPOV = *(long*)((char*)pJoyState + DIJOFS_POV(0));
+            long nPOV = pJoyState->rgdwPOV[0];
             if (LOWORD(nPOV) != 0xFFFF)
             {
                 if (nPOV == 0)
@@ -533,13 +533,13 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
         }
         else if (m_cInputSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] == DIJOFS_RX && m_cInputSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] == DIJOFS_RX && m_cInputSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] == DIJOFS_SLIDER(0) && m_cInputSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] == DIJOFS_SLIDER(0))
         {
-            if (*(short*)((char*)pJoyState + DIJOFS_RX) < -THUMB_MAX * 0.2f)
+            if ((short)pJoyState->lRx < -THUMB_MAX * 0.2f)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_UP;
-            if (*(short*)((char*)pJoyState + DIJOFS_RX) > THUMB_MAX * 0.2f)
+            if ((short)pJoyState->lRx > THUMB_MAX * 0.2f)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_DOWN;
-            if (*(short*)((char*)pJoyState + DIJOFS_SLIDER(0)) < -THUMB_MAX * 0.2f)
+            if ((short)pJoyState->rglSlider[0] < -THUMB_MAX * 0.2f)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_LEFT;
-            if (*(short*)((char*)pJoyState + DIJOFS_SLIDER(0)) > THUMB_MAX * 0.2f)
+            if ((short)pJoyState->rglSlider[0] > THUMB_MAX * 0.2f)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_RIGHT;
         }
         else

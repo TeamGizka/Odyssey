@@ -71,8 +71,8 @@ public:
     void Update();
     void Increment(unsigned long nCategory);
     BOOL UnderLimit_WithCreatureCheck(unsigned long nCategory, CCreature* pCreature);
-    int GetTotal(unsigned long);
-    BOOL UnderLimit(unsigned long);
+    int GetTotal(unsigned long nCategory);
+    BOOL UnderLimit(unsigned long nCategory);
 
     CSoundLimiter_Category m_aCategories[SOUND_LIMITER_CATEGORIES];
 };
@@ -275,7 +275,7 @@ struct CSoundBankData
 //
 struct CWaveBankData
 {
-    unsigned char m_szName[32];             // +0
+    char m_szName[32];                      // +0
     unsigned int m_nNumWaves;               // +32
     struct CWaveData* m_pWaves;             // +36
     bool m_bStreamed;                       // +40
@@ -415,9 +415,9 @@ public:
     CSoundBank* m_pSoundBank;
     CWaveBank* m_pWaveBank;
     unsigned int m_nReferences;
-    unsigned int m_nReserved;
     unsigned __int64 m_nLastUsed;
 };
+
 
 void SoundLog(const char* szFormat, ...);
 
@@ -603,7 +603,7 @@ public:
     void ResumeAmbient_Combat();
     void StopCombatMusic(BOOL bVictory);
     void SetInteractiveAudioVariable(unsigned long nVariable, unsigned short nValue);
-    void Debug_NumberCuesPlaying(unsigned long*, unsigned long*, unsigned long*, unsigned long*);
+    void Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned long* pn2DStopped, unsigned long* pn3DPlaying, unsigned long* pn3DStopped);
     void Stats();
     // PC 0x004E5FC0
     void StartCombatMusic() { SetMusicState(m_nCombatMusicState, FALSE, FALSE); }

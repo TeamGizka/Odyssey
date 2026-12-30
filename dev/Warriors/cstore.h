@@ -59,10 +59,10 @@ public:
     int GetBuyCost(int nIndex, int* pnCost);
     int GetSellCost(int nIndex, int* pnCost);
     void CopyStore(CStore* pStore);
-    STRREF GetItemStrRef(int);
-    void GetLabelCountCostString(int, CExoString*);
-    void SetItemBuyCost(int, int);
-    void SetItemSellCost(int, int);
+    STRREF GetItemStrRef(int nItem);
+    void GetLabelCountCostString(int nItem, CExoString* psText);
+    void SetItemBuyCost(int nItem, int nCost);
+    void SetItemSellCost(int nItem, int nCost);
 
     float GetMarkUp() { return m_fMarkUp; }
     float GetMarkDown() { return m_fMarkDown; }

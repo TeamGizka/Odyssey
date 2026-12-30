@@ -385,7 +385,7 @@ public:
     static void ForceAsynchReadsToFinish();
     bool ForceLoad();
     static int GetCharacterWidth(wchar_t, int);
-    int GetSubStringPixelWidth(wchar_t*, wchar_t*);
+    int GetSubStringPixelWidth(wchar_t* pStart, wchar_t* pEnd);
 
     static CCacheFontManager* m_cCacheFontManager;
     int m_nPositionX;

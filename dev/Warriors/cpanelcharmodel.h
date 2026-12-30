@@ -120,12 +120,12 @@ public:
     void OnRStickVertMove(CGuiControl* pControl, long nParam);
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
-    static void EndAnimationCallBack(CAurObject*, char*, void*, void*);
+    static void EndAnimationCallBack(CAurObject* pObject, char* sEvent, void* pData, void* pUnused);
     void LoadRoom();
     void OnLeftTrigger(CGuiControl* pControl, long nParam);
     void OnRStickSideMove(CGuiControl* pControl, long nParam);
     void SetCurrentModel(int nCurrentModel);
-    void SetCurrentName(CExoString&);
+    void SetCurrentName(CExoString& sCurrentName);
     void ShutdownAnimation();
     void StartupAnimation();
     void UnloadRIMs();

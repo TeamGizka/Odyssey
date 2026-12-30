@@ -59,7 +59,7 @@ public:
     void FreeTheFreeList();
     static void operator delete(void* pMemory);
     void InternalParseField(char* sField);
-    void SynchronizeTree(MaxTree*);
+    void SynchronizeTree(MaxTree* pTree);
     static const char MAXTREE_BASE_ID;
     static const char MAXTREE_MODEL_ID;
     static const char MAXTREE_ANIMATION_ID;
@@ -503,7 +503,7 @@ public:
     ~MaxFace_PostProcess();
     MaxFace_PostProcess& operator=(const MaxFace_PostProcess& other);
     void SetTexIndices(int nChannel, const int* pIndices);
-    void SetTexIndices(int, const Vector&);
+    void SetTexIndices(int nChannel, const Vector& vIndices);
     enum { INDEX_COUNT = 18 };
 
     int* m_pVertexIndices;
@@ -677,7 +677,7 @@ public:
     ~SkinVertexWeight();
     SkinVertexWeight& operator=(const SkinVertexWeight& other);
     void CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3);
-    void CopyStrings(const SkinVertexWeight&);
+    void CopyStrings(const SkinVertexWeight& other);
 
     char* m_apBones[4];
     float m_afWeights[4];
@@ -715,7 +715,7 @@ public:
     void InternalCreateProcessedVertices();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     List<SkinVertexWeight> m_lstSkinWeights;
     int m_nSkinWeightOffset;
@@ -787,8 +787,8 @@ public:
     void GetVertexBuffer(unsigned long* pnBuffer, int* pnOffset);
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
-    void ReleaseVertexBuffer(unsigned long);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
+    void ReleaseVertexBuffer(unsigned long nBuffer);
 
     static const float cm_fBBoxOverflow;
 
@@ -824,7 +824,7 @@ public:
     void CreateCPUData();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     AABB* m_pAABBTree;
     List<Vector> m_lVertices;
@@ -848,7 +848,7 @@ public:
     bool IsSplines();
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     Vector* m_pVertexPositions;
     float* m_pTextureCoordinates;
@@ -870,7 +870,7 @@ public:
     void InternalParseField(char* sField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
     float GetLength() const { return m_fLength; }
     float m_fLength;
     float m_fMass;
@@ -933,7 +933,7 @@ public:
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 };
 
 class MdlNodeReference : public MdlNode
@@ -944,7 +944,7 @@ public:
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static Gob* CreateReferenceObject(MdlNode* pNode);
-    static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    static void InternalParseControl(char* sField, List<GenericController>& lstControllers, TightList<unsigned short>& lstControllerKeys, TightList<float>& lstControllerData);
 
     char m_sRefModel[32];
     BOOL m_bReattachable;
@@ -984,7 +984,7 @@ public:
     void ControlBase(Part* pPart, float fTime, float fPreviousTime, float fBlend);
     void ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
     void Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
-    void ControlMdlNodeEmitter(Part*, float, float, float);
+    void ControlMdlNodeEmitter(Part* pPart, float fTime, float fPreviousTime, float fBlend);
     void InternalDestructor();
     MdlNodeBinarySize InternalGetBinarySize();
 
@@ -1247,7 +1247,7 @@ public:
     void AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
     void AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce);
     static void AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation);
-    void SortColliders(List<PartCollision*>&, const Vector&);
+    void SortColliders(List<PartCollision*>& lstColliders, const Vector& vPosition);
 
     List<PartCollision*> m_lColliders;
     float m_fDampening;
@@ -1584,12 +1584,12 @@ public:
     bool HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLensFlare, CHitInfo* pInfo);
     bool CheckEvent(float fTime, bool bForce);
     void DoFirstAnimation();
-    int MaterialInUse(Part*, CBaseMaterial*);
+    int MaterialInUse(Part* pExclude, CBaseMaterial* pMaterial);
     void Reset();
     float SetAnimationPercentage(char* sName, float fPercentage);
     float SetAnimationTime(char* sName, float fTime);
     void SetProcessFlag();
-    void UpdateAnimationCaches(bool, bool);
+    void UpdateAnimationCaches(bool bAnimated, bool bUpdated);
 
     unsigned int m_nObjectFlags;
     float m_fDistance;

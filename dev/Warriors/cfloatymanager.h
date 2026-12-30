@@ -52,9 +52,9 @@ public:
     unsigned int GetNewID(CFloatyConfigBase& cConfig);
     unsigned int AddElementManaged(CFloatyConfigBase& cConfig);
     void PurgeAllMemory(bool bFinal);
-    unsigned int AddElementManaged(CGameObject*, CExoString&, float, float);
-    void CreateFloatyTextFireAndForgetWithDuration(CGameObject*, int, int, float);
-    BOOL IsDuplicate(CFloatyConfigBase&);
+    unsigned int AddElementManaged(CGameObject* pObject, CExoString& sText, float fStartHeight, float fEndHeight);
+    void CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObject, int nType, int nStrRef, float fDuration);
+    BOOL IsDuplicate(CFloatyConfigBase& cConfig);
 
     static CFloatyStorage* m_Managed;
     static CFloatyStorage* m_FireAndForget;

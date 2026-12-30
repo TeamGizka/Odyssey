@@ -68,8 +68,8 @@ public:
     void Update(float fDeltaTime);
     Vector GenerateTopPosition(float fFraction, float fOffset);
     static Vector GeneratePosition(int nPosition, float fOffset = 0.0f);
-    void GoToTime(float);
-    void ReadFromFile(char*);
+    void GoToTime(float fTime);
+    void ReadFromFile(char* sFileName);
     bool IsDone() { return m_nCurrentEvent >= m_nNumEvents; }
 
     float m_fTime;                                      // +0

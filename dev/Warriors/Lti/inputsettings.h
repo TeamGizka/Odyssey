@@ -152,10 +152,10 @@ public:
     void Save();
     void Load();
     void LoadJoystick(char* szJoystick);
-    void CopyKeyConfig(InputSettings*);
-    int GetDefaultMouseSetting(int, int);
-    int GetDefaultSafeKeySetting(int, int);
-    int GetSafeKeySetting(int, int);
+    void CopyKeyConfig(InputSettings* pSettings);
+    int GetDefaultMouseSetting(int nKey, int nSetting);
+    int GetDefaultSafeKeySetting(int nAction, int nSetting);
+    int GetSafeKeySetting(int nAction, int nSetting);
 
     int GetKeyStatus(int nKey)
     {

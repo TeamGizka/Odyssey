@@ -73,11 +73,11 @@ public:
     void Hilight(int nDirection, BOOL bShowReplace);
     BOOL SetData(CStyleMapInfo* pInfo, int nStyle);
     void SetupIcons();
-    void LoadStyle(int);
+    void LoadStyle(int nSlot);
     void OnDelete(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnMappingRemoveConfirmation(CGuiControl* pControl, long nParam);
-    void PerformAction(unsigned char);
+    void PerformAction(unsigned char nSlot);
     void SetTempStyle(int nTempStyle);
 
     CGuiLabel m_lblTitle;                   // +212

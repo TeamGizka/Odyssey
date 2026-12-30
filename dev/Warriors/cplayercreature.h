@@ -71,10 +71,9 @@ class CHenchmanInfo
 public:
 
     CExoString m_sTag;                      // +0
-    unsigned char m_pStates[4];             // +12
+    unsigned char m_pStates[2];             // +12
     int m_pAvailable[2];                    // +16
     unsigned char m_nLevel;                 // +24
-    unsigned char m_pReserved25[3];         // +25
     CExoString m_sCombatScript;             // +28
     float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
@@ -98,6 +97,7 @@ public:
     BOOL m_bFollowPlayer;                   // +132
     int m_nAppearance;                      // +136
 };
+
 
 //
 //
@@ -320,16 +320,16 @@ public:
     BOOL IsLevelUpPending();
     CExoString GetHenchmanBaseResref(int nHenchman);
     CExoString GetHenchmanResref(int nHenchman);
-    BOOL GetHenchmanAvailable(int, int);
+    BOOL GetHenchmanAvailable(int nHenchman, int nType);
     void SetHenchmanLockStrRef(int nHenchman, STRREF nStrRef);
-    unsigned char GetHenchmanState(int, int);
+    unsigned char GetHenchmanState(int nHenchman, int nType);
     CExoString& GetHenchmanQuote(int nHenchman, BOOL bAlternate);
-    int GetHenchmanLevel(int);
-    BOOL IsValidCombatMode(int, int);
-    int GetHenchmanCombatModeType(int);
-    int GetHenchmanCombatMode(int);
+    int GetHenchmanLevel(int nHenchman);
+    BOOL IsValidCombatMode(int nHenchman, int nCombatMode);
+    int GetHenchmanCombatModeType(int nHenchman);
+    int GetHenchmanCombatMode(int nHenchman);
     void SetHenchmanFollowPlayer(int nHenchman, BOOL bFollow);
-    BOOL GetHenchmanFollowPlayer(int);
+    BOOL GetHenchmanFollowPlayer(int nHenchman);
     void PlayHenchmanSupportTransitionAnimation(BOOL bEnter, CCreature* pHenchman);
     CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
     unsigned char GetCurrentHenchmanSubtype()
@@ -351,16 +351,16 @@ public:
     BOOL SetCombatCameraBehavior(int nBehavior);
     void SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct);
     void LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct);
-    BOOL IsCurrentlySelectedHenchman(CCreature*);
-    int GetHenchmanIndex(CCreature*);
+    BOOL IsCurrentlySelectedHenchman(CCreature* pCreature);
+    int GetHenchmanIndex(CCreature* pCreature);
     int GetHenchmanIndex(CExoString& sResRef);
     float GetCombatForwardRunOverrideFactor();
     CCreature* GetHenchmanObject(int nHenchman);
     CCreature* GetCurrentHenchmanObject() { return GetHenchmanObject(m_nCurrentHenchman); }
     void ControlPlayerAlpha();
-    int GetAlignmentIdleEffect(int);
+    int GetAlignmentIdleEffect(int nAlignment);
     CResRef GetAlignmentGuiRoom(int nAlignment);
-    int GetAlignmentAnimation(int);
+    int GetAlignmentAnimation(int nAlignment);
     void DoIdleEffect(int nAnimation);
     void SetTargetLock(BOOL bLock);
     void EnableCamAutoOrbit(int nOrbitTarget);
@@ -383,18 +383,18 @@ public:
     void DisplayRewards();
     CStyleDescriptor* GetMostPopularStyleDescriptor(int nType);
     int GetStyleIndexOfStyleID(unsigned long nStyleID);
-    int CountGemsOfType(int);
+    int CountGemsOfType(int nType);
     CAmulet& GetAmulet() { return m_cAmulet; }
-    int GetGemIdFromItemId(int);
+    int GetGemIdFromItemId(int nItemId);
     CGem* RemoveGemFromRepository(int nIndex);
     CGem* GetGemFromRepository(int nGemId);
     CExoArrayList<CGem*>* GetGemRepository() { return &m_lGemRepository; }
-    int GetIndexOfFirstGemFromRepository(int);
+    int GetIndexOfFirstGemFromRepository(int nGemId);
     BOOL IsGemRepositorySortedByPrice();
-    BOOL CanEquipGem(int);
-    STRREF GetGemAlignmentStrRef(int);
+    BOOL CanEquipGem(int nGemId);
+    STRREF GetGemAlignmentStrRef(int nGemId);
     void InitHenchmen();
-    void LoadHenchmanLevelData(int, CCreature*, BOOL);
+    void LoadHenchmanLevelData(int nHenchman, CCreature* pHenchman, BOOL bAdvanceStyle);
     void SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback);
     void RestoreHenchmanStats(int nHenchman);
     void SetHenchmanLocationOnConversation(CObjectId oidSpeaker);
@@ -403,7 +403,7 @@ public:
     BOOL IsInCombatOverrideArea();
     float GetMaxDyingAnimLength();
     BOOL ShouldPlayCombatEndTransition();
-    int GetUnlockedSpecialWeapons(int*);
+    int GetUnlockedSpecialWeapons(int* pWeapons);
     void StartCombatCameraTransition();
     void EndCombatCameraTransition();
     void PlayReadyToPauseAnimation();
@@ -417,7 +417,7 @@ public:
     void CleanHenchmenCombatMode(int nHenchman, BOOL bPlayTransition);
     void CheckLevelUp();
     void UpdateHenchman();
-    void AddCurrentExperience(unsigned long, int);
+    void AddCurrentExperience(unsigned long nExperience, int nLogType);
     void SetCurrentExperience(unsigned long nExperience);
     void SortGemRepositoryByPrice();
     BOOL MoveGemFromInventoryToAmulet(int nIndex, int nSlot);
@@ -428,30 +428,30 @@ public:
     void SetAreaFromTag(const CExoString& sAreaFromTag) { m_sAreaFromTag = sAreaFromTag; }
     void ActivateHenchmenCombatMode(int nHenchman);
     void TransformHenchman(int nHenchman, int nNewHenchman);
-    int SetCameraBehavior(int, CCameraParameters*);
+    int SetCameraBehavior(int nType, CCameraParameters* pParameters);
     int RestoreDefRoomCameraBehavior();
-    void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, BOOL);
-    void Activate(CExoString const&);
+    void SetCurrentlySelectedHenchman(unsigned char nHenchman, unsigned char nSubtype, CObjectId oidWaypoint, CObjectId oidArea, BOOL bActivate);
+    void Activate(CExoString const& sWaypoint);
     void MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, BOOL bResetCamera);
     void HandleInputEvent(CActionTrigger* pTrigger);
     void SetHenchmanState(int nHenchman, int nType, int nState);
-    void SetHenchmanCombatMode(int, int);
-    void DoGUIEffect(int);
-    int GetAlignmentGuiEffect(int);
+    void SetHenchmanCombatMode(int nHenchman, int nCombatMode);
+    void DoGUIEffect(int nAnimation);
+    int GetAlignmentGuiEffect(int nAlignment);
     float GetCurrentCombatAreaCameraAngle();
-    int GetHenchmanDefaultCombatMode(int);
-    int GetHenchmanDefaultCombatModeType(int);
-    STRREF GetHenchmanLockStrRef(int);
-    CExoString GetHenchmanRimName(int);
-    float GetHenchmanStatMax(int);
-    int GetHenchmanUnavailableMessage(int);
+    int GetHenchmanDefaultCombatMode(int nHenchman);
+    int GetHenchmanDefaultCombatModeType(int nHenchman);
+    STRREF GetHenchmanLockStrRef(int nHenchman);
+    CExoString GetHenchmanRimName(int nHenchman);
+    float GetHenchmanStatMax(int nHenchman);
+    int GetHenchmanUnavailableMessage(int nHenchman);
     int GetNumFollowersAttained();
-    CStyleDescriptor* GetValidStyleDescriptor(int);
+    CStyleDescriptor* GetValidStyleDescriptor(int nValid);
     void LogPlayerStat(const CExoString& sStat, int nValue);
-    void RecommendedLevelUp(int);
-    int RestorePrevCameraBehavior(CCameraParameters*);
+    void RecommendedLevelUp(int nPoints);
+    int RestorePrevCameraBehavior(CCameraParameters* pParameters);
     void SetExploreCombatState(int nCombatState);
-    void SetHenchmanPortrait(int, CResRef);
+    void SetHenchmanPortrait(int nHenchman, CResRef cPortrait);
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     void UpdateCheckArea();

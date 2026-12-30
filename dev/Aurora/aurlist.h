@@ -96,7 +96,7 @@ template <class T> List<T>::List(const List<T>& other)
 
 template <class T> List<T>::~List()
 {
-    if (m_pList != 0)
+    if (m_pList != NULL)
     {
         delete[] m_pList;
     }
@@ -203,7 +203,7 @@ template <class T> void List<T>::allocate(int nAllocated)
     if (nAllocated != 0)
     {
         m_pList = new T[nAllocated];
-        if (m_pList != 0)
+        if (m_pList != NULL)
         {
             m_nAllocated = nAllocated;
         }

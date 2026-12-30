@@ -120,7 +120,7 @@ public:
     void SetToPlayerIndex(int nAppearance, BOOL bForce);
     void StartKeyboard();
     void UpdateStats(int nDirection);
-    CExoString GetAnimName(int);
+    CExoString GetAnimName(int nAnimation);
     void LoadRIMs();
     void LoadRoom();
     void OnDefaultButton(CGuiControl* pControl, long nParam);

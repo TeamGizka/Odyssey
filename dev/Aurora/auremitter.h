@@ -617,10 +617,10 @@ public:
     void MoveFunc(float fTimeStep);
     void RenderBoundingSphere();
     void chkParticleLife(float fTimeStep);
-    void moveParticleInheritLocal(Particle*);
-    void moveParticlesP2PBezier(float, List<int>&);
-    void moveParticlesP2PGrav(float, List<int>&);
-    void moveParticlesStandard(float, List<int>&);
+    void moveParticleInheritLocal(Particle* pParticle);
+    void moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead);
+    void moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead);
+    void moveParticlesStandard(float fTimeStep, List<int>& lstDead);
 
     enum BlendMode
     {

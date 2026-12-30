@@ -748,7 +748,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
             if (bNoRoom)
             {
                 if (pHitInfo)
-                    pHitInfo->m_nRoom = (int)pEndRoom;
+                    pHitInfo->m_pRoom = pEndRoom;
                 nResult = DIRECT_LINE_CLEAR;
             }
             else
@@ -772,7 +772,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         if (pHitInfo)
         {
             *pHitInfo = cRoomInfo;
-            pHitInfo->m_nRoom = (int)pRoom;
+            pHitInfo->m_pRoom = pRoom;
         }
         fNearest = cRoomInfo.m_fHitDistance;
         nResult = DIRECT_LINE_BLOCKED_ROOM;

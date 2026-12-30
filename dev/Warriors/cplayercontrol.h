@@ -120,5 +120,5 @@ public:
     BOOL m_bCameraTransition;               // +156
     BOOL m_bKeepFacing;                     // +160
 };
-
+extern const float COMBAT_FACING_ANGLE;
 #endif

@@ -90,13 +90,13 @@ public:
     void GetAreaCoords(int nArea, int* pX, int* pY);
     CGuiExtent ConvertAreaToScreen(CGuiExtent& cExtent);
     void InitClouds();
-    void ApplyGravity(int, int);
+    void ApplyGravity(int nArea, int nCount);
     void FindArea(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void OnX(CGuiControl* pControl, long nParam);
     void SnapToArea();
-    void WorldSpaceToWindowSpace(const Vector&, Vector&);
+    void WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow);
 
     int m_nViewMode;                        // +212
     CGuiLabel m_lblBackground;              // +216

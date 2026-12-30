@@ -63,10 +63,10 @@ public:
     void LoadRoom();
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void InitMenuItems();
-    void ActivateNextInRing(STRREF, int);
-    static void ActivatePanel(STRREF, BOOL);
+    void ActivateNextInRing(STRREF nStrRef, int nDirection);
+    static void ActivatePanel(STRREF nStrRef, BOOL bActivate);
     BOOL DemosExist();
-    static BOOL IsRingPanel(STRREF);
+    static BOOL IsRingPanel(STRREF nStrRef);
     void KioskShowMenu();
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnStartAttractModeButton(CGuiControl* pControl, long nParam);

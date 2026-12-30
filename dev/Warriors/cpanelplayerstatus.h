@@ -70,7 +70,7 @@ public:
     void RepositionLabels(int nFrom);
     void RemoveStatusAtIndex(int nIndex);
     void UpdateListToTime(unsigned __int64 nTime);
-    void CreateBlinkingEvents(int);
+    void CreateBlinkingEvents(int nStatus);
 
     CGuiLabel m_lblMoneyText;                           // +212
     CGuiLabel m_lblMoneyTextB;                          // +708

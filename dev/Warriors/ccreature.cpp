@@ -11300,7 +11300,7 @@ void CCreature::StopCharging()
 }
 
 // PC 0x004C2A80
-int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, OBJECT_ID oidCreator, int& bBlocked)
+int CCreature::GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, OBJECT_ID oidCreator, BOOL& bBlocked)
 {
     int nResistances = 0;
     bBlocked = FALSE;
@@ -11489,7 +11489,7 @@ void CCreature::SetJogAnimation()
 }
 
 // PC 0x004BE3D0
-void CCreature::SetPauseAnimation(int bCheckAnimation)
+void CCreature::SetPauseAnimation(BOOL bCheckAnimation)
 {
     if (!GetIsStunnedOrKnockedDown())
     {

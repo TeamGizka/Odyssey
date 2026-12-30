@@ -70,9 +70,9 @@ public:
     BOOL IsMoviePlaying();
     BOOL AdvanceFrame();
     void Init();
-    void Mute(float);
-    void StartBlockingMovie(const CResRef&);
-    void UnMute(float);
+    void Mute(float fVolume);
+    void StartBlockingMovie(const CResRef& cMovie);
+    void UnMute(float fVolume);
 
     static BOOL m_bRenderedFrame;
     static DWORD cm_dwRenderFrameVertexShader;

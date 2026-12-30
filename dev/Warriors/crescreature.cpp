@@ -66,7 +66,7 @@ int CResCreature::GetTrainingBonus(int nStat)
         EXOWARNING(FALSE, "CResCreature::GetTrainingBonus(): Invalid Bonus Location!");
         return 0;
     }
-    return m_pSpells[nStat];
+    return m_pTrainingBonuses[nStat];
 }
 
 // PC 0x004A68D0

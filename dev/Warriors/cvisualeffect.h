@@ -79,7 +79,7 @@ public:
     void StopVisualEffect(BOOL bRemoveAll);
     void KillVisualEffect();
     void Update();
-    void EnableHardCodedEffectShadow(BOOL);
+    void EnableHardCodedEffectShadow(BOOL bEnable);
     int GetHardCodedCessationLength();
     int GetHardCodedImpactLength();
     CGameObject* GetSourceGameObject();
@@ -116,7 +116,7 @@ public:
     unsigned char m_nHardCodedEffectState;  // +114
     unsigned char m_nHardCodedEffectAlpha;  // +115
     unsigned char m_bHasDuration;           // +116
-    unsigned char m_szBeamNode[11];         // +117
+    char m_szBeamNode[11];                  // +117
     BOOL m_bHardCodedEffectShadow;          // +128
     unsigned char m_nBumpedOutAlpha;        // +132
     unsigned char m_nHardCodedEffectClass;  // +133

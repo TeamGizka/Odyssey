@@ -76,13 +76,13 @@ public:
     void AddCrossing(const Vector& vStart, const Vector& vDirection, const Vector& vCrossing, int& nCrossings, int nFace);
     BOOL CheckAABBLineOfSight(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     int CheckAABBNode(int nNode, const Vector& vMinimum, Vector& vMaximum, CRoomSurfaceMeshHitInfo& hitInfo);
-    BOOL CheckAABBNodeSimple(int, const Vector&, Vector&, CRoomSurfaceMeshHitInfo&);
+    BOOL CheckAABBNodeSimple(int nNode, const Vector& vMinimum, Vector& vMaximum, CRoomSurfaceMeshHitInfo& hitInfo);
     BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd, Vector& vClippedStart, Vector& vClippedEnd, float& fMinHeight, float& fMaxHeight, int& nFace);
     BOOL ComputeClippedLineSegment(Vector vStart, Vector vEnd, Vector& vClippedStart, Vector& vClippedEnd, int& nFace);
     float ComputeHeight(int nFace, Vector vPosition);
     void ComputeRoomBorder();
     void ComputeTriangleAdjacency();
-    int GetAdjacentEdge(int);
+    int GetAdjacentEdge(int nEdge);
     int GetAdjacentRoom(int nEdge);
     BOOL GetEdgeVertex(int nEdge, Vector& vVertex);
     BOOL GetEdgeVertices(int nEdge, Vector& vFirst, Vector& vSecond);

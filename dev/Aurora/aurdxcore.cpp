@@ -8192,12 +8192,12 @@ AuroraShaderObject::AuroraShaderObject()
 
 AuroraShaderObject::~AuroraShaderObject()
 {
-    if (m_pDeclaration != 0)
+    if (m_pDeclaration != NULL)
     {
         m_pDeclaration->Release();
         m_pDeclaration = 0;
     }
-    if (m_pVertexShader != 0)
+    if (m_pVertexShader != NULL)
     {
         m_pVertexShader->Release();
         m_pVertexShader = 0;

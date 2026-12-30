@@ -127,7 +127,7 @@ public:
     CVirtualMachineScript();
     ~CVirtualMachineScript()
     {
-        if (m_pStack != 0)
+        if (m_pStack != NULL)
         {
             delete m_pStack;
         }

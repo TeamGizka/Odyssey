@@ -72,7 +72,7 @@ public:
     void SetInvisibility(float fDuration);
     void PowerUp(unsigned int nType);
     void HideReticle();
-    void SwitchElement(int);
+    void SwitchElement(int nDirection);
     void UpdateArmor();
 
     float m_fMoveSpeed;                     // +212

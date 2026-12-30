@@ -55,10 +55,10 @@ public:
     FILE* GetFile();
     void CloseFile();
     void ParseFile(char* szSheetName, C2DA* p2DA);
-    void Read(int, int, COleRecord*, unsigned char*);
+    void Read(int nSize, int nCount, COleRecord* pRecord, unsigned char* pBuffer);
     BOOL ResolveBIFFVersion();
-    int UnicodeStringSize(const unsigned char*);
-    int UnicodeStrlen(const unsigned char*);
+    int UnicodeStringSize(const unsigned char* pData);
+    int UnicodeStrlen(const unsigned char* pData);
 
     int GetNumColumns() const;
     int GetNumRows() const;

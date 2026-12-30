@@ -23,9 +23,9 @@ public:
     void DestroyDeviceShader();
     void CreateDeviceShaderFromAscii();
     char* GetAsciiShader();
-    void FindNumberOfAllowedLights(bool);
-    static int GetBoneNumberForStartingConstant(int);
-    void SetScreenSpaceTransformConstants(const float*, const float*);
+    void FindNumberOfAllowedLights(bool bFixedFunction);
+    static int GetBoneNumberForStartingConstant(int nConstant);
+    void SetScreenSpaceTransformConstants(const float* pfScale, const float* pfOffset);
 
     static bool cm_bScreenSpaceShaders;
     static bool cm_bAllowVertexProgramCaching;
@@ -148,13 +148,13 @@ public:
     VertexProgram* GetFixedFunctionShader(MdlNodeTriMesh* pNode);
     void DestroyShaders();
     void Initialize();
-    void CalculateChecksums(const char*, List<int>&);
+    void CalculateChecksums(const char* sProgram, List<int>& lstChecksums);
     static int GetVersionNumber();
     void ResetShaders();
-    static bool VersionNumberMatches(int);
+    static bool VersionNumberMatches(int nVersion);
     bool ReadFileHeader(void* pFile, int nSize, TightList<FileShaderData>& lstShaders);
     void WriteFileHeader(FILE* pFile, List<List<int> >& lstChecksums, List<int>& lstSizes);
-    int WriteShaders(const char*);
+    int WriteShaders(const char* sFileName);
 
     VertexProgram* m_apPrograms[NUM_VERTEX_PROGRAMS];
     bool m_bInitialized;

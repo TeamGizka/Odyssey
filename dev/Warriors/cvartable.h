@@ -60,7 +60,7 @@ public:
     void DestroyLocation(OBJECT_ID oidObject, unsigned short nIndex);
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
-    void SetObject(unsigned long, unsigned short, CObjectId&);
+    void SetObject(unsigned long oidObject, unsigned short nIndex, CObjectId& oidValue);
 
     static const int VARTYPE_INTEGER;
     static const int VARTYPE_FLOAT;

@@ -70,7 +70,7 @@ public:
     void CreatePanel();
     void FreeFrameBufferTextures();
     int GetCurrentPanelType();
-    void ScrollPages(int, int, int);
+    void ScrollPages(int nOldTab, int nNewTab, int nDirection);
 
     void CheckJournalTab();
     void SetExitScript(CExoString sExitScript)

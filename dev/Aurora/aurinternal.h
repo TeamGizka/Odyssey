@@ -59,7 +59,7 @@ public:
     static short m_nColorDepth;
 
 protected:
-    char m_cDisplayMode[156];
+    DEVMODEA m_cDisplayMode;
     int m_nWidth;
     int m_nHeight;
     BOOL m_bDisplayModeChanged;

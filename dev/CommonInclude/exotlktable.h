@@ -149,6 +149,6 @@ public:
 
 };
 
-extern CTlkTable* g_pTlkTable;
+
 
 #endif

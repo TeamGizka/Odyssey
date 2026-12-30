@@ -20,7 +20,7 @@
 #define FOCUS_DRAIN_RATE            0.01f
 #define FOCUS_DRAIN_RATE_FORCED     0.2f
 
-extern const int infinitefocus = 0;
+const int infinitefocus = 0;
 
 CFocusInternal::CFocusInternal()
 {

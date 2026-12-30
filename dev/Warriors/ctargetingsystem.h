@@ -59,7 +59,7 @@ public:
     void ResolveTargettingChanges();
     void FindNewTargetForPlayer(class CPlayerCreature* pPlayer);
     BOOL HasLockedTarget();
-    BOOL IsCombatAlly(const CObjectId&, BOOL);
+    BOOL IsCombatAlly(const CObjectId& oidTarget, BOOL bCheckArea);
     void SetIsPlayerTarget(BOOL bIsPlayerTarget);
 
     CObjectId m_oidTarget;                  // +0

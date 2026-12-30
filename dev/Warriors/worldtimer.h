@@ -91,8 +91,8 @@ public:
     void ResetTimer(CWorldTimer* pTimer);
     void SetFixedSnapshotRate(BOOL bFixed, int nRate);
     void SetMinutesPerHour(unsigned char nMinutesPerHour);
-    void SetWorldTime(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, BOOL = FALSE);
-    CExoString TranslateWorldTimeToString(unsigned long, unsigned long);
+    void SetWorldTime(unsigned long nYear, unsigned long nMonth, unsigned long nDay, unsigned long nHour, unsigned long nMinute, unsigned long nSecond, unsigned long nMillisecond, BOOL bUpdateSnapshot = FALSE);
+    CExoString TranslateWorldTimeToString(unsigned long nCalendarDay, unsigned long nTimeOfDay);
 
     BOOL m_bFixedSnapshotRate;                  // +0
     int m_nFixedSnapshotRate;                   // +4

@@ -6,7 +6,7 @@ CRes2DA::CRes2DA()
     m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = NULL;
-    m_p2DAHeader = 0;
+    m_p2DAHeader = NULL;
     m_bPacked = FALSE;
 }
 
@@ -36,7 +36,7 @@ BOOL CRes2DA::OnResourceFreed()
     m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = NULL;
-    m_p2DAHeader = 0;
+    m_p2DAHeader = NULL;
     m_bPacked = FALSE;
     return TRUE;
 }
@@ -56,7 +56,7 @@ BOOL CRes2DA::OnResourceServiced()
     }
 
     m_n2DASize = m_nSize - 8;
-    m_p2DAHeader = (unsigned int)pData;
+    m_p2DAHeader = pData;
     if (pData[0] != EXO2DA_FILE_TYPE)
     {
         OnResourceFreed();
@@ -80,5 +80,5 @@ BOOL CRes2DA::OnResourceServiced()
 
 unsigned long* CRes2DA::Get2DAHeaderPtr()
 {
-    return (unsigned long*)m_p2DAHeader;
+    return m_p2DAHeader;
 }

@@ -60,7 +60,7 @@ public:
     CCutsceneStuntModel* FindStuntModelByStuntTag(CExoString& sStuntTag);
     BOOL DeleteStuntModelByStuntTag(CExoString& sStuntTag);
     BOOL PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
-    BOOL SetPropOrientation(CExoString&, Vector);
+    BOOL SetPropOrientation(CExoString& sPropTag, Vector vOrientation);
 
     CExoArrayList<CCutsceneStuntModel*> m_lStuntModels; // +0
 };

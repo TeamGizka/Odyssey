@@ -92,7 +92,7 @@ public:
     void Disable(bool bKeepRumble);
     void PlayMovieRumblePatterns(CExoString sMovie);
     void StopMovieRumblePatterns();
-    void PerformRumbleWithCutOff(int, float, const Vector&, BOOL);
+    void PerformRumbleWithCutOff(int nPattern, float fCutOff, const Vector& vPosition, BOOL bRealTime);
 
     CExoArrayList<CRumblePattern> m_lPatterns;      // +0
     CExoArrayList<CRumbleInstance> m_lInstances;    // +12

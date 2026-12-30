@@ -63,7 +63,7 @@ public:
         m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
-        m_nRoom = 0;
+        m_pRoom = NULL;
         m_bCheckTriggers = 0;
     }
 
@@ -80,7 +80,7 @@ public:
     BOOL m_bIgnoreHeight;                   // +88
     float m_fHitDistance;                   // +92
     int m_nCheckType;                       // +96
-    int m_nRoom;                            // +100
+    class CRoom* m_pRoom;                   // +100
     BOOL m_bCheckTriggers;                  // +104
     void Clear()
     {
@@ -91,7 +91,7 @@ public:
         m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
-        m_nRoom = 0;
+        m_pRoom = NULL;
         m_bCheckTriggers = 0;
     }
 };

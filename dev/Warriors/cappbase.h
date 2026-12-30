@@ -111,14 +111,14 @@ public:
     void HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen);
     void ActivatePlayerCombatMode(CObjectId oidObject);
     void Clean();
-    void CreateFakeMinigameRebootInfo(BOOL);
-    void CreateFakeRebootInfo(BOOL);
+    void CreateFakeMinigameRebootInfo(BOOL bForce);
+    void CreateFakeRebootInfo(BOOL bForce);
     void DeactivatePlayerCombatSystems();
-    float GetObjectTimeFactor(CCreature*, CCreature*);
-    void GiveLastWorldMapDestination(CExoString*);
-    BOOL ReadContentFile(const CExoString&, unsigned char**, unsigned long&);
+    float GetObjectTimeFactor(CCreature* pCreature, CCreature* pTarget);
+    void GiveLastWorldMapDestination(CExoString* psDestination);
+    BOOL ReadContentFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize);
     void SetupSpecialBuilds();
-    int WriteCRCFile(const CExoString&, unsigned char*, unsigned long, unsigned long);
+    int WriteCRCFile(const CExoString& sFileName, unsigned char* pData, unsigned long nSize, unsigned long nFlags);
     void SetHenchmenRims(int nBaseCamp, int nState)
     {
         m_nRimBaseCamp = nBaseCamp;

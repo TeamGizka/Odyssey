@@ -297,7 +297,7 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     cInfo.m_cPair = cPair;
     cInfo.m_nCacheState = FONTCACHE_CHAR_NOT_LOADED;
     cInfo.m_nReferences = 0;
-    int bNewCell = FALSE;
+    BOOL bNewCell = FALSE;
     if (m_nUsedCells < m_nMaxCells)
     {
         cInfo.m_nPage = 0;
@@ -392,7 +392,7 @@ int CFontCache::IsCharInCache(const CharPair& cPair)
 // PC 0x00647060
 int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
 {
-    int bLoading = FALSE;
+    BOOL bLoading = FALSE;
     wchar_t* pChar;
     for (pChar = sChars; *pChar != 0; pChar++)
     {
@@ -848,7 +848,7 @@ int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned l
 
     pBuffer = (unsigned char*)malloc(nReadSize);
 
-    int bOpened = FALSE;
+    BOOL bOpened = FALSE;
     HANDLE hFile;
     FileHandleMap::iterator it = g_mapFileNameHandle.find(sFileName);
     if (it == g_mapFileNameHandle.end())

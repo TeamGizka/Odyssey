@@ -63,7 +63,7 @@ public:
     int m_nHeadType;                        // +236
     Vector m_vDecalTint;                    // +240
     int m_nRank;                            // +252
-    unsigned char m_pSpells[8];             // +256
+    unsigned char m_pTrainingBonuses[5];    // +256
     CExoString m_sSoundSet;                 // +264
     int m_nExperienceValue;                 // +276
     int m_nCombatTemplate;                  // +280

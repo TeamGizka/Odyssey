@@ -30,9 +30,9 @@ public:
     Vector ModifyVelocity(CMoveData& cMoveData);
     BOOL MoveExplore(CMoveData& cMoveData);
     BOOL Move(CMoveData& cMoveData);
-    void GetResultingPositionAndVelocity(CMoveData&, const Vector&, const Vector&, Vector*, Vector*);
-    BOOL IsValidMove(CMoveData&);
-    BOOL ShouldNotMoveYet(CMoveData&);
+    void GetResultingPositionAndVelocity(CMoveData& cMoveData, const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity);
+    BOOL IsValidMove(CMoveData& cMoveData);
+    BOOL ShouldNotMoveYet(CMoveData& cMoveData);
 
     int m_nNumMoving;                       // +4
 };

@@ -1143,7 +1143,7 @@ public:
     unsigned long Hash(const CResRef& cResRef, RESTYPE nType);
     CKeyTableEntry* AllocateTable(unsigned long nTableEntries);
     CKeyTableEntry* AddKey(const CResRef& cNewResRef, RESTYPE nType,
-                           unsigned long nNewResID, BOOL);
+                           unsigned long nNewResID, BOOL bPopulateEntry);
     CKeyTableEntry* FindKey(const CResRef& cResRef, RESTYPE nType);
     CKeyTableEntry* FindKey(CRes* pRes);
     CExoStringList* GetKeysOfType(RESTYPE nType);
@@ -1243,11 +1243,11 @@ public:
 
 
 
-
-
 struct CExoResourceImageFileHeader
 {
-    unsigned char m_nFileHeader[12];
+    unsigned long m_nFileType;
+    unsigned long m_nFileVersion;
+    unsigned long m_nReserved;
     unsigned long m_nEntryCount;
     unsigned long m_nEntryOffset;
 };

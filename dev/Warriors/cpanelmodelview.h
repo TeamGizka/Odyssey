@@ -68,7 +68,7 @@ public:
     CGuiPanel* GetCurrentParent();
     void AddParentPanel(CGuiPanel* pPanel);
     void RemoveParentPanel(CGuiPanel* pPanel);
-    void LoadModelFromAppearance(int);
+    void LoadModelFromAppearance(int nAppearance);
 
     CGui3DSceneView m_cSceneView;           // +212
     CGuiLabel m_lblBorder;                  // +368

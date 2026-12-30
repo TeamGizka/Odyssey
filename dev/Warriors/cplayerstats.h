@@ -71,7 +71,7 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     int GetAdditionalRows();
-    void IncrementSynergyCounter(int);
+    void IncrementSynergyCounter(int nSynergy);
 
     int GetNumStatEntries() { return m_lStatEntries.num; }
     int m_nKills;                                       // +0
