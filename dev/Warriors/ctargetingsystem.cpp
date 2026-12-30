@@ -127,12 +127,10 @@ BOOL CTargetingSystem::VerifyTarget()
         {
             UnlockTarget();
             m_oidTarget = CObjectId::INVALID_OID;
-            goto SelectTarget;
         }
-        if (m_oidLastTarget != m_oidTarget)
+        else if (m_oidLastTarget != m_oidTarget)
         {
             m_oidTarget = CObjectId::INVALID_OID;
-            goto SelectTarget;
         }
     }
     if (m_oidTarget != CObjectId::INVALID_OID)
@@ -207,6 +205,8 @@ SelectTarget:
     return bResult;
 }
 
+//
+//
 //
 // PC 0x00470470
 BOOL CTargetingSystem::SelectCombatTarget(BOOL bCheckArea)

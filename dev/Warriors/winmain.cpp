@@ -285,9 +285,10 @@ void PlayGame()
 
     //
     hMutex = OpenMutex(SYNCHRONIZE, FALSE, "JadeEmpire");
-    if (hMutex)
-        goto Failed;
-    hMutex = CreateMutex(NULL, FALSE, "JadeEmpire");
+    if (hMutex == NULL)
+        hMutex = CreateMutex(NULL, FALSE, "JadeEmpire");
+    else
+        exit(1);
     BOOL bFirstFrame = TRUE;
     CAppBase::CheckForDemoRebootInfoFromXBox();
     g_pAppBase = new CAppBase();
@@ -297,7 +298,6 @@ void PlayGame()
     g_hWnd = AurCreateWindow("Jade Empire", 1, AurWndProc);
     if (!g_hWnd)
     {
-Failed:
         exit(1);
     }
 
