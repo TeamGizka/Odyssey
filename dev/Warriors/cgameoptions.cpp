@@ -11,7 +11,7 @@
 #include "Lti/SettingsSerializer.h"
 #include "../exoinput/inputclass.h"
 #include "../Math3D/math3d.h"
-
+#include "cappbase.h"
 // PC 0x00457BC0
 CGameOptions::CGameOptions()
 {

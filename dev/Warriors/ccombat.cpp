@@ -487,7 +487,7 @@ void CCombat::CombatCameraUpdate()
                     CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
                     if (pObject &&
                         g_pAppBase->GetCampaign()->GetActiveArea()->ClearLineOfSight(pPlayer->GetPosition(), pObject->GetPosition(), NULL) &&
-                        !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE)) &&
+                        !pObject->GetBit(GAMEOBJECT_BIT_UNTARGETABLE) &&
                         (!pObject->AsCCreature() || pPlayer->GetTargetingSystem()->ShareSameCombatAreas(pPlayer, pObject->AsCCreature())) &&
                         (pObject->AsCArtPlaceable() || (pObject->AsCCreature() && pObject->AsCCreature()->IsValidCombatTarget(pPlayer))))
                     {
@@ -648,7 +648,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                     {
                         continue;
                     }
-                    if (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+                    if (pObject->GetBit(GAMEOBJECT_BIT_UNTARGETABLE))
                     {
                         continue;
                     }
@@ -1208,7 +1208,7 @@ BOOL CCombat::CheckSelectNewTarget()
         {
             return TRUE;
         }
-        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->GetBit(GAMEOBJECT_BIT_UNTARGETABLE))
         {
             return TRUE;
         }

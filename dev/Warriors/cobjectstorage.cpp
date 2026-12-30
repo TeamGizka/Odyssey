@@ -850,7 +850,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
                 fDistance = 0.0f;
             }
         }
-        if (bWalkTo && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) &&
+        if (bWalkTo && !pObject->GetBit(GAMEOBJECT_BIT_UNSELECTABLE) &&
                 pObject->AsCArtPlaceable() &&
                 ((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1 &&
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bPlaceableInUseRange)
@@ -2451,7 +2451,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
         {
             CGameObject* pObject;
             oid = aNearest[i];
-            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->GetCombatState() == 0)
+            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !pObject->GetBit(GAMEOBJECT_BIT_UNSELECTABLE) && ((CCreature*)pObject)->GetCombatState() == 0)
             {
                 vObject = pObject->AsCCreature()->GetPosition();
                 vObject.m_fZ += fHeight;
@@ -2472,7 +2472,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
         {
             CGameObject* pObject;
             oid = aNearest[i];
-            if (aNearest[i] != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
+            if (aNearest[i] != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !pObject->GetBit(GAMEOBJECT_BIT_UNSELECTABLE))
             {
                 Vector vPlaceable;
                 CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();

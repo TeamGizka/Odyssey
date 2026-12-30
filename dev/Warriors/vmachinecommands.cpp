@@ -12958,7 +12958,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
-    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL && (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_PLOT)))
+    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL && pObject->GetBit(GAMEOBJECT_BIT_PLOT))
     {
         bPlot = TRUE;
     }
@@ -23622,11 +23622,11 @@ int CVirtualMachineCommands::ExecuteCommandSetUnselectable(int nCommandId, int n
     {
         if (bUnselectable)
         {
-            pObject->m_aBitArray[0] |= (1 << GAMEOBJECT_BIT_UNSELECTABLE);
+            pObject->SetBit(GAMEOBJECT_BIT_UNSELECTABLE);
         }
         else
         {
-            pObject->m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_UNSELECTABLE);
+            pObject->ClearBit(GAMEOBJECT_BIT_UNSELECTABLE);
         }
     }
     return 0;
@@ -28056,11 +28056,11 @@ int CVirtualMachineCommands::ExecuteCommandSetObjectUntargetable(int nCommandId,
         {
             if (bUntargetable)
             {
-                pObject->m_aBitArray[0] |= (1 << GAMEOBJECT_BIT_UNTARGETABLE);
+                pObject->SetBit(GAMEOBJECT_BIT_UNTARGETABLE);
             }
             else
             {
-                pObject->m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_UNTARGETABLE);
+                pObject->ClearBit(GAMEOBJECT_BIT_UNTARGETABLE);
             }
         }
     }
@@ -28086,11 +28086,11 @@ int CVirtualMachineCommands::ExecuteCommandSetObjectNoCollide(int nCommandId, in
         {
             if (bNoCollide)
             {
-                pObject->m_aBitArray[0] |= (1 << GAMEOBJECT_BIT_NO_COLLIDE);
+                pObject->SetBit(GAMEOBJECT_BIT_NO_COLLIDE);
             }
             else
             {
-                pObject->m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_NO_COLLIDE);
+                pObject->ClearBit(GAMEOBJECT_BIT_NO_COLLIDE);
             }
         }
     }

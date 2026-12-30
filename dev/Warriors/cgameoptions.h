@@ -11,8 +11,8 @@
 //
 //
 
-extern int Kiosk;
-extern int CoverMount;
+//
+//
 
 #define GAME_DIFFICULTY_EASY                0
 #define GAME_DIFFICULTY_NORMAL              1

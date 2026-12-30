@@ -5872,7 +5872,7 @@ void CCampaign::CutsceneEnableAllTriggers(BOOL bEnable)
             CGameObject* pObject = GetGameObject(*pId);
             if (pObject)
             {
-                pObject->m_aBitArray[0] |= 1;
+                pObject->SetBit(GAMEOBJECT_BIT_ACTIVE);
             }
             delete pId;
         }
@@ -5886,7 +5886,7 @@ void CCampaign::CutsceneEnableAllTriggers(BOOL bEnable)
         CObjectId* pId = new CObjectId;
         *pId = pTrigger->GetId();
         m_lDisabledTriggers.AddTail(pId);
-        pTrigger->m_aBitArray[0] &= ~1;
+        pTrigger->ClearBit(GAMEOBJECT_BIT_ACTIVE);
     }
     for (pTrigger = GetNext(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator); pTrigger;
          pTrigger = GetNext(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator))
@@ -5896,7 +5896,7 @@ void CCampaign::CutsceneEnableAllTriggers(BOOL bEnable)
             CObjectId* pId = new CObjectId;
             *pId = pTrigger->GetId();
             m_lDisabledTriggers.AddTail(pId);
-            pTrigger->m_aBitArray[0] &= ~1;
+            pTrigger->ClearBit(GAMEOBJECT_BIT_ACTIVE);
         }
     }
 }

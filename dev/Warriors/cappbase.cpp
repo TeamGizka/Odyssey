@@ -4590,7 +4590,7 @@ void CAppBase::HandleInputPanic()
 {
     if (!m_cXbInput.UpdateGamepads())
     {
-        CPanelMenu* pMenu = (CPanelMenu*)GetGuiManager()->GetPanel(PANEL_MENU);
+        CPanelMenu* pMenu = GetGuiManager()->GetMenu();
         BOOL bPanic = FALSE;
         if (pMenu)
         {
