@@ -175,6 +175,21 @@ public:
 namespace Math
 {
 
+class Color4f
+{
+public:
+    void ByteSwap();
+
+    float r;
+    float g;
+    float b;
+    float a;
+};
+
+void ByteSwap(Color4f* a_pValues, unsigned int a_nCount);
+std::wistream& operator>>(std::wistream& sStream, Color4f& cColor);
+float WrapDegrees(float fDegrees, float fMinDegrees, float fMaxDegrees);
+
 __declspec(align(16)) class Matrix4x4f
 {
 public:
