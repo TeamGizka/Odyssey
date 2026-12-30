@@ -22,7 +22,7 @@
 
 CFloatyStorage* CFloatyManager::m_FireAndForget = NULL;
 CFloatyStorage* CFloatyManager::m_Managed = NULL;
-CGuiHideReasons CFloatyManager::m_cHideAllElementsReasons;
+CGuiHideReasons CFloatyManager::m_cHideAllElementsReasons = {0};
 unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 
 //
