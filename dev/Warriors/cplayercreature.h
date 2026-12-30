@@ -31,55 +31,55 @@ class CCutsceneCamera;
 
 #define PLAYER_NUM_HENCHMEN 13
 #define HENCHMAN_NONE       255
-// the player's own stats, after the creature's (STAT_)
+//
 #define STAT_BODY       4
 #define STAT_MIND       5
 #define STAT_SPIRIT     6
 
-// the creature points one point of a player stat is worth
+//
 #define PLAYER_STAT_POINTS 10.0f
 
-// the henchman whose quote depends on her form, and the quotes of her two forms
+//
 #define HENCHMAN_WILD_FLOWER                10
 #define HENCHMAN_WILD_FLOWER_QUOTE          7
 #define HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE 8
-// the state types of a henchman (m_pStates, m_pAvailable)
+//
 #define HENCHMAN_NUM_STATE_TYPES 2U
-// the states of a henchman, rows of henchstates.2da
+//
 #define HENCHMAN_STATE_UNAVAILABLE  0
 #define HENCHMAN_STATE_AVAILABLE    1
 #define HENCHMAN_STATE_LEFTPARTY    2
 #define HENCHMAN_STATE_KIDNAPPED    3
 #define HENCHMAN_STATE_DEFEATED     4
 #define HENCHMAN_STATE_WAITING_OUTSIDE 5
-// the tags of the henchmen's store and of the copy the player trades with
+//
 #define HENCHMAN_STORE_TAG          "j00h_henchstore"
 #define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
-// the combat log line of experience a script gives
+//
 #define COMBATLOG_MESSAGE_KILL_EXPERIENCE 13
 #define COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE 14
 #define COMBATLOG_MESSAGE_MONEY 15
 
-///////////////////////////////////////////////////////////////////////////////
-//  CHenchmanInfo
 //
-//  What the player knows of one henchman.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CHenchmanInfo
 {
 public:
 
     CExoString m_sTag;                      // +0
-    unsigned char m_pStates[4];             // +12, by henchman state type
+    unsigned char m_pStates[4];             // +12
     int m_pAvailable[2];                    // +16
     unsigned char m_nLevel;                 // +24
-    unsigned char m_pReserved25[3];         // +25, not named yet
+    unsigned char m_pReserved25[3];         // +25
     CExoString m_sCombatScript;             // +28
     float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
     int m_nCombatModeType;                  // +48
-    int m_nSupportEffect;                   // +52, of the level data
+    int m_nSupportEffect;                   // +52
     int m_nSupportEffectParam;              // +56
     float m_fStatMax;                       // +60
     CObjectId m_oidHenchman;                // +64
@@ -88,26 +88,26 @@ public:
     int m_nDescription;                     // +88
     STRREF m_nLockStrRef;                   // +92
     unsigned char m_nSubtype;               // +96
-    unsigned char m_pReserved97[3];         // +97, not named yet
-    BOOL m_bLevelDataPending;                // +100, the level data waits for the end of the combat
+    unsigned char m_pReserved97[3];         // +97
+    BOOL m_bLevelDataPending;               // +100
     CExoString m_sConversation;             // +104
-    STRREF m_nLeftPartyStrRef;              // +116, why the henchman is away
+    STRREF m_nLeftPartyStrRef;              // +116
     STRREF m_nKidnappedStrRef;              // +120
     STRREF m_nDefeatedStrRef;               // +124
-    BOOL m_bDead;                            // +128, the henchman fell and waits to be raised
-    BOOL m_bFollowPlayer;                    // +132
+    BOOL m_bDead;                           // +128
+    BOOL m_bFollowPlayer;                   // +132
     int m_nAppearance;                      // +136
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerCreature
-///////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////
-//  CCamTransitionManager
 //
-//  The camera behaviours of the player and the moves between them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+
+//
+//
+//
+//
+//
 
 class CCamTransitionManager
 {
@@ -132,7 +132,7 @@ public:
     void CleanCombatCameraShake();
     CCameraTransition* GetOrbitCamera() const { return m_pOrbitCamera; }
 
-    int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
+    int m_nCameraType;                      // +0
     int m_nPreviousCameraType;              // +4
     CCameraParameters* m_pParameters;       // +8
     bool m_bTransition;                     // +12
@@ -145,25 +145,25 @@ public:
     CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
     CCutsceneCamera* m_pDialogCamera;       // +28
     CCameraFirstPerson* m_pFirstPersonCamera;     // +32
-    CFlyCamera* m_pFixedCamera;           // +36
-    CCameraTransition* m_pOrbitCamera;           // +40
+    CFlyCamera* m_pFixedCamera;             // +36
+    CCameraTransition* m_pOrbitCamera;      // +40
     CInputTypeManager* m_pTransitionInput;  // +44
     Vector m_vPreviousCameraPosition;       // +48
     Vector m_vPreviousPlayerPosition;       // +60
     float m_fPlayerAlpha;                   // +72
     float GetPlayerAlpha() const { return m_fPlayerAlpha; }
     BOOL m_bRestorePosition;                // +76
-    BOOL m_bInvulnerable;                    // +80
+    BOOL m_bInvulnerable;                   // +80
     int m_nCombatEndUpdates;                // +84
-    BOOL m_bLockCamera;                      // +88
+    BOOL m_bLockCamera;                     // +88
     BOOL m_bKeepInput;                      // +92
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFeedbackAccumulator
 //
-//  An amount gathered over several updates and shown in one floaty.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFeedbackAccumulator
 {
@@ -175,22 +175,22 @@ public:
     int m_nAmount;                          // +0
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRewardFeedback
 //
-//  What the player gained and lost since the rewards were last shown.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRewardFeedback
 {
 public:
-    CFeedbackAccumulator m_cExperienceEarned;   // +0
+    CFeedbackAccumulator m_cExperienceEarned;       // +0
     int GetExperienceEarned() const { return m_cExperienceEarned.m_nAmount; }
-    int m_nMoneyEarned;                     // +4, the money gained outside the stores
+    int m_nMoneyEarned;                             // +4
     int GetMoneyEarned() const { return m_nMoneyEarned; }
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
-    CExoArrayList<int> m_lNewStyles;               // +32
+    CExoArrayList<int> m_lNewStyles;                // +32
 
     void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
     // PC 0x004A0A30
@@ -220,7 +220,7 @@ public:
 class CPlayerCreature : public CCreature
 {
 public:
-    static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
+    static const float IDLE_EFFECT_DELAY;
     static const float COMBAT_RUN_OVERRIDE_MAX_DISTANCE;
     static const float COMBAT_RUN_OVERRIDE_MIN_DISTANCE;
     static const float COMBAT_RUN_OVERRIDE_TIME;
@@ -428,7 +428,7 @@ public:
     void DeactivateAllHenchmen();
     void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; }
     void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
-    void SetAreaFromTag(const CExoString& sAreaFromTag) { m_sAreaFromTag = sAreaFromTag; }  // name inferred: the setter form of SetMiniGameWaypoint beside it
+    void SetAreaFromTag(const CExoString& sAreaFromTag) { m_sAreaFromTag = sAreaFromTag; }
     void ActivateHenchmenCombatMode(int nHenchman);
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
@@ -450,7 +450,7 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     CStyleDescriptor* GetValidStyleDescriptor(int);
-    // A stat log of the development builds; the body in the .cpp is compiled out.
+    //
     //
     void LogPlayerStat(const CExoString& sStat, int nValue);
     void RecommendedLevelUp(int);
@@ -491,104 +491,104 @@ public:
         return NULL;
     }
 
-    CObjectId m_oidPlayer;              // +2024
-    char* m_pPlayerControl;             // +2028
-    CJournal* m_pJournal;               // +2032
-    CExoLocString m_lsFullName;         // +2036
+    CObjectId m_oidPlayer;                      // +2024
+    char* m_pPlayerControl;                     // +2028
+    CJournal* m_pJournal;                       // +2032
+    CExoLocString m_lsFullName;                 // +2036
 //
-    unsigned long m_nExperience;        // +2056
+    unsigned long m_nExperience;                // +2056
     unsigned char m_nSkinColor, m_nHairColor, m_nTatoo1Color, m_nTatoo2Color; // +2060
-    CStyleMapping m_cStyleMapping;      // +2064
-    unsigned char m_pLevelUpPoints[6];  // +2112
-    unsigned char m_nLevel;             // +2118
+    CStyleMapping m_cStyleMapping;              // +2064
+    unsigned char m_pLevelUpPoints[6];          // +2112
+    unsigned char m_nLevel;                     // +2118
     unsigned char GetLevel() const { return m_nLevel; }
-    unsigned char m_nClass;             // +2119
-    unsigned char m_nDriveState;        // +2120
-    int m_aEffectIcons[30][2];          // +2124, the flags and the count of each effect icon
-    int m_nBody;                        // +2364
-    int m_nMind;                        // +2368
-    int m_nSpirit;                      // +2372
-    int m_nHealthBase;                  // +2376
-    int m_nChiBase;                     // +2380
-    int m_nDrunkBase;                   // +2384
-    BOOL m_bFocusModeBlur;              // +2388
-    unsigned long m_nUnspentStylePoints; // +2392
-    unsigned char m_nGender;            // +2396
-    int m_nMoney;                       // +2400
-    CExoString m_sSoundSet;             // +2404
-    int m_nExploreCombatState;          // +2416
-    BOOL m_bTargetLock;                      // +2420
+    unsigned char m_nClass;                     // +2119
+    unsigned char m_nDriveState;                // +2120
+    int m_aEffectIcons[30][2];                  // +2124
+    int m_nBody;                                // +2364
+    int m_nMind;                                // +2368
+    int m_nSpirit;                              // +2372
+    int m_nHealthBase;                          // +2376
+    int m_nChiBase;                             // +2380
+    int m_nDrunkBase;                           // +2384
+    BOOL m_bFocusModeBlur;                      // +2388
+    unsigned long m_nUnspentStylePoints;        // +2392
+    unsigned char m_nGender;                    // +2396
+    int m_nMoney;                               // +2400
+    CExoString m_sSoundSet;                     // +2404
+    int m_nExploreCombatState;                  // +2416
+    BOOL m_bTargetLock;                         // +2420
     BOOL GetTargetLock() const { return m_bTargetLock; }
-    unsigned int m_nTargetFloaty;           // +2424
+    unsigned int m_nTargetFloaty;               // +2424
     unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }
-    BOOL m_bWalking;                        // +2428
-    float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2432, of the camera
-    BOOL m_bInDialog;                    // +2448
-    BOOL m_bRestoreCameraPending;        // +2452
-    CAmulet m_cAmulet;                  // +2456
-    CExoString m_sMiniGameAreaTag;      // +2524, the area a minigame returns to
-    CExoString m_sMiniGameWaypoint;     // +2536
-    CExoString m_sAreaFromTag;          // +2548
-    BOOL m_bLevelUpFeedback;             // +2560, the level up floaty is still to show
-    BOOL m_bLevelUpPending;              // +2564
-    unsigned long m_nSelectionFloaty;   // +2568, the floaty element over the passive selection
-    BOOL m_bSelectionFloaty;             // +2572
-    CExoArrayList<CGem*> m_lGemRepository; // +2576
+    BOOL m_bWalking;                            // +2428
+    float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2432
+    BOOL m_bInDialog;                           // +2448
+    BOOL m_bRestoreCameraPending;               // +2452
+    CAmulet m_cAmulet;                          // +2456
+    CExoString m_sMiniGameAreaTag;              // +2524
+    CExoString m_sMiniGameWaypoint;             // +2536
+    CExoString m_sAreaFromTag;                  // +2548
+    BOOL m_bLevelUpFeedback;                    // +2560
+    BOOL m_bLevelUpPending;                     // +2564
+    unsigned long m_nSelectionFloaty;           // +2568
+    BOOL m_bSelectionFloaty;                    // +2572
+    CExoArrayList<CGem*> m_lGemRepository;      // +2576
     CExoArrayList<unsigned long> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
-    unsigned char m_nCurrentHenchman;       // +4420
+    unsigned char m_nCurrentHenchman;           // +4420
     unsigned char GetCurrentHenchman() const { return m_nCurrentHenchman; }
-    unsigned char m_pReserved4421[3]; // +4421, not named yet
-    CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
-    unsigned char m_pReserved4436[4];  // +4436, not named yet
-    unsigned __int64 m_nLastBreadcrumbUpdate; // +4440
-    unsigned __int64 m_nLastHenchmanUpdate; // +4448
-    unsigned __int64 m_nCombatModeStartTime; // +4456, when the henchman took up the combat mode
-    BOOL m_bLockCurrentHenchman;         // +4464
-    unsigned char m_nPreviousHenchman;      // +4468, the henchman a support mode took the place of
+    unsigned char m_pReserved4421[3];           // +4421
+    CExoLinkedList m_lBreadcrumbs;              // +4424
+    unsigned char m_pReserved4436[4];           // +4436
+    unsigned __int64 m_nLastBreadcrumbUpdate;   // +4440
+    unsigned __int64 m_nLastHenchmanUpdate;     // +4448
+    unsigned __int64 m_nCombatModeStartTime;    // +4456
+    BOOL m_bLockCurrentHenchman;                // +4464
+    unsigned char m_nPreviousHenchman;          // +4468
     unsigned char GetPreviousHenchman() const { return m_nPreviousHenchman; }
-    int m_nPreviousHenchmanSubtype;     // +4472
+    int m_nPreviousHenchmanSubtype;             // +4472
     CCamTransitionManager* m_pCamTransitionManager; // +4476
     CCamTransitionManager* GetCamTransitionManager() const { return m_pCamTransitionManager; }
-    BOOL m_bCameraTransition;           // +4480
-    CPlayerStats m_cPlayerStats;        // +4484
-    BOOL m_bCombatRetry;                 // +4548
-    Vector m_vCombatRetryPosition;      // +4552
-    Vector m_vCombatRetryOrientation;   // +4564
-    CFeedbackAccumulator m_cExperienceFeedback; // +4576, the experience gained since the last feedback
-    unsigned long m_nExperienceFeedbackTime; // +4580
-    CRewardFeedback m_cRewardFeedback;  // +4584, the rewards since the last feedback
-    int m_nBonusStyleType;              // +4628
-    float m_fBonusStyleDamageModifier;  // +4632
-    BOOL m_bPlaceableInUseRange;         // +4636
-    int m_nRepeatedMoves;                   // +4640, the last move and how often it was repeated
-    int m_nLastInput;                       // +4644
-    int m_nLastAnimation;                   // +4648
-    int m_nLastStyle;                       // +4652
-    BOOL m_bPolymorphed;             // +4656
-    CObjectId m_oidSelectedObject;      // +4660
-    int m_nSelectionNth;                    // +4664, which of the near objects is selected
-    BOOL m_bSelectionCycled;                 // +4668
-    BOOL m_bSelectHostile;                   // +4672
-    BOOL m_bSelectionChanged;            // +4676
-    float m_fRewardDelay;                   // +4680, the seconds before the rewards are shown
+    BOOL m_bCameraTransition;                   // +4480
+    CPlayerStats m_cPlayerStats;                // +4484
+    BOOL m_bCombatRetry;                        // +4548
+    Vector m_vCombatRetryPosition;              // +4552
+    Vector m_vCombatRetryOrientation;           // +4564
+    CFeedbackAccumulator m_cExperienceFeedback; // +4576
+    unsigned long m_nExperienceFeedbackTime;    // +4580
+    CRewardFeedback m_cRewardFeedback;          // +4584
+    int m_nBonusStyleType;                      // +4628
+    float m_fBonusStyleDamageModifier;          // +4632
+    BOOL m_bPlaceableInUseRange;                // +4636
+    int m_nRepeatedMoves;                       // +4640
+    int m_nLastInput;                           // +4644
+    int m_nLastAnimation;                       // +4648
+    int m_nLastStyle;                           // +4652
+    BOOL m_bPolymorphed;                        // +4656
+    CObjectId m_oidSelectedObject;              // +4660
+    int m_nSelectionNth;                        // +4664
+    BOOL m_bSelectionCycled;                    // +4668
+    BOOL m_bSelectHostile;                      // +4672
+    BOOL m_bSelectionChanged;                   // +4676
+    float m_fRewardDelay;                       // +4680
     float GetRewardDelay() const { return m_fRewardDelay; }
-    int m_nIdleEffect;                      // +4684, the crust effect of the alignment idle
+    int m_nIdleEffect;                          // +4684
     int GetIdleEffect() const { return m_nIdleEffect; }
-    int m_nIdleAnimation;               // +4688
-    Vector m_vJitterPreviousMovement;   // +4692
-    Vector m_vJitterPreviousDesiredMovement; // +4704
-    int m_nJitterFrameCount;            // +4716
-    BOOL m_bPreventJitter;               // +4720
-    int m_nStuckFrames;                 // +4724
-    BOOL m_bStuckWarped;                 // +4728
-    CSoundCue m_cHeartbeatCue;          // +4732
-    int m_nHeartbeatRumble;             // +4824
-    BOOL m_bIgnoreCreatures;            // +4828
-    BOOL m_bReadyToPause;               // +4832
-    BOOL m_bIgnoreCombatEndTransition;   // +4836
-    int m_nAppearance;                  // +4840
-    float m_fFocusTimeFactor;           // +4844, what the focus mode was entered with
+    int m_nIdleAnimation;                       // +4688
+    Vector m_vJitterPreviousMovement;           // +4692
+    Vector m_vJitterPreviousDesiredMovement;    // +4704
+    int m_nJitterFrameCount;                    // +4716
+    BOOL m_bPreventJitter;                      // +4720
+    int m_nStuckFrames;                         // +4724
+    BOOL m_bStuckWarped;                        // +4728
+    CSoundCue m_cHeartbeatCue;                  // +4732
+    int m_nHeartbeatRumble;                     // +4824
+    BOOL m_bIgnoreCreatures;                    // +4828
+    BOOL m_bReadyToPause;                       // +4832
+    BOOL m_bIgnoreCombatEndTransition;          // +4836
+    int m_nAppearance;                          // +4840
+    float m_fFocusTimeFactor;                   // +4844
 };
 extern bool g_EndingCombat;
 extern const BOOL EnableDebugMenu;

@@ -4,7 +4,7 @@
 #include <d3d9.h>
 #include "aurlist.h"
 
-// A pool number with this bit set names a vertex pool, without it an index pool.
+//
 #define AUR_POOL_VERTEX_FLAG 0x80000000
 #define AUR_POOL_NONE 0xFFFFFFFF
 #define AUR_MAX_POOLS 50

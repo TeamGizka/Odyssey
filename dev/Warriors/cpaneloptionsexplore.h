@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneloptionsexplore.h
 //
-//  The controller options panel: the control schemes of the explore and the
-//  combat mode, and the custom button setup.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #ifndef _CPANELOPTIONSEXPLORE_H_
 #define _CPANELOPTIONSEXPLORE_H_
@@ -16,7 +16,7 @@
 class CManagerWarriors;
 class CGameOptions;
 
-// The control modes the panel switches between with the triggers.
+//
 #define CONTROL_MODE_EXPLORE            0
 #define CONTROL_MODE_COMBAT             1
 
@@ -24,19 +24,19 @@ class CGameOptions;
 #define CONTROL_NUM_EXPLORE_ACTIONS     10
 #define CONTROL_NUM_COMBAT_ACTIONS      8
 
-// The control schemes, by the strref of their name.
+//
 #define CONTROL_SCHEME_DEFAULT          0xB0
 #define CONTROL_SCHEME_ALTERNATE        0xB2
 #define CONTROL_SCHEME_CUSTOM           0xB4
 
-// "UNASSIGNED", the text of a button without an action.
+//
 #define CONTROL_STRREF_UNASSIGNED       0xC1
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelNewButton
 //
-//  The prompt shown while the player presses the button for an action.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelNewButton : public CGuiPanel
 {
 public:
@@ -45,11 +45,11 @@ public:
     CGuiLabel m_lblPress;                   // +212
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CControllerActions
 //
-//  One action of a mode: its name and the button it is on.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 struct CControllerActions
 {
     CControllerActions()
@@ -64,9 +64,9 @@ struct CControllerActions
     int m_nAction;                          // +8
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelOptionsController
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelOptionsController : public CGuiPanel
 {
 public:
@@ -149,7 +149,7 @@ public:
     CGuiLabel m_lblTrigText;                                    // +19860
     CGameOptions* m_pGameOptions;                               // +20356
     int m_nMode;                                                // +20360
-    BOOL m_bCustomizing;                                         // +20364
+    BOOL m_bCustomizing;                                        // +20364
     CInputTypeManager m_cInputTypeManager;                      // +20368
     CPanelNewButton* m_pNewButton;                              // +20372
 };

@@ -9,12 +9,12 @@ class CGameObject;
 class CAnimBase;
 class Gob;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneStuntModel
 //
-//  An object that plays the animation of a stunt model, or a prop that the
-//  cutscene loaded by itself (68 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCutsceneStuntModel
 {
@@ -27,19 +27,19 @@ public:
     Gob* m_pModel;                          // +8
     Gob* m_pHeadModel;                      // +12
     float m_fAnimationLength;               // +16
-    BOOL m_bPausingConversation;             // +20
+    BOOL m_bPausingConversation;            // +20
     CExoString m_sStuntTag;                 // +24
     CExoString m_sAttachPart;               // +36
     CExoString m_sModel;                    // +48
-    BOOL m_bProp;                            // +60
-    BOOL m_bKeepActive;                      // +64
+    BOOL m_bProp;                           // +60
+    BOOL m_bKeepActive;                     // +64
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneStuntModelManager
 //
-//  The stunt models and props of the running cutscene (12 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCutsceneStuntModelManager
 {

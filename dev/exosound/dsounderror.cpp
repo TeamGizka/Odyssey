@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  dsounderror.cpp
 //
-//  The report of a failed DirectSound call, and the reading of wave files.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <mmsystem.h>
@@ -17,8 +17,8 @@
 
 extern BOOL g_bNoSound;
 
-// INFERRED: the executable keeps 512 unread zero bytes between exosoundbank and exomovieplayer, the place of this file;
-// DSoundPrint writes a text of the same length. DEBT: the name, and that it is a text.
+//
+//
 char g_szDebugText[DEBUG_STRING_LENGTH];
 
 // PC 0x0067DEB0

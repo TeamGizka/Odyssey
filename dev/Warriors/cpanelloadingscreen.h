@@ -11,11 +11,11 @@ class CManagerWarriors;
 
 #define LOADINGSCREEN_SET_END_GAME  667
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelLoadingScreen
 //
-//  The loading screen and the movies played over it (4328 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelLoadingScreen : public CGuiPanel
 {
@@ -59,23 +59,23 @@ public:
     CGuiLabel m_lblLogo;                    // +1264
     CGuiLabel m_lblHint;                    // +1760
     CGuiLabel m_lblSkip;                    // +2256
-    CGuiLabel m_lblButtonX;                 // +2752, in no layout
+    CGuiLabel m_lblButtonX;                 // +2752
     CGuiLabel m_lblLoading;                 // +3248
     CGuiLabel m_lblSubtitle;                // +3744
-    BOOL m_bThreadedMovie;                   // +4240
+    BOOL m_bThreadedMovie;                  // +4240
     int m_nMovieState;                      // +4244
     int m_nScreenIndex;                     // +4248
     int GetScreenIndex() { return m_nScreenIndex; }
-    int m_nMovieIndex;                      // +4252, the strref of the hint shown
+    int m_nMovieIndex;                      // +4252
     CExoArrayList<CResRef> m_lMovies;       // +4256
-    CExoArrayList<CResRef> m_lCompleteScripts;// +4268, run as the movies end
+    CExoArrayList<CResRef> m_lCompleteScripts;// +4268
     unsigned long m_nHintsUsed;             // +4280
     CExoString m_sAreaTag;                  // +4284
     int m_nHintTime;                        // +4296
-    BOOL m_bSkipped;                         // +4300
+    BOOL m_bSkipped;                        // +4300
     CGamePause* m_pGamePause;               // +4304
     void* m_hMovieThread;                   // +4308
-    void* m_hMovieDone;                     // +4312, the event set when the movie ends
+    void* m_hMovieDone;                     // +4312
     CExoMoviePlayer* m_pMoviePlayer;        // +4316
     unsigned __int64 m_nLastHintTime;       // +4320
 };

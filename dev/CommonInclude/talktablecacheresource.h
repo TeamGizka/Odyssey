@@ -7,7 +7,7 @@ class CResTTC : public CRes
 {
 };
 
-// The cache of a talk table, as a resource
+//
 class TalkTableCacheResource : public CResHelper<CResTTC, RESTYPE_TTC>
 {
 public:

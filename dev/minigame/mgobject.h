@@ -13,12 +13,12 @@ class CAurPart;
 class CMGProjectile;
 class StringCallBack;
 
-// More damage than any object of the mini-game takes
+//
 #define MG_DESTROY_DAMAGE               0x40000000
 
-///////////////////////////////////////////////////////////////////////////////
-//  The states of a minigame object
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 #define MGOBJECT_STATE_INACTIVE         0
 #define MGOBJECT_STATE_SPAWNING         1
@@ -44,12 +44,12 @@ enum CMGElement
 
 typedef int CMGWeaponDef;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGObject
 //
-//  Every object of the flying mini-game: a model, its collision tree, its
-//  damage and its weapon hooks (212 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CMGObject
 {

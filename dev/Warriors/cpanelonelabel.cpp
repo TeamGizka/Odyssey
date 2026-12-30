@@ -1,18 +1,18 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelonelabel.cpp
 //
-//  A floating panel with one text and its shadow.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
 #include "cguimanager.h"
 #include "cpanelonelabel.h"
 
-// The colour of the shadow under the text.
+//
 static Vector dropshadowcolor;
 
-// The room the shadow takes beside the text.
+//
 #define ONELABEL_SHADOW_OFFSET  2
 
 // PC 0x0056EB40

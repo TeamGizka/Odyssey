@@ -7,11 +7,11 @@
 
 #include "cguimanager.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CScoreEntry
 //
-//  One name and score of a score board (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CScoreEntry
 {
@@ -20,11 +20,11 @@ public:
     int m_nScore;                           // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CScoreList
 //
-//  The entries of a score board, kept in a file (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CScoreList
 {
@@ -34,15 +34,15 @@ public:
     void Clear();
     int GetPosition(int nScore);
 
-    CExoArrayList<CScoreEntry*> m_lEntries; // +0
+    CExoArrayList<CScoreEntry*> m_lEntries;  // +0
     BOOL m_bAscending;                       // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelScoreBoard
 //
-//  The panel that shows one score board (3696 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelScoreBoard : public CGuiPanel
 {
@@ -59,15 +59,15 @@ public:
     CGuiLabel m_lblProtoIcon;               // +1700
     CGuiLabel m_lblProtoName;               // +2196
     CGuiLabel m_lblProtoScore;              // +2692
-    CGuiLabel* m_plblIcons;                 // +3188, one of each for an entry
+    CGuiLabel* m_plblIcons;                 // +3188
     CGuiLabel* m_plblNames;                 // +3192
     CGuiLabel* m_plblScores;                // +3196
     CGuiLabel m_lblLegend;                  // +3200
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  Inline functions of the manager
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 // PC 0x0047A350
 inline void CManagerWarriors::ShowScoreBoard(int nBoard)

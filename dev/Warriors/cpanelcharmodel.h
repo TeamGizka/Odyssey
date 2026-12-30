@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcharmodel.h
 //
-//  The panel that makes a character: its abilities first, then its style.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #ifndef _CPANELCHARMODEL_H_
 #define _CPANELCHARMODEL_H_
@@ -15,8 +15,8 @@ class CCustomizeData;
 class CAurObject;
 class StringCallBack;
 
-// The rows of gui_char_model: where a control stands in the first step, and
-// in the style step.
+//
+//
 enum
 {
     CHAR_MODEL_MOVE_ROOM = 0,
@@ -47,7 +47,7 @@ enum
     NUM_CHAR_MODEL_MOVES
 };
 
-// A model of the list (20 bytes).
+//
 struct CCustomizeModelInfo
 {
     CExoString m_sModel;                // +0
@@ -55,7 +55,7 @@ struct CCustomizeModelInfo
     int m_nAppearance;                  // +16
 };
 
-// Where a control moves and how long it takes (24 bytes).
+//
 struct CCustomizeAnimationData
 {
     CGuiExtent m_cExtent;               // +0
@@ -63,9 +63,9 @@ struct CCustomizeAnimationData
     float m_fTimeBack;                  // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCharacterModelSelect
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCharacterModelSelect : public CGuiPanel
 {
 public:
@@ -82,7 +82,7 @@ public:
         CUSTOM_STAT_SPIRIT = 2
     };
 
-    // A style the player can start with (36 bytes).
+    //
     struct StyleInfo
     {
         StyleInfo()
@@ -130,7 +130,7 @@ public:
     void StartupAnimation();
     void UnloadRIMs();
 
-    int m_nStep;                                // +212, one of eCustomSteps
+    int m_nStep;                                // +212
     int m_nLastStep;                            // +216
     CGui3DSceneView m_cRoomView;                // +220
     CGuiLabel m_lblTitle;                       // +376

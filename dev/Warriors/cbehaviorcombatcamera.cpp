@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cbehaviorcombatcamera.cpp
-//  The camera of the combat mode: it keeps the two fighters in view and moves
-//  on a rectangle around them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 #include <float.h>
 #include <math.h>
 #include <windows.h>
@@ -68,7 +68,7 @@ const float COMBAT_CAMERA_TURN_RATE = 100.0f;
 #define COMBAT_CAMERA_HIT_WALL              1
 #define COMBAT_CAMERA_HIT_PLACEABLE         2
 
-// How the objects between the camera and the fighters fade, a step a frame
+//
 #define TRANSPARENCY_STEP                   0.05f
 #define PLACEABLE_MIN_ALPHA                 0.25f
 #define CREATURE_MIN_ALPHA                  0.6f
@@ -80,7 +80,7 @@ const float COMBAT_CAMERA_TURN_RATE = 100.0f;
 #define TARGET_ORIENTATION_RIGHT            3
 
 
-// What the camera stick gave the last time
+//
 
 //
 //
@@ -2439,7 +2439,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
         SetDefaultEdgesPosition(pPlayer, pOpponent);
     }
 
-    // The edge behind the player follows the player
+    //
     float fEdgeDistance = COMBAT_CAMERA_EDGE_DISTANCE;
     Vector vPlayer;
     if (m_pCombatCamera->m_nOrbitAngle)
@@ -2492,7 +2492,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
         m_pCombatCamera->m_bEdgesMoved = 1;
     }
 
-    // The other edge follows the opponent
+    //
     vMove = GetCameraHookPosition(pOpponent, TRUE) - m_vEdges[1];
     fDistance = fastmag(vMove);
     if (fDistance > COMBAT_CAMERA_EDGE_DISTANCE + 0.0001f)
@@ -2503,7 +2503,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
     }
     RepositionEdge();
 
-    // The height of the smaller of the two
+    //
     float fHeightStep = 0.3f;
     if (m_pTarget1->AsCCreature() && m_pTarget2->AsCCreature())
     {
@@ -2565,7 +2565,7 @@ Vector* CCombatMoveCamera::TwoTargetRect()
     }
     fHeight = min(fHeight, 2.5f);
 
-    // The height changes in steps
+    //
     float fChange = fHeight - m_fHeight;
     fHeight = m_fHeight;
     if (fChange > fHeightStep)

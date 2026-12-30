@@ -7,37 +7,37 @@
 
 class CGameObject;
 
-// The cost of a cell of the hex grid: 1 to PATH_COST_MAX can be walked
+//
 #define PATH_COST_OPEN              1
 #define PATH_COST_MAX               252
 #define PATH_COST_CREATURE          253
 #define PATH_COST_BLOCKED           254
 #define PATH_COST_INVALID           255
 
-// What AddObjectToCosts adds for a creature and its six neighbours
+//
 #define PATH_COST_PLAYER_NEIGHBOUR  25
 #define PATH_COST_CREATURE_CELL     25
 #define PATH_COST_CREATURE_NEIGHBOUR 5
 #define PATH_NODE_POOL_SIZE         8192
 
-// The result of CPathEngine::FindPath
+//
 #define PATHFIND_SUCCESS            0
 #define PATHFIND_FAILED             3
 #define PATHFIND_TIMEOUT            4
 
-// A cell outside the hex grid, and the sides of a cell
+//
 #define GRID_CELL_INVALID           0xFFFFFFFF
 #define GRID_CELL_NEIGHBOURS        6
 
-// A search without a time limit
+//
 #define PATHFIND_NO_TIME_LIMIT      0xFFFFFFFF
 #define MICROSECONDS_PER_MILLISECOND 1000
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGridPatch
 //
-//  A block of cell costs laid over the grid (a door or a placeable state).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGridPatch
 {
@@ -56,11 +56,11 @@ public:
     int m_nFirstCell;                       // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGrid
 //
-//  The hex grid of an area: rows of cells, odd rows shifted by half a cell.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGrid
 {
@@ -126,17 +126,17 @@ public:
     int m_nColumns;                         // +12
     int m_nCells;                           // +16
     unsigned char* m_pCosts;                // +20
-    unsigned long* m_pBlocked;              // +24, one bit per cell
-    float m_fCellSize;                      // +28, centre to corner
+    unsigned long* m_pBlocked;              // +24
+    float m_fCellSize;                      // +28
     float m_fHalfCellSize;                  // +32
-    float m_fHalfCellWidth;                 // +36, centre to side
+    float m_fHalfCellWidth;                 // +36
     float m_fOriginX;                       // +40
     float m_fOriginY;                       // +44
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPathNode
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CPathNode
 {
@@ -151,11 +151,11 @@ public:
     unsigned long m_nCell;                  // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPathList
 //
-//  A list of nodes sorted by their cost and estimate.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPathList
 {
@@ -173,9 +173,9 @@ public:
     int m_nNodes;                           // +4
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPathNodePool
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CPathNodePool
 {
@@ -193,11 +193,11 @@ public:
     unsigned long m_nUsedNodes;             // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPathInfo
 //
-//  The path a creature walks (76 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPathInfo
 {
@@ -206,7 +206,7 @@ public:
     ~CPathInfo();
 
     void SetNonSearchDestination(Vector& vDestination);
-    // [INFERRED] names after CPathfindInformation::GetFullComplete: FindPath takes these fields as inline return values
+    //
     unsigned long GetEndCell() { return m_nEndCell; }
     BOOL GetPathFound() { return m_bPathFound; }
     BOOL GetSearching() { return m_bSearching; }
@@ -219,28 +219,28 @@ public:
     Vector m_vDestination;                  // +20
     CObjectId m_oidIgnore;                  // +32
     unsigned char m_bInitialised;           // +36
-    BOOL m_bPathFound;                       // +40
-    BOOL m_bSearching;                       // +44
+    BOOL m_bPathFound;                      // +40
+    BOOL m_bSearching;                      // +44
     unsigned long m_nMaxNodes;              // +48
-    unsigned long m_nTimeLimit;             // +52, in milliseconds
+    unsigned long m_nTimeLimit;             // +52
     float m_fArriveDistance;                // +56
-    BOOL m_bKeepOrientation;                 // +60, does not turn to its path
-    float m_fMoveSpeed;                     // +64, 0: by its animation
+    BOOL m_bKeepOrientation;                // +60
+    float m_fMoveSpeed;                     // +64
     float m_fArriveDistanceSquared;         // +68
     CGameObject* m_pCreature;               // +72
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPathEngine
 //
-//  Finds the paths of the creatures over the grid of an area.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPathCostChange
 {
 public:
     unsigned long m_nCell;                  // +0
-    unsigned char m_nCost;                  // +4, the cost before the change
+    unsigned char m_nCost;                  // +4
 };
 
 class CPathEngine

@@ -8,11 +8,11 @@ class CCreature;
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFocusInternal
 //
-//  The focus stat: its value, maximum and packets.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFocusInternal
 {
@@ -38,11 +38,11 @@ public:
     float m_fStatPerPacket;                 // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFocus
 //
-//  The focus (slow time) state of a creature (48 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFocus : public CFocusInternal
 {
@@ -65,8 +65,8 @@ public:
     float m_fDamage;                        // +28
     float m_fSwing;                         // +32
     float m_fDazed;                         // +36
-    BOOL m_bInvulnerable;                    // +40
-    BOOL m_bVulnerable;                      // +44
+    BOOL m_bInvulnerable;                   // +40
+    BOOL m_bVulnerable;                     // +44
 };
 
 #endif

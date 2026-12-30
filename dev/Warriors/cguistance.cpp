@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguistance.cpp
 //
-//  The choices for one style, a small list beside the page of the styles.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -17,17 +17,17 @@
 #include "ccombatstyles.h"
 #include "crules.h"
 
-// The texts of the list
+//
 #define STRREF_STYLE_CHOICE_MAP         6172
 #define STRREF_STYLE_CHOICE_LEVEL_UP    71774
 #define STRREF_STYLE_CHOICE_INFO        6170
 
-// Shown for a style that takes no points
+//
 #define STRREF_STYLE_NO_LEVEL_UP        17187
 
 #define STYLE_CHOICES_ROW_HEIGHT        25
 
-// The panel ends above the legend of the page
+//
 #define STYLE_CHOICES_BOTTOM            400
 
 CPanelStyleChoices::CPanelStyleChoices(CManagerWarriors* pManager, CStyleDescriptorSimple* pStyle, unsigned char nIndex, unsigned long nLeft, unsigned long nTop)

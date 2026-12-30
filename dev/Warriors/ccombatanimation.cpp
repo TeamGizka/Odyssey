@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccombatanimation.cpp
 //
-//  The combat animations of a creature: the queue of its moves, the switch of
-//  its style and the animations of damage, death and getting up.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include <string.h>
@@ -36,13 +36,13 @@
 #include "Lti/RenderSystem.h"
 #include "../CommonInclude/exoresman.h"
 
-// The moves of a style that are not attacks (CCombatAnimationElement::m_nAnimation)
+//
 #define COMBAT_ANIM_REMOVED             4
 #define COMBAT_ANIM_BLOCK_STYLE_SWITCH  2
 #define COMBAT_ANIM_NONE                0xC8
 #define COMBAT_ANIMATION_VICTORY        110
 
-// The kinds of a queued animation
+//
 #define COMBAT_ANIM_TYPE_DEATH          4
 #define COMBAT_ANIM_TYPE_SLAMMED_FRONT  7
 #define COMBAT_ANIM_TYPE_SLAMMED_BACK   8
@@ -50,14 +50,14 @@
 #define COMBAT_ANIM_TYPE_EVADE          17
 #define COMBAT_ANIM_TYPE_NONE           15
 
-// The meta animations
+//
 #define META_ANIMATION_RESET            0
 #define META_ANIMATION_RESET_IF_ALIVE   1
 #define META_ANIMATION_SWITCH_STYLE     2
 #define META_ANIMATION_BLOCK            3
 #define META_ANIMATION_IGNORE           4
 
-// The input of a move (CMoveStorage::m_nInput) and what kind of move it is
+//
 #define MOVE_INPUT_LIGHT                1
 #define MOVE_INPUT_HEAVY                0x100
 #define MOVE_INPUT_AREA                 0x101
@@ -68,7 +68,7 @@
 #define MOVE_TYPE_HEAVY                 4
 #define MOVE_TYPE_AREA                  5
 
-// The animations of getting up and dying
+//
 #define GETUP_ANIMATION                 48
 #define GETUP_ANIMATION_PRONE           59
 #define DEATH_ANIMATION_FRONT           63
@@ -85,7 +85,7 @@
 #define STATUS_DRAINED                  78
 #define STATUS_ON_FIRE                  79
 
-// The ways a creature stands ready, rows of the table of ready animations
+//
 #define READY_ANIMATION_DEFAULT         0
 #define READY_ANIMATION_BURNING         1
 #define READY_ANIMATION_DAZED           2
@@ -95,12 +95,12 @@
 #define READY_ANIMATION_ELECTROCUTED    7
 #define READY_ANIMATION_ON_FIRE         8
 
-// The one large creature with a burning animation
+//
 #define APPEARANCE_TROGRE               55
 
 
-// The models of a creature
-// The animation of a style switch, and how long an animation has to play before its end counts
+//
+//
 #define COMBAT_ANIM_TYPE_STYLE_SWITCH   9
 #define MIN_ANIMATION_TIME              0.05f
 #define MAX_ANIMATION_NAME              64
@@ -112,7 +112,7 @@
 #define MODEL_ALL_PARTS                 255
 #define MODEL_WEAPON                    254
 
-// What the player holds down to block
+//
 #define BLOCK_BUTTONS                   0x1111
 #define BLOCK_BUTTON                    0x10
 #define COMBAT_ANIMATION_BLOCK          74
@@ -121,22 +121,22 @@
 #define READY_ANIMATION_BLEND_TIME      0.04f
 const float DEFAULT_ANIMATION_SPEED = 1.0f;
 
-// The status of a creature whose transformation shows its own body
+//
 #define STATUS_CHARGE_NEUTRAL           48
 
-// The skeletons that do not follow the human rule of a transformation
+//
 #define APPEARANCE_TRANSFORM_SOURCE     48
 #define APPEARANCE_TRANSFORM_TARGET     60
 
 
-// The rules of the moves the player asks for (combatinputstyle)
-#define QUEUE_RULE_LIMIT                0x02    // no more than combatinputstylemaxmoves
-#define QUEUE_RULE_REPLACE_LAST         0x04    // a new move takes the place of the last one
-#define QUEUE_RULE_KEEP_FIRST           0x10    // a different move leaves only the first one
-#define QUEUE_RULE_NO_REPEAT            0x20    // the same move is not queued twice
-#define QUEUE_RULE_TRANSITIONS          0x40    // transitions stand between the moves
+//
+#define QUEUE_RULE_LIMIT                0x02
+#define QUEUE_RULE_REPLACE_LAST         0x04
+#define QUEUE_RULE_KEEP_FIRST           0x10
+#define QUEUE_RULE_NO_REPEAT            0x20
+#define QUEUE_RULE_TRANSITIONS          0x40
 
-// The states of a resource image file (CExoResMan::GetResourceImageFileState)
+//
 //
 //
 //
@@ -153,19 +153,19 @@ const float DEFAULT_ANIMATION_SPEED = 1.0f;
 //
 //
 
-// What a move costs before its row is read
+//
 #define MOVE_COST_NONE                  9999
 
-// The crusts of a move that cannot be blocked
+//
 #define CRUST_NO_LIMIT                  -1
 
 //
 //
 
-// The focus every move costs when it is more than 0, for tests
+//
 int g_nOverrideFocusCost = 0;
 
-// Set while the player leaves combat, no creature goes back to its ready animation then
+//
 //
 
 // PC 0x00441870
@@ -341,7 +341,7 @@ void CCombatAnimation::Update()
     }
     else if (!m_pCreature->GetCombatState() && m_pCreature->m_bCombatCallbacks && !m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
     {
-        // The combat is over: back to the pause animation, and the combat callbacks and stunt models go
+        //
         if (!m_pCreature->GetIsStunnedOrKnockedDown())
         {
             if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->GetStatus(STATUS_KNOCKED_BACK))
@@ -520,7 +520,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             sTransition.Format("%s%s", szMove, "tran");
             szMove = sTransition.CStr();
         }
-        // The name of the animation follows the word done
+        //
         if (szMove && strlen(szAnimation) >= 4 && strcmp(szAnimation + 4, szMove) == 0)
         {
             g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
@@ -2637,7 +2637,7 @@ void CCombatAnimation::GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, 
     {
         pCombat->GetReadyAnimInfo(READY_ANIMATION_DEFAULT, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    // A model without the animation takes the next one of the table
+    //
     BOOL bFound = FALSE;
     while (!bFound)
     {

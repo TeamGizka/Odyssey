@@ -6,29 +6,29 @@
 class CCombat;
 class CActionTrigger;
 
-// The monitored button events of the combat input
+//
 #define ACTION_COMBAT_BLOCKED           21
 #define EVENT_TUTORIAL_BLOCKED          1066
 #define EVENT_TUTORIAL_BAD_EVENT        1065
 
-// An empty slot of the event lists, and their length
+//
 #define COMBATINPUT_NO_EVENT            9999
 #define COMBATINPUT_EVENT_COUNT         7
 
-// The events of a button (negative ones while the game is paused)
+//
 #define COMBATINPUT_PRESS               1
 #define COMBATINPUT_RELEASE             2
 #define COMBATINPUT_HOLD                3
 
-// The combat buttons of the combat input
+//
 #define COMBAT_BUTTON_COUNT             14
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatInput
 //
-//  The combat input of the player (156 bytes): the declaration the creature
-//  needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombatInputEventStorage
 {
@@ -64,19 +64,19 @@ public:
     BOOL GetButtonActiveState(int nButton);
     BOOL IsQueueEmpty();
 
-    unsigned int m_nButtons;                // +0, the buttons held
-    int m_nMoves;                           // +4
-    int m_nFlushDelay;                      // +8
-    int m_nMoveX;                           // +12, the movement held, cleared when a cutscene takes the input
-    int m_nMoveY;                           // +16
-    int m_nActiveButtons;                   // +20, a bit for each button
-    BOOL m_bAcceptHold;                     // +24
-    BOOL m_bReleasePending;                  // +28
-    int m_nInputDelay;                      // +32
-    CCombatInputEventStorage m_aPressEvents[COMBATINPUT_EVENT_COUNT]; // +36
+    unsigned int m_nButtons;                                            // +0
+    int m_nMoves;                                                       // +4
+    int m_nFlushDelay;                                                  // +8
+    int m_nMoveX;                                                       // +12
+    int m_nMoveY;                                                       // +16
+    int m_nActiveButtons;                                               // +20
+    BOOL m_bAcceptHold;                                                 // +24
+    BOOL m_bReleasePending;                                             // +28
+    int m_nInputDelay;                                                  // +32
+    CCombatInputEventStorage m_aPressEvents[COMBATINPUT_EVENT_COUNT];   // +36
     CCombatInputEventStorage m_aReleaseEvents[COMBATINPUT_EVENT_COUNT]; // +92
-    CCombat* m_pCombat;                     // +148
-    BOOL m_bFlyCamInput;                    // +152
+    CCombat* m_pCombat;                                                 // +148
+    BOOL m_bFlyCamInput;                                                // +152
 };
 
 #endif

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneloptionsexplore.cpp
 //
-//  The controller options panel.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -33,14 +33,14 @@
 #define STRREF_PRESS_BUTTON          57201
 #define STRREF_MINIMAP               74363
 
-// The schemes the list of the panel offers.
+//
 static const STRREF s_anControlSchemes[] =
 {
     CONTROL_SCHEME_DEFAULT,
     CONTROL_SCHEME_ALTERNATE,
 };
 
-// What the panel says about each of them.
+//
 static const STRREF s_anControlSchemeDescriptions[] =
 {
     STRREF_SCHEME_DEFAULT_DESC,

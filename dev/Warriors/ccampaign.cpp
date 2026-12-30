@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccampaign.cpp
 //
-//  The running campaign: loading and saving the game, the areas, the
-//  cutscenes and the minigames.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -79,7 +79,7 @@
 #define STRREF_JADE_MASTER_UNLOCKED     130646
 #define STRREF_JADE_MASTER_SAVED        130647
 #define STRREF_SAVE_NAME               93204
-// The columns of polymorph.2da
+//
 #define POLYMORPH_COLUMN_APPEARANCE     1
 #define POLYMORPH_COLUMN_NAME           2
 #define POLYMORPH_COLUMN_STYLE          3
@@ -90,20 +90,20 @@
 #define POLYMORPH_COLUMN_QUEST          17
 #define POLYMORPH_NUM_QUESTS            4
 
-// The henchman that fights with another style in the third chapter
+//
 #define APPEARANCE_POLYMORPH_CHAPTER3   26
 #define STYLE_POLYMORPH_CHAPTER3        109
 
-// The Aurora object factory
+//
 
-// The animated camera's script events
+//
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused);
 
-// The time of the current update
+//
 
-// The most recent save of the player
+//
 CExoString CCampaign::mruSave("");
-// Set while the player turns into a henchman and back
+//
 BOOL g_bInHenchmanPolymorph = FALSE;
 
 //
@@ -840,7 +840,7 @@ BOOL g_bInHenchmanPolymorph = FALSE;
 //
 //
 
-// The storage's Clean; the image has no copy of its own (every call is expanded)
+// Not in the PC executable: every call is expanded inline
 void CCampaign::Clean()
 {
     CObjectStorage::Clean();
@@ -1119,7 +1119,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         m_aAreaCache.num = 0;
     }
 
-    // Throw away the game that runs now
+    //
     if (GetListSize(0, OBJECT_TYPE_AREA, TRUE))
     {
         if (m_pMiniGame)
@@ -1406,7 +1406,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     return 0;
 }
 
-// The steps of a save in progress on the loading screen
+//
 #define SAVE_LOADING_SCREEN_STEP(bPresent) \
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
     { \
@@ -1595,7 +1595,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         pGFF->WriteFieldCResRef(&cMiniGameStruct, m_pMiniGames[nMiniGame], "ResRef");
     }
 
-    // The conversation history
+    //
     {
         CResList cHistoryList;
         CResStruct cHistoryStruct;
@@ -2094,7 +2094,7 @@ void CCampaign::RunRegisteredScript()
         pVirtualMachine->RunScript(&sScript, GetPlayerCreature()->GetId().GetId(), TRUE);
         m_bRunningRegisteredScript = FALSE;
 
-        // Tell the player the cutscene can be skipped
+        //
         CPanelCutsceneSkip* pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
         if (!pPanel)
         {
@@ -2263,7 +2263,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
             UpdateScreen(FALSE, TRUE);
         }
 
-        // The player models and the henchmen's bips stay loaded in every area
+        //
         CExoString sBips;
         sBips.Format("HD0:Data\\Bips\\%s", pObject->GetResRef().GetResRefStr());
         g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\players", CExoResMan::PRIORITY_MODULE);
@@ -2310,7 +2310,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
                 RenderSystem::Log("******\nCCampaign::SetActiveArea:\n");
                 RenderSystem::Log("  Area:%s RRS:%s\n******\n", pArea->GetTag().CStr(), pArea->GetResRef().GetResRefStr());
 
-                // The area's own resource image, then the one of its layout
+                //
                 sImage = "HD0:\\Data\\";
                 sImage = sImage + pArea->GetResRef().GetResRefStr();
                 sImage = sImage + "\\";
@@ -3853,7 +3853,7 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
 
     if (!bFromMenu)
     {
-        // Remember where the player goes back to, and save the game behind the minigame
+        //
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameAreaTag(sAreaTag.CStr());
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameWaypoint(sWaypoint.CStr());
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
@@ -3909,7 +3909,7 @@ void CCampaign::DeleteMiniGame()
     g_pScene = NULL;
 }
 
-// The loading thread: the pause between two frames and its stack
+//
 #define LOAD_PROGRESS_SLEEP         30
 
 // Dead code: not in the PC executable
@@ -4464,7 +4464,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         CGuiManager::m_MouseInfo.HideMouseCursor();
     }
 
-    // Turn the camera toward the snap angle when it looks too far away from it
+    //
     if (fSnapAngle != -1.0f && fSnapRange != -1.0f)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -5108,7 +5108,7 @@ BOOL CCampaign::SaveGameExists(const wchar_t* sName)
     return cFile.FileOpened();
 }
 
-// Empty in this build
+// PC 0x0059F580
 void CCampaign::GetSavedGameImage(BOOL bFullScreen, BOOL bNow)
 {
 }
@@ -6190,7 +6190,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     sPath.Format("%s%s", sDirectory.CStr(), sFileName);
     sPath = sPath + ".sav";
 
-    // An exported player comes first, then one the game ships with
+    //
     CResGFF* pGFF = new CResGFF();
     if (pGFF->GetFileData(sPath.CStr()))
     {
@@ -6203,7 +6203,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
         }
     }
 
-    // What the player keeps
+    //
     vPosition = GetPlayerCreature()->m_cPositional.GetPosition();
     vOrientation = GetPlayerCreature()->m_cPositional.GetOrientation();
     oidPlayer.m_nId = GetPlayerCreature()->GetId().GetId();
@@ -6267,7 +6267,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
             GetPlayerCreature()->m_cStyleMapping.m_anStyle[2] = nStyle;
         }
 
-        // The hardest setting gives the henchman more to fight with
+        //
         if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() == GAME_DIFFICULTY_JADEMASTER)
         {
             if (GetPlayerCreature()->GetAppearanceType() == APPEARANCE_POLYMORPH_CHAPTER3 && g_pAppBase->GetCampaign()->GetChapter() == 3)

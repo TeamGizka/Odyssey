@@ -1,14 +1,14 @@
 #ifndef _INPUTCLASS_H_
 #define _INPUTCLASS_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  inputclass.h
 //
-//  An input class: what the controls of the gamepad do while the player is
-//  in one part of the game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The controls of a gamepad
+//
 #define CONTROL_DPAD_UP                 0
 #define CONTROL_DPAD_DOWN               1
 #define CONTROL_DPAD_LEFT               2
@@ -55,42 +55,42 @@
 #define CONTROL_KEY_15                  43
 #define NUM_CONTROLS                    44
 
-// How a control sets its action
-#define INPUT_MODE_ANALOG               0   // the position, -1 to 1
-#define INPUT_MODE_PRESSED              1   // 1 or -1 in the frame it is pressed
-#define INPUT_MODE_TRANSITION           2   // the last and the present position in one value
-#define INPUT_MODE_TRIGGER              3   // how far a trigger is pulled, 0 to 1
-#define INPUT_MODE_BUTTON               4   // 1 when it is pressed, -1 when it is released
-#define INPUT_MODE_STATE                5   // bit 0 this frame, bit 1 the frame before
+//
+#define INPUT_MODE_ANALOG               0
+#define INPUT_MODE_PRESSED              1
+#define INPUT_MODE_TRANSITION           2
+#define INPUT_MODE_TRIGGER              3
+#define INPUT_MODE_BUTTON               4
+#define INPUT_MODE_STATE                5
 #define NUM_INPUT_MODES                 6
 
-///////////////////////////////////////////////////////////////////////////////
-//  CActionTrigger
 //
-//  The state of one action (28 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CActionTrigger
 {
 public:
     union
     {
-        int m_nState;                       // +0, a button
-        float m_fValue;                     // +0, an axis
+        int m_nState;                       // +0
+        float m_fValue;                     // +0
     };
-    int m_nHoldTime;                        // +4, the milliseconds it is held
-    BOOL m_bReleased;                        // +8, let go after a short time
-    BOOL m_bOpposite;                        // +12, both keys of the axis were down
+    int m_nHoldTime;                        // +4
+    BOOL m_bReleased;                       // +8
+    BOOL m_bOpposite;                       // +12
     unsigned long m_nReleaseTime;           // +16
-    int m_nNumTaps;                         // +20, the taps in a row
-    int m_nLastValue;                       // +24, of the control when it was let go
+    int m_nNumTaps;                         // +20
+    int m_nLastValue;                       // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CInputClass
 //
-//  The actions of an input class, and for each control the action it sets.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 template <int NUM_ACTIONS>
 class CInputClass
@@ -112,7 +112,7 @@ public:
         delete[] m_pActionsSec;
     }
 
-    // The actions of a second player
+    //
     BOOL AllocActionsSec()
     {
         delete[] m_pActionsSec;
@@ -161,7 +161,7 @@ public:
                 g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "action_id out of range");
             }
 
-            // -1 keeps the mode
+            //
             if (nMode != -1)
             {
                 if (nMode >= 0 && nMode < NUM_INPUT_MODES)
@@ -199,8 +199,8 @@ public:
 
     CActionTrigger m_aActions[NUM_ACTIONS];
     CActionTrigger* m_pActionsSec;
-    int m_anActions[NUM_CONTROLS];          // the action of each control, or -1
-    int m_anModes[NUM_CONTROLS];            // INPUT_MODE_*
+    int m_anActions[NUM_CONTROLS];
+    int m_anModes[NUM_CONTROLS];
 };
 
 // PC 0x0040A920

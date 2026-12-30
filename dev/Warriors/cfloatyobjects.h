@@ -13,11 +13,11 @@ class CFloatyText;
 class CFloatyImage;
 class CFloatyProgressBar;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyObject
 //
-//  One floating element over an object: a text or a progress bar (40 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFloatyObject
 {
@@ -60,15 +60,15 @@ public:
 
     unsigned int m_nID;                     // +8
     unsigned __int64 m_nEndTime;            // +16
-    CExoString m_sHook;                     // +24, the part of the model it hangs on
+    CExoString m_sHook;                     // +24
     CGameObject* m_pObject;                 // +36
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyLabel
 //
-//  A floating text, with or without an icon, or a floating image (64 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFloatyLabel : public CFloatyObject
 {
@@ -89,16 +89,16 @@ public:
 
     CPanelOneLabel* m_pOneLabel;            // +40
     CPanelLabelAndIcon* m_pLabelAndIcon;    // +44
-    float m_fHeight;                        // +48, the height it ends at
-    float m_fClimbSpeed;                    // +52, by microsecond
+    float m_fHeight;                        // +48
+    float m_fClimbSpeed;                    // +52
     float m_fFanX;                          // +56
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyProgressBarObject
 //
-//  The floating health and chi bar over an object (56 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFloatyProgressBarObject : public CFloatyObject
 {

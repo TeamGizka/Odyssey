@@ -6,11 +6,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCurrentSelectedHenchman
 //
-//  The panel of the selected henchman: its portrait and the statuses on it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelCurrentSelectedHenchman : public CGuiPanel
 {
@@ -24,11 +24,11 @@ public:
     void SetHenchmanStatus(unsigned long nStatus, BOOL bAdd);
     void SetCurrentSelectedHenchman(unsigned char nHenchman, unsigned char nSubtype);
 
-    CGuiLabel m_lblCurSelHench;             // +212, the portrait
+    CGuiLabel m_lblCurSelHench;             // +212
     CGuiLabel m_lblBack;                    // +708
     CGuiLabel m_lblDead;                    // +1204
     CGuiProgressBar m_pbHealth;             // +1700
-    CGuiProgressBar m_pbChi;                // +2256, in no layout
+    CGuiProgressBar m_pbChi;                // +2256
     CGuiListBox m_lbStatus;                 // +2812
 };
 

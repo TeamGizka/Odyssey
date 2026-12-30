@@ -1013,7 +1013,7 @@ public:
     int m_nTrackCount;
     int m_nObstacleCount;
     int m_nDoorHookCount;
-    int m_nAPLCount;                        // art placeables
+    int m_nAPLCount;
     CResRef* m_pRoomNames;
     CResRef* m_pTrackNames;
     CResRef* m_pObstacleNames;
@@ -1433,7 +1433,7 @@ public:
                 unsigned long* pnTableType);
     BOOL Exists(const CResRef& cResRef, RESTYPE nType,
                 unsigned long nTableType);
-    // Is there a resource of this name, in whatever table
+    //
     BOOL Exists(CResRef cResRef, RESTYPE nType) { return Exists(cResRef, nType, (unsigned long*)NULL); }
     BOOL FileCopy(const CExoString& sSource, const CExoString& sDest,
                   unsigned short nSourceType, unsigned short nDestType);

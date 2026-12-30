@@ -12,7 +12,7 @@ class CResStruct;
 
 #define STYLEMAPPING_NUM_SLOTS 10
 
-// The style mapping a script asks for (STYLEMAP_ in nwscript)
+//
 #define STYLEMAP_NONE           0
 #define STYLEMAP_AUTO           1
 #define STYLEMAP_1              2
@@ -20,10 +20,10 @@ class CResStruct;
 #define STYLE_TWOAXES               39
 #define STYLE_STAFF                 49
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleMapping
-//  The styles mapped to the style slots of the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleMapping
 {
@@ -43,15 +43,15 @@ public:
     unsigned long m_nCombatStylePoints;     // +44
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleDescriptorSimple
-//  One row of a style: the values that are copied between levels (200 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleLevelInfo
-//  The choices the player made at each level of a style: five bits a level.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define STYLE_MAX_LEVELS            12
 #define STYLE_CHOICES_PER_LEVEL     5
@@ -71,8 +71,8 @@ public:
         }
         return (m_nChoices & (31i64 << ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL))) >> ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL);
     }
-    // [INFERRED] no PC address: expanded in CCreature::ApplyStyleLevelUp, which stores the choices of a level into a
-    // local of the function in two halves, the zero of a level out of range apart from the value.
+    //
+    //
     void GetChoices(unsigned int nLevel, unsigned __int64* pnChoices)
     {
         if (nLevel > STYLE_MAX_LEVELS)
@@ -86,11 +86,11 @@ public:
     unsigned __int64 m_nChoices;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleAdvanceInfo
 //
-//  The moves of a style bought at level up: one bit a move.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleAdvanceInfo
 {
@@ -103,7 +103,7 @@ public:
     unsigned long m_nMovesLearned;
 };
 
-// The values of a style an effect can change
+//
 #define STYLESTAT_HEALTH               0
 #define STYLESTAT_CHI                  1
 #define STYLESTAT_FOCUS                2
@@ -125,7 +125,7 @@ public:
 #define STYLESTAT_DURATION             18
 #define STYLESTAT_AREA                 19
 #define STYLESTAT_CHI_HEAL_COST        20
-#define STYLESTAT_RESISTANCE           1000   // and the resistance to each style after it
+#define STYLESTAT_RESISTANCE           1000
 
 #define STYLE_FLAG_INVALID      0x80000000
 
@@ -145,64 +145,64 @@ public:
     int m_nStyle;                           // +0
     unsigned char m_nType;                  // +4
     unsigned char m_nLevel;                 // +5
-    CStyleAdvanceInfo m_cAdvanceInfo;       // +8, GFF StyleAdvanceInfo
-    CStyleLevelInfo m_cLevelInfo;           // +16, GFF StyleLevelInfo
-    float m_fHealthMod;                     // +24, GFF StyleHealthMod
-    float m_fChiMod;                        // +28, GFF StyleChiMod
-    float m_fFocusMod;                      // +32, GFF StyleFocusMod
-    float m_fDrunkMod;                      // +36, GFF StyleDrunkMod
+    CStyleAdvanceInfo m_cAdvanceInfo;       // +8
+    CStyleLevelInfo m_cLevelInfo;           // +16
+    float m_fHealthMod;                     // +24
+    float m_fChiMod;                        // +28
+    float m_fFocusMod;                      // +32
+    float m_fDrunkMod;                      // +36
     float m_fHealthDamageModifier;          // +40
     float m_fChiDamageModifier;             // +44
     float m_fFocusDamageModifier;           // +48
     float m_fDrunkDamageModifier;           // +52
     float m_fEffectDamageModifier;          // +56
-    float m_fHealthBlockModifier;           // +60, GFF StyleHealthBlk
-    float m_fChiBlockModifier;              // +64, GFF StyleChiBlk
-    float m_fFocusBlockModifier;            // +68, GFF StyleFocusBlk
-    float m_fDrunkBlockModifier;            // +72, GFF StyleDrunkBlk
-    float m_fEffectBlockModifier;           // +76, GFF StyleEffectBlk
-    int m_nVisualEffect;                    // +80, GFF VisualEffect
-    CExoString m_sVisualEffectNode;         // +84, GFF VisualEffectNode
-    int m_nImpactEffect;                    // +96, GFF ImpactEffect
-    float m_fSpeedMod;                      // +100, GFF SpeedMult
-    float m_fHealSpeed;                     // +104, GFF HealSpeed
-    float m_fChiHealCost;                   // +108, GFF ChiHealCost
-    float m_fUsage;                         // +112, how much the player has fought in the style
-    float m_fChiChargeMod;                  // +116, GFF ChiChMult
-    STRREF m_nNameStrRef;                   // +120, GFF NameRef
-    STRREF m_nDescriptionStrRef;            // +124, GFF DescRef
-    CExoString m_sIcon;                     // +128, GFF IconRef
-    int m_nDuration;                        // +140, GFF Duration
-    int m_nWeaponCount;                     // +144, GFF WeaponCount
-    CExoString m_sWeapon;                   // +148, GFF WeaponRef
-    int m_nSecondaryWeaponCount;            // +160, GFF SecWeaponCount
-    CExoString m_sSecondaryWeapon;          // +164, GFF SecWeaponRef
-    float m_fDurationMod;                   // +176, GFF DurationMult
-    float m_fRangeMod;                      // +180, scales the range of a move's spell
-    float m_fAreaMod;                       // +184, GFF AOEMult
-    BOOL m_bFillByChoices;                   // +188, GFF FillByChoices
-    BOOL m_bFirstLoad;                       // +192, GFF FirstLoad
+    float m_fHealthBlockModifier;           // +60
+    float m_fChiBlockModifier;              // +64
+    float m_fFocusBlockModifier;            // +68
+    float m_fDrunkBlockModifier;            // +72
+    float m_fEffectBlockModifier;           // +76
+    int m_nVisualEffect;                    // +80
+    CExoString m_sVisualEffectNode;         // +84
+    int m_nImpactEffect;                    // +96
+    float m_fSpeedMod;                      // +100
+    float m_fHealSpeed;                     // +104
+    float m_fChiHealCost;                   // +108
+    float m_fUsage;                         // +112
+    float m_fChiChargeMod;                  // +116
+    STRREF m_nNameStrRef;                   // +120
+    STRREF m_nDescriptionStrRef;            // +124
+    CExoString m_sIcon;                     // +128
+    int m_nDuration;                        // +140
+    int m_nWeaponCount;                     // +144
+    CExoString m_sWeapon;                   // +148
+    int m_nSecondaryWeaponCount;            // +160
+    CExoString m_sSecondaryWeapon;          // +164
+    float m_fDurationMod;                   // +176
+    float m_fRangeMod;                      // +180
+    float m_fAreaMod;                       // +184
+    BOOL m_bFillByChoices;                  // +188
+    BOOL m_bFirstLoad;                      // +192
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleResist
 //
-//  The resistance of a style to the attacks of another (8 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleResist
 {
 public:
-    int m_nStyle;                           // +0, GFF ResistStyle
-    float m_fAmount;                        // +4, GFF ResistAmount
+    int m_nStyle;                           // +0
+    float m_fAmount;                        // +4
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleWeaponDefinition
 //
-//  The weapon model of a style and how many of it the creature holds
-//  (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CStyleWeaponDefinition
 {
@@ -226,11 +226,11 @@ public:
     int m_nCount;                           // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleDescriptor
 //
-//  A style a creature knows (272 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleDescriptor : public CStyleDescriptorSimple
 {
@@ -258,14 +258,14 @@ public:
     CCdTree* GetSecondaryWeaponTrees() { return m_pSecondaryWeaponTrees; }
     int GetSecondaryWeaponCount() { return m_cSecondaryWeapon.m_nCount; }
 
-    int* m_pnRefCount;                      // +200, shared by the copies of the style
-    CAnimBase* m_pWeapons;                  // +204
-    CCdTree* m_pWeaponTrees;                // +208
-    CAnimBase* m_pSecondaryWeapons;         // +212
-    CCdTree* m_pSecondaryWeaponTrees;       // +216
-    CStyleWeaponDefinition m_cWeapon;       // +220
-    CStyleWeaponDefinition m_cSecondaryWeapon; // +240
-    CExoArrayList<CStyleResist*> m_lResistances; // +260
+    int* m_pnRefCount;                              // +200
+    CAnimBase* m_pWeapons;                          // +204
+    CCdTree* m_pWeaponTrees;                        // +208
+    CAnimBase* m_pSecondaryWeapons;                 // +212
+    CCdTree* m_pSecondaryWeaponTrees;               // +216
+    CStyleWeaponDefinition m_cWeapon;               // +220
+    CStyleWeaponDefinition m_cSecondaryWeapon;      // +240
+    CExoArrayList<CStyleResist*> m_lResistances;    // +260
 };
 
 #endif

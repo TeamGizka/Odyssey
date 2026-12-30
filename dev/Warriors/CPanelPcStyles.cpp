@@ -1,4 +1,4 @@
-// CPanelPcStyles.cpp: the page of the player's styles
+//
 #include "exobase.h"
 #include "exoresman.h"
 #include "exo2da.h"

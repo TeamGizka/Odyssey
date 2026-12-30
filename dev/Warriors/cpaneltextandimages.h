@@ -4,11 +4,11 @@
 #include "cgui.h"
 #include "cguicontrol.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneltextandimages.h
 //
-//  A panel with a text and the images of the buttons it names.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelTextAndImages : public CGuiPanel
 {
@@ -27,8 +27,8 @@ public:
     CGuiLabel m_lblImage1;                  // +212
     CGuiLabel m_lblImage2;                  // +708
     CGuiLabel m_lblText;                    // +1204
-    CGuiLabel m_lblPrompt;                  // +1700, not in the layout
-    BOOL m_bTextSet;                         // +2196
+    CGuiLabel m_lblPrompt;                  // +1700
+    BOOL m_bTextSet;                        // +2196
 };
 
 #endif

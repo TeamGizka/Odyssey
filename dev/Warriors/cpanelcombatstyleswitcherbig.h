@@ -1,11 +1,11 @@
 #ifndef _CPANELCOMBATSTYLESWITCHERBIG_H_
 #define _CPANELCOMBATSTYLESWITCHERBIG_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcombatstyleswitcherbig.h
 //
-//  The style wheel that stays while the trigger is held.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cgui.h"
 #include "cguicontrol.h"

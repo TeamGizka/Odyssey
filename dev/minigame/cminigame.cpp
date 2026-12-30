@@ -39,7 +39,7 @@
 
 //
 
-// The planes of the view volume that bound the screen
+//
 //
 //
 //
@@ -49,10 +49,10 @@
 #define MUSIC_STATE_MINIGAME_NORMAL     9050
 #define MUSIC_STATE_MINIGAME_END        9400
 
-// More damage than any object of the mini-game takes
+//
 //
 
-// The time lines are named after their difficulty, 0 to 2
+//
 #define MG_MAX_DIFFICULTY               2
 
 #define MG_SECOND_SHIP_DISTANCE         15.0f
@@ -819,8 +819,8 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
 
-    // A room whose name ends in '_' holds the walk mesh of the rooms named
-    // like it
+    //
+    //
     CExoString sRoomName;
     CExoString sOtherName;
 

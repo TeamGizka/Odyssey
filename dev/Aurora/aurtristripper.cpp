@@ -4,19 +4,19 @@
 #include <new>
 #include "../Math3D/math3d.h"
 
-// Entries of the vertex cache the strips are laid out for
+//
 #define STRIP_CACHE_SIZE 18
 
 #define MAX_STRIP_TRIANGLES 1024
 #define NO_NEIGHBOR -1
 #define NO_CACHE_ENTRY 0xFFFF
 
-// Neighbor count given to triangles without neighbors, so that they come last
+//
 #define ISOLATED_NEIGHBOR_COUNT 4
 
 #define STRIP_CACHE_MISS_COST 10
 
-// Flags of AurStripifyIndices
+//
 #define STRIPIFY_KEEP_WINDING 1
 #define STRIPIFY_TRIANGLE_LIST 2
 
@@ -28,7 +28,7 @@ struct StripTriangleInfo
     int m_anNeighborEdge[3];
 };
 
-// One strip of the mesh: the triangles it covers and its indices
+//
 struct StripInfo
 {
     StripInfo(int nTriangles, int nIndices)
@@ -460,7 +460,7 @@ StripInfo** TriStripper::FindBestCachedPiece(StripList* pList, const StripVertex
 // PC 0x0064F120
 int TriStripper::CreateManyStrips(StripList* pList, unsigned short** ppIndices)
 {
-    // Two indices join each strip to the next, and a third keeps the winding
+    //
     int nMaxIndices = pList->m_nCount * 3 + 2;
     unsigned int i;
     unsigned int j;
@@ -512,7 +512,7 @@ int TriStripper::CreateManyStrips(StripList* pList, unsigned short** ppIndices)
 // PC 0x0064F380
 int TriStripper::CreateLongStrip(StripList* pList, unsigned short** ppIndices)
 {
-    // Cut the strips into pieces that fit into the vertex cache
+    //
     StripList* pPieces = new StripList(m_nTriangles);
     while (pList->m_nCount)
     {
@@ -728,7 +728,7 @@ TriStripper::TriStripper(int nTriangles, const StripTriangle* pTriangles)
         m_pTriangleInfo[i].m_anNeighborTriangle[2] = NO_NEIGHBOR;
     }
 
-    // While the neighbors are collected the used flags hold the edges already matched
+    //
     memset(m_pnUsed, 0, sizeof(m_pnUsed[0]) * m_nTriangles);
     for (i = 0; i < nTriangles; i++)
     {

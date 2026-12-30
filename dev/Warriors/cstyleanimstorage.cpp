@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cstyleanimstorage.cpp
 //
-//  The animations of a style, loaded from the style's animation table; styles
-//  that use the shared animations index past the shared ones.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cstyleanimstorage.h"
@@ -326,7 +326,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
     }
     if (bFailed)
     {
-        // Without the table the moves come from the image of the array
+        //
         char szName[256];
         sprintf(szName, "AAI_%d", nStyle);
         BOOL bLoaded = FALSE;

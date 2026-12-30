@@ -1,7 +1,7 @@
 #ifndef _COBJECTID_H_
 #define _COBJECTID_H_
 
-// The object types of an object id (nwscript OBJECT_TYPE_*)
+//
 #define OBJECT_TYPE_INVALID             0
 #define OBJECT_TYPE_CONTAINER           1
 #define OBJECT_TYPE_CREATURE            2
@@ -18,19 +18,19 @@
 #define OBJECT_TYPE_STORE               14
 #define OBJECT_TYPE_CAMERAWAYPOINT      15
 
-///////////////////////////////////////////////////////////////////////////////
-//  CObjectId
 //
-//  The id of a game object, packed into one 32 bit value:
 //
-//      bits 27-31  object type
-//      bits 19-26  area
-//      bit  18     deleted (the slot is free)
-//      bit  17     persistent (saved with the area)
-//      bits 14-16  wrap count of a non persistent index
-//      bits  0-16  index of a persistent object
-//      bits  0-13  index of a non persistent object
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 class CObjectId
 {

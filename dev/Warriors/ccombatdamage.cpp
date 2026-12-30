@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccombatdamage.cpp
-//  The knockback of a creature: where it goes and how it falls and gets up.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "ccombatdamage.h"
 #include "CCreature.h"
@@ -26,7 +26,7 @@
 #include "ccrusteffect.h"
 #include "../Math3D/math3d.h"
 
-// The animations the end of a slam plays, and the status a slam leaves
+//
 #define KNOCKBACK_ANIMATION_SLAM            43
 #define COMBAT_ANIM_TYPE_SLAMMED_FRONT      7
 #define COMBAT_ANIM_TYPE_SLAMMED_BACK       8
@@ -36,7 +36,7 @@
 #define HEIGHT_INVALID                      -9.0f
 //
 
-// The knockback of every creature in a radius
+//
 #define KNOCKBACK_MAX_IN_RADIUS             10
 #define KNOCKBACK_RADIUS_FACTOR             1.25f
 #define KNOCKBACK_EFFECT_PUSH               1
@@ -52,7 +52,7 @@
 #define APPEARANCE_LONG_KNOCKBACK           55
 #define SHORT_KNOCKBACK_SPACE               1.0f
 
-// The least time a knockback takes, in seconds
+//
 #define MIN_ANIMATION_LENGTH                0.00000001f
 
 const int CCombatDamageInfo::COMBAT_DAMAGE_HOLD_DURATION = 1;

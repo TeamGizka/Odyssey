@@ -13,17 +13,17 @@ class CProjectile;
 class CArtPlaceable;
 class CResGFF;
 
-// The most objects GetNearestList sorts
+//
 #define OBJECTSTORAGE_MAX_NEAREST 31
 
-// The save type of SaveAreaSave that writes the area to the combat retry data
+//
 #define AREASAVE_COMBAT_RETRY 3
 
-///////////////////////////////////////////////////////////////////////////////
-//  COIdAngle
 //
-//  An object id with its angle from a direction, sorted with qsort.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class COIdAngle
 {
@@ -49,13 +49,13 @@ public:
     float m_fDistance;                      // +8
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CObjectStorageLists
 //
-//  The game objects of one object type: a static list (loaded with the
-//  area) followed by a dynamic list (created at run time). A dynamic slot
-//  that is free has the deleted bit set in its object's id.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 class CObjectStorageLists
 {
@@ -98,16 +98,16 @@ public:
     CGameObject** m_pObjects;               // +0
     unsigned int m_nStaticList;             // +4
     unsigned int m_nDynamicList;            // +8
-    unsigned int* m_pnUseStamp;             // +12, when each slot was last handed out
+    unsigned int* m_pnUseStamp;             // +12
     unsigned int m_nUseStamp;               // +16
-    CObjectId* m_pObjectIdList;             // +20, the result list of GetAllInRange
+    CObjectId* m_pObjectIdList;             // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CObjectStorage
 //
-//  Every game object of the campaign, by object type.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CObjectStorage
 {

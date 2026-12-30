@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_positional.cpp
 //
-//  The position and orientation part of a game object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cgameobject.h"
 #include "resgff.h"
@@ -10,7 +10,7 @@
 #include "ccampaign.h"
 #include "carea.h"
 
-// The height an area gives for a place without ground
+//
 #define AREA_NO_HEIGHT      -9.0f
 
 // PC 0x004E26C0

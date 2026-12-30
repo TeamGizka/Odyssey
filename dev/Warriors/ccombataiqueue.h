@@ -6,11 +6,11 @@
 
 class CCreature;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAIElement
 //
-//  One move queued by a creature's combat AI (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatAIElement
 {
@@ -21,11 +21,11 @@ public:
     Vector m_vPosition;                     // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAIQueue
 //
-//  The queued combat moves of a creature's combat AI (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatAIQueue
 {
@@ -48,9 +48,9 @@ public:
     void RemoveElement(int);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
-    BOOL m_bMoveExecuted;                    // +12
-    BOOL m_bMovedAway;                       // +16
-    BOOL m_bClearEvasion;                    // +20
+    BOOL m_bMoveExecuted;                           // +12
+    BOOL m_bMovedAway;                              // +16
+    BOOL m_bClearEvasion;                           // +20
 };
 
 #endif

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcustomvideo.cpp
 //
-//  The advanced video options.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -25,7 +25,7 @@
 #define STRREF_YES                  35200
 #define STRREF_NO                   35201
 
-// Wider than this is a wide screen.
+//
 #define ASPECT_RATIO_NORMAL         1.3343333f
 
 #define PCI_VENDOR_ATI              0x1002
@@ -52,7 +52,7 @@
 #define STRREF_REFRESH_RATE              130697
 #define STRREF_HELP_REFRESH_RATE         130698
 
-// The names of the options, in the order of the rows.
+//
 static STRREF g_acVideoOptions[NUM_CUSTOM_VIDEO_OPTIONS] =
 {
     STRREF_ASPECT_RATIO, STRREF_RESOLUTION, STRREF_REFRESH_RATE, STRREF_SOFT_SHADOWS, STRREF_ANTIALIASING, STRREF_BLOOM_LIGHTING, STRREF_FRAME_BUFFER_EFFECTS, STRREF_FOCUS_TRAILS, STRREF_BRIGHTNESS

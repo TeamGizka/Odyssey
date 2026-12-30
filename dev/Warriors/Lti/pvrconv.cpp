@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  pvrconv.cpp
 //
-//  Pictures stored in twiddled order, turned into rows.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define TWIDDLE_TABLE_SIZE      1024
 
@@ -14,7 +14,7 @@ void BuildTwiddleTable()
 {
     for (unsigned int i = 0; i < TWIDDLE_TABLE_SIZE; i++)
     {
-        // Spread the bits of the index: every other bit goes to the upper half
+        //
         unsigned int nEven = i;
         unsigned int nOdd = (nEven >> 1) & 0x55555555;
         unsigned int nSwap;
@@ -52,7 +52,7 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 1.0f);
 
-    // The square blocks of the picture are twiddled, one after the other
+    //
     unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
     int nBit = 1;
     int nShift = 0;
@@ -87,7 +87,7 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 2.0f);
 
-    // The square blocks of the picture are twiddled, one after the other
+    //
     unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
     int nBit = 1;
     int nShift = 0;
@@ -122,7 +122,7 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
     if (bMipMaps && nWidth > 1 && nHeight > 1)
         pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 4.0f);
 
-    // The square blocks of the picture are twiddled, one after the other
+    //
     unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
     int nBit = 1;
     int nShift = 0;

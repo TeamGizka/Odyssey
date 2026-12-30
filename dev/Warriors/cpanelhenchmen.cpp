@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelhenchmen.cpp
 //
-//  The followers screen
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cpanelhenchmen.h"
 
@@ -20,7 +20,7 @@
 
 CSoundCue CPanelHenchmen::m_cQuoteCue;
 
-// The henchmen as the panel numbers them: the two forms of the last one are henchmen of their own here
+//
 #define HENCHMAN_KANG               1
 #define HENCHMAN_WILD_FLOWER_FIRST             7
 #define HENCHMAN_WILD_FLOWER_ALTERNATE             8
@@ -33,7 +33,7 @@ CSoundCue CPanelHenchmen::m_cQuoteCue;
 #define HENCHMAN_MODE_TYPE_SUPPORT  1
 #define HENCHMAN_MODE_TYPE_ATTACK   2
 
-// The two events that scroll the text of the follower as the right stick does
+//
 #define GUIEVENT_SCROLL_TEXT_UP     3
 #define GUIEVENT_SCROLL_TEXT_DOWN   4
 

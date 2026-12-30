@@ -15,11 +15,11 @@ enum EJournalQuestType
 class CQuest;
 class CTaskGroup;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CQuest, CJournal
 //
-//  The quests of the player and their journal entries.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define CJOURNAL_NEXT_TASKGROUP_NONE        -1
 #define CJOURNAL_NEXT_TASKGROUP_COMPLETE    -2
@@ -28,9 +28,9 @@ class CTaskGroup;
 #define CJOURNAL_SORT_IMPORTANCE            0
 #define CJOURNAL_SORT_TIMESTAMP             1
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTask (92 bytes)
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CTask
 {
@@ -53,9 +53,9 @@ public:
     unsigned char m_bNotifyComplete : 1;    // +89
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTaskGroup (36 bytes)
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CTaskGroup
 {
@@ -80,9 +80,9 @@ public:
     CExoArrayList<char> m_lstTasks;         // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CQuest (96 bytes)
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CQuest
 {
@@ -139,9 +139,9 @@ public:
     CExoArrayList<CTaskGroup*> m_lstTaskGroups; // +84
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CJournal (28 bytes)
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CJournal
 {
@@ -167,9 +167,9 @@ public:
     CTask* GetTaskByName(CExoLocString&);
     void SetQuestComplete(CResRef&);
 
-    CPlayerCreature* m_pPlayerCreature;     // +0
-    CExoArrayList<CQuest*> m_lstSortedQuests; // +4
-    CExoArrayList<CQuest*> m_lstQuests;     // +16
+    CPlayerCreature* m_pPlayerCreature;         // +0
+    CExoArrayList<CQuest*> m_lstSortedQuests;   // +4
+    CExoArrayList<CQuest*> m_lstQuests;         // +16
 };
 
 #endif

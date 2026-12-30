@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccreatureactions.cpp
 //
-//  The actions a creature carries out from its action queue.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <float.h>
 #include "exobase.h"
@@ -29,11 +29,11 @@
 #include "cforcedaction.h"
 #include "worldtimer.h"
 
-// How long a creature waits for its path, in seconds, and the player
+//
 #define PATHFINDING_WAIT_DELAY              0.3f
 #define PATHFINDING_WAIT_DELAY_PLAYER       0.1f
 
-// The wait ends with the path, not with a number of semaphores
+//
 #define PATHFINDING_WAIT_SEMAPHORES         0x7FFFFFFF
 
 #define MOVE_TO_POINT_RUN               1
@@ -44,14 +44,14 @@
 #define OBJECT_INVALID                      0xFFFFFFFF
 #define TURN_ANIMATION_NONE                 0xFFFF
 
-// How near to its facing a creature counts as turned, and the turn of one step in degrees
+//
 #define FACING_POINT_TOLERANCE              0.0001f
 #define FACING_POINT_ANGLE                  15.0f
 
 #define MOVE_TO_OBJECT_TRIES                5
 #define MOVE_TO_OBJECT_MIN_RANGE            0.5f
 
-// A push back: the step of one frame, when the end point counts as reached, and how close to its start a creature has to stop to hit a wall
+//
 #define PUSHBACK_MAX_FRAME_TIME             0.1f
 #define PUSHBACK_FRAME_TIME                 (1.0f / 30.0f)
 #define PUSHBACK_BLOCKED_PART               0.15f
@@ -1594,7 +1594,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                         unsigned long nTargetCell = pGrid->GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE);
                         if (nTargetCell != nEndCell)
                         {
-                            // The target has left its place: go to where it is now when the old place lies too far from it
+                            //
                             if (pGrid->EstimateCost(nTargetCell, nEndCell) * 4 > pGrid->EstimateCost(nStartCell, nEndCell))
                             {
                                 pPathEngine->ResetCreatureCosts();
@@ -1611,7 +1611,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                         if (CheckHexGrid() && (pGrid->m_pCosts[nStartCell] == PATH_COST_INVALID || pGrid->m_pCosts[nStartCell] == PATH_COST_BLOCKED) &&
                             (!pGrid->IsNeighbour(nStartCell, nEndCell) || pGrid->m_pCosts[nEndCell] == PATH_COST_CREATURE))
                         {
-                            // The creature stands on a blocked cell: first go to the nearest open neighbour
+                            //
                             float fNearest = FLT_MAX;
                             unsigned long nNearestCell = GRID_CELL_INVALID;
                             int nFlags = 0;

@@ -3,9 +3,9 @@
 
 #include "exobase.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  The materials a walk test is made against
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 enum
 {
@@ -167,7 +167,7 @@ inline int GetOppositeWalkMeshCheck(int nCheckType)
     }
 }
 
-// The lowest root of a quadratic equation between zero and the largest root
+//
 BOOL GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot);
 
 #endif

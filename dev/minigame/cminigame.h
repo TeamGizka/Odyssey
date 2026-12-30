@@ -22,19 +22,19 @@ extern CAurScene* g_pScene;
 extern float g_fMiniGameShipSpeedBase;
 extern float g_fMiniGameShipSpeedIncrement;
 
-// The planes of the view volume that the camera hands out
+//
 #define MG_PLANE_LEFT                   2
 #define MG_PLANE_RIGHT                  3
 #define MG_PLANE_TOP                    4
 #define MG_PLANE_BOTTOM                 5
 
-// One coordinate of the point of a plane, from the products of the other two with the normal
+//
 #define MG_SOLVE_PLANE(fA, fB, fDistance, fNormal) \
     (-((fA) + (fB) + (fDistance)) / (fNormal))
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGDamageBark: what is said when the damage passes a percentage (8 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CMGDamageBark
 {
@@ -50,11 +50,11 @@ public:
     STRREF m_nStrRef;                       // +4
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMiniGameStats
 //
-//  What a minigame leaves for the script that resumes the game (80 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CMiniGameStats
 {
@@ -95,12 +95,12 @@ public:
 #define MG_NUM_REMOVED_RIMS             16
 #define MG_NUM_FRUSTUM_PLANES           6
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMiniGame
 //
-//  A mission of the flying mini-game (175152 bytes): its rooms, its camera,
-//  the ships of the players and the time line that spawns the others.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CMiniGame : public IRoomSettingsReader
 {
@@ -151,7 +151,7 @@ public:
     // PC 0x006818F0
     Vector GetCameraPosition() { return m_pCamera->GetPosition(); }
 
-    CExoString m_asRims[MG_NUM_RIMS];       // +4, the layout, its -a file, then those of the rooms
+    CExoString m_asRims[MG_NUM_RIMS];       // +4
     float m_fBossDestroyedTime;             // +772
     int m_nBossDestroyedStage;              // +776
     bool m_bBossDestroyed;                  // +780
@@ -169,7 +169,7 @@ public:
     unsigned char m_bEndGame;               // +984
     bool m_bPaused;                         // +985
     CResRef m_cTimeLineResRef;              // +986
-    CResRef m_cResRef;              // +1002
+    CResRef m_cResRef;                      // +1002
     CAurCamera* m_pCamera;                  // +1020
     float m_fNearClip;                      // +1024
     float m_fFarClip;                       // +1028
@@ -186,7 +186,7 @@ public:
     CVOSoundBank* m_pVOSoundBank;           // +134624
     CSoundCue m_cVOCue;                     // +134628
     CAurObject* m_pCameraTracker;           // +134720
-    BOOL m_bTwoPlayers;                      // +134724
+    BOOL m_bTwoPlayers;                     // +134724
     float m_fCameraAngle;                   // +134728
     float m_fPlaneHeight;                   // +134732
     float m_fTargetPlaneHeight;             // +134736
@@ -202,14 +202,14 @@ public:
     CMGTimeLine m_cTimeLine;                // +134792
     CExoString m_sSaveName;                 // +174804
     bool m_bFromMenu;                       // +174816
-    bool m_bExiting;                        // +174817, the ships leave the screen
+    bool m_bExiting;                        // +174817
     CExoString m_sAmbientSound;             // +174820
     CSoundCue m_cAmbientSound;              // +174832
     CSoundCue m_cMusicCue;                  // +174924
-    float m_pfElementDamageFactors[2];      // +175016, name inferred: damage to the element after and before the own
+    float m_pfElementDamageFactors[2];      // +175016
     CMiniGameStats m_cStats;                // +175024
     CResRef m_cEndMovie;                    // +175104
-    BOOL m_bEndMovieStarted;                 // +175120
+    BOOL m_bEndMovieStarted;                // +175120
     CMGSpecials* m_pSpecials;               // +175124
     List<CMGDamageBark> m_lstDamageBarks;   // +175128
     int m_nCombatMusic;                     // +175140

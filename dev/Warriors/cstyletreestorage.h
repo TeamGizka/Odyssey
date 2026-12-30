@@ -7,12 +7,12 @@
 class CStyleStorage;
 class CStyleAnimStorage;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleGroup
 //
-//  One row of the style list (188 bytes): the style's moves and the values
-//  of its columns.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CStyleGroup
 {
@@ -42,7 +42,7 @@ public:
     float m_fHealRate;                      // +72
     float m_fChiHealCost;                   // +76
     CResRef m_cStuntModel;                  // +80
-    BOOL m_bUseDefault;                      // +96
+    BOOL m_bUseDefault;                     // +96
     int m_nDefaultCombatAI;                 // +100
     int m_nChargeQuanta;                    // +104
     int m_nResistanceId;                    // +108
@@ -52,21 +52,21 @@ public:
     int m_nStyleVFXCrust;                   // +120
     int m_nReadyVFX;                        // +124
     int m_nMoveVFX;                         // +128
-    BOOL m_bEvasionAllowed;                  // +132
+    BOOL m_bEvasionAllowed;                 // +132
     float m_fTargetingRange;                // +136
-    BOOL m_bShowOpponentChi;                 // +140
+    BOOL m_bShowOpponentChi;                // +140
     int m_nDeathEffect;                     // +144
     int m_nDeathEffectParameter;            // +148
-    int m_nStuntModelCount;                 // +152, how many creatures hold the stunt model
+    int m_nStuntModelCount;                 // +152
     CResRef m_cModelRims;                   // +156
     CResRef m_cVFXRims;                     // +172
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleTreeStorage
 //
-//  The style list: one group per style.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleTreeStorage
 {
@@ -107,9 +107,9 @@ public:
         return m_pStyleGroups[nStyle].m_bEvasionAllowed;
     }
 
-    CStyleGroup* m_pStyleGroups;            // +0
-    int m_nNumStyleGroups;                  // +4
-    CStyleAnimStorage* m_pSharedAnimStorage; // +8
+    CStyleGroup* m_pStyleGroups;                // +0
+    int m_nNumStyleGroups;                      // +4
+    CStyleAnimStorage* m_pSharedAnimStorage;    // +8
     CStyleAnimStorage* GetSharedAnimStorage() const { return m_pSharedAnimStorage; }
 };
 

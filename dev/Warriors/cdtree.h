@@ -8,16 +8,16 @@ class PartCollision;
 class Gob;
 class CAnimBase;
 
-// The collision parts of a creature
+//
 #define CDTREE_PART_FOOT_LEFT   5
 #define CDTREE_PART_FOOT_RIGHT  7
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCdTree
 //
-//  The collision parts of a model (44 bytes), of one part or of a list of
-//  names, and the trees of the weapons it holds.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCdTree
 {
@@ -50,7 +50,7 @@ public:
     int AttackSphereViciously(Vector& vCenter, float fRadius);
 
 
-    int* m_pnWeaponReferences;              // +4, the trees that share the weapons
+    int* m_pnWeaponReferences;              // +4
     CAnimBase* m_pWeaponModels;             // +8
     CCdTree* m_pWeaponTrees;                // +12
     bool m_bOwnPart;                        // +16
@@ -59,7 +59,7 @@ public:
     int m_nParts;                           // +24
     int GetParts() const { return m_nParts; }
     CExoArrayList<CCdTree*> m_lTrees;       // +28
-    char** m_ppNames;                       // +40, the parts Build looks for
+    char** m_ppNames;                       // +40
 };
 
 #endif

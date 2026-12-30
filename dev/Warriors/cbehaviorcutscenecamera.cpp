@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cbehaviorcutscenecamera.cpp
 //
-//  The camera of the cutscenes and conversations: the moves the scripts ask
-//  for, one flag each, and the shots of the dialog.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include <math.h>
@@ -35,9 +35,9 @@
 
 //
 
-// The size of a head where the model has no collision part for it
+//
 #define CUTSCENE_HEAD_RADIUS            0.15f
-#define CREATURE_HEAD_HEIGHT            1.5f            // above the position of a creature
+#define CREATURE_HEAD_HEIGHT            1.5f
 #define CUTSCENE_BODY_HEADS             3.0f
 #define CUTSCENE_EYE_HEIGHT             0.8f
 #define CUTSCENE_CAMERA_RADIUS          0.25f
@@ -54,7 +54,7 @@
 #define CUTSCENE_RANDOM_SEED            15221
 
 #define DIALOG_SHOT_AXIS_LENGTH         1.4f
-#define DIALOG_SHOT_HALF_ANGLE          (PI / 8.0f)             // half of 45 degrees
+#define DIALOG_SHOT_HALF_ANGLE          (PI / 8.0f)
 
 #define MICROSECONDS_PER_SECOND         1000000
 
@@ -1140,7 +1140,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     int nConstraint = g_pAppBase->GetCampaign()->m_nDialogShotConstraint;
     if ((nConstraint && (nConstraint & 2)) || (nConstraint & 5))
     {
-        // [INFERRED] no debug name for the flag: the image writes shot 3 before it tests the constraint, then chooses again when it does not fit
+        //
         BOOL bFound = FALSE;
         if (!(nShot == 2 && (nConstraint & nShot)) && m_nRandomSeed % 3 == 0)
         {
@@ -1272,7 +1272,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     }
     Stop();
 
-    // The two who talk, and which of them the shot shows
+    //
     CObjectId oidFirst = oidSpeaker;
     CObjectId oidSecond = oidListener;
     if (oidSpeaker == CObjectId::INVALID_OID)
@@ -1315,7 +1315,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
         pListener = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
     }
 
-    // The axis of the shots stays while the same two talk
+    //
     Vector vSide;
     Vector vUp(0.0f, 0.0f, 0.0f);
     Vector vAxis(vUp.m_fX, vUp.m_fY, 0.0f);
@@ -1377,7 +1377,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
         }
     }
 
-    // What the shot shows lies between the body and the head
+    //
     vUp = Vector(0.0f, 0.0f, 1.0f);
     vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
     float fFraction = GetShotFraction(nShotLength);
@@ -1392,7 +1392,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     Vector vRight = cross(normalize(vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, -fDistance));
     Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, -fDistance));
 
-    // The side of the axis the camera is on
+    //
     if (m_nShotSide == DIALOGSHOT_SIDE_AUTO && nSide == DIALOGSHOT_SIDE_AUTO)
     {
         float fRightDistance = fastmag(vTarget + vSide - m_pCamera->GetPosition());
@@ -1496,7 +1496,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     ClearTarget(TRUE);
     Pan(-fPan, 0.0f, FALSE, FALSE, FALSE);
 
-    // A shot something stands in is replaced once by a plain one
+    //
     BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nShotType);
     if (!bClear)
     {
@@ -1733,7 +1733,7 @@ int CCutsceneCamera::Control(float fTimeStep)
         }
     }
 
-    // The shake of the last frame is taken back
+    //
     if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
     {
         Pan(m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
@@ -1881,7 +1881,7 @@ int CCutsceneCamera::Control(float fTimeStep)
         m_pCamera->SetPosition(vMove + m_pCamera->GetPosition());
     }
 
-    // The rooms around the target, or around the object nearest to the camera, are drawn
+    //
     if (IsTargetValid())
     {
         SetVectorZ(m_vCurrentTarget, g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCurrentTarget, FALSE, FALSE));

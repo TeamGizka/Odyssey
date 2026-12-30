@@ -13,14 +13,14 @@ class CResStruct;
 class CReplayAnimState;
 class Gob;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimBase
 //
-//  The animated model set of an object (88 bytes): the declaration the
-//  creature needs, virtual functions in table order.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// What the models of an object are of
+//
 #define ANIMATION_TYPE_DOOR             1
 #define ANIMATION_TYPE_VISUALEFFECT     2
 #define ANIMATION_TYPE_CREATURE         3
@@ -98,9 +98,9 @@ public:
     CObjectId m_oidOwner;                   // +84
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimBasePowerUp
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CAnimBasePowerUp : public CAnimBase
 {
@@ -108,7 +108,7 @@ public:
     CAnimBasePowerUp() { m_nAnimationType = ANIMATION_TYPE_POWERUP; }
 };
 
-// The animation modifier flags of a creature
+//
 #define ANIMMOD_FLAG_IDLE       0x0004
 #define ANIMMOD_FLAG_RUN_TRANSITION 0x0008
 #define ANIMMOD_FLAG_INJURED    0x0100

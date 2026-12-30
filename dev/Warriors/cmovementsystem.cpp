@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cmovementsystem.cpp
 //
-//  Moves the objects of an area: the turn and speed limits of an object and
-//  the walls and creatures in its way.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include "cmovementsystem.h"
@@ -177,8 +177,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                 vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
                 if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
                 {
-                    // [INFERRED] The earlier text of this place, kept disabled: the Xbox demo build runs these
-                    // statements here, the retail builds only take the height of the start.
+                    //
+                    //
                     if (FALSE)
                     {
                         CWalkHitInfo cSafeHitInfo;

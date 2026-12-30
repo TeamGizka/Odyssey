@@ -7,26 +7,26 @@
 class CManagerWarriors;
 
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiFilenameButton
 //
-//  A saved game in the lists of the load and save panels (1240 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGuiFilenameButton : public CGuiButton
 {
 public:
     void SetFileName(const wchar_t* sFileName) { wcscpy(m_sFileName, sFileName); }
 
-    wchar_t m_sFileName[MAX_PATH];          // +708, the directory of the save
+    wchar_t m_sFileName[MAX_PATH];          // +708
     CExoString m_sSaveName;                 // +1228
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelLoad
 //
-//  The load game panel.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelLoad : public CGuiPanel
 {
@@ -57,11 +57,11 @@ public:
 
     CGuiListBox m_lbGames;                  // +212
     CGuiListBox m_lbPlots;                  // +1568
-    CGuiLabel m_lblGamesBack;               // +2924, never loaded
-    CGuiLabel m_lblPlotsBack;               // +3420, never loaded
+    CGuiLabel m_lblGamesBack;               // +2924
+    CGuiLabel m_lblPlotsBack;               // +3420
     CGuiLabel m_lblTitle;                   // +3916
-    CGuiLabel m_lblGames;                   // +4412, never loaded
-    CGuiLabel m_lblPlots;                   // +4908, never loaded
+    CGuiLabel m_lblGames;                   // +4412
+    CGuiLabel m_lblPlots;                   // +4908
     // PC 0x0055BBC0
     void ClearPicture()
     {
@@ -70,7 +70,7 @@ public:
 
     CGuiLabel m_lblPicture;                 // +5404
     CGuiButton m_btnReverse;                // +5900
-    BOOL m_bSortAscending;                   // +6608
+    BOOL m_bSortAscending;                  // +6608
     CGuiButton m_btnLoad;                   // +6612
     CGuiButton m_btnBack;                   // +7320
     CGuiButton m_btnDelete;                 // +8028
@@ -84,18 +84,18 @@ public:
     CExoString m_sSaveName;                 // +10932
     CExoString m_sDisplayName;              // +10944
     const wchar_t* m_sFileName;             // +10956
-    bool m_bInGame;                         // +10960, cleared when opened from the main menu
-    bool m_bPlotMode;                       // +10961, the list of the plots is shown
+    bool m_bInGame;                         // +10960
+    bool m_bPlotMode;                       // +10961
     ePanelTypes m_nBackPanel;               // +10964
     float m_fPictureDelay;                  // +10968
     bool m_bJadeMaster;                     // +10972
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelSave
 //
-//  The save game panel.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelSave : public CGuiPanel
 {
@@ -138,7 +138,7 @@ public:
     CGuiButton m_btnReverse;                // +1628
     CGuiButton m_btnReturn;                 // +2336
     CGuiListBox m_lbGames;                  // +3044
-    CGuiLabel m_lblGames;                   // +4400, never loaded
+    CGuiLabel m_lblGames;                   // +4400
     CGuiLabel m_lblFeedback;                // +4896
     // PC 0x0055BBF0
     void ClearPicture()
@@ -152,8 +152,8 @@ public:
     CExoString m_sOldSaveName;              // +6880
     const wchar_t* m_sFileName;             // +6892
     CExoString m_sNewSaveName;              // +6896
-    BOOL m_bSortAscending;                   // +6908
-    BOOL m_bWarnFull;                        // +6912
+    BOOL m_bSortAscending;                  // +6908
+    BOOL m_bWarnFull;                       // +6912
 };
 
 #endif

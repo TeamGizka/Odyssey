@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccreatureappearance.cpp
 //
-//  The appearance of a creature: models, skeleton and shadows.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "../Math3D/math3d.h"
@@ -16,13 +16,13 @@
 #include "cgameobject.h"
 #include "crules.h"
 
-// The row of an appearance that was not set yet
+//
 
-// The models of a creature
+//
 #define MODEL_BODY                  255
 #define MODEL_HEAD                  254
 
-// The speeds of an appearance without its own
+//
 #define DEFAULT_ACCELERATION        25.0f
 #define DEFAULT_MAX_SPEED           6.0f
 #define DEFAULT_SNEAK_SPEED         0.7f
@@ -30,7 +30,7 @@
 #define DEFAULT_JOG_SPEED           3.0f
 #define DEFAULT_RUN_SPEED           4.0f
 
-// The heights of a creature: a model without a head bone counts as this tall
+//
 const unsigned char CCreatureAppearance::CREATURE_APPEARANCE_INVALID_BYTE = 15;
 const unsigned short CCreatureAppearance::CREATURE_APPEARANCE_INVALID_WORD = 0xFFFF;
 #define DEFAULT_CREATURE_HEIGHT     1.5f
@@ -427,7 +427,7 @@ BOOL CCreatureAppearance::CreateHeadAppearance(int nHead, BOOL bRandom)
 
     if (nHead < 0)
     {
-        // The head comes from the neck of the body: the first that fits, or any of them
+        //
         g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_nAppearance, "NeckSocketType", &nNeckSocket);
         if (nNeckSocket > 0)
         {

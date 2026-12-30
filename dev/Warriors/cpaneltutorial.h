@@ -5,11 +5,11 @@
 #include "cguicontrol.h"
 #include "cgamepause.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneltutorial.h
 //
-//  The panel that shows the image of a tutorial.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelTutorial : public CGuiPanel
 {
@@ -20,8 +20,8 @@ public:
     void OnOk(CGuiControl* pControl, long nParam);
     void SetImage(CExoString sImage);
 
-    CGuiLabel m_lblTitle;                   // +212, not in the layout
-    CGuiLabel m_lblText;                    // +708, not in the layout
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiLabel m_lblText;                    // +708
     CGuiLabel m_lblContinue;                // +1204
     CGuiLabel m_lblImage;                   // +1700
     CGamePause m_cGamePause;                // +2196

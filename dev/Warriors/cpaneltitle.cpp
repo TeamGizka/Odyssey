@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneltitle.cpp
 //
-//  The title screen: the logo and the legend over the scene of the start.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "cpaneltitle.h"
@@ -10,7 +10,7 @@
 #include "cappbase.h"
 #include "../exosound/exosound.h"
 
-// The logo and the legend come up slowly
+//
 #define TITLE_FADE_ALPHA            0.01f
 #define TITLE_FADE_STEP             0.01f
 #define TITLE_FADE_TIME             1.5f

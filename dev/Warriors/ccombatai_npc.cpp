@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccombatai_npc.cpp
 //
-//  The combat decisions of the creatures that are not the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include <time.h>
@@ -31,29 +31,29 @@
 #include "cgroundpile.h"
 #include "../Aurora/aurcamera.h"
 
-// How far a creature goes for a power up
+//
 #define POWERUP_RANGE           20.0f
 
-// The intelligence levels of rank.2da (the flags of STATUS_ATTACK_OPENING)
+//
 #define COMBATAI_INTELLIGENCE_LOW       3
 #define COMBATAI_INTELLIGENCE_MEDIUM    2
 #define COMBATAI_INTELLIGENCE_HIGH      1
 
-// The bands GetDamageRange sorts an amount of damage into
+//
 #define COMBATAI_DAMAGE_RANGE_LOW       0
 #define COMBATAI_DAMAGE_RANGE_MEDIUM    1
 #define COMBATAI_DAMAGE_RANGE_HIGH      2
 #define COMBATAI_DAMAGE_RANGE_COMBO     3
 #define COMBATAI_DAMAGE_RANGES          4
 
-// The states of the combat AI
+//
 #define COMBATAI_STATE_ATTACK           0
 #define COMBATAI_STATE_BLOCK            1
 #define COMBATAI_STATE_HEAL             2
 #define COMBATAI_STATE_MOVE             3
 #define COMBATAI_STATE_SWITCHSTYLE      4
 #define COMBATAI_STATE_IDLE             5
-// Columns of rank.2da
+//
 #define RANK_COLUMN_BOSS                1
 #define RANK_COLUMN_FOCUSMODE           2
 #define RANK_COLUMN_EVASION             3
@@ -63,32 +63,32 @@
 #define RANK_COLUMN_USEADVANCEDEVASION  7
 #define RANK_COLUMN_AAABLOCKCHANCE      8
 
-// The columns of attackpatterns.2da: the label, then the moves
+//
 #define ATTACKPATTERNS_NUM_COLUMNS      11
-// combataiprob.2da: what a thousand rows are about
+//
 #define PROBABILITY_MODIFIER_STATUS     0
 #define PROBABILITY_MODIFIER_TARGETSTATUS 1
 #define PROBABILITY_MODIFIER_AGGRESSIVENESS 2
 #define PROBABILITY_MODIFIER_HEALTH     3
 #define PROBABILITY_MODIFIER_RANGE      4
 #define PROBABILITY_MODIFIER_TARGETSTYLE 5
-// The columns of diffmodify.2da
+//
 #define DIFFMODIFY_COLUMN_AIDISTANCEPADDING 11
 #define DIFFMODIFY_COLUMN_AGGRESSIVENESS 9
 #define DIFFMODIFY_COLUMN_IDLETIME      10
 #define COMBATAI_MAX_AGGRESSIVENESS     9
 
-// The columns of spells.2da
+//
 #define SPELLS_COLUMN_RANGE             4
 
-// The button combination of a move that evades
+//
 #define COMBATAI_INPUT_EVADE            0x101
 
-// The animations of a style are numbered below this
+//
 #define COMBAT_MAX_ANIMATION            0xFFFF
 
-// The moves of the combat AI queue
-// How far a creature flees
+//
+//
 #define COMBATAI_FLEE_RANGE             3.0f
 
 #define COMBATAI_MIN_PROBABILITY        0.05f
@@ -107,23 +107,23 @@ const float READY_ANIMATION_DEFAULT_BLEND = -1.0f;
 #define COMBATAI_QUEUE_LENGTH           10
 #define COMBATAI_QUEUE_ALLOCATE         5
 
-// The types of the elements of the combat AI queue
+//
 #define COMBATAI_ELEMENT_MOVE           0
 #define COMBATAI_ELEMENT_BLOCK          1
 #define COMBATAI_ELEMENT_IDLE           2
 #define COMBATAI_ELEMENT_HEAL           3
 #define COMBATAI_ELEMENT_ATTACK         5
 
-// The animation types on the advanced animation queue
+//
 #define COMBAT_ANIM_TYPE_IDLE           12
 
-// The directions of an evasion
+//
 #define COMBATAI_EVADE_FORWARD          -1
 #define COMBATAI_EVADE_BACK             -2
 #define COMBATAI_EVADE_LEFT             -3
 #define COMBATAI_EVADE_RIGHT            -4
 
-// The evasion animations
+//
 #define COMBAT_ANIMATION_EVADE_FORWARD  87
 #define COMBAT_ANIMATION_EVADE_BACK     89
 #define COMBAT_ANIMATION_EVADE_RIGHT    90
@@ -134,16 +134,16 @@ const float READY_ANIMATION_DEFAULT_BLEND = -1.0f;
 #define COMBAT_ANIMATION_READY          111
 #define COMBAT_ANIMATION_BURN           116
 
-// The AI move types of animation moves (aimovetype of the *as.2da tables)
+//
 #define AIMOVETYPE_ATTACK_QUICK         11
 #define AIMOVETYPE_ATTACK_POWER         12
 #define AIMOVETYPE_ATTACK_AREA          13
 #define AIMOVETYPE_CHI                  17
 
-// The favored moves the AI looks up
+//
 #define COMBATAI_MAX_FAVORED_MOVES      10
 
-// The type of a style group (stylesuperlist.2da) that costs chi
+//
 #define STYLE_TYPE_MAGIC                2
 
 //
@@ -154,27 +154,27 @@ const float READY_ANIMATION_DEFAULT_BLEND = -1.0f;
 //
 //
 
-// The statuses of a creature that changes its style and of one the camera moves to
+//
 #define STATUS_STYLE_SWITCHING          34
 #define STATUS_CAMERA_TRANSITION        63
 
-// The damage types of GetLastDamageAmountByType (DAMAGE_TYPE_ in nwscript)
+//
 #define DAMAGE_TYPE_HEALTH              0
 #define DAMAGE_TYPE_CHI                 1
 
-// The status of a creature that runs from its enemies
+//
 #define STATUS_DAZED                    2
 
-// The status of a creature that idles wounded
+//
 #define STATUS_FEAR                     50
 
-// The most styles the combat AI chooses between
+//
 #define COMBATAI_MAX_STYLE_CHOICES      10
 
-// rand() scaled to [0, 1]
+//
 #define RAND_SCALE                      (1.0f / RAND_MAX)
 
-// Set while a script holds every creature in its style
+//
 BOOL bLockStyle;
 
 // PC 0x00439620

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  lti_debug.cpp
 //
-//  The switches of the allocation log.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <string.h>
@@ -12,7 +12,7 @@
 
 #pragma comment(lib, "dbghelp.lib")
 
-// The code of the exceptions the engine raises itself
+//
 #define LTI_EXCEPTION_CODE      0xA00
 
 #define LTI_DEBUG_RULE          "============================================================================\n"
@@ -112,8 +112,8 @@ static void LtiDebug_DumpException(EXCEPTION_RECORD* pRecord)
 static LtiDebugMemDelta* dbg_pMemDelta = NULL;
 static bool dbg_bMemLog = false;
 static int dbg_iHookRefs = 0;
-// INFERRED: an unread 1 in the executable, between the input settings and the render device.
-// DEBT: the name, the type and the file.
+//
+//
 static int dbg_iLogLevel = 1;
 
 // PC 0x00595850
@@ -171,10 +171,10 @@ void LtiDebug_Shutdown()
 {
 }
 
-// The registers of a thread can only be read by another one, while it stands still
-// INFERRED: the body. The order of the image's imports shows three more kernel32 names in unused code from here on,
-// not which ones: SuspendThread, GetThreadContext and DuplicateHandle fit the name of this function
-// DEBT: other builds attest the name and the place, their body is empty
+//
+//
+//
+//
 DWORD WINAPI LtiContextThreadProc(void* pThread)
 {
     SuspendThread((HANDLE)pThread);
@@ -184,9 +184,9 @@ DWORD WINAPI LtiContextThreadProc(void* pThread)
     return 0;
 }
 
-// INFERRED: the body. The order of the image's imports shows FormatMessage and LocalFree first named about here
-// DEBT: other builds attest the name and the place, their body is empty. OpenThread(s_dwThreadId) in place of
-// DuplicateHandle gives the same imports, but Windows 98, which LtiDebug_Init supports, does not have it
+//
+//
+//
 void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
 {
     char* szError;
@@ -207,7 +207,7 @@ void LtiDebug_LogStackTrace(const char* sMessage, const char* sFile, int nLine)
     LtiDebug_DumpStack();
 }
 
-// A check of the debug build: nothing is left of it here
+// PC 0x005E5400
 void LtiDebug_CheckMemory()
 {
 }

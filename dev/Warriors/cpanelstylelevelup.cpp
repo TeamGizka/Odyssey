@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelstylelevelup.cpp
 //
-//  The level up of a style: the player spends style points on the choices of
-//  each level.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -19,7 +19,7 @@
 #include "crules.h"
 
 
-// The columns of stylesuperlist.2da
+//
 #define STYLESUPERLIST_COLUMN_STYLEDATA         4
 #define STYLESUPERLIST_COLUMN_DAMAGENUM         29
 #define STYLESUPERLIST_COLUMN_DAMAGELABEL       30
@@ -30,12 +30,12 @@
 #define STYLESUPERLIST_COLUMN_SPECIALNUM        35
 #define STYLESUPERLIST_COLUMN_SPECIALLABEL      36
 
-// The columns of the level up table of a style
+//
 #define LEVELUP_COLUMN_NUM_CHOICES  0
 #define LEVELUP_COLUMN_STRREF       1
 #define LEVELUP_COLUMN_FIRST_CHOICE 2
 
-// The columns of styleadvance.2da
+//
 #define STYLEADVANCE_COLUMN_STRREF  1
 #define STYLEADVANCE_COLUMN_COST    2
 #define STRREF_OK                   120
@@ -1657,7 +1657,7 @@ void CPanelStyleLevelUp::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
 }
 
-// The image folds this body with another handler of the same text.
+// PC 0x005562F0
 void CPanelStyleLevelUp::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)

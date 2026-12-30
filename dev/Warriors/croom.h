@@ -16,12 +16,12 @@ class CAurScene;
 class CAurCamera;
 class CPlayerCreature;
 
-///////////////////////////////////////////////////////////////////////////////
-//  IRoomSettingsReader
 //
-//  What a room's camera and fade settings are read against: the area, the
-//  minigame and the interface scenes.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 class IRoomSettingsReader
 {
 public:
@@ -32,16 +32,16 @@ public:
     virtual BOOL RSRAllowFadingSettings() = 0;
 };
 
-// The most rooms GetListOfIntersectingRooms returns
+//
 #define MAX_INTERSECTING_ROOMS 64
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRoom
 //
-//  A room of an area (436 bytes): its Aurora room, its walk mesh and the
-//  render settings (fog, wind, pixel flare, ocean) the area applies when the
-//  player enters it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 class CRoom
 {
@@ -103,8 +103,8 @@ public:
     void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
     void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
     void SetFog(BOOL bFog) { m_bFog = bFog != FALSE; }
-    // [INFERRED] no PC address: expanded in CManagerWarriors::SaveGameScene, which stores the first of three float
-    // arguments through an integer register and the others through the FPU, as SetColor4f does in D3DRender::SetColorv.
+    //
+    //
     void SetFogColour(float fRed, float fGreen, float fBlue)
     {
         m_vFogColour.m_fX = fRed;
@@ -131,14 +131,14 @@ public:
     CAurRoom* m_pAuroraRoom;                // +48
     CRoomSurfaceMesh* GetWalkMesh() { return m_pWalkMesh; }
     CRoomSurfaceMesh* m_pWalkMesh;          // +52
-    int m_anWalkMeshIndices[3];             // +56; copied as dwords
-    CAurRoom* m_pWalkMeshRoom;              // +68, the Aurora room whose walk mesh it uses
+    int m_anWalkMeshIndices[3];             // +56
+    CAurRoom* m_pWalkMeshRoom;              // +68
     Vector m_vBoundingBoxMin;               // +72
     Vector m_vBoundingBoxMax;               // +84
     float m_fFogNear;                       // +96
     float m_fFogFar;                        // +100
     Vector m_vFogColour;                    // +104
-    BOOL m_bFog;                             // +116
+    BOOL m_bFog;                            // +116
     Vector m_vWindDirection;                // +120
     float m_fPixelFlareThresholdAlpha;      // +132
     Vector m_vPixelFlareThreshold;          // +136
@@ -168,8 +168,8 @@ public:
     float m_fWindGustMax;                   // +356
     float m_fFadeTime;                      // +360
     CResRef m_cAmpFile;                     // +364
-    CResRef m_cFootstepDust;                // +380, model of the steps on dirt
-    CResRef m_cFootstepSplash;              // +396, model of the steps in water
+    CResRef m_cFootstepDust;                // +380
+    CResRef m_cFootstepSplash;              // +396
     CCameraParameters* m_pCameraParameters; // +412
     CResRef m_cEnvironmentModel;            // +416
     mutable CAurObject* m_pEnvironmentModel;        // +432

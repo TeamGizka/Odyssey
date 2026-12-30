@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcontroldisplay.h
 //
-//  The panels that show and change the keys and the controller buttons.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #ifndef _CPANELCONTROLDISPLAY_H_
 #define _CPANELCONTROLDISPLAY_H_
@@ -15,10 +15,10 @@
 
 class CManagerWarriors;
 
-// How long a message stays before the next mode, in milliseconds.
+//
 #define CONTROL_MODE_WAIT_TIME      1500
 
-// The steps of a change, m_nShowMode of both panels.
+//
 enum
 {
     CONTROL_MODE_START = 0,
@@ -31,11 +31,11 @@ enum
     CONTROL_MODE_AXIS = 7
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelControlDisplay
 //
-//  The keys and mouse buttons of the actions.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelControlDisplay : public CGuiPanel
 {
 public:
@@ -93,22 +93,22 @@ public:
     int m_nNumActions;                          // +13488
     int m_nWaitTime;                            // +13492
     int m_nWaitStart;                           // +13496
-    int m_nColumn;                              // +13500, the key list in use
+    int m_nColumn;                              // +13500
     InputSettings m_cSettings;                  // +13504
-    int m_nConflictAction;                      // +26464, the action that has the new key
+    int m_nConflictAction;                      // +26464
     int m_nConflictColumn;                      // +26468
     int m_nNewKey;                              // +26472
     int m_nMode;                                // +26476
     CInputTypeManager m_cInputType;             // +26480
     CGamePause m_cGamePause;                    // +26484
-    int m_nShowMode;                            // +26488, CONTROL_MODE_*
+    int m_nShowMode;                            // +26488
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelControllerDisplay
 //
-//  The controller buttons of the actions.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelControllerDisplay : public CGuiPanel
 {
 public:
@@ -166,13 +166,13 @@ public:
     int m_nWaitTime;                            // +11640
     int m_nWaitStart;                           // +11644
     InputSettings m_cSettings;                  // +11648
-    int m_nConflictAction;                      // +24608, the action that has the new button
+    int m_nConflictAction;                      // +24608
     int m_nNewButton;                           // +24612
-    BOOL m_bJoystickLoaded;                      // +24616
+    BOOL m_bJoystickLoaded;                     // +24616
     int m_nMode;                                // +24620
     CInputTypeManager m_cInputType;             // +24624
     CGamePause m_cGamePause;                    // +24628
-    int m_nShowMode;                            // +24632, CONTROL_MODE_*
+    int m_nShowMode;                            // +24632
 };
 
 #endif

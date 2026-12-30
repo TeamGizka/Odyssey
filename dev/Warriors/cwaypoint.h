@@ -4,11 +4,11 @@
 #include "cgameobject.h"
 #include "cgameobject_positional.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWaypoint
 //
-//  A waypoint of an area, with its map note (136 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CWaypoint : public CGameObject
 {
@@ -33,7 +33,7 @@ public:
     CExoLocString m_lsMapNote;              // +64
     BOOL m_bMapNoteEnabled;                 // +84
     BOOL m_bMapNoteDisplay;                 // +88
-    int m_nMapNoteType;                     // +92, a row of mappins.2da
+    int m_nMapNoteType;                     // +92
     CGameObject_Positional m_cPositional;   // +96
 };
 

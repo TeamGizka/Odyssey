@@ -26,7 +26,7 @@ unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 unsigned int g_modelVertexDataSize[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 int g_nodeVertexUsage[MODEL_STREAM_COUNT];
 
-// The binary model format this engine reads, and the platform byte of its header.
+//
 #define AURIO_BINARY_VERSION 7
 #define AURIO_PLATFORM_PC 1
 
@@ -832,9 +832,9 @@ MaxTree* Input::Read(char* sFileName)
     g_pMaterialLibrary->AddASCIIList();
     char sPath[128];
     safesprintf(sPath, 128, "%s%s", sFileName, ".mat");
-    // dofile(sPath);
+    //
     safesprintf(sPath, 128, "%s%s", sFileName, ".mdl");
-    // dofile(sPath);
+    //
     Model* pModel = g_ModelParsingFlags.m_pModel;
     g_pMaterialLibrary->RemoveASCIIList();
     return pModel;
@@ -884,7 +884,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
                         break;
                     }
                 }
-                // FuncInterp(pLine);
+                //
             }
         }
         AurResFree(pMaterialResource, 0);
@@ -911,7 +911,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
                     break;
                 }
             }
-            // FuncInterp(pLine);
+            //
         }
     }
     AurResFree(pModelResource, 0);

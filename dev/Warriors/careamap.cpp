@@ -1,4 +1,4 @@
-// careamap.cpp: the map of the area and the mini map on the game screen
+//
 #include <windows.h>
 #include "exobase.h"
 #include "exoresman.h"
@@ -174,7 +174,7 @@ void CPanelAreaMap::Update()
     m_lblMapImage.SetVisible(TRUE);
     WayPointUpdate(FALSE);
 
-    // the cells around the player are explored
+    //
     Vector vCell = m_pPlayer->m_cPositional.GetPosition();
     vCell.m_fY += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
@@ -206,7 +206,7 @@ void CPanelAreaMap::Update()
     SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
     if (m_bMiniMap)
     {
-        // the map moves under the player, who stays in the middle
+        //
         vMap = vMap * m_fScale;
         cExtent = m_lblMapImage.m_cExtent;
         cExtent.m_nLeft = 44 - (int)vMap.m_fX;
@@ -923,7 +923,7 @@ void CPanelAreaMiniMap::Update()
         fYaw += 180.0f;
     m_lblPlayer.m_cBorder.GetParams().m_fRotation = fYaw;
 
-    // the notes of creatures follow them
+    //
     int nNotes = m_lMapNotes.GetSize();
     float fWidth = m_lblMapImage.m_cExtent.m_nWidth / m_fScale;
     float fHeight = m_lblMapImage.m_cExtent.m_nHeight / m_fScale;

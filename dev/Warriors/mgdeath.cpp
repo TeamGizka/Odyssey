@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  mgdeath.cpp
 //
-//  The choice after a lost mini game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "../Math3D/math3d.h"
@@ -12,7 +12,7 @@
 #include "ccampaign.h"
 #include "../minigame/cminigame.h"
 
-// The two buttons stand side by side in the middle of the panel
+//
 #define MGDEATH_PANEL_WIDTH     628
 #define MGDEATH_BUTTON_MARGIN   14
 #define MGDEATH_BUTTON_SPACE    12

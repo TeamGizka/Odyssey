@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfloatylabel.cpp
 //
-//  A floating text or image over an object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -24,7 +24,7 @@
 #define FLOATY_MICROSECONDS_PER_SECOND  1000000.0f
 #define FLOATY_NO_END_TIME              0xFFFFFFFFFFFFFFFF
 
-// The part of its time a text stays opaque, the rest it fades out.
+//
 #define FLOATY_FADE_DELAY       0.25f
 #define FLOATY_FADE_DURATION    0.75f
 #define FLOATY_FADE_STEP        0.05f
@@ -259,7 +259,7 @@ void CFloatyLabel::SetText(const CExoString& sText, Vector vColor)
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void CFloatyLabel::SetImage(CResRef cImage, int nWidth, int nHeight)
 {
     if (m_pOneLabel)

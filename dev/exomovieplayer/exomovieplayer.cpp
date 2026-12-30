@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  exomovieplayer.cpp
 //
-//  Plays the Bink movies: each frame goes to a texture that is drawn over the
-//  screen, and the loading screen shows the subtitles.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <d3d9.h>
 #include <d3dx9.h>
@@ -26,21 +26,21 @@
 #include "../Warriors/cpanelloadingscreen.h"
 #include "exomovieplayer.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  What the player uses of the Bink library
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 struct BINK
 {
     unsigned long Width;
     unsigned long Height;
     unsigned long Frames;
-    unsigned long FrameNum;                 // the frame to come, from 1
+    unsigned long FrameNum;
 };
 typedef BINK* HBINK;
 typedef void* (__stdcall *BINKSNDSYSOPEN)(unsigned long nParam);
 
-#define BINKSNDTRACK                    0x4000      // the sound tracks are chosen
+#define BINKSNDTRACK                    0x4000
 #define BINKSURFACEYUY2                 13
 #define BINKCOPYALL                     0x80000000
 
@@ -64,9 +64,9 @@ __declspec(dllimport) long __stdcall BinkDX9SurfaceType(void* pSurface);
 //
 extern bool g_ShuttingDown;
 
-///////////////////////////////////////////////////////////////////////////////
-//  The resources of the frame
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 #define MOVIE_VERTEX_FORMAT             (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
 #define NUM_MOVIE_VERTICES              4
@@ -75,10 +75,10 @@ extern bool g_ShuttingDown;
 #define MOVIE_ERROR_OPENING_FILE        1
 #define MOVIE_ERROR_NOT_BINK            72260
 
-#define MOVIE_SOUND_DELAY               100         // ms the sound has to stop or start
+#define MOVIE_SOUND_DELAY               100
 #define MOVIE_LISTENER_VOLUME           1.0f
 #define GAME_LISTENER_VOLUME            0.9f
-#define MOVIE_VOLUME_LOUD               0.8         // above it the sound is amplified
+#define MOVIE_VOLUME_LOUD               0.8
 #define MOVIE_VOLUME_AMPLIFY            1.2
 #define BINK_FULL_VOLUME                32768.0
 
@@ -457,14 +457,14 @@ void CreateMovieResources(int nMovieWidth, int nMovieHeight)
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
 
-    // The frames
+    //
 
     if (g_BinkTex == NULL)
     {
         HRESULT hResult = D3DRender::cm_lpd3dDevice->CreateTexture(nMovieWidth, nMovieHeight, 1, 0, s_eMovieFormat, D3DPOOL_MANAGED, &g_BinkTex, NULL);
         if (FAILED(hResult))
         {
-            // The card may not know the packed colors
+            //
             if (s_eMovieFormat != D3DFMT_R5G6B5)
             {
                 s_eMovieFormat = D3DFMT_R5G6B5;
@@ -668,7 +668,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
 
-    // The subtitles
+    //
     D3DRender::cm_lpd3dDevice->SetFVF(g_dwShowFrameShader2);
     Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
     Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
@@ -772,7 +772,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     C2DA* p2DA = new C2DA("movie", FALSE);
     if (p2DA->Load2DArray())
     {
-        // The movie may depend on the look of the player
+        //
         if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature() && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAppearanceType() != -1)
         {
             if (!p2DA->GetCExoStringEntry(cMovie.GetResRefStr(), CExoString("Appearance") + g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAppearanceType(), &sMovie))
@@ -865,7 +865,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     if (nResult == MOVIE_ERROR_OPENING_FILE)
         nResult = 0;
     else if (nResult == MOVIE_ERROR_NOT_BINK)
-        sFileName.CStr();                   // of a message the release leaves out
+        sFileName.CStr();
     return nResult;
 }
 
@@ -982,7 +982,7 @@ int CExoMoviePlayer::ProcessInput()
         return 2;
     }
     if ((m_bSeenBefore || g_pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_START].m_nState == -1 || pInput[MOVIEACTION_START].m_nState == (int)&CGuiManager::m_MouseInfo))
-        return FALSE;   // the state is compared with the address of the mouse state, as in the Mac and Android programs
+        return FALSE;
     if (((m_bSeenBefore && !m_bCanSkip) || g_pAppBase->m_bPlayingMovie) && (pInput[MOVIEACTION_SKIP].m_nState == 1 || pInput[MOVIEACTION_SKIP].m_nState == (int)&CGuiManager::m_MouseInfo))
         return FALSE;
     return TRUE;

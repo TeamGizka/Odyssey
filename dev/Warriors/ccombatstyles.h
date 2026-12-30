@@ -10,12 +10,12 @@ class CCombat;
 class CCreature;
 class CPlayerCreature;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatStyles
 //
-//  The styles of the combat system (140 bytes): the style list and the moves
-//  the player has queued.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombatStyles
 {
@@ -362,19 +362,19 @@ public:
     void PrintLastFiveMoves();
     void StopChargingChi(int, CCreature*);
 
-    unsigned int m_nInput;                  // +0, the buttons held
-    CSimpleMoveStorage m_cMove;             // +4, the move asked for last
+    unsigned int m_nInput;                  // +0
+    CSimpleMoveStorage m_cMove;             // +4
     unsigned char m_pMoveHistory[56];       // +16
     CCombat* m_pCombat;                     // +72
     CStyleTreeStorage m_cStyleTree;         // +76
     int m_nMaxMoves;                        // +88
-    int m_anStyleOrder[7];                  // +92, 0 to 6
-    BOOL m_bActivatingBlock;                 // +120
-    CResRef m_cDefaultResRef;               // +124, for a style without a group
+    int m_anStyleOrder[7];                  // +92
+    BOOL m_bActivatingBlock;                // +120
+    CResRef m_cDefaultResRef;               // +124
 };
 
 char* PlayMoveByLineNumber(char* sArguments);
-extern const int combatinputstyle;              // which QUEUE_RULE_ flags hold for the moves the player asks for
-extern const int combatinputstylemaxmoves;      // of the moves the player asks for
+extern const int combatinputstyle;
+extern const int combatinputstylemaxmoves;
 
 #endif

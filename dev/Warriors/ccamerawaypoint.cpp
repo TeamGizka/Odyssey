@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccamerawaypoint.cpp
 //
-//  A place in an area a static camera looks from.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "resgff.h"
@@ -62,7 +62,7 @@ BOOL CCameraWaypoint::Save(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
-//
+// PC 0x005E5400
 void CCameraWaypoint::CreateStaticCResObject()
 {
 }

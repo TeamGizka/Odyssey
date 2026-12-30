@@ -9,12 +9,12 @@ class CManagerWarriors;
 class CAurObject;
 class CRoom;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CModelViewData
 //
-//  The model a model view shows: the row of the players table it came from,
-//  its model and its height above the floor of the room (28 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 struct CModelViewData
 {
@@ -26,16 +26,16 @@ struct CModelViewData
     BOOL m_bValid;                          // +0
     int m_nRow;                             // +4
     CExoString m_sModel;                    // +8
-    BOOL m_bFemale;                          // +20
+    BOOL m_bFemale;                         // +20
     float m_fOffset;                        // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelModelView
 //
-//  A panel that shows a model in a room of its own, placed by the panels
-//  that hold it (4136 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPanelModelView : public CGuiPanel
 {
@@ -82,11 +82,11 @@ public:
     CAurObject* m_pModel;                   // +4080
     CRoom* m_pRoom;                         // +4084
     CModelViewData* m_pModelData;           // +4088
-    BOOL m_bNoIdle;                          // +4092
+    BOOL m_bNoIdle;                         // +4092
     int m_nModelType;                       // +4096
     CExoArrayList<CGuiPanel*> m_lParents;   // +4100
-    BOOL m_bAlignmentRoom;                   // +4112
-    BOOL m_bModelChanged;                    // +4116
+    BOOL m_bAlignmentRoom;                  // +4112
+    BOOL m_bModelChanged;                   // +4116
     CExoString m_sRoom;                     // +4120
     float m_fDelay;                         // +4132
 };

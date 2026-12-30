@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguidrawable.cpp
 //
-//  The borders, images, texts and scenes the interface controls draw.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cguicontrol.h"
 #include "resgff.h"
@@ -2025,7 +2025,7 @@ void CGuiIndicator::Draw(float fElapsed)
     int nEnd = m_cParams.m_nEnd;
     if (nStart == nEnd)
     {
-        // no direction to draw in
+        //
 
         EXOWARNING(FALSE, "CGuiIndicator::Draw - This is stupid and I'm not drawing it");
     }
@@ -2249,7 +2249,7 @@ void CGuiIndicator::DrawJointedLine()
     int nWidth = m_cExtent.m_nWidth;
     int nHeight = m_cExtent.m_nHeight;
 
-    // the line leaves the start sideways and comes to the end upright
+    //
     BOOL bColumns = FALSE;
     int nColumns = 0;
     int nExtraWidth = 0;

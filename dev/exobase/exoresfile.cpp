@@ -3509,7 +3509,7 @@ BOOL CExoResourceImageFile::CloseFile()
     return TRUE;
 }
 
-// One body in the image with CCollisionMesh::LoadDefaultMesh (its address)
+// PC 0x004F5440
 BOOL CExoResourceImageFile::UnloadHeader()
 {
     return TRUE;

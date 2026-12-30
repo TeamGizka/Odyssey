@@ -23,7 +23,7 @@ int countcontrollers = 0;
 
 int uselastsupermodelname = 0;
 char* lastsupermodelname = NULL;
-// Binary models name their supermodel; 0 loads them without it.
+//
 extern const int usesupermodels = 1;
 
 char* FindSpace(char* sText)

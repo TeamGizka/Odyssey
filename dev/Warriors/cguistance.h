@@ -1,12 +1,12 @@
 #ifndef _CGUISTANCE_H_
 #define _CGUISTANCE_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguistance.h
 //
-//  The choices for one style: map it to a button, spend points on it or read
-//  about it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "cgui.h"
 #include "cguicontrol.h"
@@ -14,15 +14,15 @@
 class CManagerWarriors;
 class CStyleDescriptorSimple;
 
-// The entries of the list
+//
 #define STYLE_CHOICE_MAP            0
 #define STYLE_CHOICE_LEVEL_UP       1
 #define STYLE_CHOICE_INFO           2
 #define NUM_STYLE_CHOICES           3
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleChoices
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelStyleChoices : public CGuiPanel
 {
 public:
@@ -40,7 +40,7 @@ public:
     CGuiLabel m_lblButtonB;
     CGuiLabel m_lblButtonBText;
     CStyleDescriptorSimple* m_pStyle;
-    unsigned char m_nIndex;                 // only stored
+    unsigned char m_nIndex;
 };
 
 #endif

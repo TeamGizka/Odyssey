@@ -6,11 +6,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleFlash
 //
-//  The flash that shows the style the player just took (708 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelStyleFlash : public CGuiPanel
 {
@@ -19,7 +19,7 @@ public:
 
     void Flash(CResRef cIcon, CGuiExtent cExtent);
 
-    CGuiLabel m_lblFlash;                   // +212, not in the layout
+    CGuiLabel m_lblFlash;                   // +212
 };
 
 #endif

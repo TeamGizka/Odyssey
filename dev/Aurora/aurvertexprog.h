@@ -44,7 +44,7 @@ public:
     char m_sName[64];
 };
 
-// The renderer's vertex programs, one slot per render path.
+//
 enum
 {
     VERTEX_PROGRAM_SKIN_LIGHTMAPPED = 0,
@@ -112,7 +112,7 @@ enum
     NUM_VERTEX_PROGRAMS = 62
 };
 
-// What a fixed-function stand-in program has to supply.
+//
 enum
 {
     FIXED_FUNCTION_DIFFUSE = 0x0001,
@@ -131,7 +131,7 @@ class MdlNodeTriMesh;
 class VertexProgramManager
 {
 public:
-    // One shader in a file of assembled shaders; the header of the file is a list of them.
+    //
     struct FileShaderData
     {
         int m_nSize;

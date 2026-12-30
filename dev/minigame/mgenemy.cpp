@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  mgenemy.cpp
-//  The enemies of the flying mini-game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include <float.h>
@@ -29,18 +29,18 @@
 #define MGENEMY_TURN_RATE               180.0f
 const float CMGGroundEnemy::MAX_ANGLE_SHIFT_PER_SEC = 180.0f;
 
-// How the model of an enemy turns to its course
+//
 #define MGENEMY_ORIENTATION_NONE        0
 #define MGENEMY_ORIENTATION_REVERSED    1
 #define MGENEMY_ORIENTATION_COURSE      2
 
-// The phases of a kamikaze
+//
 #define MGKAMIKAZE_PHASE_SEARCH         0
 #define MGKAMIKAZE_PHASE_APPROACH       1
 #define MGKAMIKAZE_PHASE_HOMING         2
 #define MGKAMIKAZE_PHASE_LEAVE          3
 
-// The curves a waypoint enemy can follow
+//
 #define MGWAYPOINT_CURVE_CATMULLROM     0
 #define MGWAYPOINT_CURVE_BSPLINE        1
 #define MGWAYPOINT_CURVE_STEPS          12
@@ -1407,7 +1407,7 @@ void CMGSpiritBossBall::FireSecondary()
     }
 }
 
-// The ball follows its boss; the image has no copy of its own (the one call is expanded)
+// Not in the PC executable: every call is expanded inline
 void CMGSpiritBossBall::SetPosition(const Vector& vPosition)
 {
     m_pModel->SetPosition(vPosition);

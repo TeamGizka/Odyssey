@@ -9,12 +9,12 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cchapterscreen.h
 //
-//  The title and the text shown between two chapters of the game. A screen
-//  asked for while one is shown waits in the list of the first.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CChapterInfo
 {
@@ -23,13 +23,13 @@ public:
     STRREF m_nText;                         // +4
     CExoString m_sSound;                    // +8
     float m_fScrollSpeed;                   // +20
-    BOOL m_bSkippable;                       // +24
+    BOOL m_bSkippable;                      // +24
     CResRef m_cBackground;                  // +28
-    BOOL m_bOverrideTitleColor;              // +44
+    BOOL m_bOverrideTitleColor;             // +44
     Vector m_vTitleColor;                   // +48
-    BOOL m_bOverrideTextColor;               // +60
+    BOOL m_bOverrideTextColor;              // +60
     Vector m_vTextColor;                    // +64
-    BOOL m_bCenter;                          // +76
+    BOOL m_bCenter;                         // +76
 };
 
 class CGuiChapterScreen : public CGuiPanel
@@ -59,9 +59,9 @@ public:
     CResRef m_cBackground;                  // +3272
     unsigned char m_szSound[16];            // +3288
     int m_nScrollLine;                      // +3304
-    BOOL m_bSkippable;                       // +3308
+    BOOL m_bSkippable;                      // +3308
     BOOL m_bFinished;                       // +3312
-    CExoLinkedList m_lChapters;             // +3316, the screens still to show
+    CExoLinkedList m_lChapters;             // +3316
 };
 
 #endif

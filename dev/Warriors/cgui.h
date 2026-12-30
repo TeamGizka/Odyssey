@@ -1,11 +1,11 @@
 #ifndef _CGUI_H_
 #define _CGUI_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cgui.h
 //
-//  The interface manager, the panels it keeps and the mouse.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -32,9 +32,9 @@ class CResStruct;
 
 typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 
-///////////////////////////////////////////////////////////////////////////////
-//  Input events of the interface
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 #define GUIEVENT_NONE               0
 #define GUIEVENT_ACTIVATE           5
 #define GUIEVENT_BACK               6
@@ -90,14 +90,14 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 
 #define GUISOUND_NONE               ((char)0xff)
 
-// The control types of the layout that no list has as its item
+//
 #define CONTROL_SCROLLBAR           9
 #define CONTROL_PROGRESSBAR         10
 #define CONTROL_LISTBOX             11
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiExtent
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiExtent
 {
 public:
@@ -133,9 +133,9 @@ public:
     int m_nHeight;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiObject
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiObject
 {
 public:
@@ -201,13 +201,13 @@ class CActionTrigger;
 class CManagerWarriors;
 class CPreventGameFromDrawing;
 
-// The size of the screen the layouts are made for.
+//
 #define GUI_SCREEN_WIDTH            640
 #define GUI_SCREEN_HEIGHT           480
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiMouseInfo
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiMouseInfo
 {
 public:
@@ -270,9 +270,9 @@ public:
     int m_nMaxTags;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiPanel
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiPanel : public CGuiObject
 {
 public:
@@ -387,7 +387,7 @@ public:
         m_bModal = bModal;
     }
 
-    // What the manager does with a panel that ends (m_nExitState)
+    //
     static const unsigned char LEAVE_ME_ALONE;
     static const unsigned char REMOVE_ME;
     static const unsigned char DELETE_ME;
@@ -428,9 +428,9 @@ public:
 #define GUI_PANEL_FLAG_PUSH_MODAL   1
 #define GUI_PANEL_FLAG_MODAL        2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiManager
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiManager
 {
 public:
@@ -496,7 +496,7 @@ public:
     CExoString* m_psGuiSounds;
     char m_nGuiSounds;
 
-    // The border of a television picture
+    //
     static const unsigned char MARGIN_NTSC_VERTICAL;
     static const unsigned char MARGIN_NTSC_HORIZONTAL;
 };

@@ -1,7 +1,7 @@
 #include "exoresman.h"
 #include "exosound.h"
 
-// A sound set nobody uses for ten seconds may be replaced
+//
 #define SOUNDSET_UNUSED_TIME 10000
 
 CSoundSet::CSoundSet()

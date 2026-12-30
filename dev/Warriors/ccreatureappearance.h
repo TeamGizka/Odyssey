@@ -7,7 +7,7 @@
 class CAnimBaseHead;
 class CAurObject;
 
-// The skeletons of the creature models
+//
 #define SKELETON_TYPE_NONE                  -1
 #define SKELETON_TYPE_HUMAN                 0
 #define SKELETON_TYPE_GOLEM                 1
@@ -19,10 +19,10 @@ class CAurObject;
 #define SKELETON_TYPE_FOX                   7
 #define SKELETON_TYPE_DWELLER               8
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCreatureAppearance
-//  The appearance of a creature: models, skeleton and shadows (120 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCreatureAppearance
 {
@@ -54,29 +54,29 @@ public:
     BOOL m_bBodyChanged;                    // +12
     float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
-    BOOL m_bFullShadows;                     // +36
-    int m_nSkeletonRow;                     // +40, the row of the bone names
+    BOOL m_bFullShadows;                    // +36
+    int m_nSkeletonRow;                     // +40
     int GetSkeletonRow() { return m_nSkeletonRow; }
-    int m_nSpawnCrust;                      // +44, -1 without one
-    float m_fDriveAcceleration;               // +48
+    int m_nSpawnCrust;                      // +44
+    float m_fDriveAcceleration;             // +48
     float m_fRunSpeed;                      // +52
     float m_fDriveMaxSpeed;                 // +56
     float m_fBaseDriveMaxSpeed;             // +60
-    float m_fDriveAnimSneak;               // +64
-    float m_fDriveAnimWalk;                     // +68
+    float m_fDriveAnimSneak;                // +64
+    float m_fDriveAnimWalk;                 // +68
     float GetDriveAnimWalk() { return m_fDriveAnimWalk; }
     float m_fDriveAnimJog;                  // +72
-    float m_fDriveAnimRun;                // +76
+    float m_fDriveAnimRun;                  // +76
     float GetDriveAnimRun() { return m_fDriveAnimRun; }
-    int m_nSpinRate;                        // +80, degrees a second
-    int m_nSkeletonType;                    // +84, SKELETON_TYPE_
+    int m_nSpinRate;                        // +80
+    int m_nSkeletonType;                    // +84
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale;                // +96
-    BOOL m_bPlayDamageAnimations;                  // +100
+    BOOL m_bPlayDamageAnimations;           // +100
     CExoString GetFloatyHook() { return m_sFloatyHook; } // PC 0x0046F0C0
     CExoString m_sFloatyHook;               // +104
-    BOOL m_bEvadeAI;                    // +116
+    BOOL m_bEvadeAI;                        // +116
 };
 
 #endif

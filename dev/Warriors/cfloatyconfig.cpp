@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfloatyconfig.cpp
 //
-//  What a floating element is made from: a text, an image or a progress bar.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exotlktable.h"
@@ -10,7 +10,7 @@
 #include "cappbase.h"
 #include "cwartlktable.h"
 
-// The offsets the texts take in turn, so that they do not cover each other.
+//
 enum FloatyFanX
 {
     FLOATY_FAN_X_CENTER,

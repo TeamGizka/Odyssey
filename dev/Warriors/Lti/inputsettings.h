@@ -1,12 +1,12 @@
 #ifndef _INPUTSETTINGS_H_
 #define _INPUTSETTINGS_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  inputsettings.h
 //
-//  The key, mouse and joystick settings of the PC build, their options and
-//  the state of the devices they are read from (12960 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #ifndef DIRECTINPUT_VERSION
 #define DIRECTINPUT_VERSION 0x0800
@@ -26,7 +26,7 @@
 
 #define INPUT_OPTION_FREE_LOOK              5
 
-// The actions a key can have
+//
 #define KEYACTION_MOVE_UP                   0
 #define KEYACTION_MOVE_DOWN                 1
 #define KEYACTION_MOVE_LEFT                 2
@@ -64,7 +64,7 @@
 #define KEYACTION_QUICK_SAVE                34
 #define KEYACTION_FREE_LOOK                 35
 
-// The actions a control of the joystick can have
+//
 #define JOYACTION_MOVE_X                    0
 #define JOYACTION_MOVE_Y                    1
 #define JOYACTION_LOOK_X                    2
@@ -167,19 +167,19 @@ public:
     }
 
     int m_anKeys[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS];    // +0
-    int m_anOptions[NUM_INPUT_OPTIONS];     // +432
-    BOOL m_bJoystickLoaded;                  // +460
-    char m_szJoystick[260];                 // +464
-    int m_anJoystick[NUM_JOYSTICK_ACTIONS]; // +724
-    int m_nLastDevice;                      // +804, INPUT_DEVICE_*
-    unsigned char m_anKeyState[256];        // +808
-    unsigned char m_anLastKeyState[256];    // +1064
-    DIMOUSESTATE m_cMouseState;             // +1320
-    DIMOUSESTATE m_cLastMouseState;         // +1336
-    DIJOYSTATE m_cJoyState;                 // +1352
-    DIJOYSTATE m_cLastJoyState;             // +1432
-    BOOL m_bMouseUpdated;                    // +1512
-    BOOL m_bJoystickUpdated;                 // +1516
+    int m_anOptions[NUM_INPUT_OPTIONS];                 // +432
+    BOOL m_bJoystickLoaded;                             // +460
+    char m_szJoystick[260];                             // +464
+    int m_anJoystick[NUM_JOYSTICK_ACTIONS];             // +724
+    int m_nLastDevice;                                  // +804
+    unsigned char m_anKeyState[256];                    // +808
+    unsigned char m_anLastKeyState[256];                // +1064
+    DIMOUSESTATE m_cMouseState;                         // +1320
+    DIMOUSESTATE m_cLastMouseState;                     // +1336
+    DIJOYSTATE m_cJoyState;                             // +1352
+    DIJOYSTATE m_cLastJoyState;                         // +1432
+    BOOL m_bMouseUpdated;                               // +1512
+    BOOL m_bJoystickUpdated;                            // +1516
     char m_aszButtonNames[NUM_JOYSTICK_SETTINGS][260];  // +1520
 };
 

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmodelview.cpp
-//  The model view: a model in a room of its own, shown by the character
-//  panels.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -19,33 +19,33 @@
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurbehavior.h"
 
-// The room a model view shows when the player's alignment does not choose one
+//
 #define MODELVIEW_DEFAULT_ROOM          "AEG0"
 
-// The model a model view shows before it is given one
+//
 #define MODELVIEW_DEFAULT_MODEL         "p_blossom_"
 
-// The column of the model offsets table that holds the model names
+//
 #define MODELOFFSETS_COLUMN_MODEL       1
 
-// The columns of the players table
+//
 #define PLAYERS_COLUMN_APPEARANCE       1
 #define PLAYERS_COLUMN_FEMALE           12
 
-// The column of the appearance table that holds the model name
+//
 #define APPEARANCE_COLUMN_MODEL         1
 
-// The alignments at which the idle animations of the player change
+//
 #define MODELVIEW_ALIGNMENT_CLOSED_FIST 85
 #define MODELVIEW_ALIGNMENT_OPEN_PALM   170
 
-// The flags of the animations a model view plays
+//
 #define MODELVIEW_ANIM_CLEAR            0x1000
 #define MODELVIEW_ANIM_STOP             0x80
 #define MODELVIEW_ANIM_IDLE             0x61
 #define MODELVIEW_ANIM_GESTURE          0x21
 
-// How far along the camera track of the room the model is seen from
+//
 float g_fModelViewTrackPosition = 0.75f;
 
 //

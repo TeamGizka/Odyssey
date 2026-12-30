@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  crescreature.cpp
 //
-//  The template of a creature.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <string.h>
 #include "crescreature.h"
@@ -11,7 +11,7 @@
 #define CREATURE_DEFAULT_STAT       100
 #define CREATURE_BASE_STAT          10
 
-// The scripts of the template
+//
 #define SCRIPT_CREATURE_ON_HEARTBEAT            0
 #define SCRIPT_CREATURE_ON_USER_DEFINED         3
 #define SCRIPT_CREATURE_ON_DAMAGED              4
@@ -95,7 +95,7 @@ BOOL CResCreature::ParseFile(void* pData)
     m_nAppearance = ReadFieldINT(&cLooks, "Appearance", bSuccess);
     m_nHeadType = ReadFieldINT(&cLooks, "HeadType", bSuccess, -1);
     m_vDecalTint = ReadFieldVector(&cLooks, "DecalTint", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    // The file holds the tint between -1 and 1
+    //
     m_vDecalTint = m_vDecalTint + Vector(1.0f, 1.0f, 1.0f);
     m_vDecalTint = m_vDecalTint * 0.5f;
     if (m_nAppearance < 0)

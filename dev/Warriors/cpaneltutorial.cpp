@@ -1,14 +1,14 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpaneltutorial.cpp
 //
-//  The panel that shows the image of a tutorial.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "cpaneltutorial.h"
 #include "cguimanager.h"
 
-// The label that asks to go on fades out to this and comes back.
+//
 #define TUTORIAL_CONTINUE_MIN_ALPHA     0.3f
 
 // PC 0x0058B2A0

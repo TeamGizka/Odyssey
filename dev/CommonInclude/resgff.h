@@ -1,7 +1,7 @@
 #ifndef __RESGFF_H__
 #define __RESGFF_H__
 
-// The type of a field
+//
 #define GFF_FIELD_TYPE_BYTE             0
 #define GFF_FIELD_TYPE_CHAR             1
 #define GFF_FIELD_TYPE_WORD             2

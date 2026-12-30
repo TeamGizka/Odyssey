@@ -20,11 +20,11 @@ extern int E3;
 
 #define MINIGAME_NUM_WEAPONS    3
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfo
 //
-//  What the game does after a reboot of the application (100 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfo
 {
@@ -56,17 +56,17 @@ public:
     int GetType() { return m_nType; }
     int m_nType;                            // +0
     int m_nScreenIndex;                     // +4
-    int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
-    unsigned int m_nMessage;                // +12, the text shown over the menu
+    int m_nLoadMovie;                       // +8
+    unsigned int m_nMessage;                // +12
     CMiniGameStats m_cMiniGameStats;        // +16
     int m_nMovieIndex;                      // +96
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoEndGame
 //
-//  A reboot to the end of the game or to the title screen (108 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoEndGame : public CRebootInfo
 {
@@ -80,14 +80,14 @@ public:
     }
 
     BOOL m_bFromMiniGame;                    // +100
-    BOOL m_bShowCredits;                    // +104
+    BOOL m_bShowCredits;                     // +104
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoStartGame
 //
-//  What the reboots into a new or a saved game share (152 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoStartGame : public CRebootInfo
 {
@@ -122,11 +122,11 @@ public:
     int m_nBuildType;                       // +148
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoNewGame
 //
-//  A reboot into a new game with the chosen character (160 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoNewGame : public CRebootInfoStartGame
 {
@@ -143,11 +143,11 @@ public:
     unsigned char m_nGender;                // +156
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoLoadGame
 //
-//  A reboot into a saved game (248 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoLoadGame : public CRebootInfoStartGame
 {
@@ -175,15 +175,15 @@ public:
     }
 
     CExoString m_sSaveName;                 // +152
-    CMiniGameStats m_cResults;              // +164, the minigame that was played
+    CMiniGameStats m_cResults;              // +164
     bool m_bJadeMaster;                     // +244
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoQuickStart
 //
-//  A new game from a directory of the demonstration disc (176 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoQuickStart : public CRebootInfoNewGame
 {
@@ -202,11 +202,11 @@ public:
     int m_nE3;                              // +172
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoDemos
 //
-//  A reboot into the game demos (100 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoDemos : public CRebootInfo
 {
@@ -217,11 +217,11 @@ public:
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRebootInfoMiniGame
 //
-//  A reboot into a minigame (196 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRebootInfoMiniGame : public CRebootInfo
 {

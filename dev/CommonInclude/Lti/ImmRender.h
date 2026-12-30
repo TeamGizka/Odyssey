@@ -4,7 +4,7 @@
 #include <d3d9.h>
 #include "../../Aurora/aurrenderdx.h"
 
-// Immediate-mode primitives drawn through a dynamic vertex buffer.
+//
 class ImmRender
 {
 public:
@@ -25,13 +25,13 @@ public:
     void advanceVertex();
 
     IDirect3DVertexBuffer9* m_pBuffer;      // +4
-    BYTE* m_pVertex;                        // +8, the next vertex of the locked buffer
+    BYTE* m_pVertex;                        // +8
     UINT m_nStride;                         // +12
     UINT m_nVertices;                       // +16
     UINT m_nMaxVertices;                    // +20
     Aurora::AuroraPrimitiveTypes m_nType;   // +24
 
-    static DWORD dwDefColor;                // the colour of a vertex that is sent without one
+    static DWORD dwDefColor;
 };
 
 #endif

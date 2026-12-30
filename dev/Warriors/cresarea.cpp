@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cresarea.cpp
 //
-//  The template resource of an area (ARE): its layout, scripts, sound
-//  environments and the outlines that select them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "cresarea.h"
 #include "carea.h"
@@ -54,8 +54,8 @@ BOOL CResArea::ParseFile(void* pData)
     bSuccess = m_cScripts.SetScript(SCRIPT_AREA_ON_USER_DEFINED, this, &cScripts, "OnUserDefined");
     bSuccess = m_cScripts.SetScript(SCRIPT_AREA_ON_HEARTBEAT, this, &cScripts, "OnHeartBeat");
 
-    // The sound environments: the first is the whole area's, the music of
-    // the others defaults to it
+    //
+    //
     CResList cList;
     CResStruct cElement;
     m_nSoundEnvironments = 0;
@@ -121,7 +121,7 @@ BOOL CResArea::ParseFile(void* pData)
         }
     }
 
-    // The outlines that select a sound environment
+    //
     m_nEnvironmentTriggers = 0;
     m_pEnvironmentTriggers = NULL;
     if (GetList(&cList, &cTopLevel, "EnvironmentList"))

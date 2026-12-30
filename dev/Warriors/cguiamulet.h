@@ -1,13 +1,13 @@
 #ifndef _CGUIAMULET_H_
 #define _CGUIAMULET_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguiamulet.h
 //
-//  The first panel of the amulet: every gem of the game on a page of
-//  buttons and the open slots of the amulet beside it. The game shows
-//  CPanelAmulet2 (cpanelamulet2.h) in its place.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include "cgui.h"
 #include "cguicontrol.h"
@@ -16,13 +16,13 @@ class CAmulet;
 class CInputTypeManager;
 class CManagerWarriors;
 
-// The page of the gems
+//
 #define AMULET_NUM_GEM_ROWS         9
 #define AMULET_NUM_GEMS_IN_ROW      5
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAmulet
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelAmulet : public CGuiPanel
 {
 public:
@@ -33,7 +33,7 @@ public:
         NUM_MODES
     };
 
-    // Where the backpack stands in a mode and how fast it goes there
+    //
     struct CModeInfo
     {
         CGuiExtent m_cExtent;
@@ -68,14 +68,14 @@ public:
 
     eMode m_nMode;
     CGuiLabel m_lblTitle;
-    CGuiLabel m_lblHeader;                  //, never read from the layout
+    CGuiLabel m_lblHeader;
     CGuiLabel m_lblAmulet;
     CGuiLabel m_lblInfoPopup;
     CGuiLabel m_lblBackpack;
     CGuiLabel m_lblNoAmulet;
     CGuiListBox m_lbCurrent;
     CGuiListBox m_lbSummary;
-    CGuiButton** m_ppInventoryButtons;      // AMULET_NUM_GEM_ROWS rows
+    CGuiButton** m_ppInventoryButtons;
     CGuiButton* m_pPermanentButtons;
     CGuiButton* m_pOpenButtons;
     CAmulet* m_pAmulet;
@@ -84,8 +84,8 @@ public:
     BOOL m_bStandAlone;
     CInputTypeManager* m_pInputTypeManager;
     CExoArrayList<CModeInfo*> m_lModes;
-    int m_nCurrentMode;                     //, never set
-    Vector m_vHighlightColor;               //, never used
+    int m_nCurrentMode;
+    Vector m_vHighlightColor;
 };
 
 #endif

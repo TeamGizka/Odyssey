@@ -11,7 +11,7 @@ class CFCStringBase;
 
 #define FCSTRING_SAVED_STATES 18
 
-// The strings that live, in the order they were made
+//
 class CFCStringList : public std::list<CFCStringBase*, Game_Allocator<CFCStringBase*> >
 {
 public:
@@ -65,7 +65,7 @@ public:
     static class CAurTexture* m_pPreviousTexture;
 
     CFontCache* m_pFontCache;               // +4
-    BOOL m_bLoaded;                         // +8, every character is in the cache
+    BOOL m_bLoaded;                         // +8
     wchar_t* m_sText;                       // +12
     unsigned long m_nColor;                 // +16
     const CMetaFont* m_pMetaFont;           // +20
@@ -73,16 +73,16 @@ public:
     unsigned long m_nWidth;                 // +40
     unsigned long m_nHeight;                // +44
     RECT m_cClipRect;                       // +48
-    BOOL m_bCopyText;                       // +64, the text is kept as a copy
+    BOOL m_bCopyText;                       // +64
     float m_fScale;                         // +68
-    D3DXMATRIX m_mScale;                    // +72, never set
+    D3DXMATRIX m_mScale;                    // +72
     D3DXMATRIX m_mWorld;                    // +136
-    D3DXMATRIX m_mRotation;                 // +200, never set
-    D3DXMATRIX m_mFlip;                     // +264, y runs down the screen
+    D3DXMATRIX m_mRotation;                 // +200
+    D3DXMATRIX m_mFlip;                     // +264
     D3DXMATRIX m_mTranslation;              // +328
-    int m_nNumVertices;                     // +392, cleared as the text or its scale changes
+    int m_nNumVertices;                     // +392
     int m_pVertexBuffer;                    // +396
-    int m_nVertexBufferSize;                // +400, never set
+    int m_nVertexBufferSize;                // +400
     BOOL m_bVisible;                        // +404
     int m_nPage;                            // +408
     BOOL m_bUpdate;                         // +412

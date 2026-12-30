@@ -8,22 +8,22 @@ class CAnimBase;
 class CAurObject;
 class CProjectile;
 
-// The behaviours a projectile resolves from projectilebehaviors.2da
+//
 #define PROJECTILE_BEHAVIOR_STAT_BATTERY 7
 
-// What a behaviour is: the Type column of projectilebehaviors.2da
+//
 #define PROJECTILE_BEHAVIOR_TYPE_BOLT       1
 #define PROJECTILE_BEHAVIOR_TYPE_HOMING     2
 #define PROJECTILE_BEHAVIOR_TYPE_HOMING_ZOT 3
 #define PROJECTILE_BEHAVIOR_TYPE_BOLT_BEAM  4
 #define PROJECTILE_BEHAVIOR_TYPE_BEAM       5
 
-///////////////////////////////////////////////////////////////////////////////
-//  CProjectileBehavior
 //
-//  What moves a projectile. A projectile runs its behaviours one after the
-//  other: a bolt flies straight, a homing one follows its target.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CProjectileBehavior
 {
@@ -42,11 +42,11 @@ public:
     float m_fSpeed;                         // +20
     float m_fEndSpeed;                      // +24
     CProjectile* m_pProjectile;             // +28
-    BOOL m_bHit;                             // +32
+    BOOL m_bHit;                            // +32
     CObjectId m_oidOwner;                   // +36
 };
 
-// Flies straight ahead and hits what stands in its way (76 bytes)
+//
 class CProjectileBehaviorBolt : public CProjectileBehavior
 {
 public:
@@ -61,12 +61,12 @@ public:
 
     CCdTree* m_pCollisionTree;              // +40
     Vector m_vDirection;                    // +44
-    float m_fDistance;                      // +56, flown so far
+    float m_fDistance;                      // +56
     CObjectId m_oidImpactTarget;            // +60
     Vector m_vImpactPoint;                  // +64
 };
 
-// A bolt that draws a beam from its owner
+//
 class CProjectileBehaviorChain : public CProjectileBehaviorBolt
 {
 public:
@@ -91,11 +91,11 @@ public:
     BOOL GetTargetPosition(Vector* pvPosition);
 
     CObjectId m_oidTarget;                  // +40
-    int m_nTargetHook;                      // +44, a row of creaturehooks.2da
+    int m_nTargetHook;                      // +44
     float m_fImpactDistance;                // +48
 };
 
-// Circles the line to its target, wider and wider, then at random
+//
 class CProjectileBehaviorHomingZot : public CProjectileBehaviorHoming
 {
 public:
@@ -115,21 +115,21 @@ public:
     float UpdatePosition_Freaky(Vector& vTarget);
 
     Vector m_vLinePosition;                 // +52
-    BOOL m_bFreaky;                          // +64
+    BOOL m_bFreaky;                         // +64
     float m_fAngle;                         // +68
     float m_fRadius;                        // +72
     int m_nAngleDrift;                      // +76
     int m_nRadiusDrift;                     // +80
-    BOOL m_bExpanding;                       // +84
+    BOOL m_bExpanding;                      // +84
     Vector m_vDirection;                    // +88
     float m_fRadiusStep;                    // +100
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CProjectile
 //
-//  A projectile in flight (944 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CProjectile : public CGameObject
 {
@@ -167,25 +167,25 @@ public:
     CGameObject_Positional m_cPositional;   // +64
     CGameObject_AI m_cAI;                   // +104
     CGameObject_SoundSource m_cSoundSource; // +392
-    BOOL m_bInFlight;                        // +744
-    int m_nSpellId;                         // +748, a row of spells.2da
+    BOOL m_bInFlight;                       // +744
+    int m_nSpellId;                         // +748
     Vector m_vDesiredPosition;              // +752
     CObjectId m_oidTarget;                  // +764
     CAnimBase* m_pAnimBase;                 // +768
-    int m_nBehavior;                        // +772, a row of projectilebehaviors.2da
+    int m_nBehavior;                        // +772
     int m_nBehaviorType;                    // +776
     CSoundCue m_cSoundCue;                  // +780
     CExoArrayList<CProjectileBehavior*> m_lstBehaviors; // +872
     CObjectId m_oidCreator;                 // +884
     int m_nStyle;                           // +888
     int m_nMove;                            // +892
-    BOOL m_bFakeResource;                    // +896
+    BOOL m_bFakeResource;                   // +896
     int m_pStuntEffect;                     // +900
     CGameEffect* m_pImpactEffect;           // +904
     CExoString m_sSound;                    // +908
-    BOOL m_bExpired;                         // +920
+    BOOL m_bExpired;                        // +920
     CAurObject* m_pBeamModel;               // +924
-    BOOL m_bOwnerInChiMode;                  // +928
+    BOOL m_bOwnerInChiMode;                 // +928
     float m_fTimeFactor;                    // +932
     int m_n2DAEffect;                       // +936
     int m_n2DAEffectRow;                    // +940

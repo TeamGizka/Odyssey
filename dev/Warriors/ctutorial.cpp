@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ctutorial.cpp
 //
-//  The tutorials: which were shown and how often, and the panels and texts
-//  that show each kind.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "ctutorial.h"
@@ -22,10 +22,10 @@
 #include "resgff.h"
 #include "../exosound/exosound.h"
 
-// The speaker of a tutorial line in the conversation log.
+//
 //
 
-// How long a tutorial text stays up.
+//
 #define TUTORIAL_TEXT_DURATION      5.0f
 
 CExoArrayList<CTutorialStorage*> CTutorial::m_Storage;

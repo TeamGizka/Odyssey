@@ -5,7 +5,7 @@
 
 class DisplayMode;
 
-// A graphics adapter, its display modes and the device made on it (1524 bytes).
+//
 class RenderDevice : public LinkList2<RenderDevice>
 {
 public:

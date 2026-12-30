@@ -250,7 +250,7 @@ enum AuroraFaceMaterialProperty
     AURORA_FACE_MATERIAL_FOOTSTEPS = 4,
     AURORA_FACE_MATERIAL_PROPERTIES = 5
 };
-// Gob::SetLocalMaterialProperty
+//
 enum
 {
     AURORA_MATERIAL_PROPERTY_AMBIENT = 0,

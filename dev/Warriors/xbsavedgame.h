@@ -6,11 +6,11 @@
 #include <windows.h>
 #include <d3d9.h>
 
-///////////////////////////////////////////////////////////////////////////////
-//  XGAME_FIND_DATA
 //
-//  What the search for saved games of the Xbox gives back.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct _XGAME_FIND_DATA
 {
@@ -21,12 +21,12 @@ struct _XGAME_FIND_DATA
 
 typedef _XGAME_FIND_DATA XGAME_FIND_DATA;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CXBSavedGame
 //
-//  One saved game of the Xbox: its name, its directory and its picture.  The
-//  calls of the console have no body on PC.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CXBSavedGame
 {
@@ -57,7 +57,7 @@ public:
 
 private:
     wchar_t m_sName[MAX_PATH];
-    char m_sDirectory[MAX_PATH];            // begins with the letter of the drive
+    char m_sDirectory[MAX_PATH];
     HANDLE m_hFind;
     IDirect3DTexture9* m_pImage;
     BOOL m_bHasImage;

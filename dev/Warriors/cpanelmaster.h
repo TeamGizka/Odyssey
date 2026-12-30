@@ -8,11 +8,11 @@
 
 class CPanelCharacterSelect;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmaster.h
 //
-//  The panel that starts a Jade Master game from a finished game (11636 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelMaster : public CGuiPanel
 {
@@ -52,7 +52,7 @@ public:
     CGuiLabel m_lblFocusStat;               // +10140
     CGuiLabel m_lblAlignment;               // +10636
     CGuiLabel m_lblSilver;                  // +11132
-    int m_nCurrentPlayer;                   // +11628, the character chosen before
+    int m_nCurrentPlayer;                   // +11628
     CPanelCharacterSelect* m_pCharacterSelect; // +11632
 };
 

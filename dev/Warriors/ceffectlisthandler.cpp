@@ -1,15 +1,15 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ceffectlisthandler.cpp
 //
-//  The table of effect handlers: which function applies, removes and pulses
-//  each type of game effect.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "ceffectlisthandler.h"
 #include "cgameeffect.h"
 #include "../Math3D/math3d.h"
 
-// The places of the handlers in the table
+//
 #define HANDLER_AREAEFFECT              1
 #define HANDLER_ARMOR                   2
 #define HANDLER_DAMAGEOVERTIME          3

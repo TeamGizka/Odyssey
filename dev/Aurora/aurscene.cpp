@@ -79,7 +79,7 @@ const float LENS_FLARE_SIZE = 0.1f;
 const float LENS_FLARE_FADE_SPEED = 3.0f;
 const float LENS_FLARE_MINIMUM_FACING = 0.7f;
 extern const int enablerenderdynamic = 1;
-// A part that is turned less than seven degrees keeps the box of its vertices
+//
 const float BOX_ROTATION_THRESHOLD = 0.12217305f;
 extern const int allowunloadanyroom = 0;
 
@@ -89,16 +89,16 @@ void PostProcessGob(Gob* pGob);
 
 extern int enable_crusteffects;
 
-// The part of an object's height at which its rim light is looked up, and the flag of an object that has one
+//
 #define RIM_LIGHT_HEIGHT_RATIO          0.9f
 #define OBJECT_RIM_LIGHT_SET            0x20000000
 
-// The fan that darkens the ground under the stencil shadows of one light
+//
 #define STENCIL_SHADOW_VERTICES         11
 #define STENCIL_SHADOW_ANGLE_STEP       0.69813168f
 #define STENCIL_SHADOW_MAXIMUM_RADIUS   45.0f
 
-// The bounds of a room without a walk mesh
+//
 #define ROOM_EMPTY_BOUND                100000.0f
 #define STENCIL_SHADOW_OPACITY          0.65f
 #define EMITTER_WARMUP_STEPS        100
@@ -1313,7 +1313,7 @@ static char* RIM_DIRECTORY_DEFAULT()
 //
 //
 //
-//
+// PC 0x005A07E0
 static int INT_NOP_CHAR(char* sName)
 {
     return 0;
@@ -1479,14 +1479,14 @@ Scene::Scene(char* sName)
 }
 
 int enableshadowblur = 1;
-// Emitters nearer to each other than this are sorted as one
+//
 #define EMITTER_SAME_POSITION_TOLERANCE 0.1f
 #define TRIGGER_STENCIL_WRITE_MASK 255
 #define TRIGGER_STENCIL_MASK 15
-// The ocean lies a little below the unit circle that it is made from
+//
 #define OCEAN_VERTEX_DROP 0.001f
 #define SHADOW_LIGHT_MINIMUM_HEIGHT 1.75f
-// One corner of the blurred shadow: the four texture stages sample around the point (fU, fV)
+//
 #define SHADOW_BLUR_VERTEX(fU, fV, fPositionX, fPositionY) \
     D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, (fU) - fOffset, (fV) - fOffset); \
     D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD1, (fU) + fOffset, (fV) - fOffset); \
@@ -1928,8 +1928,8 @@ void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
     {
         pGob->SetObjectFlags(GOB_FLAG_GATHER_BONES);
     }
-    // LINEAGE: K1 and K2 have this arm under !systemmemoryshadows. The switch is gpushadows here:
-    // Gob::PartVolumeProject tests it at the same two places. DEBT: compiled out, no Jade build shows it.
+    //
+    //
     if (!gpushadows)
     {
         Plane* pPlane;
@@ -2259,7 +2259,7 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
         Vector vMaximum(0.0f, 0.0f, 0.0f);
         GetLooseBoundingBox(vMinimum, vMaximum);
 
-        // The light that reaches the upper body of the object.
+        //
         float fHeight = (vMaximum.m_fZ - vMinimum.m_fZ) * RIM_LIGHT_HEIGHT_RATIO;
         Vector vPosition(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ + fHeight);
         Vector vRimLightColor;
@@ -2453,7 +2453,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                 {
                     continue;
                 }
-                // Stretch the box along the shadow and leave the object out when the camera cannot see it.
+                //
                 pGob->GetLooseBoundingBox(vMinimum, vMaximum);
                 float fTop = vMaximum.m_fZ - light.m_vWorldPosition.m_fZ;
                 float fBottom = vMinimum.m_fZ - light.m_vWorldPosition.m_fZ;
@@ -2578,7 +2578,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fGap = fDistance - fWidth;
         if (0.0f > fGap)
             fGap = 0.0f;
-        // The quads are the dark core of the shadow and its soft edges.
+        //
         RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
         float fHalfWidth = fWidth * 0.5f;
         float fRed = light.m_vShadowColor.m_fX;
@@ -2718,7 +2718,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     nColor = (nColor << 8) | (int)(fBlue * 255.0f);
     if (g_bShadowBlurThisFrame)
     {
-        // The shadow goes to the frame buffer texture first and is blurred from there.
+        //
         hResult = pDevice->SetRenderTarget(0, pTextureSurface);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
         hResult = pDevice->SetDepthStencilSurface(pDepthBuffer);
@@ -3293,7 +3293,7 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
     }
     ISortEmittersContainer::cm_vCameraPosition = CurrentCamera->m_vPosition;
     ISortEmittersContainer::cm_vCameraLook = CurrentCamera->GetLookDir();
-    // The emitters of one object stay together, the others are gathered by position.
+    //
     List<GobEmitterContainer*> lstGobEmitters;
     List<SingleEmitterContainer*> lstSingleEmitters;
     int i;
@@ -3420,7 +3420,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
         D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
         {
-            // The whole view is filled where the stencil says that the volume is.
+            //
             List<Vector> lstVertices;
             lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
                                             CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_LEFT].m_vNormal)));
@@ -3652,7 +3652,7 @@ void Scene::SetupOceanVerts()
     int i;
     int j;
 
-    // A quarter of a circle from the horizon down to the camera, repeated across the screen.
+    //
     for (i = 0; i < nRows + 1; i++)
     {
         float fAngle = (float)i / (float)nRows * 1.5707964f;
@@ -3668,7 +3668,7 @@ void Scene::SetupOceanVerts()
         }
     }
 
-    // One strip that runs to and fro over the rows.
+    //
     bool bForward = true;
     for (i = lstProfile.GetSize() - 1; i > 0; i--)
     {
@@ -3746,7 +3746,7 @@ void Scene::RenderOceanPlane()
 {
     if (!m_bOceanEnabled)
         return;
-    // The angles between the horizon and the upper and the lower edge of the view.
+    //
     float fPitch = Pitch(CurrentCamera->m_qOrientation);
     Vector vLookDir = CurrentCamera->GetLookDir();
     float fAngle;
@@ -3800,7 +3800,7 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_AMBIENT, 1.0f, 1.0f, 1.0f, 1.0f);
     D3DRender::SetVertexShaderConstant(25, 0.0f, 0.5f, 1.0f, 2.0f);
     D3DRender::SetVertexShaderConstant(26, 4.0f, 1.5707964f, 3.1415927f, 6.2831855f);
-    // The terms of the series for the sine and the cosine.
+    //
     D3DRender::SetVertexShaderConstant(27, 1.0f, -0.16161616f, 0.0083333f, -0.00019841f);
     D3DRender::SetVertexShaderConstant(28, -0.5f, 0.041666664f, -0.0013888889f, 2.4801588e-05f);
     float fScale = 1.0f / (m_fOceanClipFar - m_fOceanClipNear);
@@ -3821,7 +3821,7 @@ void Scene::RenderOceanPlane()
     D3DRender::SetMipMapLODBias(0, 0.0f);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_ENABLE, true, m_pOceanMaterial->m_pBumpMap, NULL, NULL, m_pOceanMaterial->m_pEnvMap);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_OCEAN, true, NULL, NULL, NULL, NULL);
-    // Only the rows between the two angles are drawn; every second vertex starts a row.
+    //
     int nLast;
     if (fUpper > 0.0f)
         nLast = m_nOceanGridWidth;
@@ -3905,7 +3905,7 @@ void Scene::RenderLensFlares()
         }
         if (!bRenderStateSet)
         {
-            // Only a scene with a flare in view pays for the change of the state.
+            //
             D3DRender::Disable(Aurora::ENABLE_LIGHTING);
             D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
             D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ONE);
@@ -4469,7 +4469,7 @@ void InitGrassBins(Vector vMin, Vector vMax,
         }
     }
 }
-// INFERRED: name. The bounds of a room are emptied at two places of LoadRoomParts.
+//
 static void ResetRoomBounds(CAurRoom* pRoom)
 {
     pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
@@ -4498,7 +4498,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
         unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         unsigned long nOffset = pNode->m_pVertexData->m_anOffset[0];
         unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
-        // NOTE: DEBT inferred locals: the offset is read in place at every use, the counts and lengths fit the order of the products.
+        //
         const int& nPositionOffset = pNode->m_nPositionOffset;
         int nVertexCount = pNode->m_nVertexCount;
         if (nVertexCount > 0)
@@ -4514,7 +4514,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             float fAngle = 2.0f * (float)atan2(fLength, fW);
             if (fAngle < BOX_ROTATION_THRESHOLD)
             {
-                // A part that is hardly turned gets the turned box of its vertices.
+                //
                 float* pFirst = (float*)(pVertices + nOffset + nPositionOffset);
                 vTransformed.m_fX = pFirst[0];
                 vTransformed.m_fY = pFirst[1];
@@ -5127,8 +5127,8 @@ bool Scene::GetNeedRoomType(RoomAdjacencyType nType) const
     return (m_nNeedRoomTypes & (1 << nType)) != 0 ? true : false;
 }
 
-// INFERRED: name and file scope. Every parameter is loaded at the entry, which only a static function does;
-// the ancestor's CollapsePartTree and the part loop of its SpawnRoom are the two halves of this body.
+//
+//
 // PC 0x005F1EE0
 static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pScene,
                           TightList<Gob*>& lstNonShadowedGobs, List<MdlNode*>& lstNonShadowedNodes,
@@ -5144,7 +5144,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
     Quaternion qRootOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
     pRootPart->m_qOrientation = qRootOrientation;
 
-    // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
+    //
     for (i = 0; i < lstParts.m_nCount; i++)
     {
         Part* pPart = lstParts.m_pList[i];

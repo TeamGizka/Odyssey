@@ -22,14 +22,14 @@
 class CAurObject;
 class CAurPart;
 class CReplayAnimState;
-// The stats of a creature, in the order of the damage types
+//
 #define STAT_HEALTH     0
 #define STAT_CHI        1
 #define STAT_FOCUS      2
 #define STAT_DRUNK      3
-// The favored moves of a creature (m_nFavoredMove): none, attack, slam, clear
+//
 #define FAVORED_MOVE_COUNT  4
-// The spawn and despawn animation SetObjectActive gives when the script names none
+//
 #define CREATURE_SPAWN_ANIMATION_DEFAULT    37
 class Part;
 class CGameEffect;
@@ -76,7 +76,7 @@ enum ECreatureEmotions
 #define COMBAT_PROBABILITY_IDLE     5
 #define COMBAT_PROBABILITY_NUM      6
 
-// The directions of a combat movement (GetCombatMovementDirection, FindTargetOrientation)
+//
 #define COMBAT_DIRECTION_FORWARD        0
 #define COMBAT_DIRECTION_BACK           1
 #define COMBAT_DIRECTION_LEFT           2
@@ -990,9 +990,9 @@ enum ECreatureEmotions
 //
 //
 //
-///////////////////////////////////////////////////////////////////////////////
-//  CCreature
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CCreature : public CGameObject
 {
@@ -1033,7 +1033,7 @@ public:
     void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; }
     void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
 
-    // The template values of a creature, from its static resource
+    // PC 0x00408AC0
     int GetAppearanceType() { if (m_nAppearance >= 0) { return m_nAppearance; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; }
     static BOOL EnumWeapHooks(CAurPart* pPart) { return strncmp("WeapHook", pPart->Name(), 8) == 0; }  // PC 0x004B6140
     int GetHeadType() { if (m_nHeadType >= 0) { return m_nHeadType; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHeadType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHeadType; }
@@ -1367,204 +1367,204 @@ public:
     BOOL UpdateStatusOnEffectRemoval(CGameEffect*, unsigned short);
     void CastSpell(char*, CObjectId);
     void PlayLoopingSound(unsigned long, BOOL);
-    CGameObject_Positional m_cPositional; // +64
-    CGameObject_Inventory m_cInventory; // +104
-    CGameObject_AI m_cAI;               // +128
-    CGameObject_Effects m_cEffects;     // +416
+    CGameObject_Positional m_cPositional;   // +64
+    CGameObject_Inventory m_cInventory;     // +104
+    CGameObject_AI m_cAI;                   // +128
+    CGameObject_Effects m_cEffects;         // +416
     CGameObject_VisualEffects m_cVisualEffects; // +488
     CGameObject_SoundSource m_cSoundSource; // +504
-    CCombatAnimation* m_pCombatAnimation;                   // +856
+    CCombatAnimation* m_pCombatAnimation;   // +856
     StringCallBack* m_pCombatAnimationCallBack; // +860
     StringCallBack* m_pCombatSpellAnimationCallBack; // +864
     StringCallBack* m_pCombatCollisionActivationCallBack; // +868
     StringCallBack* m_pCombatCollisionDeactivationCallBack; // +872
-    StringCallBack* m_pSlamCallBack;     // +876
-    StringCallBack* m_pSlamVFXCallBack;  // +880
-    StringCallBack* m_pEvasionCallBack;             // +884
-    StringCallBack* m_pEyeGlowCallBack; // +888
+    StringCallBack* m_pSlamCallBack;        // +876
+    StringCallBack* m_pSlamVFXCallBack;     // +880
+    StringCallBack* m_pEvasionCallBack;     // +884
+    StringCallBack* m_pEyeGlowCallBack;     // +888
     CCdFighter* m_pCdFighter;               // +892
     CCdFighter* GetCdFighter() const { return m_pCdFighter; }
-    float m_fPersonalSpace;             // +896
-    unsigned short m_nBlockAnimation;    // +900
-    unsigned char m_pReserved902[2]; // +902, not named yet
-    List<CAurPart*> m_lWeaponHooks;      // +904
-    BOOL m_bAlwaysPacking;           // +916
-    BOOL m_bForceStyleSwitch;            // +920, the bForce of the last style switch
-    CRandomRewards m_cRandomRewards;    // +924
-    int m_nPreviousAppearance;           // +992
-    Vector* m_pBodyModelPartIllumination; // +996
-    Vector* m_pHeadModelPartIllumination; // +1000
-    float m_fIlluminationDuration;      // +1004
-    Vector m_vIlluminationColor;        // +1008
-    OBJECT_ID m_oidBlockingDoor;         // +1020
-    CPathInfo m_cPathInfo;              // +1024
-    int m_nPathUpdates;                  // +1100, updates of the location since the path was found
-    float m_fAnimationStrafe;             // +1104
-    float m_fAnimationSpeed;       // +1108
-    float m_fAnimationSpeedRate;         // +1112
-    BOOL m_bMovedByAction;                   // +1116
+    float m_fPersonalSpace;                 // +896
+    unsigned short m_nBlockAnimation;       // +900
+    unsigned char m_pReserved902[2];        // +902
+    List<CAurPart*> m_lWeaponHooks;         // +904
+    BOOL m_bAlwaysPacking;                  // +916
+    BOOL m_bForceStyleSwitch;               // +920
+    CRandomRewards m_cRandomRewards;        // +924
+    int m_nPreviousAppearance;              // +992
+    Vector* m_pBodyModelPartIllumination;   // +996
+    Vector* m_pHeadModelPartIllumination;   // +1000
+    float m_fIlluminationDuration;          // +1004
+    Vector m_vIlluminationColor;            // +1008
+    OBJECT_ID m_oidBlockingDoor;            // +1020
+    CPathInfo m_cPathInfo;                  // +1024
+    int m_nPathUpdates;                     // +1100
+    float m_fAnimationStrafe;               // +1104
+    float m_fAnimationSpeed;                // +1108
+    float m_fAnimationSpeedRate;            // +1112
+    BOOL m_bMovedByAction;                  // +1116
     float m_fAnimationSpeedScale;           // +1120
     CExoArrayList<CStyleDescriptor*> m_lStyles; // +1124
-    float m_fHealth;                     // +1136
-    float m_fHealthMax;                  // +1140
-    float m_fChi;                        // +1144
-    float m_fDrunk;                      // +1148
-    float m_fDamageScale;                // +1152
-    CFocus m_cFocus;                    // +1156
-    int m_nChiMode;                     // +1204
-    Vector m_vFarPosition;              // +1208
-    unsigned long m_nFarPositionTime; // +1220
-    int m_nMinimumHealth;               // +1224
-    int m_nAppearance;                  // +1228
-    int m_nHeadType;                    // +1232
-    BOOL m_bMaterialOverride;            // +1236
-    BOOL m_bPlotGiver;                   // +1240
-    BOOL m_bTravelGiver;                 // +1244
+    float m_fHealth;                        // +1136
+    float m_fHealthMax;                     // +1140
+    float m_fChi;                           // +1144
+    float m_fDrunk;                         // +1148
+    float m_fDamageScale;                   // +1152
+    CFocus m_cFocus;                        // +1156
+    int m_nChiMode;                         // +1204
+    Vector m_vFarPosition;                  // +1208
+    unsigned long m_nFarPositionTime;       // +1220
+    int m_nMinimumHealth;                   // +1224
+    int m_nAppearance;                      // +1228
+    int m_nHeadType;                        // +1232
+    BOOL m_bMaterialOverride;               // +1236
+    BOOL m_bPlotGiver;                      // +1240
+    BOOL m_bTravelGiver;                    // +1244
     int m_nOverrideBody;                    // +1248
     int GetOverrideBody() const { return m_nOverrideBody; }
     int m_nOverrideHead;                    // +1252
     int GetOverrideHead() const { return m_nOverrideHead; }
     int m_nAlignment;                       // +1256
     int GetAlignment() const { return m_nAlignment; }
-    BOOL m_bResistanceOverridden;             // +1260
-    unsigned short m_nAggressiveness;   // +1264
+    BOOL m_bResistanceOverridden;           // +1260
+    unsigned short m_nAggressiveness;       // +1264
     unsigned short m_nCombatTeam;           // +1266
     unsigned short GetCombatTeam() const { return m_nCombatTeam; }
     unsigned short m_nRecoveryTime;         // +1268
     unsigned short GetRecoveryTime() const { return m_nRecoveryTime; }
-    unsigned short m_nCombatRound;      // +1270
-    unsigned short m_nFavoredMove;      // +1272
-    unsigned char m_pReserved1274[2]; // +1274, not named yet
-    float m_pCombatProbabilities[COMBAT_PROBABILITY_NUM]; // +1276, by COMBAT_PROBABILITY_
-    unsigned long m_nHealingTime;     // +1300
-    BOOL m_bHealingEffect;               // +1304
-    BOOL m_bChiModeEffect;                // +1308
-    CAnimBase* m_pAnimBase;             // +1312
+    unsigned short m_nCombatRound;          // +1270
+    unsigned short m_nFavoredMove;          // +1272
+    unsigned char m_pReserved1274[2];       // +1274
+    float m_pCombatProbabilities[COMBAT_PROBABILITY_NUM]; // +1276
+    unsigned long m_nHealingTime;           // +1300
+    BOOL m_bHealingEffect;                  // +1304
+    BOOL m_bChiModeEffect;                  // +1308
+    CAnimBase* m_pAnimBase;                 // +1312
     CCreatureAppearance* m_pAppearance;     // +1316
     CCreatureAppearance* GetAppearance() { return m_pAppearance; }
     CAnimationController m_cAnimationController; // +1320
     int GetControllerAnimation() { return m_cAnimationController.m_nCurrentAnimation; }
-    unsigned long m_nAnimModFlags;       // +1328
-    unsigned long m_nAnimGroupsToggled;  // +1332
-    float m_fAnimModTimer;               // +1336
-    float m_fAnimModTime;                // +1340
-    int m_nPauseType;                   // +1344
-    float m_fStateTimer;                 // +1348
-    float m_fStateTime;                  // +1352
+    unsigned long m_nAnimModFlags;          // +1328
+    unsigned long m_nAnimGroupsToggled;     // +1332
+    float m_fAnimModTimer;                  // +1336
+    float m_fAnimModTime;                   // +1340
+    int m_nPauseType;                       // +1344
+    float m_fStateTimer;                    // +1348
+    float m_fStateTime;                     // +1352
     CReplayAnimState* m_pReplayModelAnimState; // +1356
-    CTriggerList* m_pTriggerList;        // +1360
-    CObjectId m_oidLookAtTarget;        // +1364
-    float m_fLookAtPitchRange;           // +1368
+    CTriggerList* m_pTriggerList;           // +1360
+    CObjectId m_oidLookAtTarget;            // +1364
+    float m_fLookAtPitchRange;              // +1368
     float m_fLookAtYawRange;                // +1372
     float GetLookAtYawRange() const { return m_fLookAtYawRange; }
-    BOOL m_bLookAtAllowed;                // +1376
-    CExoString m_sLookAtNode;           // +1380
-    float m_fTimeFactor;                 // +1392
+    BOOL m_bLookAtAllowed;                  // +1376
+    CExoString m_sLookAtNode;               // +1380
+    float m_fTimeFactor;                    // +1392
     float GetTimeFactor() { return m_fTimeFactor; }
-    CKnockbackInfo* m_pKnockbackInfo;    // +1396
+    CKnockbackInfo* m_pKnockbackInfo;       // +1396
     CKnockbackInfo* GetKnockbackInfo() { return m_pKnockbackInfo; }
-    class CRingOutInfo* m_pRingOutInfo;  // +1400
-    BOOL m_bFirstUpdate;                 // +1404
-    unsigned long m_nLastUpdateTime;  // +1408
-    int m_nCurrentStyleIndex;           // +1412
-    int m_nCombatState;                 // +1416
-    CTargetingSystem m_cTargetingSystem; // +1420
-    CTargetingSystem* GetTargetingSystem() { return &m_cTargetingSystem; }  // name inferred: no symbol in the Android or Mac builds
-    unsigned int m_nCombatModeState;              // +1464
-    unsigned int m_nCombatModeTarget;             // +1468
-    unsigned long m_nCombatModeTimer;    // +1472
-    unsigned int m_nCombatModeRound;              // +1476
-    CCombatAnimationElement m_cScriptedAnimation; // +1480, the animation a script holds the creature in
-    Vector m_vLastHitPosition;           // +1544
+    class CRingOutInfo* m_pRingOutInfo;     // +1400
+    BOOL m_bFirstUpdate;                    // +1404
+    unsigned long m_nLastUpdateTime;        // +1408
+    int m_nCurrentStyleIndex;               // +1412
+    int m_nCombatState;                     // +1416
+    CTargetingSystem m_cTargetingSystem;    // +1420
+    CTargetingSystem* GetTargetingSystem() { return &m_cTargetingSystem; }
+    unsigned int m_nCombatModeState;        // +1464
+    unsigned int m_nCombatModeTarget;       // +1468
+    unsigned long m_nCombatModeTimer;       // +1472
+    unsigned int m_nCombatModeRound;        // +1476
+    CCombatAnimationElement m_cScriptedAnimation; // +1480
+    Vector m_vLastHitPosition;              // +1544
     void SetLastCombatTarget(CObjectId oidTarget) { m_oidLastCombatTarget = oidTarget; }
     // PC 0x00444BC0
     void SetLastHitPosition(const Vector& vPosition) { m_vLastHitPosition = vPosition; }
-    float m_fChiCharge;                  // +1556
-    int m_nChiChargeFrames;              // +1560
-    int m_nChiPulse;                     // +1564
+    float m_fChiCharge;                     // +1556
+    int m_nChiChargeFrames;                 // +1560
+    int m_nChiPulse;                        // +1564
     CCombatAI* m_pCombatAI;                 // +1568
     CCombatAI* GetCombatAI() { return m_pCombatAI; }
-    BOOL m_bCombatRemoved;                // +1572
-    int m_nPreviousStyle;                // +1576
-    BOOL m_bTemporaryStyle;              // +1580
-    int m_nTemporaryStyleDuration;       // +1584
-    unsigned char m_pReserved1588[4]; // +1588, not named yet
-    unsigned __int64 m_nStyleStartTime; // +1592, when the current style was taken up
-    BOOL m_bCombatCallbacks;              // +1600
-    BOOL m_bPowerUpWanted;                // +1604, the wait for a power up is over
-    BOOL m_bObtainPowerUp;               // +1608
-    BOOL m_bUseDefaultStyleAI;               // +1612
+    BOOL m_bCombatRemoved;                  // +1572
+    int m_nPreviousStyle;                   // +1576
+    BOOL m_bTemporaryStyle;                 // +1580
+    int m_nTemporaryStyleDuration;          // +1584
+    unsigned char m_pReserved1588[4];       // +1588
+    unsigned __int64 m_nStyleStartTime;     // +1592
+    BOOL m_bCombatCallbacks;                // +1600
+    BOOL m_bPowerUpWanted;                  // +1604
+    BOOL m_bObtainPowerUp;                  // +1608
+    BOOL m_bUseDefaultStyleAI;              // +1612
     BOOL GetUseDefaultStyleAI() const { return m_bUseDefaultStyleAI; }
     unsigned short m_nCombatTemplate;       // +1616
     unsigned short GetCombatTemplate() const { return m_nCombatTemplate; }
-    unsigned char m_pReserved1618[2]; // +1618, not named yet
-    int m_nPowerUpCount;                 // +1620
-    BOOL m_bUseAreaTransitions;           // +1624, area transition triggers move this creature
-    BOOL m_bDisableCombatAI;              // +1628
-    BOOL m_bDisableCombatAIFromScripting; // +1632
-    int m_nCutsceneMove;                 // +1636
-    BOOL m_bCombatAITargetted;            // +1640
-    int m_nCastVFXCrust;                 // +1644
-    int m_nHarmonicComboStyle;           // +1648
-    BOOL m_bStyleRIMLoaded;               // +1652
-    CStatusList m_cStatusList;          // +1656
-    BOOL m_bDisplayStatusFloaties;        // +1668
+    unsigned char m_pReserved1618[2];       // +1618
+    int m_nPowerUpCount;                    // +1620
+    BOOL m_bUseAreaTransitions;             // +1624
+    BOOL m_bDisableCombatAI;                // +1628
+    BOOL m_bDisableCombatAIFromScripting;   // +1632
+    int m_nCutsceneMove;                    // +1636
+    BOOL m_bCombatAITargetted;              // +1640
+    int m_nCastVFXCrust;                    // +1644
+    int m_nHarmonicComboStyle;              // +1648
+    BOOL m_bStyleRIMLoaded;                 // +1652
+    CStatusList m_cStatusList;              // +1656
+    BOOL m_bDisplayStatusFloaties;          // +1668
     CDurationStatusList m_cDurationStatusList; // +1672
-    unsigned long m_nStatusUpdateTime; // +1684
+    unsigned long m_nStatusUpdateTime;      // +1684
     CTransformationList m_cTransformations; // +1688
-    CSoundCue m_aSoundCues[1];          // +1700
-    CSoundCue* m_pLoopingSoundCue;       // +1792
-    BOOL m_bItemAcquired;                // +1796
-    int m_nCharm;                       // +1800
-    int m_nIntimidate;                  // +1804
-    int m_nIntuition;                   // +1808
-    int m_nIconFloaty;                 // +1812
-    int m_nFloatyIcon;                 // +1816
-    BOOL m_bHilited;                     // +1820
-    int m_nAttackSoundDelay;             // +1824
-    unsigned long m_nLastHealSoundTime;  // +1828
-    unsigned long m_nLastAttackSoundTime; // +1832
-    BOOL m_bLipSyncing;                   // +1836
-    int m_eEmotion;                      // +1840
-    BOOL m_bEmotionHeld;                  // +1844
-    unsigned short m_nSpawnAnimation;    // +1848
-    unsigned short m_nDespawnAnimation;  // +1850
-    float m_fDespawnTime;                // +1852
-    StringCallBack* m_pDeathCallBack;                 // +1856
-    float m_fSizeScale;                  // +1860
-    BOOL m_bScriptFade;                  // +1864
-    BOOL m_bFadeBody;                    // +1868
-    unsigned long m_nFadeStartTime;      // +1872, the fading of a corpse, in milliseconds
-    unsigned long m_nFadeEndTime;        // +1876
-    Vector m_vDesiredOrientation;        // +1880
-    Vector m_vTargetOrientation;         // +1892
-    unsigned short m_nTurnAnimation;     // +1904
-    unsigned char m_pReserved1906[2]; // +1906, not named yet
-    float m_fTurnAngle;                  // +1908
-    int m_nLastHitStyle;                 // +1912
-    CObjectId m_oidLastCombatTarget;     // +1916
-    int m_nNeutralBehavior;             // +1920
-    unsigned char m_pReserved1924[4]; // +1924, not named yet
-    unsigned __int64 m_nEmotionTime;     // +1928, when the delayed emotion is due
-    float m_fDestAlpha;                  // +1936
-    BOOL m_bUseDefaultDeath;             // +1940
-    BOOL m_bIsHenchman;                  // +1944
-    BOOL m_bSelectedHenchman;             // +1948
-    int m_nHenchmanState;                // +1952
-    class CCrustEffect* m_pPlotGiverEffect;                 // +1956
+    CSoundCue m_aSoundCues[1];              // +1700
+    CSoundCue* m_pLoopingSoundCue;          // +1792
+    BOOL m_bItemAcquired;                   // +1796
+    int m_nCharm;                           // +1800
+    int m_nIntimidate;                      // +1804
+    int m_nIntuition;                       // +1808
+    int m_nIconFloaty;                      // +1812
+    int m_nFloatyIcon;                      // +1816
+    BOOL m_bHilited;                        // +1820
+    int m_nAttackSoundDelay;                // +1824
+    unsigned long m_nLastHealSoundTime;     // +1828
+    unsigned long m_nLastAttackSoundTime;   // +1832
+    BOOL m_bLipSyncing;                     // +1836
+    int m_eEmotion;                         // +1840
+    BOOL m_bEmotionHeld;                    // +1844
+    unsigned short m_nSpawnAnimation;       // +1848
+    unsigned short m_nDespawnAnimation;     // +1850
+    float m_fDespawnTime;                   // +1852
+    StringCallBack* m_pDeathCallBack;       // +1856
+    float m_fSizeScale;                     // +1860
+    BOOL m_bScriptFade;                     // +1864
+    BOOL m_bFadeBody;                       // +1868
+    unsigned long m_nFadeStartTime;         // +1872
+    unsigned long m_nFadeEndTime;           // +1876
+    Vector m_vDesiredOrientation;           // +1880
+    Vector m_vTargetOrientation;            // +1892
+    unsigned short m_nTurnAnimation;        // +1904
+    unsigned char m_pReserved1906[2];       // +1906
+    float m_fTurnAngle;                     // +1908
+    int m_nLastHitStyle;                    // +1912
+    CObjectId m_oidLastCombatTarget;        // +1916
+    int m_nNeutralBehavior;                 // +1920
+    unsigned char m_pReserved1924[4];       // +1924
+    unsigned __int64 m_nEmotionTime;        // +1928
+    float m_fDestAlpha;                     // +1936
+    BOOL m_bUseDefaultDeath;                // +1940
+    BOOL m_bIsHenchman;                     // +1944
+    BOOL m_bSelectedHenchman;               // +1948
+    int m_nHenchmanState;                   // +1952
+    class CCrustEffect* m_pPlotGiverEffect; // +1956
     class CCrustEffect* m_pTravelGiverEffect;                 // +1960
-    BOOL m_bHexGridValid;                 // +1964
-    BOOL m_bHealthOverride;              // +1968
-    int m_nHealthOverride;              // +1972
-    BOOL m_bChiOverride;                 // +1976
-    int m_nChiOverride;                 // +1980
-    BOOL m_bFocusOverride;               // +1984
-    int m_nFocusOverride;               // +1988
-    BOOL m_bDrunkOverride;               // +1992
-    int m_nDrunkOverride;               // +1996
-    int m_nVoiceOverAttempts;                 // +2000
-    BOOL m_bEnableOrientationChange;     // +2004
-    unsigned short m_nResumeAnimation;      // +2008, what a turn in a cutscene interrupts
+    BOOL m_bHexGridValid;                   // +1964
+    BOOL m_bHealthOverride;                 // +1968
+    int m_nHealthOverride;                  // +1972
+    BOOL m_bChiOverride;                    // +1976
+    int m_nChiOverride;                     // +1980
+    BOOL m_bFocusOverride;                  // +1984
+    int m_nFocusOverride;                   // +1988
+    BOOL m_bDrunkOverride;                  // +1992
+    int m_nDrunkOverride;                   // +1996
+    int m_nVoiceOverAttempts;               // +2000
+    BOOL m_bEnableOrientationChange;        // +2004
+    unsigned short m_nResumeAnimation;      // +2008
     unsigned __int64 m_nPathStartTime;      // +2016
 };
 // PC 0x0040EE80

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgem.cpp
 //
-//  The gems of the amulet and the repository of every gem of the game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exo2da.h"
 #include "cgem.h"
@@ -491,7 +491,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
         int nDurationType = 0;
         pEffects2DA->GetINTEntry(nType, "DurationType", &nDurationType);
 
-        // instantaneous effects are undone by applying the opposite value
+        //
         if (nDurationType == 0)
         {
             CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
@@ -499,7 +499,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
             pEffect->SetCreator(pPlayer->GetId());
             pPlayer->ApplyEffect(pEffect);
         }
-        // permanent effects are removed
+        //
         else if (nDurationType == 2)
         {
             CGameEffect* pEffect = pPlayer->GetCGameObject_Effects()->Find2DAEffect(nType, nValue);

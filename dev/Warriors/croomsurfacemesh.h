@@ -3,19 +3,19 @@
 
 #include "ccollisionmesh.h"
 
-// How the material requirements of a hit test combine
+//
 enum RequirementListCombinationType
 {
     REQUIREMENT_LIST_ANY = 0,
     REQUIREMENT_LIST_ALL = 1
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRoomSurfaceMeshHitInfo
 //
-//  The request and the result of a hit test against a room's walk mesh
-//  (36 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CRoomSurfaceMeshHitInfo
 {
@@ -24,22 +24,22 @@ public:
 
     void ClearAll(unsigned long nMask = 0xFFFFFFFF, RequirementListCombinationType nCombination = REQUIREMENT_LIST_ALL);
     void ClearOutput();
-    int GetMaterialMask() { return m_nMaterialMask; } // inferred: the mask is read ahead of each mask getter
+    int GetMaterialMask() { return m_nMaterialMask; }
 
-    int m_nMaterialMask;                    // +0
-    RequirementListCombinationType m_nCombination; // +4
-    int m_nTraversalMask;                   // +8
-    BOOL m_bHit;                             // +12
-    int m_nHitFace;                         // +16
-    Vector m_vHitPosition;                  // +20
-    int m_nHitMaterialMask;                 // +32
+    int m_nMaterialMask;                            // +0
+    RequirementListCombinationType m_nCombination;  // +4
+    int m_nTraversalMask;                           // +8
+    BOOL m_bHit;                                    // +12
+    int m_nHitFace;                                 // +16
+    Vector m_vHitPosition;                          // +20
+    int m_nHitMaterialMask;                         // +32
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRoomSurfaceMesh
 //
-//  The walk mesh of a room: the AABB part of its Aurora room (160 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRoomSurfaceMesh : public CCollisionMesh
 {

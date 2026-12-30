@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cdtree.cpp
 //
-//  The collision parts of a model and the attacks between two of them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +11,7 @@
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/partcollision.h"
 
-// The upper bits of an attack mask name the trees held by this one, two each
+//
 #define CDTREE_CHILD_MASK       0xF0000000
 #define CDTREE_CHILD_SHIFT      30
 #define CDTREE_CHILD_BITS       2

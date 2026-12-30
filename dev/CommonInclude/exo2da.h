@@ -8,7 +8,7 @@
 
 class CRes2DA;
 
-// The read side of a two dimensional table: the 2DA itself and the Excel reader both serve it.
+//
 class I2DAProducer
 {
 public:
@@ -115,7 +115,7 @@ public:
     CExoString* m_pColumnLabel;
     CExoString* m_pArrayData;
 
-    // Packed tables point into one block: label strings, then entry offsets, then entry text.
+    //
     BOOL m_bPacked;
     BOOL m_bOwnsPackedData;
     char** m_pRowLabelStrings;

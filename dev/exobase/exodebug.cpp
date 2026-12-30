@@ -4,10 +4,10 @@
 #include <time.h>
 #include <sys/timeb.h>
 
-// The debug object keeps one slot per log file; Jade opens none of them.
+//
 #define EXODEBUG_LOG_FILE_COUNT 6
 
-// The log files by number
+//
 const int CExoDebug::LOG_LOG = 0;
 const int CExoDebug::WARNING_LOG = 1;
 const int CExoDebug::RESOURCE_LOG = 2;

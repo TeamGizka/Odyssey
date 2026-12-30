@@ -58,10 +58,10 @@ void CExcelReader::Initialize()
     m_nCurrentSheet = 0;
     EXOASSERT(m_lSheetNames.m_nCount == 0);
 
-    // The sheet that is read.
+    //
     m_p2DA = NULL;
 
-    // The records.
+    //
     m_nLastRecord = -1;
 
     EXOASSERT(m_lRows.m_nCount == 0);

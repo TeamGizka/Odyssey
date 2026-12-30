@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgui.cpp
 //
-//  The interface manager, the panels it keeps and the mouse.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "cguicontrol.h"
@@ -28,7 +28,7 @@ extern int MouseYold;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
 
-// The cursors of the executable for the screen heights
+//
 #define CURSOR_LARGE                2
 #define CURSOR_800                  112
 #define CURSOR_600                  130
@@ -1668,7 +1668,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         }
         if (!bHandled)
         {
-            // the panels are copied: one may be removed by the event
+            //
             CExoArrayList<CGuiPanel*> lPanels;
             for (int nPanel = 0; nPanel < m_lPanels.GetSize(); nPanel++)
             {

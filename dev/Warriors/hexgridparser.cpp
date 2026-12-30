@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  hexgridparser.cpp
-//  Reads the hex grid of an area (HEX): the path cost of every cell, then
-//  for each placeable the cost patches of its states.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "hexgridparser.h"
 #include "genparser.h"
@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// What GetHexGridCosts returns when the costs end the buffer
+//
 #define HEXGRID_END_OF_BUFFER       ((const char*)-1)
 
 static BOOL IsHexGridSpace(char c)

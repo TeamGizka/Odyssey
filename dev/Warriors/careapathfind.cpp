@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  careapathfind.cpp
 //
-//  The line, height and safe location tests of an area.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include <float.h>
@@ -36,14 +36,14 @@
 #define AREA_SAFE_LOCATION_INITIAL_RADIUS   1.0f
 #define AREA_SAFE_DIRECTION_STEP_ALLOWANCE  0.01
 
-// The results of TestDirectLine
+//
 #define DIRECT_LINE_CLEAR                   1
 #define DIRECT_LINE_BLOCKED_ROOM            -1
 #define DIRECT_LINE_BLOCKED_CREATURE        -3
 #define DIRECT_LINE_BLOCKED_PLACEABLE       -4
 #define DIRECT_LINE_BLOCKED_TRIGGER         -5
 
-// The directions ComputeAwayVector tries, sixteen round the circle
+//
 #define AWAY_DIRECTION_COUNT                16
 #define AREA_AWAY_ANGLE_STEP                0.39269909f
 #define AREA_AWAY_LINE_HEIGHT               0.5f
@@ -77,7 +77,7 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
         if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
             TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) != DIRECT_LINE_CLEAR)
         {
-            // Come closer until the line is clear
+            //
             BOOL bFound = FALSE;
             float fFraction = 1.0f;
             while (fFraction >= AREA_AWAY_MINIMUM_FRACTION)

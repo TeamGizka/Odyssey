@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The first eight bytes of every compound file.
+//
 static char g_pOleHeader[] = { (char)0xD0, (char)0xCF, 0x11, (char)0xE0, (char)0xA1, (char)0xB1, 0x1A, (char)0xE1, 0 };
 
 // PC 0x00664EA0
@@ -100,7 +100,7 @@ void COleReader::Initialize()
             bReadOk &= fread(m_pBBD + i * OLE_SECTOR_SIZE, 1, OLE_SECTOR_SIZE, m_pFile) == OLE_SECTOR_SIZE;
         }
     }
-    // Two counters: the image keeps the test of bReadOk on the empty-table path, so one of them is set before it (names inferred).
+    //
     int nSBDCurrent = 0;
     if (!bReadOk)
     {

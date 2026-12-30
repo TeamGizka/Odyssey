@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcustomstyle.cpp
 //
-//  The panel of the combat styles of a character made by the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -15,7 +15,7 @@
 #include "cpanelmodelview.h"
 #include "crules.h"
 
-// The help texts of the controls.
+//
 #define STRREF_HELP_ACCEPT          130102
 #define STRREF_HELP_SELECT_TWO      130103
 #define STRREF_HELP_BACK            130059
@@ -27,17 +27,17 @@
 #define STRREF_STYLE_LOCKED         73179
 #define STRREF_ACCEPT_CHARACTER     95879
 
-// The columns of stylesuperlist.2da.
+//
 #define STYLES_NAME                 1
 #define STYLES_DESCRIPTION          2
 #define STYLES_ICON                 3
 #define STYLES_CUSTOM               11
 
-// STYLES_CUSTOM: the style is offered, or belongs to every character.
+//
 #define STYLE_CUSTOM_NONE           0
 #define STYLE_CUSTOM_LOCKED         2
 
-// The room for the model above the panel.
+//
 #define MODELVIEW_TOP               -16
 
 //
@@ -544,7 +544,7 @@ void CPanelCustomStyle::OnRStickDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// The body is the one of the character summary.
+// PC 0x0053FA90
 void CPanelCustomStyle::PlaceModelView()
 {
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();

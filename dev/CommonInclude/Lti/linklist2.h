@@ -1,12 +1,12 @@
 #ifndef LINKLIST2_H
 #define LINKLIST2_H
 
-///////////////////////////////////////////////////////////////////////////////
-//  LinkList2
 //
-//  The base of an object that is a node of a list of its own kind: the list
-//  is a pointer to its first node, and every node knows that pointer.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 template <class T> class LinkList2
 {
@@ -22,7 +22,7 @@ public:
         Remove();
     }
 
-    // Below zero when the other node comes first
+    //
     virtual int NodeCompare(T* pOther)
     {
         return 0;

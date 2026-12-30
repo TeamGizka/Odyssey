@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelstore.cpp
-//  The store: the player's goods against the merchant's.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 #include <windows.h>
 #include "exobase.h"
 #include "exoresman.h"
@@ -20,13 +20,13 @@
 #include "crules.h"
 #include "cwartlktable.h"
 #include "cpanelhelpbar.h"
-// The columns of items.2da
+//
 #define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
-// An item count that stands for all of them
+//
 #define ITEM_COUNT_ALL              0xFF
-// The table of the styles
+//
 #define STRREF_CONFIRM_BUY          3857
 #define STRREF_CONFIRM_SELL         3993
 #define STRREF_BACK                 43017

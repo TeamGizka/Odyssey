@@ -7,14 +7,14 @@ class CPlayerCreature;
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAmulet
 //
-//  The amulet of the player and the gems set in it: the declaration the
-//  player creature needs (68 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// the gem slots of the amulet
+//
 #define AMULET_NUM_PERMANENT_SLOTS  5
 #define AMULET_NUM_OPEN_SLOTS       7
 

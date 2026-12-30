@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cvisualeffect.cpp
 //
-//  A visual effect played on an object or in an area: its model, its sound,
-//  its shake and rumble, and the parts the engine draws itself.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include <stdio.h>
@@ -40,7 +40,7 @@
 #define FADE_TIME                   3000
 #define RUMBLE_PATTERN_NONE         -1
 
-// The effects whose rumble replaces the one that plays
+//
 #define VFX_FORCED_RUMBLE_FIRST     9035
 #define VFX_FORCED_RUMBLE_LAST      9037
 

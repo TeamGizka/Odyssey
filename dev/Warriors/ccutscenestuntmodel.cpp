@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccutscenestuntmodel.cpp
 //
-//  The stunt models and props of a cutscene.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -456,11 +456,11 @@ BOOL CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag
                 return FALSE;
             }
 
-            // A prop is part of the scene from the moment it is loaded
+            //
             pStuntModel->m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnableAlwaysRender();
             pStuntModel->m_pAnimBase->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
 
-            // It has no owner, so the cutscene frees it by its tag
+            //
             pStuntModel->m_bProp = TRUE;
             m_lStuntModels.Add(pStuntModel);
 

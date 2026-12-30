@@ -8,11 +8,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguikeyboard.h
 //
-//  The on-screen keyboards: the name keyboard and its symbols page.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define KEYBOARD_MAX_TEXT_LENGTH    20
 #define KEYBOARD_SYMBOLS_PER_ROW    12
@@ -20,11 +20,11 @@ class CManagerWarriors;
 
 typedef void (CGuiObject::*PFNKEYBOARDEVENT)(const CExoString& sText);
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiKeyBoard
 //
-//  The keyboard that asks for a name (6040 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CGuiKeyBoard : public CGuiPanel
 {
 public:
@@ -78,17 +78,17 @@ public:
     PFNKEYBOARDEVENT m_pfnDone;             // +5980
     PFNKEYBOARDEVENT m_pfnCancel;           // +5984
     int m_nMaxLength;                       // +5988
-    BOOL m_bFemale;                          // +5992
-    BOOL m_bTriggerPressed;                  // +5996
-    BOOL m_bSymbolsEnabled;                  // +6000
+    BOOL m_bFemale;                         // +5992
+    BOOL m_bTriggerPressed;                 // +5996
+    BOOL m_bSymbolsEnabled;                 // +6000
     CNameGen m_cNameGen;                    // +6004
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiKeyBoardSymbols
 //
-//  The page of extended characters of the keyboard (58396 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 // PC 0x0053C2A0
 inline void CManagerWarriors::NewKeyBoard(STRREF nTitleStrRef)
 {

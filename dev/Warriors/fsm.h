@@ -3,11 +3,11 @@
 
 #include "exobase.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFSM
 //
-//  A state machine: its states, inputs and transitions.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define FSM_TAG_LENGTH      24
 
@@ -75,8 +75,8 @@ public:
     int m_nState;                           // +0
     int m_nNumStates;                       // +4
     int m_nNumInputs;                       // +8
-    int* m_pTransitions;                    // +12, m_nNumStates rows of m_nNumInputs
-    char* m_pStateTags;                     // +16, FSM_TAG_LENGTH each
+    int* m_pTransitions;                    // +12
+    char* m_pStateTags;                     // +16
     char* m_pInputTags;                     // +20
     int* m_pSoundIndices;                   // +24
     bool* m_pTransitional;                  // +28

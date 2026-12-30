@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  chintsystem.cpp
 //
-//  The hints that wait to be shown, one after the other.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "chintsystem.h"
@@ -11,7 +11,7 @@
 #include "cguimanager.h"
 #include "cappbase.h"
 
-// The hint panel fades in and out over this many seconds.
+//
 #define HINT_FADE_TIME      0.75f
 
 CExoArrayList<CHint*> CHintSystem::m_HintQueue;

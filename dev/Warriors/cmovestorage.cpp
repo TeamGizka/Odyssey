@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cmovestorage.cpp
 //
-//  A move kept until it is carried out.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cmovestorage.h"
 #include "../Math3D/math3d.h"
@@ -11,7 +11,7 @@
 #include "exotlktable.h"
 
 
-// The text that joins the part before (token 0) and the part behind (token 1)
+//
 #define STRREF_COMBO_THEN                   4190
 
 // PC 0x0045EAF0

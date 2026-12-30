@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  artplaceablemeshparser.cpp
 //
-//  Reads the walk meshes of the states of a placeable (PWK).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -194,7 +194,7 @@ BOOL CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
                 }
                 else
                 {
-                    // A state without a walk mesh has only its walk-to points
+                    //
                     pLine = GetLine(pLine + nLength, pEnd, nLength);
 
                     pLine = LoadWalkToPoints(pLine, pEnd, nLength, nState);

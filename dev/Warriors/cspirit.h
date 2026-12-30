@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cspirit.h
 //
-//  The tables of the spirits: their moves, the spirits, the elements they
-//  belong to and their types.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #ifndef _CSPIRIT_H_
 #define _CSPIRIT_H_
@@ -14,7 +14,7 @@
 
 #define SPIRIT_ELEMENT_NUM_MODIFIERS 12
 
-// A row of spiritmoves.2da
+//
 struct CSpiritMove
 {
     CSpiritMove() { memset(this, 0, sizeof(*this)); }
@@ -38,20 +38,20 @@ struct CSpiritMove
     int m_nSpeed;
 };
 
-// A row of the older, wider spirits.2da: no copy of that table is known, so
-// its columns have no names
+//
+//
 struct CSpiritTemplate
 {
     CSpiritTemplate() { memset(this, 0, sizeof(*this)); }
 
-    int m_nNameStrRef;                      // column 1
-    int m_nDescStrRef;                      // column 2
-    int m_nLongDescStrRef;                  // column 3
-    int m_nType;                            // never read from the table
-    CResRef m_cIcon;                        // column 5
-    CResRef m_cEmptyPic;                    // column 6
-    CResRef m_cFilledPic;                   // column 7
-    int m_anColumns[23];                     // columns 8 to 30
+    int m_nNameStrRef;
+    int m_nDescStrRef;
+    int m_nLongDescStrRef;
+    int m_nType;
+    CResRef m_cIcon;
+    CResRef m_cEmptyPic;
+    CResRef m_cFilledPic;
+    int m_anColumns[23];
 //
 //
 //
@@ -76,7 +76,7 @@ struct CSpiritTemplate
 //
 };
 
-// A row of spiritelements.2da
+//
 struct CSpiritElement
 {
     CSpiritElement() { memset(this, 0, sizeof(*this)); }
@@ -86,7 +86,7 @@ struct CSpiritElement
     short m_aModifiers[SPIRIT_ELEMENT_NUM_MODIFIERS];
 };
 
-// A row of spirittypes.2da
+//
 struct CSpiritType
 {
     CSpiritType() { memset(this, 0, sizeof(*this)); }

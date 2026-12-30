@@ -11,11 +11,11 @@
 
 #define CAMERA_STYLE_UNINITIALIZED              -1
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCameraSettings
 //
-//  What a camera on a stick is made again from.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCameraSettings
 {
@@ -28,12 +28,12 @@ public:
     float m_fTargetHeight;                  // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCameraLooseFollow
 //
-//  The camera that lets its target move in the view and follows it when it
-//  comes to the border.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCameraLooseFollow : public CBehaviourCamera
 {
@@ -49,8 +49,8 @@ public:
 
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurCamera* m_pCamera;                  // +60
-    Vector m_vPosition;                     // +64, what the camera looks at
-    Vector m_vTargetPosition;               // +76, where the view goes
+    Vector m_vPosition;                     // +64
+    Vector m_vTargetPosition;               // +76
     Vector m_vOffset;                       // +88
     float m_fDistance;                      // +100
     float m_fSpeed;                         // +104
@@ -68,20 +68,20 @@ public:
     float m_fClampDistance;                 // +152
     float m_fMinDistance;                   // +156
     float m_fMaxDistance;                   // +160
-    float m_fViewBorder;                    // +164, from the side planes of the view
+    float m_fViewBorder;                    // +164
     float m_fRotationSpring;                // +168
     float m_fHeightSpring;                  // +172
-    BOOL m_bCenterOnTarget;                 // +176, asked for
-    BOOL m_bCentering;                      // +180, on its way
+    BOOL m_bCenterOnTarget;                 // +176
+    BOOL m_bCentering;                      // +180
     BOOL m_bTargetChanged;                  // +184
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCameraOnAStick
 //
-//  The camera at a fixed distance behind its target, turned by the player.
-//  Its numbers come from the camera styles table.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCameraOnAStick : public CBehaviourCamera
 {
@@ -111,7 +111,7 @@ public:
     int m_nStyle;                           // +124
     BOOL m_bResetToTargetOrientation;       // +128
     int m_nHeightMode;                      // +132
-    float m_fTargetHeight;                  // +136, added to the position of the target
+    float m_fTargetHeight;                  // +136
     float m_fDist;                          // +140
     float m_fSpeed;                         // +144
     float m_fMaximumDistance;               // +148
@@ -125,11 +125,11 @@ public:
     float m_fDesiredPitch;                  // +188
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCameraStaticTracker
 //
-//  The camera that stays at its place and turns to its target.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCameraStaticTracker : public CBehaviourCamera
 {
@@ -151,14 +151,14 @@ public:
     float m_fTrackSpeed;                    // +76
     float m_fMinPitch;                      // +80
     Vector m_vOffset;                       // +84
-    BOOL m_bZoom;                           // +96, the view gets narrower with the distance
+    BOOL m_bZoom;                           // +96
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CBehaviourCameraFollow
 //
-//  CAurBehaviorCameraFollow as a camera behaviour of the game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CBehaviourCameraFollow : public CBehaviourCamera
 {

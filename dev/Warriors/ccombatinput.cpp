@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccombatinput.cpp
 //
-//  The combat input of the player: the button events between two updates, and
-//  the buttons that are active.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "ccombatinput.h"
 #include "../Math3D/math3d.h"
@@ -42,25 +42,25 @@
 //
 
 
-// The bits of the active buttons
+//
 #define ACTIVE_BUTTON_PUNCH             0x1
 #define ACTIVE_BUTTON_KICK              0x2
 #define ACTIVE_BUTTON_BLOCK             0x4
 #define ACTIVE_BUTTON_HEAL              0x8
 #define ACTIVE_BUTTON_CHI               0x10
 
-// The bits of the moves the buttons ask for
+//
 #define MOVE_INPUT_LIGHT                0x1
 #define MOVE_INPUT_BLOCK                0x10
 #define MOVE_INPUT_HEAVY                0x100
 
-// The gun allows no evasion while it attacks
+//
 #define STYLE_OUTLANDER_GUN             76
 #define COMBAT_ANIMATION_GUN_ATTACK     194
 #define COMBAT_ANIMATION_GUN_SLAM_CHARGE 195
 #define COMBAT_ANIMATION_GUN_SLAM       196
 
-// The actions of the player's input
+//
 #define COMBATACTION_DEBUG              6
 #define COMBATACTION_FIRST_PERSON       12
 #define COMBATACTION_COUNT              43
@@ -85,7 +85,7 @@
 //
 //
 
-// The buttons a script can switch off and wait for
+//
 #define ACTION_COMBAT_HEAL              3
 #define ACTION_COMBAT_CHI               4
 #define ACTION_COMBAT_FOCUS             5
@@ -96,7 +96,7 @@
 #define ACTION_COMBAT_FREETARGET        10
 #define ACTION_COMBAT_STYLESWITCH       13
 
-// What a monitored button did
+//
 #define EVENT_TUTORIAL_FOCUS_ON         1048
 #define EVENT_TUTORIAL_FOCUS_OFF        1049
 #define EVENT_TUTORIAL_BLOCK_ON         1050
@@ -112,7 +112,7 @@
 #define EVENT_TUTORIAL_HEALING_OFF      1061
 #define EVENT_TUTORIAL_STYLE_SWITCH     1064
 
-// The chi modes of a creature, and the three steps of its focused chi
+//
 #define CHI_MODE_CHARGE                 0
 #define CHI_MODE_FOCUS                  1
 #define CHI_MODE_STRIKE                 2
@@ -123,7 +123,7 @@
 #define INPUT_AXIS_SCALE                (1.0f / 32767.0f)
 #define FOCUS_LEAVE_COST                -0.2f
 #define TARGET_INPUT_DELAY              2
-#define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
+#define AREA_INDEX_TURNED_CAMERA        81
 #define FLOATY_TYPE_TRANSFORMED         16
 #define CRUST_EFFECT_FOCUS_EMPTY        181
 #define TLK_STRREF_QUICK_SAVE           130592
@@ -203,7 +203,7 @@ void CCombatInput::SoftReset()
     m_bAcceptHold = 1;
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void CCombatInputEventStorage::Reset()
 {
     m_nEvent = COMBATINPUT_NO_EVENT;
@@ -219,7 +219,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     float fLook = pTrigger[1].m_fValue;
     int nControlTurned = FALSE;
 
-    // whether the style lets the player evade now
+    //
     int nAnimation = pPlayerCreature->GetCurrentAnimation();
     int nStyle = pPlayerCreature->GetCurrentStyle();
     bool bEvading = nStyle == STYLE_OUTLANDER_GUN && (nAnimation == COMBAT_ANIMATION_GUN_ATTACK || nAnimation == COMBAT_ANIMATION_GUN_SLAM_CHARGE || nAnimation == COMBAT_ANIMATION_GUN_SLAM);
@@ -401,7 +401,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     {
                         if (g_pAppBase->GetFocusCreature() != pFocusPlayer->GetId())
                         {
-                            int nFocus = (int)(pFocusPlayer->GetFocusMax() * FOCUS_LEAVE_COST);  // leaving the focus of somebody else costs focus
+                            int nFocus = (int)(pFocusPlayer->GetFocusMax() * FOCUS_LEAVE_COST);
                             nFocus = min(nFocus, 0);
                             if (pFocusPlayer->m_cFocus.GetStatCur() > 0.0f)
                             {
@@ -588,7 +588,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             if (GetButtonActiveState(ACTION_COMBAT_FREETARGET) && (pTrigger[COMBATACTION_TARGET_LEFT].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_TARGET_LEFT].m_nState == COMBATINPUT_HOLD))
                             {
-                                // both buttons turn the lock on and off
+                                //
                                 if (!m_nInputDelay)
                                 {
                                     if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
@@ -791,7 +791,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
         }
         else if (!bMoveX && !bMoveY && nAction == COMBATACTION_BLOCK && (m_nButtons & MOVE_INPUT_BLOCK))
         {
-            // the button was let go while nobody listened
+            //
             for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
             {
                 if (g_pAppBase->m_bCombatPaused)
@@ -945,7 +945,7 @@ void CCombatInput::FlushInput()
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 BOOL CCombatInput::IsQueueEmpty()
 {
     for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)

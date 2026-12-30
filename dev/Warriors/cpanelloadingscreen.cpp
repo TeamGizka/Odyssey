@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelloadingscreen.cpp
 //
-//  The loading screen and the movies played over it
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurgui.h"
@@ -26,12 +26,12 @@
 
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 
-// The columns of loadscreen.2da and loadmovie.2da
+//
 #define LOADSCREEN_IMAGE                1
 #define LOADSCREEN_SET                  2
 #define LOADMOVIE_MOVIE                 1
 
-// The column of worldmapinfo.2da with the set of loading screens of the area
+//
 #define AREAS_TAG                       1
 #define AREAS_LOADSCREEN_SET            21
 
@@ -41,7 +41,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #define LOADING_MOVIE_SLEEP             6
 #define LOADING_MOVIE_FRAME_TIME        0.006f
 
-// The movie played when one is not found, and the one that cannot be skipped
+//
 #define MOVIE_FALLBACK                  "quickbink"
 #define MOVIE_CREDITS                   "creditmovie"
 

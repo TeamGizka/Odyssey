@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcustomstats.cpp
 //
-//  The panel of the abilities of a character made by the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "cguimanager.h"
@@ -14,7 +14,7 @@
 #include "cappbase.h"
 #include "cwartlktable.h"
 
-// The help texts of the controls.
+//
 #define STRREF_HELP_ABILITY         130107
 #define STRREF_HELP_ASSIGN_POINTS   130108
 #define STRREF_HELP_ACCEPT          130109
@@ -28,19 +28,19 @@
 #define STRREF_STATS_DESCRIPTION    130659
 #define STRREF_AVAILABLE_POINTS     2343
 
-// The abilities of a new character: ten points, two to six for each.
+//
 #define ABILITY_TOTAL               10
 #define ABILITY_MIN                 2
 #define ABILITY_MAX                 6
 
-// Health, focus and chi of an ability: ten points each, from ten on.
+//
 #define ABILITY_BASE                10
 #define ABILITY_POINTS              10.0f
 
-// The seconds a bar takes to its new value.
+//
 #define ABILITY_BAR_TIME            0.15f
 
-// The room for the model above the panel.
+//
 #define MODELVIEW_TOP               -16
 
 //
@@ -399,7 +399,7 @@ void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
     }
 }
 
-// The body is the one of the character summary.
+// PC 0x0054A970
 void CPanelCustomStats::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiPanel::SetExtent(cExtent);
@@ -777,7 +777,7 @@ void CPanelCustomStats::OnRStickDown(CGuiControl* pControl, long nParam)
     }
 }
 
-// The body is the one of the character summary.
+// PC 0x0053FA90
 void CPanelCustomStats::PlaceModelView()
 {
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();

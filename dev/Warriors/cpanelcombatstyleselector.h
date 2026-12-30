@@ -7,11 +7,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcombatstyleselector.h
 //
-//  The panel the player picks a combat style on.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define STYLE_DIRECTION_NONE        -1
 #define STYLE_DIRECTION_LEFT        0
@@ -42,7 +42,7 @@ public:
     virtual void SetToImprovWeaponMode(BOOL bImprovWeapon) = 0;
 };
 
-// What a style of the panel costs, and whether the player is short of it.
+//
 struct CStyleRequirement
 {
     CStyleRequirement()
@@ -127,23 +127,23 @@ public:
     CGuiLabel m_lblUp;                      // +4700
     CGuiLabel m_lblDown;                    // +5196
     CGuiLabel m_lblExploreDir;              // +5692
-    BOOL m_bSetupPending;                    // +6188, the icons are set up when the panel is seen
-    int m_nPendingName;                     // +6192, the style to name once there is a player
+    BOOL m_bSetupPending;                   // +6188
+    int m_nPendingName;                     // +6192
     float m_fHeldTime;                      // +6196
     float m_fActionDelay;                   // +6200
-    BOOL m_bHeld;                            // +6204
+    BOOL m_bHeld;                           // +6204
     int m_nDirection;                       // +6208
     int m_nCurrentStyle;                    // +6212
-    BOOL m_bIconsChanged;                    // +6216
+    BOOL m_bIconsChanged;                   // +6216
     CStyleRequirement m_aRequirements[STYLEMAPPING_NUM_SLOTS]; // +6220
     float m_fControlsAlpha;                 // +6380
 
     static BOOL m_showingCross;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  Inline functions of the manager
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 // PC 0x004ACE90
 inline void CManagerWarriors::NewCombatStyleSelector()

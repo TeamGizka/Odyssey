@@ -7,28 +7,28 @@
 class CManagerWarriors;
 class CStyleDescriptor;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelpcstyles.h
 //
-//  The page of the player's styles: one row a style, in four list boxes that
-//  scroll together (icon, name, school, mastery).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The list boxes of the page, one column of the style rows each
+//
 #define STYLE_LIST_ICONS            0
 #define STYLE_LIST_NAMES            1
 #define STYLE_LIST_SCHOOLS          2
 #define STYLE_LIST_LEVELS           3
 #define STYLE_NUM_LISTS             4
 
-// The orders the list can be sorted in (CAppBase::m_nStyleSortMode)
+//
 #define STYLE_SORT_NONE             -1
 #define STYLE_SORT_QUICK_MAPPING    0
 #define STYLE_SORT_NAME             1
 #define STYLE_SORT_SCHOOL           2
 #define STYLE_SORT_MASTERY          3
 
-// The columns of styletypes.2da
+//
 #define STYLETYPES_COLUMN_NAME          0
 #define STYLETYPES_COLUMN_LEVELUP       1
 #define STYLETYPES_COLUMN_DISPLAY       2
@@ -36,12 +36,12 @@ class CStyleDescriptor;
 #define STYLETYPES_COLUMN_FAVORITETEXT  4
 #define STYLETYPES_COLUMN_ICON          5
 
-// The style slots a player can map a style to from this page
+//
 #define STYLE_NUM_QUICK_SLOTS       4
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyle
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelStyle : public CGuiPanel
 {
 public:
@@ -74,23 +74,23 @@ public:
     void Resort(CGuiControl* pControl, long nParam);
     void SetDescription(STRREF);
 
-    CGuiLabel m_lblTitle;                   // +212, never loaded
+    CGuiLabel m_lblTitle;                   // +212
     CGuiLabel m_lblName;                    // +708
     CGuiLabel m_lblLevel;                   // +1204
     CGuiLabel m_lblSchool;                  // +1700
     CGuiLabel m_lblPoints;                  // +2196
-    CGuiLabel m_lblFilter;                  // +2692, the order the list is sorted in
+    CGuiLabel m_lblFilter;                  // +2692
     CGuiListBox m_lbStances[STYLE_NUM_LISTS]; // +3188
     CGuiListBox m_lbDesc;                   // +8612
-    CGuiLabel m_lblDescription;             // +9968, never loaded
+    CGuiLabel m_lblDescription;             // +9968
     CGuiLabel m_lblAdvancementPoints;       // +10464
-    CGuiLabel m_lblAdvancement;             // +10960, never loaded
+    CGuiLabel m_lblAdvancement;             // +10960
     CGuiButton m_btnInfo;                   // +11456
     CGuiButton m_btnRemap;                  // +12164
     CGuiButton m_btnBack;                   // +12872
     CGuiLabel m_lblLegend;                  // +13580
     CGuiLabel m_lblStance;                  // +14076
-    BOOL m_bInGame;                          // +14572
+    BOOL m_bInGame;                         // +14572
     int m_nSelectedStyle;                   // +14576
     Vector m_vNormalColor;                  // +14580
     Vector m_vMappedColor;                  // +14592

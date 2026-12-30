@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_effects.cpp
-//  The game effects applied to a game object: applying, timing out, pulsing
-//  and removing them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cgameobject_effects.h"
@@ -20,14 +20,14 @@
 #include "worldtimer.h"
 #include "resgff.h"
 
-// Lets every effect through, whatever the state of the object
+//
 //
 
-// The crust effects shown when an effect is resisted
+//
 #define CRUSTEFFECT_RESIST          185
 #define CRUSTEFFECT_RESIST_LARGE    192
 
-// The sound set entry and floaty text of a resisted effect
+//
 #define SOUNDSET_RESIST             28
 #define TLK_STRREF_RESISTED         116743
 #define FLOATY_TYPE_RESIST          17

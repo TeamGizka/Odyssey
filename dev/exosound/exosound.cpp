@@ -21,64 +21,64 @@
 #include <math.h>
 #include <stdlib.h>
 
-// The states of the music
+//
 #define MUSIC_STATE_FOCUS           3100
 #define MUSIC_STATE_COMBAT          3300
 #define MUSIC_STATE_COMBAT_END      5100
 #define MUSIC_STATE_CUTSCENE        9400
 #define MUSIC_STATE_DEFAULT         9450
 
-// How long the change to the slow mode takes, in milliseconds
+//
 #define SLOWMODE_CHANGE_TIME        500
 #define SLOWMODE_CHANGE_RATE        0.002
 
-// The status bits of a sound that plays
+//
 #define SOUND_STATUS_PLAYING        0x1100
 
-// How many updates the sound waits when the window is active again, and until when its volumes are set anew
+//
 #define WINDOW_RESUME_UPDATES       10
 #define WINDOW_JITTER_UPDATES       20
 
-// The listener stands at the head of the player
+//
 #define LISTENER_HEIGHT             1.8f
 const float MINIGAME_LISTENER_DISTANCE = 30.0f;
 
-// The times of the update, in milliseconds
+//
 #define SOUND_UNUSED_TIME           10000
 #define SOUND_DELAY_UPDATE_TIME     1000
 #define OBSTRUCTION_MAX_TIME        1000
 
-// No object
+//
 #ifndef OBJECT_INVALID
 #define OBJECT_INVALID              0xFFFFFFFF
 #endif
 
-// What the debug heap leaves in a block that was freed
+//
 #define FREED_MEMORY                0xFEEEFEEE
 
-// Says which line of LoadSoundCueList did not get what it needs
+//
 #define LOG_CUE_LIST_FAIL()          RenderSystem::Log("LoadSoundCueList FAIL: Line:%i\n", __LINE__)
 
-// The number of digits in the name of the lip data
+//
 #define LIP_NAME_LENGTH             6
 
-// The window of the game and whether it is active
+//
 
-// Starts the sound output
+//
 
-// How long the window has been active again
+//
 int WindowPaused = 0;
 
-// Set while a transition of the music is prepared
+//
 static bool bSettingUpTransition = false;
 
-// Set while the cues that were interrupted are played again
+//
 bool bPlayingWaitSounds = false;
 
 bool NoSoundFlag = false;
 bool FreeSomeSounds = false;
 
-// Set while the player talks
+//
 BOOL g_bInConversation = FALSE;
 
 CRITICAL_SECTION ExoSoundCriticalSection;
@@ -367,7 +367,7 @@ CRITICAL_SECTION ExoSoundCriticalSection;
 //
 //
 
-// Whether a cue has a sound that plays; the cue may be NULL
+//
 static BOOL HasNotification(const _PCSoundCue* pCue)
 {
     return pCue != NULL && pCue->m_nNotification != SOUND_INVALID;
@@ -896,7 +896,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 }
             }
 
-            // End what is left of the last transition
+            //
             if (m_nTransitionSound != SOUND_INVALID)
                 m_nTransitionSound = SOUND_INVALID;
             if (m_bFadeOut)
@@ -912,7 +912,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
             if (m_bFadeIn)
                 m_bFadeIn = false;
 
-            // The music that plays fades out or stops
+            //
             if (bTransition && m_pMusicTransition->m_nFadeOutTime != 0)
             {
                 if (m_cMusicCue.m_pCue != NULL)
@@ -1146,20 +1146,20 @@ BOOL CExoSound::LoadSoundCueList()
     unsigned int nSize = pFile->GetSize();
     if (nSize == 0) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
 
-    // The whole text is read at once
+    //
     char* szText = new char[nSize];
     if (szText == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
 
 
     if (pFile->Read(szText, 1, nSize) != nSize) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
 
-    // The first line has the number of the banks
+    //
     char* szNumber = strtok(szText, szLineEnd);
     if (szNumber == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
     m_nNumSoundBanks = atoi(szNumber);
     if (m_nNumSoundBanks == 0) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
 
-    // Each sound bank has its wave bank
+    //
     m_nNumWaveBanks = m_nNumSoundBanks;
     m_pWaveBanks = new CWaveBank[m_nNumWaveBanks];
     if (m_pWaveBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
@@ -1170,7 +1170,7 @@ BOOL CExoSound::LoadSoundCueList()
     m_pSoundBanks = new CSoundBank[m_nNumSoundBanks];
     if (m_pSoundBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
     BOOL bSuccess = TRUE;
-    // The names of the banks, one on each line
+    //
     unsigned int nBank;
     for (nBank = 0; bSuccess && nBank < m_nNumSoundBanks; nBank++)
     {
@@ -1180,7 +1180,7 @@ BOOL CExoSound::LoadSoundCueList()
         m_pSoundBanks[nBank].SetName(CExoString(szBank));
         m_pWaveBanks[nBank].SetName(CExoString(szBank));
 
-        // The sound bank plays the waves of its wave bank
+        //
         CSoundBankData* pData = m_pSoundBanks[nBank].GetData();
         pData->m_pWaveBankData = m_pWaveBanks[nBank].GetData();
         m_pSoundBanks[nBank].m_nIndex = nBank;
@@ -1194,7 +1194,7 @@ BOOL CExoSound::LoadSoundCueList()
 
 
 
-    // The number of the cues
+    //
     szNumber = strtok(NULL, szLineEnd) + 1;
     if (szNumber == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
     m_nNumSoundCues = atoi(szNumber);
@@ -1209,7 +1209,7 @@ BOOL CExoSound::LoadSoundCueList()
     if (m_pSoundCues == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
     memset(m_pSoundCues, 0, m_nNumSoundCues * sizeof(CSoundCueBank));
 
-    // One cue on each line: its bank, its name and its index in the bank
+    //
     char* szCueBank = strtok(NULL, szSeparator);
 
 
@@ -1219,7 +1219,7 @@ BOOL CExoSound::LoadSoundCueList()
 
     while (szCueBank != NULL && nCue < m_nNumSoundCues)
     {
-        // The line feed is left of the line before
+        //
         szCueBank++;
         atoi(szCueBank);
 
@@ -1289,7 +1289,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
     static unsigned int counter = 0;
     counter++;
 
-    // The sound stops while the window is not active and starts again some updates later
+    //
     if (!WindowActive)
     {
         if (m_nPauseCount == 0)
@@ -1463,7 +1463,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
         }
     }
 
-    // The sounds that fade out take two steps in each update
+    //
     int nNumFades = m_lSoundFades.GetSize();
     int i;
     for (i = 0; i < nNumFades; i++)
@@ -1626,7 +1626,7 @@ void CExoSound::DoXACTWork()
         BOOL bSearching;
         if (nType >= 0)
         {
-            // The sound has started
+            //
             bSearching = TRUE;
             for (int i = 0; i < m_l2DSoundCues.GetSize() && bSearching; i++)
             {
@@ -1774,7 +1774,7 @@ void CExoSound::DoXACTWork()
         }
     }
 
-    // The music that fades
+    //
     unsigned long nTime = GetTickCount();
     if (m_bFadeOut || m_bFadeIn)
     {
@@ -1844,7 +1844,7 @@ void CExoSound::DoXACTWork()
             m_pMusicTransition = NULL;
     }
 
-    // The cues that wait for their time: half of the delay and some of the other half
+    //
     if (m_nPauseCount == 0)
     {
         unsigned long nNow = GetTickCount();
@@ -6523,7 +6523,7 @@ void CExoSound::Remove2DSoundCue(unsigned long nCue)
     }
 }
 
-// The PC has no headphones to look for
+// PC 0x0059F310
 void CExoSound::HeadphoneSupport(BOOL bHeadphones)
 {
 }
@@ -6744,7 +6744,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
         }
     }
 
-    // End what is left of the last transition
+    //
     if (m_nTransitionSound != SOUND_INVALID)
         m_nTransitionSound = SOUND_INVALID;
     if (m_bFadeOut)
@@ -6760,7 +6760,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
     if (m_bFadeIn)
         m_bFadeIn = false;
 
-    // The music that plays fades out or stops
+    //
     if (bTransition && m_pMusicTransition->m_nFadeOutTime != 0)
     {
         if (m_cMusicCue.m_pCue != NULL)

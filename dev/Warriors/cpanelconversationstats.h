@@ -1,11 +1,11 @@
 #ifndef _CPANELCONVERSATIONSTATS_H_
 #define _CPANELCONVERSATIONSTATS_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelconversationstats.h
 //
-//  The three conversation skills of the player and the attributes they come from.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cgui.h"
 #include "cguicontrol.h"

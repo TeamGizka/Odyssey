@@ -8,11 +8,11 @@
 
 class CGameObject;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cfloatyconfig.h
 //
-//  What a floating element is made from: a text, an image or a progress bar.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define FLOATY_CONFIG_TEXT          1
 #define FLOATY_CONFIG_IMAGE         2
@@ -43,16 +43,16 @@ public:
     // PC 0x0046F100
     void SetHook(CExoString sHook) { m_sHook = sHook; }
 
-    int m_nType;                            // +0, the kind of element (1 text, 2 image, 3 progress bar)
+    int m_nType;                            // +0
     float m_fDuration;                      // +4
-    float m_fStartHeight;                         // +8, the start height
-    float m_fEndHeight;                        // +12, the end height
+    float m_fStartHeight;                   // +8
+    float m_fEndHeight;                     // +12
     float m_fFanX;                          // +16
     BOOL m_bFade;                           // +20
     CGameObject* m_pObject;                 // +24
     int m_nID;                              // +28
-    CExoString m_sHook;                     // +32, "camerahook"
-    unsigned int m_nElement;                // +44, the managed element's ID
+    CExoString m_sHook;                     // +32
+    unsigned int m_nElement;                // +44
 
     static int m_eFanX;
 };

@@ -10,7 +10,7 @@
 #include "mgenemyparams.h"
 #include "mgweaponparams.h"
 
-// Columns of mgenemies.2da
+//
 #define MGENEMIES_COLUMN_MODEL_NAME             1
 #define MGENEMIES_COLUMN_INVERT_MODEL           2
 #define MGENEMIES_COLUMN_MAX_DAMAGE             3
@@ -24,7 +24,7 @@
 #define MGENEMIES_COLUMN_ENGINE_SOUND           11
 #define MGENEMIES_COLUMN_ELEMENT                12
 
-// Columns of mgweapons.2da
+//
 #define MGWEAPONS_COLUMN_CLASS                  1
 #define MGWEAPONS_COLUMN_MODEL_NAME             2
 #define MGWEAPONS_COLUMN_MAX_RATE_OF_FIRE       3
@@ -48,12 +48,12 @@
 class C2DA;
 class CMGPlayerShip;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGObjManager
 //
-//  The pools of objects of the mini-game and the tables they are made from
-//  (133528 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CMGObjManager
 {
@@ -108,7 +108,7 @@ public:
     void DamageAll(int nDamage, bool bEverything);
     CMGEnemy* GetFirstEnemy();
     CMGEnemy* GetNextEnemy();
-    CMGWeaponParams* GetWeaponParams() { return m_pWeaponParams; }  // name inferred: no symbol in the Android or Mac builds
+    CMGWeaponParams* GetWeaponParams() { return m_pWeaponParams; }
 
     int FindModel(CExoString& sModel, C2DA* pModels);
     int FindOpenSlot(CMGObject* pFirst, int nCount, CMGObject* pNext, int& nNext);
@@ -158,7 +158,7 @@ public:
     int m_nNumWeaponParams;                                 // +133496
     CMGEnemyParams* m_pEnemyParams;                         // +133500
     int m_nNumEnemyParams;                                  // +133504
-    CMGEnemy* m_pEnemyArray;                                // +133508, the pool GetNextEnemy is in
+    CMGEnemy* m_pEnemyArray;                                // +133508
     int m_nEnemyIndex;                                      // +133512
     CMGEnemy* m_pCurrentEnemy;                              // +133516
     int m_nEnemyCount;                                      // +133520

@@ -3,16 +3,16 @@
 
 #include "exobase.h"
 
-// A reputation below this is hostile
+//
 #define REPUTATION_NEUTRAL              50
 
 class CResGFF;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFactionsOverride
 //
-//  A reputation the game changed (12 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct CFactionsOverride
 {
@@ -33,11 +33,11 @@ public:
     void Clean();
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFactions
 //
-//  The reputations between the factions (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFactions
 {
@@ -60,7 +60,7 @@ public:
 
     unsigned short m_nNumFactions;          // +0
     unsigned short m_nNumOtherFactions;     // +2
-    unsigned char* m_pReputations;          // +4, m_nNumOtherFactions rows of m_nNumFactions
+    unsigned char* m_pReputations;          // +4
     CFactionsOverrideList m_lOverrides;     // +8
 };
 

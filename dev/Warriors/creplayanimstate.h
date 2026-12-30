@@ -5,12 +5,12 @@
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CReplayAnimState
 //
-//  The animations a model was playing when the game was saved, read back
-//  so that the model resumes them ("AnimState" in the save).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CReplayAnim
 {

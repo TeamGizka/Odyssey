@@ -7,13 +7,13 @@
 
 class CCreature;
 
-// The side a creature is knocked to
+//
 #define KNOCKBACK_DIRECTION_BACK            0
 #define KNOCKBACK_DIRECTION_FRONT           1
 #define KNOCKBACK_DIRECTION_RIGHT           2
 #define KNOCKBACK_DIRECTION_LEFT            3
 
-// The side a knockback effect asks for (0: away from its source)
+//
 #define KNOCKBACK_FORCE_BACK                1
 #define KNOCKBACK_FORCE_FRONT               2
 #define KNOCKBACK_FORCE_LEFT                3
@@ -30,10 +30,10 @@ class CCreature;
 #define COMBAT_ANIM_TYPE_PUSHBACK           16
 //
 
-// The knockback that does not stop the damage animation
+//
 #define KNOCKBACK_KEEP_REACTION             27
 
-// The damage animations of a creature (the heavy one follows the light one)
+//
 #define DAMAGE_ANIMATION_HEAVY              2
 #define DAMAGE_ANIMATION_FRONT_MID          4
 #define DAMAGE_ANIMATION_BACK_HIGH          10
@@ -51,10 +51,10 @@ class CCreature;
 //
 //
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatDamageInfo
-//  One damage a creature has taken in combat.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatDamageInfo
 {
@@ -65,10 +65,10 @@ public:
     unsigned __int64 m_nEndTime;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatDamageStack
-//  The damage a creature has taken of late, oldest first.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatDamageStack
 {
@@ -83,10 +83,10 @@ public:
     CExoArrayList<CCombatDamageInfo*> m_lDamage;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CKnockbackInfo
-//  The knockback state of a creature (96 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CKnockbackInfo
 {
@@ -126,7 +126,7 @@ public:
     void ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMainTarget);
     BOOL CreateKnockbackEffect(int, const CObjectId&, int);
 
-    int m_nRow;                             // +0, the row of knockbackinfo.2da
+    int m_nRow;                             // +0
     BOOL m_bKnockbackMove;                  // +4
     float m_fDistance;                      // +8
     float m_fSpeed;                         // +12
@@ -136,21 +136,21 @@ public:
     Vector m_vDirection;                    // +44
     CCreature* m_pCreature;                 // +56
     CObjectId m_oidKnockbackSource;         // +60
-    BOOL m_bMove;                            // +64
+    BOOL m_bMove;                           // +64
     int m_nGetUpAnimation;                  // +68
     int m_nGetUpType;                       // +72
     int m_nLandAnimation;                   // +76
-    int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
+    int m_nDirection;                       // +80
     float m_fAnimLength;                    // +84
-    BOOL m_bMoving;                          // +88
+    BOOL m_bMoving;                         // +88
     float m_fWallFactor;                    // +92
     float GetWallFactor() const { return m_fWallFactor; }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRingOutInfo
-//  The ring out state of a creature (48 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRingOutInfo
 {
@@ -172,7 +172,7 @@ public:
 
     CCreature* m_pCreature;                 // +0
     CObjectId m_oidSource;                  // +4
-    int m_nRow;                             // +8, the row of the ring out effect
+    int m_nRow;                             // +8
     float m_fDuration;                      // +12
     int m_nAnimation;                       // +16
     int m_nCameraBehavior;                  // +20

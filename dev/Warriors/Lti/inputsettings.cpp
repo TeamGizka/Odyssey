@@ -1,4 +1,4 @@
-// inputsettings.cpp: the key, mouse and joystick settings of the PC build
+//
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +15,7 @@
 #define JOYSTICK_XBOX360        11
 #define JOYSTICK_XBOX360_B      12
 
-// The keys of an action: the game shell's, the first and the second one.
+//
 extern const int default_keyconfig[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS] =
 {
     { 0, DIK_W, DIK_UP },
@@ -143,7 +143,7 @@ const char* config_names[NUM_KEY_SETTINGS] =
     "Shell", "Config1", "Config2",
 };
 
-// What the known controllers start with.
+//
 extern const JoystickInfo DefaultCtrlMaps[NUM_JOYSTICKS] =
 {
     { "Unknown Controller",
@@ -227,7 +227,7 @@ int STR_to_DIJ[NUM_JOYSTICK_SETTINGS] =
     72, 73, 74, 75, 76, 77, 78, 79,
 };
 
-// The names on the buttons of the known controllers.
+//
 const char* CtrlMapEasyNames[NUM_JOYSTICKS][NUM_JOYSTICK_SETTINGS] =
 {
     {
@@ -341,9 +341,9 @@ const char* joystick_button_names[NUM_BUTTON_NAMES] =
     "Right Button", "Left Trigger", "Right Trigger", "Left Stick", "Right Stick", "Back", "Start",
     "ESC", "MOUSE", "ENTER", "T1", "T2", "T3", "T4",
 };
-// The controller in use, a row of DefaultCtrlMaps.
+//
 int nWhichController = -1;
-// The two triggers of the controller share one axis.
+//
 bool bIs360Controller;
 
 // PC 0x005E5400
@@ -418,7 +418,7 @@ void InputSettings::Load()
                 pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE);
                 if (szSetting && stricmp(strRes.m_sString.CStr(), szSetting) == 0)
                 {
-                    // a key does one thing only
+                    //
                     for (int nOther = 1; nOther < NUM_KEY_SETTINGS; nOther++)
                     {
                         for (int j = 0; j < i; j++)
@@ -780,7 +780,7 @@ int InputSettings::GetKeyState(int nAction)
     int nKey2 = m_anKeys[nAction][2] & 0xFFFF;
     int nState1;
     int nState2;
-    // Alt and Tab belong to Windows
+    //
     if ((nKey1 == DIK_TAB || nKey2 == DIK_TAB) && (m_anKeyState[DIK_LALT] || m_anKeyState[DIK_RALT]))
         nState1 = 0;
     else

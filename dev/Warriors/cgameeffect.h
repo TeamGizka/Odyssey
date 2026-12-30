@@ -13,7 +13,7 @@ class CGameObject;
 #define GAMEEFFECT_NUM_STRINGS      6
 #define GAMEEFFECT_NUM_OBJECTS      4
 
-// The effect ids of the effect list handler
+//
 #define EFFECT_TYPE_AREAEFFECT          1
 #define EFFECT_TYPE_DEATH               4
 #define EFFECT_TYPE_KNOCKBACK           8
@@ -29,7 +29,7 @@ class CGameObject;
 
 #define EFFECT_SUBTYPE_MAGICAL          8
 
-// Rows of effects.2da
+//
 #define EFFECT_2DA_KNOCKBACK            5
 #define EFFECT_2DA_MODIFYHEALTH         9
 #define EFFECT_2DA_MODIFYCHI            10
@@ -51,9 +51,9 @@ class CGameObject;
 #define EFFECT_2DA_PROJECTILE           63
 #define EFFECT_2DA_TIMESTOP             108
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGameEffect
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CGameEffect
 {
@@ -144,7 +144,7 @@ public:
     unsigned long m_nExpiryCalendarDay;                 // +16
     unsigned long m_nExpiryTimeOfDay;                   // +20
     CObjectId m_oidCreator;                             // +24
-    unsigned long m_nSpellId;               // +28
+    unsigned long m_nSpellId;                           // +28
     unsigned long GetSpellId() const { return m_nSpellId; }
     int m_nEffectiveDamage;                             // +32
     BOOL m_bExpose;                                     // +36
@@ -163,18 +163,18 @@ public:
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
     int Get2DAEffect() const { return m_n2DAEffect; }
-    int m_nRowIndex;                        // +216
+    int m_nRowIndex;                                    // +216
     int GetRowIndex() { return m_nRowIndex; }
-    int m_nGemSlot;                         // +220, the amulet slot of the gem that gave the effect
+    int m_nGemSlot;                                     // +220
     int GetGemSlot() const { return m_nGemSlot; }
     float m_fDelay;                                     // +224
     unsigned long m_nDelayCalendarDay;                  // +228
     unsigned long m_nDelayTimeOfDay;                    // +232
     BOOL m_bScripted;                                   // +236
-    float m_fOverrideDuration;              // +240
+    float m_fOverrideDuration;                          // +240
     float GetOverrideDuration() const { return m_fOverrideDuration; }
     BOOL m_bImmediatePulse;                             // +244
-    unsigned long m_nManagedFloatyID;       // +248
+    unsigned long m_nManagedFloatyID;                   // +248
     unsigned long GetManagedFloatyID() const { return m_nManagedFloatyID; }
     BOOL m_bKeepBlockEffect;                            // +252
 

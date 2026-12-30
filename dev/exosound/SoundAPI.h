@@ -2,7 +2,7 @@
 #define __SOUNDAPI_H__
 struct _PCSoundCue;
 
-// How a sound is loaded
+//
 enum SOUNDAPI_TYPE
 {
     SOUND_LOAD_2D                       = 1,
@@ -11,7 +11,7 @@ enum SOUNDAPI_TYPE
     SOUND_LOAD_3D_STREAMED              = 14
 };
 
-// How many times a sound may play at once
+//
 enum SOUNDAPI_INSTANCES
 {
     SOUND_INSTANCES_SINGLE              = 0x20,
@@ -19,7 +19,7 @@ enum SOUNDAPI_INSTANCES
     SOUND_INSTANCES_DUPLICATES          = 0x80
 };
 
-// The parameters of a playing sound
+//
 enum SOUNDAPI_PARAMS
 {
     SOUND_PARAM_VOLUME                  = 1,
@@ -29,7 +29,7 @@ enum SOUNDAPI_PARAMS
     SOUND_PARAM_LENGTH
 };
 
-// The parameters of a sound in space
+//
 enum SOUNDAPI_3DPARAMS
 {
     SOUND_PARAM_3D_POSITION             = 6,
@@ -68,7 +68,7 @@ unsigned long SOUNDAPI_GetNotification(int* pnType, _PCSoundCue** ppCue, void** 
 void SOUNDAPI_JitterVolumes();
 unsigned long SOUNDAPI_GetStatus(unsigned long nSound);
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags);
-// A vector as the sound library takes it
+//
 struct _SOUND_VECTOR
 {
     float x;                                // +0

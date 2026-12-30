@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include <stdio.h>
 
-// Reads the streams of an OLE compound file (an Excel workbook).
+//
 #define OLE_SECTOR_SIZE        512
 #define OLE_SHORT_SECTOR_SIZE  64
 #define OLE_PROP_BLOCK_SIZE    128
@@ -12,7 +12,7 @@
 #define OLE_NAME_LENGTH        44
 #define OLE_CHAIN_GROW_SIZE    25
 
-// One directory entry of the compound file, opened as a stream.
+//
 struct COleRecord
 {
     FILE* m_pFile;

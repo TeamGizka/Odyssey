@@ -42,13 +42,13 @@ class CAnimBase;
 #define GAMEOBJECT_ROOM_UNKNOWN         -1
 #define GAMEOBJECT_ROOM_NONE            -2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGameObject
 //
-//  The base of every object of the game world. An object is made of parts
-//  (position, inventory, AI, effects, visual effects, sound) that the
-//  derived classes own; GetCGameObject_<part> returns the part or NULL.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -73,8 +73,8 @@ class CAnimBase;
 class CGameObject
 {
 public:
-    // What an action tells the queue that runs it:
-    // it goes on, it is done, or it is given up
+    //
+    //
     //
     static const int ACTION_IN_PROGRESS;
     static const int ACTION_COMPLETE;
@@ -199,16 +199,16 @@ public:
     const CExoString& GetTag() const { return m_sTag; } void SetTag(const CExoString& sTag) { m_sTag = sTag; }
     int GetRoom() const { return m_nRoom; }
 
-    unsigned long m_aBitArray[1];       // +4, the object bits (GAMEOBJECT_BIT_)
+    unsigned long m_aBitArray[1];       // +4
     CObjectId m_oidSelf;                // +8
     CResRef m_cResRef;                  // +12
-    CRes* m_pStaticCResObject;          // +28, the template resource of the object
+    CRes* m_pStaticCResObject;          // +28
     CExoString m_sTag;                  // +32
     CObjectId m_oidLastAttacker;        // +44
     CObjectId m_oidLastTarget;          // +48
-    int* m_pnLastDamageAmount;          // +52, GAMEOBJECT_NUM_DAMAGE_TYPES amounts
+    int* m_pnLastDamageAmount;          // +52
     int m_nRoom;                        // +56
-    BOOL m_bClearingEffects;             // +60
+    BOOL m_bClearingEffects;            // +60
     BOOL IsConversationEntrySkippable() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation && pConversation->m_pEntries && pConversation->m_nCurrentEntry < pConversation->m_nEntries) { return pConversation->m_pEntries[pConversation->m_nCurrentEntry].m_bSkippable; } } return FALSE; } // PC 0x0055BB50
     BOOL IsConversationPaused() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_nConversationResumeCount > 0; } return FALSE; }  // PC 0x0055BB90
     BOOL GetConversationAlienVOSkip() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationAlienVOSkip(); } return FALSE; }
@@ -303,7 +303,7 @@ public:
     //
     //
     //
-    //
+    // PC 0x0046F050
     BOOL VisualEffect_Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, OBJECT_ID oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Create() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->Create(nVisualEffect, bOneShot, eLod, nDuration, nAngle, oidCreator, sCreatorNode, sTargetNode, vOffset); }
     BOOL VisualEffect_CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration = 0, int nAngle = 0) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_CreateInArea() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->CreateInArea(nVisualEffect, bOneShot, eLod, vPosition, nDuration, nAngle); }
     void VisualEffect_Destroy(unsigned short nVisualEffect) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Destroy() Object does not have visual effect data"); GetCGameObject_VisualEffects()->Destroy(nVisualEffect); }

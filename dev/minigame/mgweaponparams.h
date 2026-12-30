@@ -8,7 +8,7 @@
 #define MGWEAPONSTYLE_AIR               0
 #define MGWEAPONSTYLE_GROUND            1
 
-// The kinds of weapon, by the pool that holds their projectiles
+//
 enum CMGWeaponType
 {
     MG_WEAPONTYPE_AIRROCKET = 0,
@@ -27,11 +27,11 @@ enum CMGWeaponType
     MG_WEAPONTYPE_STRAIGHTROCKET = 13
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGWeaponParams
 //
-//  One row of the weapon table of the mini-game (132 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CMGWeaponParams
 {
@@ -45,17 +45,17 @@ public:
     CExoString m_sDeathSound;               // +32
     CExoString m_sFireSound;                // +44
     CExoString m_sExplosion;                // +56
-    int m_nType;                            // +68, CMGWeaponType
+    int m_nType;                            // +68
     int m_nScorePoints;                     // +72
     BOOL m_bSpread;                         // +76
     float m_fFireRate;                      // +80
-    int m_nRapidFire;                    // +84, 1: starts at a place of the time line
-    CExoString m_sExplosionType;                     // +88
-    CResRef m_cResRef;                      // +100, column 18
+    int m_nRapidFire;                       // +84
+    CExoString m_sExplosionType;            // +88
+    CResRef m_cResRef;                      // +100
     float m_fScale;                         // +116
-    STRREF m_nNameStrRef;                     // +120
+    STRREF m_nNameStrRef;                   // +120
     int m_nChiCost;                         // +124
-    int m_nDescStrRef;                        // +128
+    int m_nDescStrRef;                      // +128
 };
 
 #endif

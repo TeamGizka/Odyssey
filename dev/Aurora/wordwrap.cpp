@@ -183,7 +183,7 @@ void WordWrap_SetOption(unsigned int uCP, unsigned int uOption)
     GetVersionExA(&cVersion);
     g_bIsNT = cVersion.dwPlatformId == VER_PLATFORM_WIN32_NT;
 
-    // The character the code page gives for one it does not have
+    //
     CPINFOEXA cInfo;
     if (!GetCPInfoExA(g_uCP, 0, &cInfo))
     {
@@ -283,7 +283,7 @@ const wchar_t* WordWrap_FindNextLineW(const wchar_t* pText, unsigned int uWidth,
         pChar++;
     }
 
-    // Not one character has room, or the line is empty
+    //
     if (pChar == pText)
     {
         *ppLineEnd = FindNonWhiteSpaceBackward(pText, pText);
@@ -295,7 +295,7 @@ const wchar_t* WordWrap_FindNextLineW(const wchar_t* pText, unsigned int uWidth,
         pChar++;
     }
 
-    // The rest of the text has room
+    //
     if (uTotal <= uWidth)
     {
         *ppLineEnd = FindNonWhiteSpaceBackward(pChar - 1, pText);
@@ -351,7 +351,7 @@ const char* WordWrap_FindNextLineA(const char* pText, unsigned int uWidth, const
     }
     szText[WORDWRAP_MAX_TEXT - 1] = 0;
 
-    // Windows 98 gives the error character for a letter it does not know; its width is that of a letter
+    //
     if (!(g_uOption & WORDWRAP_OPTION_WIDE_ONLY) && !g_bIsNT && g_szUniErrChar[0] != 0)
     {
         const char* pSource = pText;
@@ -509,7 +509,7 @@ void WordWrap_InitTokensA(char**& ppTokens, int nTokens)
     }
 }
 
-// A text whose words are copied into one buffer
+//
 class WordWrap_String
 {
 public:

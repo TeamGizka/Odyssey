@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cmovedata_creature.cpp
 //
-//  A step of a creature: its speed limits, the direction its combat
-//  animation runs in, and the jitter the player's creature is kept from.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include "cmovedata.h"
@@ -44,8 +44,8 @@ float g_fLastEightWayAngle = 0.0f;
 float g_fLastRequestedAngle = 0.0f;
 float g_fTimeUntilDirectionChangeAllowed = 0.0f;
 
-const float COMBAT_JITTER_HOLD_TIME = 1.0f;          // seconds
-const float COMBAT_JITTER_ANGLE = 0.087266460f;     // five degrees
+const float COMBAT_JITTER_HOLD_TIME = 1.0f;
+const float COMBAT_JITTER_ANGLE = 0.087266460f;
 
 // Dead code: not in the PC executable
 void PreventCombatMoveJittering(const Vector& vOrientation, const Vector& vMovement, float& fAngle, int& nDirection)

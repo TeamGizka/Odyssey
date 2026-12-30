@@ -10,7 +10,7 @@ class CCreature;
 class CGroundPile;
 class CMoveDataCreature;
 
-// How the movement system treats a move (CMoveData::m_nMoveFlags)
+//
 #define MOVE_FLAG_INSTANT_TURN      2
 #define MOVE_FLAG_FORCED            4
 #define MOVE_FLAG_NO_COLLISION      8
@@ -21,18 +21,18 @@ inline void SetVector(Vector& vResult, const float& fX, const float& fY, const f
     vResult.m_fY = fY;
     vResult.m_fZ = fZ;
 }
-// [INFERRED] The height alone, for a vector that is a member of the caller.
+//
 inline void SetVectorZ(Vector& vResult, float fZ)
 {
     vResult.m_fZ = fZ;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMoveData
 //
-//  One step of an object for the movement system (144 bytes): where it is,
-//  where it wants to go, and what it can walk on.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CMoveData
 {
@@ -74,17 +74,17 @@ public:
     float GetPersonalSpace() { return m_fPersonalSpace; }
     float GetHeight() { return m_fHeight; }
 
-    BOOL m_bValid;                           // +4
+    BOOL m_bValid;                          // +4
     CArea* m_pArea;                         // +8
     CPathInfo* m_pPathInfo;                 // +12
-    unsigned long m_nMoveFlags;             // +16, MOVE_FLAG_
-    BOOL m_bUseRungeKutta;                   // +20
+    unsigned long m_nMoveFlags;             // +16
+    BOOL m_bUseRungeKutta;                  // +20
     unsigned int m_nCombatState;            // +24
     CObjectId m_oidSelf;                    // +28
     float m_fMaxVelocity;                   // +32
-    float m_fTime;                          // +36, the seconds of the step
+    float m_fTime;                          // +36
     float m_fAcceleration;                  // +40
-    float m_fSpinRate;                      // +44, degrees a second
+    float m_fSpinRate;                      // +44
     float m_fPersonalSpace;                 // +48
     float m_fHeight;                        // +52
     float m_fTimeFactor;                    // +56
@@ -96,12 +96,12 @@ public:
     Vector m_vDesiredOrientation;           // +120
     int m_nBlockingMaterialMask;            // +132
     int m_nNonBlockingMaterialMask;         // +136
-    BOOL m_bTestTriggers;                    // +140
+    BOOL m_bTestTriggers;                   // +140
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMoveDataCreature
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CMoveDataCreature : public CMoveData
 {
@@ -131,9 +131,9 @@ public:
     Vector m_vInputDirection;               // +148
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMoveDataGroundPile
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CMoveDataGroundPile : public CMoveData
 {

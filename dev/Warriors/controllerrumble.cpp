@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  controllerrumble.cpp
 //
-//  The rumble of the controller: patterns read from rumble.2da and
-//  movierumble.2da, played on the two motors.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "controllerrumble.h"
 #include "exo2da.h"
@@ -11,7 +11,7 @@
 #include "ccampaign.h"
 #include "cplayercreature.h"
 
-// How long a SetRumble call holds the motors
+//
 #define RUMBLE_DURATION             600000
 
 CRumbleMotorData::CRumbleMotorData()
@@ -80,7 +80,7 @@ float CRumbleMotorData::GetMagnitude(float fTime, BOOL bLooping)
         return 0.0f;
     }
 
-    // From the last sample found to the end, then from the start
+    //
     BOOL bFound = FALSE;
     int nSample;
     for (nSample = m_nCurrentSample; nSample < m_nNumSamplePoints - 1; nSample++)
@@ -229,7 +229,7 @@ BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bFo
         return FALSE;
     }
 
-    // A looping pattern plays once at a time
+    //
     int nInstances = m_lInstances.num;
     if (m_lPatterns[nPattern].m_bLooping)
     {

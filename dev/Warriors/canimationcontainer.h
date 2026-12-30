@@ -5,11 +5,11 @@
 
 class CCreature;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimationContainer
 //
-//  The table of the animations (animations.2da), 20 bytes.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define ANIMATION_PRIORITY_DAMAGE   13
 
@@ -21,21 +21,21 @@ struct CAnimationStruct
     CExoString m_sName;                     // +0
     float m_fSpeed;                         // +12
     float m_fTransTime;                     // +16
-    int m_nNeutralVersion;                  // +20, what plays instead in the neutral combat walk
-    int m_nInjuredVersion;                  // +24, what plays instead when badly injured
+    int m_nNeutralVersion;                  // +20
+    int m_nInjuredVersion;                  // +24
     int m_nPriorityType;                    // +28
-    BOOL m_bLooping;                         // +32
-    BOOL m_bNoLookAt;                        // +36
-    BOOL m_bMale;                            // +40
-    BOOL m_bFemale;                          // +44
+    BOOL m_bLooping;                        // +32
+    BOOL m_bNoLookAt;                       // +36
+    BOOL m_bMale;                           // +40
+    BOOL m_bFemale;                         // +44
     int m_nGroup;                           // +48
     int m_nModFlags;                        // +52
     int m_nNextModification;                // +56
     int m_nNextTwitchAnim;                  // +60
     float m_fTwitchWeight;                  // +64
-    BOOL m_bTwitchOverplayed;                // +68
+    BOOL m_bTwitchOverplayed;               // +68
     float m_fMoveSpeedFactor;               // +72
-    BOOL m_bIgnoreWalkmesh;                  // +76
+    BOOL m_bIgnoreWalkmesh;                 // +76
 };
 
 struct CTwitchGroupStruct
@@ -72,9 +72,9 @@ public:
     BOOL GetMale(int nAnimation, CCreature* pCreature);
     BOOL GetFemale(int nAnimation, CCreature* pCreature);
 
-    CAnimationStruct* m_pAnimations;        // +0
-    int m_nNumAnimations;                   // +4
-    CExoArrayList<CTwitchGroupStruct> m_lTwitchGroups; // +8
+    CAnimationStruct* m_pAnimations;                    // +0
+    int m_nNumAnimations;                               // +4
+    CExoArrayList<CTwitchGroupStruct> m_lTwitchGroups;  // +8
 };
 
 #endif

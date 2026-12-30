@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameoptions.cpp
-//  The options of the game: difficulty, sound, controller buttons and the
-//  state of the minigames.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <stdio.h>
 #include "cgameoptions.h"
@@ -463,7 +463,7 @@ int CGameOptions::GetInputIDForAction(unsigned long nType, int nAction)
     return GetInputIDForButton(nType, GetButtonForAction(nType, nAction));
 }
 
-// No code of its own in the executable: the call is expanded
+// Not in the PC executable: every call is expanded inline
 int CGameOptions::GetButtonForAction(unsigned long nType, int nAction)
 {
     if (nType == 0 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)

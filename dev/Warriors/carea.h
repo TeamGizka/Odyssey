@@ -20,7 +20,7 @@ class CRoomSurfaceMeshHitInfo;
 class C2DA;
 class CEngineAnimation;
 
-// The shapes of GetFirstObjectInShape (nwscript SHAPE_*)
+//
 #define SHAPE_SPELLCYLINDER             0
 #define SHAPE_CONE                      1
 #define SHAPE_CUBE                      2
@@ -31,21 +31,21 @@ class CEngineAnimation;
 #define SHAPE_DIRECTION_EPSILON_SQUARED 1.0e-8f
 #define SHAPE_SPELLCONE_COSINE          0.866f
 
-// The scripts of an area (the index into its script array)
+//
 #define SCRIPT_AREA_ON_HEARTBEAT        0
 #define SCRIPT_AREA_ON_USER_DEFINED     3
 #define SCRIPT_AREA_ON_CREATE           23
 
-// The fog of war: one bit per cell, a row of 32 cells per unsigned long
+//
 #define FOG_OF_WAR_CELLS_PER_LONG       32
 #define FOG_OF_WAR_REVEAL_RADIUS        8.0f
 #define FOG_OF_WAR_MAP_WIDTH            512.0f
 #define FOG_OF_WAR_MAP_HEIGHT           256.0f
 
-///////////////////////////////////////////////////////////////////////////////
-//  CVisibilityGraph
-//  The rooms visible and walkable from the room the area was saved in.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CVisibilityGraph
 {
@@ -55,11 +55,11 @@ public:
     int m_nRoom;                                // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CArea
-//  An area of the campaign (600 bytes): its rooms, objects, hex grid and
-//  fog of war.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CArea : public CGameObject, public IRoomSettingsReader
 {
@@ -206,14 +206,14 @@ public:
     void ToggleMiniMap(BOOL);
 
     CGameObject_VisualEffects m_cVisualEffects;     // +68
-    CGameObject_AI m_cAI;                           // +88
-    float m_fFogOfWarScaleX;                // +376, map pixels per world unit
+    CGameObject_AI m_cAI;                   // +88
+    float m_fFogOfWarScaleX;                // +376
     float m_fFogOfWarScaleY;                // +380
     float m_fWorldWidth;                    // +384
     float m_fWorldHeight;                   // +388
     float m_fWorldLeft;                     // +392
     float m_fWorldBottom;                   // +396
-    unsigned long** m_ppFogOfWar;           // +400, a row of bits per cell row
+    unsigned long** m_ppFogOfWar;           // +400
     int m_nFogOfWarWidth;                   // +404
     int m_nFogOfWarHeight;                  // +408
     int m_nFogOfWarDirtyLeft;               // +412
@@ -224,22 +224,22 @@ public:
     CExoLocString m_lsName;                 // +432
     CRoom* m_pRooms;                        // +452
     CAurScene* m_pScene;                    // +456
-    BOOL m_bArtSettingsLoaded;               // +460, the layout's .art file gave the room settings
+    BOOL m_bArtSettingsLoaded;              // +460
     Vector m_vFogColour;                    // +464
     CGrid m_cGrid;                          // +476
     int m_nRooms;                           // +524
     int m_nRoomsLoaded;                     // +528
     int m_nRoomsLoading;                    // +532
-    BOOL m_bOceanOverride;                   // +536
-    Vector m_vLastPosition;                 // +540, the listener position of the last update
-    CRoom* m_pCurrentRoom;                  // +552, the room of the listener
+    BOOL m_bOceanOverride;                  // +536
+    Vector m_vLastPosition;                 // +540
+    CRoom* m_pCurrentRoom;                  // +552
     CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
     CExoArrayList<CEngineAnimation*> m_lEngineAnimations; // +568
     CAreaAmbients* m_pAreaAmbients;         // +580
     C2DA* m_pRewardsTable;                  // +584
     C2DA* GetRewardsTable() { return m_pRewardsTable; }
     C2DA* m_pTreasureTable;                 // +588
-    BOOL m_bMusicOverride;                   // +592
+    BOOL m_bMusicOverride;                  // +592
     unsigned short m_nMusicOverride;        // +596
 };
 //

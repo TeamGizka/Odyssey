@@ -6,11 +6,11 @@
 class CGameObject;
 class CGameEffect;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGameEffectApplierRemover
 //
-//  What applies, removes and pulses the effects of game objects.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGameEffectApplierRemover
 {
@@ -24,21 +24,21 @@ public:
     virtual int OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect) = 0;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CEffectListHandler
 //
-//  The table of effect handlers: one apply, remove and pulse function per
-//  effect type (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CEffectListHandler : public CGameEffectApplierRemover
 {
 public:
-    // What a handler tells its caller to do with the effect
+    //
     static const int STORE_EFFECT;
     static const int DELETE_EFFECT;
 
-    // The effect types
+    //
     static const int EFFECT_INVALIDEFFECT;
     static const int EFFECT_LINK;
     static const int EFFECT_ABILITY_INCREASE;

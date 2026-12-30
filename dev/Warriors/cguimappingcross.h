@@ -7,28 +7,28 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguimappingcross.h
 //
-//  The mapping cross: the four style slots of the directional pad around the
-//  style being mapped, with its name and mastery.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The directions of the cross, one for each style slot
+//
 #define MAPPINGCROSS_LEFT           0
 #define MAPPINGCROSS_RIGHT          1
 #define MAPPINGCROSS_UP             2
 #define MAPPINGCROSS_DOWN           3
 #define MAPPINGCROSS_NUM_INFOS      10
 
-// CPanelMappingCross::m_nSlot when no direction is chosen
+//
 #define MAPPINGCROSS_NO_SLOT        0xFF
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleMapInfo
 //
-//  What the cross shows of one style (36 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStyleMapInfo
 {
@@ -43,16 +43,16 @@ public:
         m_sLevelIcon = "";
     }
 
-    int m_nStyle;                           // +0, -1 for none
+    int m_nStyle;                           // +0
     STRREF m_nNameStrRef;                   // +4
     CExoString m_sIcon;                     // +8
     int m_nLevel;                           // +20
     CExoString m_sLevelIcon;                // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelMappingCross
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CPanelMappingCross : public CGuiPanel
 {
@@ -95,8 +95,8 @@ public:
     CGuiLabel m_lblAText;                   // +7024
     CGuiLabel m_lblB;                       // +7520
     CGuiLabel m_lblBText;                   // +8016
-    CGuiLabel m_lblDPad;                    // +8512, not loaded: "LabelDPad" loads into m_lblB
-    CGuiLabel m_lblDPadText;                // +9008, not loaded: "LabelDPadText" loads into m_lblBText
+    CGuiLabel m_lblDPad;                    // +8512
+    CGuiLabel m_lblDPadText;                // +9008
     CGuiLabel m_lblInstructions;            // +9504
     CGuiLabel m_lblStyleLvlT;               // +10000
     CGuiLabel m_lblStyleLvlB;               // +10496
@@ -108,9 +108,9 @@ public:
     CGuiLabel m_lblTo;                      // +13472
     CGuiLabel m_lblToName;                  // +13968
     CGuiLabel m_lblToLevel;                 // +14464
-    unsigned char m_nSlot;                  // +14960, the chosen direction (MAPPINGCROSS_NO_SLOT for none)
-    CStyleMapInfo m_cCurrent;               // +14964, the style being mapped
-    CStyleMapInfo m_aInfo[MAPPINGCROSS_NUM_INFOS]; // +15000, by style slot
+    unsigned char m_nSlot;                  // +14960
+    CStyleMapInfo m_cCurrent;               // +14964
+    CStyleMapInfo m_aInfo[MAPPINGCROSS_NUM_INFOS]; // +15000
 };
 
 #endif

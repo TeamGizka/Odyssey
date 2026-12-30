@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  xbinput.cpp
-//  The input devices of the game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include "exobase.h"
@@ -1038,7 +1038,7 @@ BOOL CXbInput::OpenGamepad(int nPort)
     return TRUE;
 }
 
-// Reads the devices, and takes them back when the game had lost them.
+//
 // PC 0x00666420
 BOOL CXbInput::UpdateGamepads()
 {

@@ -8,10 +8,10 @@
 #define TLK_CUSTOMTOKEN_PREFIX_LEN 6
 #define TLK_CUSTOMTOKEN_INVALID    0xFFFFFFFF
 
-// A talk table has a male and a female file.
+//
 #define TLK_NUM_GENDERS 2
 
-// Number of cache entries added at a time when a gender's string cache is full.
+//
 #define TLK_CACHE_GROW_SIZE 50
 
 struct STR_RES
@@ -31,8 +31,8 @@ struct TLK_FILE_HEADER
 };
 
 #pragma pack(push, 2)
-// One string entry of a Jade talk table file: the sound is a number, the text an offset
-// from the start of the file.
+//
+//
 struct STR_RES_HEADER
 {
     int nSound;
@@ -40,7 +40,7 @@ struct STR_RES_HEADER
     unsigned short strSize;
 };
 
-// A string kept in memory after its first fetch, sorted by string reference.
+//
 struct STR_RES_CACHE
 {
     STRREF nStrRef;

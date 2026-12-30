@@ -6,7 +6,7 @@
 
 class CManagerWarriors;
 
-// The status icons of the player status panel
+//
 enum ePlayerStatus
 {
     PLAYER_STATUS_JOURNAL_UPDATED = 1,
@@ -20,35 +20,35 @@ enum ePlayerStatus
     PLAYER_STATUS_NUM_TYPES = 10
 };
 
-// The icons stand in a column, one below the other
+//
 #define PLAYER_STATUS_ICON_SIZE         32
 #define PLAYER_STATUS_ICON_SPACING      37
 
-// CPanelPlayerStatus::m_nRepositionFrom when no icon needs to move
+//
 #define PLAYER_STATUS_NO_REPOSITION     0xFFFF
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerStatusData
 //
-//  One icon of the player status panel (520 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPlayerStatusData
 {
 public:
     ePlayerStatus m_nStatus;                // +0
     CGuiLabel m_lblIcon;                    // +4
-    unsigned __int64 m_nExpireTime;         // +504, the snapshot time the icon goes away, -1 for never
+    unsigned __int64 m_nExpireTime;         // +504
     int m_nValue;                           // +512
-    int m_nAmount;                          // +516, the money gained for PLAYER_STATUS_MONEY
+    int m_nAmount;                          // +516
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelPlayerStatus
 //
-//  The player status panel: the icons that tell the player of a change
-//  (journal, quests, money).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPanelPlayerStatus : public CGuiPanel
 {
@@ -73,7 +73,7 @@ public:
     void CreateBlinkingEvents(int);
 
     CGuiLabel m_lblMoneyText;                           // +212
-    CGuiLabel m_lblMoneyTextB;                          // +708, the shadow of the money text
+    CGuiLabel m_lblMoneyTextB;                          // +708
     CExoArrayList<CPlayerStatusData*> m_lStatus;        // +1204
     CExoString m_asIcons[PLAYER_STATUS_NUM_TYPES];      // +1216
     int m_nRepositionFrom;                              // +1336

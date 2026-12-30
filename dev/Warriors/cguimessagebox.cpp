@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguimessagebox.cpp
 //
-//  The confirmation box: a text with an OK and a Cancel button.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -17,7 +17,7 @@
 #include "cpanelstylelevelup.h"
 #include "../script/script.h"
 
-// The widest the text of the box may be.
+//
 #define CONFIRMATION_MAX_TEXT_WIDTH     400
 
 // PC 0x00533730

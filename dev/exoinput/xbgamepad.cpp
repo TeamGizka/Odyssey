@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  xbgamepad.cpp
 //
-//  A gamepad: on the PC its state comes from the keys, the mouse and the
-//  joystick the player has set.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include <ctype.h>
@@ -18,13 +18,13 @@
 
 #define THUMB_MAX                       32767
 #define THUMB_DEAD_ZONE                 6535
-// The languages of the talk table with keys of their own
+//
 #define LANGUAGE_FRENCH                 1
 #define LANGUAGE_GERMAN                 2
 #define LANGUAGE_ITALIAN                3
 #define LANGUAGE_SPANISH                4
 #define NUM_LANGUAGES                   5
-#define RUMBLE_THRESHOLD                10000   // a weaker rumble is not felt
+#define RUMBLE_THRESHOLD                10000
 
 struct XINPUT_VIBRATION
 {
@@ -62,7 +62,7 @@ void CXbGamepad::Init()
     m_pKeyState = NULL;
 }
 
-// Name inferred
+//
 static unsigned char GetKeyDown(int nKey)
 {
     return g_KeyState[nKey] & 0x80;
@@ -97,7 +97,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                 if (GetKeyDown(DIK_DOWN))
                     m_cState.Gamepad.sThumbLY -= THUMB_MAX;
 
-                // The letters the languages have beside the common ones
+                //
                 char acSpecial[256][NUM_LANGUAGES][2];
                 memset(acSpecial, 0, sizeof(acSpecial));
                 acSpecial[DIK_MINUS][LANGUAGE_GERMAN][0] = (char)0xDF;

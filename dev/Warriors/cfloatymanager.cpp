@@ -1,10 +1,10 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfloatymanager.cpp
 //
-//  The floating texts over objects: the two storages (managed elements, which
-//  the caller kills, and fire-and-forget elements, which expire), and the
-//  texts made from floaty.2da.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include "exobase.h"
@@ -132,7 +132,7 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             }
             else if (pCreature->GetIsNeutral() && pCreature->GetCombatState())
             {
-                // a neutral creature in combat shows no feedback
+                //
             }
             else if (nFeedback == FLOATY_FEEDBACK_COMBAT_AREA)
             {

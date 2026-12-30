@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  RenderSystem.cpp
-//  The devices of the PC build, the one in use and what is made on it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -32,7 +32,7 @@ BOOL RenderSystem::ResetDevice = FALSE;
 bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
-bool g_ShadowDetailNeedsDefault;    // unread in the executable; the Android build has it at this place
+bool g_ShadowDetailNeedsDefault;
 HWND ApplicationWindow;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
@@ -704,7 +704,7 @@ void RenderSystem::SaveStencilBuffer()
         pTexture->Release();
         return;
     }
-    // Draw to the surface in place of the back buffer
+    //
     pDevice->GetRenderTarget(0, &pOldTarget);
     //
     //
@@ -723,7 +723,7 @@ void RenderSystem::SaveStencilBuffer()
         //
         //
 
-        // Every state the test needs, with what it was
+        //
         pDevice->GetRenderState(D3DRS_STENCILENABLE, &adwSavedState[0]);
         pDevice->SetRenderState(D3DRS_STENCILENABLE, TRUE);
         pDevice->GetRenderState(D3DRS_ZENABLE, &adwSavedState[1]);
@@ -746,7 +746,7 @@ void RenderSystem::SaveStencilBuffer()
         pDevice->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
         pDevice->GetRenderState(D3DRS_STENCILREF, &adwSavedState[10]);
 
-        // One quad for each step of 32: the brighter, the higher the count
+        //
         pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0xFFFF0000, 0.0f, 0);
         pDevice->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
         for (int nLevel = 0; nLevel < 256; nLevel += 32)
@@ -770,7 +770,7 @@ void RenderSystem::SaveStencilBuffer()
         pDevice->SetRenderTarget(0, pOldTarget);
         pOldTarget->Release();
 
-        // The next free number
+        //
         static int nSaves = 0;
         char szFile[64];
         sprintf(szFile, "Stencil_%04i.jpg", nSaves++);

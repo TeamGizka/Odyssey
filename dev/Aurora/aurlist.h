@@ -240,7 +240,7 @@ template <class T> int List<T>::IndexOf(const T& item) const
     return -1;
 }
 
-// A list that holds no spare room: every change of size reallocates.
+//
 template <class T> class TightList
 {
 public:

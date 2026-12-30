@@ -6,11 +6,11 @@
 #include "cguicontrol.h"
 #include "cguimanager.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguidebugpanel.h
 //
-//  The list of debug commands: the sections of an .ini file, one file a page.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelDebug : public CGuiPanel
 {
@@ -28,8 +28,8 @@ public:
     CGuiLabel m_lblLegend;                  // +212
     CGuiLabel m_lblTitle;                   // +708
     CGuiListBox m_lbChoices;                // +1204
-    BOOL m_bWasPaused;                       // +2560
-    BOOL m_bWasCombatPaused;                 // +2564
+    BOOL m_bWasPaused;                      // +2560
+    BOOL m_bWasCombatPaused;                // +2564
     CExoString m_sFile;                     // +2568
     int m_nCurrentFile;                     // +2580
     CExoArrayList<CExoString> m_lFiles;     // +2584

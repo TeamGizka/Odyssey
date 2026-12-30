@@ -9,11 +9,11 @@ class CResStruct;
 class CAurScene;
 class PartTrigger;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTriggerGeometry
 //
-//  The outline of a trigger, tested in the plane and drawn as a part.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CTriggerGeometry
 {
@@ -43,7 +43,7 @@ public:
     PartTrigger* m_pPartTrigger;            // +0
     Vector* m_pVertices;                    // +4
     int m_nVertices;                        // +8
-    float m_fMinX;                          // +12, the bounding box of the outline
+    float m_fMinX;                          // +12
     float m_fMaxX;                          // +16
     float m_fMinY;                          // +20
     float m_fMaxY;                          // +24

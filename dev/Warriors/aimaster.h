@@ -22,14 +22,14 @@ class CResStruct;
 #define AIVARIANT_TYPE_NULL                 5
 #define AIVARIANT_TYPE_FREED                6
 
-// What a destroyed CAIVariantData points to, so that a use after free shows
+//
 #define AIVARIANT_FREED_POINTER             ((void*)0xABACADAB)
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAIVariantData
 //
-//  The data of an AI event: one pointer and the type of what it points to.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CAIVariantData
 {
@@ -100,9 +100,9 @@ public:
     void* m_pData;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAIEventNode
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CAIEventNode
 {
@@ -127,9 +127,9 @@ public:
     CAIVariantData m_cData;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAIList
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CAIList : public CExoArrayList<CObjectId>
 {
@@ -146,9 +146,9 @@ public:
     int m_nPosition;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAIMaster
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 #define AIMASTER_NUM_LISTS 5
 
@@ -186,8 +186,8 @@ public:
     void NoSeriously_ClearALLEvents();
     void ClearAllEvents(const CObjectId& oidObject);
     void ClearEventQueue();
-    // INFERRED: the image names the timer ahead of every function of aimaster.cpp that reads it
-    // DEBT: no build has the name of this member, its calls are expanded everywhere
+    //
+    //
     unsigned __int64 GetHighResolutionTimer() { return g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void UpdateState();
 

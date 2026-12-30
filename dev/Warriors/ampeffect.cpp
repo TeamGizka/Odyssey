@@ -1,6 +1,6 @@
-///////////////////////////////////////////////////////////////////////////////
-//  AmpEffect.cpp: the brighten curves of the screen, from AMP files on a stack
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 #include "exoresman.h"
 
@@ -166,7 +166,7 @@ BOOL CAmpEffect::LoadAmpFileToArrays(const CResRef& cResRef, unsigned char* pRed
     }
     else
     {
-        // a curve for the three colours together comes first
+        //
         unsigned char nMaster[AMP_CURVE_SIZE];
         memcpy(nMaster, pData, AMP_CURVE_SIZE);
         memcpy(pRed, pData + AMP_CURVE_SIZE, AMP_CURVE_SIZE);

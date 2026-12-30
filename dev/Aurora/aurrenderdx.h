@@ -179,7 +179,7 @@ enum AuroraBlendModes
 };
 }
 
-// Pixel shader slot of the lightmapped grass.
+//
 #define PIXEL_SHADER_GRASS 14
 #define PIXEL_SHADER_DISABLE                    0
 #define PIXEL_SHADER_TINTED_DECAL               1
@@ -295,7 +295,7 @@ public:
     IDirect3DVertexShader9* m_pVertexShader;
 };
 
-// One pixel shader the renderer loads: the shader model 2 file, the shader model 1 file, the slot it fills.
+//
 struct PixelShaderLoad
 {
     const char* m_sFileName;
@@ -305,7 +305,7 @@ struct PixelShaderLoad
 
 #define NUM_PIXEL_SHADER_FILES 56
 
-// The formats of the vertices of the immediate mode: position, colour and one to four texture coordinates
+//
 #define POOL_FORMAT_COLOR           0x0001
 #define POOL_FORMAT_NORMAL          0x0002
 #define POOL_FORMAT_SPECULAR        0x0008
@@ -320,7 +320,7 @@ struct PixelShaderLoad
 #define POOL_FORMAT_VT3             0x7010
 #define POOL_FORMAT_VT4             0xF010
 
-// D3DRender::Clear flags
+//
 #define CLEAR_COLOR                 1
 #define CLEAR_DEPTH_STENCIL         2
 #define CLEAR_STENCIL               4
@@ -336,7 +336,7 @@ namespace AurDirectX
 {
 class RequestPoolManager;
 
-// The cube of the debug drawing
+//
 class LocalDXBox
 {
 public:
@@ -350,7 +350,7 @@ public:
     IDirect3DVertexBuffer9* m_pVertexBuffer;
 };
 
-// The circle of the debug drawing
+//
 class LocalDXSphere
 {
 public:
@@ -389,9 +389,9 @@ class D3DRender
     friend void RenderSkinnedVP(PartSkin* pPart);
 public:
     enum { INVALID_POOL = 0xFFFFFFFF };
-    // Fewest quads the shared quad index buffer is built for.
+    //
     enum { MIN_QUAD_INDEX_COUNT = 0x4000 };
-    // Most vertices one quad draw call takes.
+    //
     enum { MAX_QUAD_VERTICES = 60000 };
 
     static void SetFilmNoiseTexture(CAurTexture* pTexture);
@@ -862,7 +862,7 @@ inline void GetClearColor(float* pfColor)
     pfColor[3] = ((D3DRender::cm_pfClearColor >> 24) & 0xFF) / 255.0f;
 }
 
-// The renderer's inline functions.
+//
 #include "aurrenderdx.cpp"
 extern int animationfootprint;
 extern int g_nModelsRead;

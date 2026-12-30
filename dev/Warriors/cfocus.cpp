@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfocus.cpp
 //
-//  The focus of a creature: the stat, and what being in focus mode costs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -53,7 +53,7 @@ void CFocusInternal::SetPacketsMax(int nPackets)
     Resync();
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void CFocusInternal::Resync()
 {
     if (m_fPacketsMax != 0.0f)
@@ -66,7 +66,7 @@ void CFocusInternal::Resync()
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void CFocusInternal::RemovePackets(float fPackets)
 {
     SetStatCur(m_fStatCur - fPackets * m_fStatPerPacket);

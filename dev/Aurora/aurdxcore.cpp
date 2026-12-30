@@ -24,32 +24,32 @@ void FCString_Clean();
 //
 //
 #define CUBE_FACE_ALIGNMENT 128
-// The blurred picture of the depth of field: the offset of its texels and its colour, half transparent
+//
 #define DEPTH_OF_FIELD_TEXEL_OFFSET 0.0025f
 #define DEPTH_OF_FIELD_COLOR 0x80FFFFFF
 #define FRAMEBUFFER_FLASH_COLOR 0xFF00FFFF
 #define DRAW_VERTS_POINT_SIZE 4.0f
 #define BRIGHTEN_CURVE_SIZE 256
 void FloatsFromColorValue(float* pColor, unsigned long nColor);
-// Up to this many corners of a panel are transformed on the stack
+//
 #define GUI_STACK_VERTICES 24
-// The cylinder and the sphere of the debug drawing, as lists of triangles
+//
 #define CYLINDER_PARTS 6
 #define CYLINDER_VERTICES (CYLINDER_PARTS * CYLINDER_PARTS * 6)
 #define SPHERE_PARTS 3
 #define SPHERE_VERTICES (6 * SPHERE_PARTS * SPHERE_PARTS * 6)
 #define PIXEL_FLARE_LOOKUP_SIZE 256
 #define MAXIMUM_DEPTH 16777215.0f
-// The arrow that marks a missing model: its triangles
+//
 #define PLACEHOLDER_VERTICES 114
-// The cube and the circle of the debug drawing
+//
 #define LOCAL_BOX_VERTICES 36
 #define LOCAL_SPHERE_VERTICES 9
-// The hexagon of the debug drawing: a fan and its closed edge
+//
 #define HEX_FAN_VERTICES 8
 #define HEX_EDGE_VERTICES 7
 #define HEX_EDGE_COLOR 0xFF00FF00
-// One corner of the blurred quad: four samples of the picture at once
+//
 struct ConvolutionVertex
 {
     D3DXVECTOR3 position;
@@ -91,7 +91,7 @@ IDirect3DVertexBuffer9* D3DRender::lpVbVTC = NULL;
 IDirect3DVertexBuffer9* D3DRender::lpVbVT = NULL;
 bool g_bDxScreenshot = false;
 unsigned char* g_pProcessedTexDataOveride = NULL;
-// The inverse of the brighten curves in the gamma ramp: 0 never, 1 when the largest error allows it, 2 always
+//
 int g_nInverseBrightenMode = 0;
 bool D3DRender::cm_bBrightenUseGamma = false;
 CAurTexture* D3DRender::m_pFilmNoiseTexture = NULL;
@@ -211,7 +211,7 @@ unsigned long D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
 int brightenmaxerror = 2;
 float D3DRender::cm_fViewPortXShift = 1.0f;
 float D3DRender::cm_fViewPortYShift = 1.0f;
-// The pixel shader files, each with the version for shader model 1.1 cards
+//
 PixelShaderLoad D3DRender::PSLoad[NUM_PIXEL_SHADER_FILES] =
 {
     { "shaderpc\\Passv0.pso", "shaderpc\\Passv0.pso", &D3DRender::cm_hPassv0PixelShader },
@@ -319,7 +319,7 @@ const unsigned short D3DRender::D3D_TEX1_ENABLED = 0x10;
 const unsigned short D3DRender::D3D_TEX2_ENABLED = 0x20;
 const unsigned short D3DRender::D3D_TEX3_ENABLED = 0x40;
 const unsigned short D3DRender::D3D_SKINNED_ENABLED = 0x80;
-// The device state each of the renderer's own enumerations stands for
+//
 const D3DRENDERSTATETYPE enableTranslationTable[] =
 {
     D3DRS_ALPHABLENDENABLE, D3DRS_ALPHATESTENABLE, D3DRS_FOGENABLE, D3DRS_FORCE_DWORD, D3DRS_FORCE_DWORD,
@@ -366,7 +366,7 @@ const D3DFORMAT textureFormatTranslationTable[] =
     D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A8L8, D3DFMT_A8B8G8R8, D3DFMT_A8B8G8R8,
     D3DFMT_L8, D3DFMT_A8L8, D3DFMT_DXT1, D3DFMT_DXT5, D3DFMT_A4R4G4B4
 };
-// How near the edges of the arrow for a missing model show, in units of its scale
+//
 const float PLACEHOLDER_EDGE_DISTANCE = 15.0f;
 extern const int multmatrix = 1;
 
@@ -1579,7 +1579,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     SetUpMatrixConstantsForShaders();
     if (cm_bBrightenUseGamma)
     {
-        // The gamma ramp brightens the whole screen: draw into a texture and undo it with the inverse curves.
+        //
         if (!GetFrameBufferTexturesLoaded())
         {
             PopCurrentMatrix();
@@ -2076,7 +2076,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
 //
         hResult = pBuffer->Lock(0, 0, (void**)&pBits, D3DLOCK_DISCARD);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        // Each quad becomes two triangles.
+        //
         char* pOut = pBits;
         int i;
         for (i = 0; i < nVertices; i += 4)
@@ -2205,7 +2205,7 @@ void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Qua
     int i;
     if (nPool == AUR_POOL_NONE)
     {
-        // An arrow that lies flat, with a shaft that is bent twice under it
+        //
         Vector avArrow[7];
         Vector avBottom[7];
         Vector avTop[7];
@@ -2392,7 +2392,7 @@ void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Qua
         HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nVertices / 3);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
 
-        // The edges are drawn over it from nearby.
+        //
         if (fScale * PLACEHOLDER_EDGE_DISTANCE > fDistance)
         {
             cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
@@ -2517,7 +2517,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     int i;
     if (!bCreated)
     {
-        // The wall is made once: a circle of six parts, drawn at seven heights.
+        //
         RequestPool(Aurora::POOL_VERTEX, CYLINDER_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nCylinderVertexToken);
         pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < CYLINDER_PARTS + 1; i++)
@@ -2591,7 +2591,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     float fCosine = vDirection * zaxis;
     if (fabs(1.0f - fCosine) > 0.00001f)
     {
-        // Turn the axis into the direction, then turn the seam back to where it was.
+        //
         float fAngle = acos(fCosine);
         Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
         Vector vSeam = Quaternion(vAxis, fAngle) * xaxis;
@@ -2615,7 +2615,7 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     int i;
     if (!bCreated)
     {
-        // A cube with three by three squares on each face, blown up to a sphere.
+        //
         RequestPool(Aurora::POOL_VERTEX, SPHERE_VERTICES * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nSphereVertexToken);
         pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < SPHERE_PARTS; i++)
@@ -3967,7 +3967,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
                                                    &pVolumeTexture, NULL)))
     {
         RenderSystem::Log("3D Texture Can't Be Created: %s [%i levels]\n", pTexture->GetName(), nDepth);
-        // The slices lie one after the other: the first one serves as a plain texture.
+        //
         g_pProcessedTexDataOveride = pImage;
         CreateProcessedTexture(pTexture, false, nIndex, false);
         return;
@@ -4453,7 +4453,7 @@ void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage
             pImage += nBytes;
             nFaceSize += nBytes;
         }
-        // Each face starts on a boundary of 128 bytes.
+        //
         int nRemainder = nFaceSize % CUBE_FACE_ALIGNMENT;
         if (nRemainder != 0)
             pImage += CUBE_FACE_ALIGNMENT - nRemainder;
@@ -5186,7 +5186,7 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     nMaxLevels--;
     if (bCompressed)
     {
-        // The two smallest levels are below the size of a block.
+        //
         nMaxLevels = max(1, nMaxLevels - 2);
     }
     int nImageLevels = nLevels;
@@ -6172,7 +6172,7 @@ void D3DRender::InitRenderSystem()
         cm_listTextureInfo.SetSize(0);
         cm_listTextureList.SetSize(0);
         cm_listShaderObjects.SetSize(0);
-        // The first texture names and shader objects start out empty.
+        //
         for (int i = 0; i < 16; i++)
         {
             cm_listTextureList.Add(NULL);
@@ -7805,7 +7805,7 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
 // PC 0x005C8C80
 void D3DRender::InitExtensions()
 {
-    // EXT_BGRA, ARB_MULTITEXTURE and EXT_TEXTURE_ENV_COMBINE are always there.
+    //
     existingextensions |= EXT_BGRA_BIT | ARB_MULTITEXTURE_BIT | EXT_TEXTURE_ENV_COMBINE_BIT;
     D3DCAPS9 caps;
     cm_lpd3dDevice->GetDeviceCaps(&caps);
@@ -8147,7 +8147,7 @@ void D3DRender::FixDrawableSquare(unsigned long nPool, CAurTexture* pTexture)
         pVertexBuffer->Lock(0, 5 * sizeof(RenderVertexVTC), (void**)&pVertices, 0);
         int nWidth = pTexture->GetWidth();
         int nHeight = pTexture->GetHeight();
-        // A texture that is no power of two is addressed by its texels.
+        //
         float fWidth = 1.0f;
         float fHeight = 1.0f;
         if ((nWidth & (nWidth - 1)) || (nHeight & (nHeight - 1)))
@@ -11374,7 +11374,7 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
     cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     cm_lpd3dDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
     cm_nD3DCurrentTID[0] = 0;
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    //
     float fOffsetU = 0.5f / (float)nWidth;
     float fOffsetV = 0.5f / (float)nHeight;
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
@@ -11536,7 +11536,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 {
     if (cm_bPixelFlareThreshholdDirty)
     {
-        // One lookup texture per colour: black up to the threshold, then rising with the gain.
+        //
         D3DLOCKED_RECT lock;
         int nThreshold;
         int nValue;
@@ -11773,7 +11773,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 //
 //
 //
-    // The weights of the five by five blur, filled up to seven passes of four.
+    //
     static float filter[28] =
     {
         0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
@@ -11783,7 +11783,7 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
         0.12f, 0.25f, 0.29f, 0.25f, 0.12f,
         0.0f, 0.0f, 0.0f
     };
-    // The five by five blur: four samples of the picture in each pass.
+    //
     int nX = -2;
     int nY = -2;
     ConvolutionVertex aVertices[4];
@@ -11943,7 +11943,7 @@ void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char
     }
     cm_lpd3dDevice->SetGammaRamp(0, D3DSGR_NO_CALIBRATION, &ramp);
 
-    // The curves can go into the gamma ramp of the device when their inverse is close enough.
+    //
     if (g_nInverseBrightenMode != 0)
     {
         unsigned char rgInverseRed[BRIGHTEN_CURVE_SIZE];
@@ -12054,7 +12054,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         }
         else
         {
-            // The new curves are reached: from here on the gamma ramp does the work.
+            //
             if (fFade <= 0.0f)
             {
                 {
@@ -12147,7 +12147,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         Dx9State::SetSamplerState(3, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
         Dx9State::SetSamplerState(3, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 
-        // Half a texel, so that the corners of the quad meet the centres of the texels.
+        //
         float fOffsetU = 0.5f / (float)g_nScreenWidth;
         float fOffsetV = 0.5f / (float)g_nScreenHeight;
         cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
@@ -12268,7 +12268,7 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
         cm_lpd3dDevice->SetPixelShaderConstantF(1, afSaturation0, 1);
         cm_lpd3dDevice->SetPixelShaderConstantF(2, afSaturation1, 1);
     }
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    //
     float fOffsetU = 0.5f / (float)g_nScreenWidth;
     float fOffsetV = 0.5f / (float)g_nScreenHeight;
     cm_lpd3dDevice->SetPixelShaderConstantF(3, afDesaturation, 1);
@@ -12416,7 +12416,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     pTexture->GetSurfaceLevel(0, &pFrameSurface);
     cm_LowResFrameBufTargetTexture->GetSurfaceLevel(0, &pLowResSurface);
 
-    // The frame goes blurred into the small target.
+    //
     Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
     cm_lpd3dDevice->SetTexture(0, pTexture);
     cm_lpd3dDevice->SetRenderTarget(0, pLowResSurface);
@@ -12440,7 +12440,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     }
     m_irVT.End(-1);
 
-    // The small target is blended over the frame.
+    //
     cm_lpd3dDevice->SetRenderTarget(0, pRenderTarget);
     cm_lpd3dDevice->SetDepthStencilSurface(pDepthSurface);
     cm_lpd3dDevice->SetPixelShader(cm_hDecalPixelShader);
@@ -12535,7 +12535,7 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
     m_pImmRender = &m_irVT3;
 
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    //
     float fOffsetU = 0.5f / (float)g_nScreenWidth;
     float fOffsetV = 0.5f / (float)g_nScreenHeight;
     BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
@@ -12600,7 +12600,7 @@ void D3DRender::SetAccumulationMaskTexture(CAurTexture* pTexture)
         AurTextureAddRef(pTexture);
 }
 
-// The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
+//
 char cPassv0PS[] =
     "ps_1_1\n"
     "mov r0, v0\n";
@@ -13389,7 +13389,7 @@ void D3DRender::DrawXFontSurface(IDirect3DSurface9* pSurface, int nSourceX, int 
     fRight = (fRight - fCenterX) * fScale + fCenterX;
     fTop = (fTop - fCenterY) * fScale + fCenterY;
     fBottom = (fBottom - fCenterY) * fScale + fCenterY;
-    // Half a texel, so that the corners of the quad meet the centres of the texels.
+    //
     float fU = (float)nSourceX + 0.5f;
     float fV = (float)nSourceY + 0.5f;
     RenderVertexVT aVertices[4];

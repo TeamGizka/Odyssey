@@ -8,12 +8,12 @@
 class CGameObject;
 class CResGFF;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationLinkEntry
 //
-//  A link from one node of a conversation to another, with the script that
-//  makes it active.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CConversationLinkEntry
 {
@@ -31,16 +31,16 @@ public:
     unsigned long m_nIndex;                 // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationLinkReply
 //
-//  A link from an entry to one of its replies, with the script that makes it
-//  active.
 //
-//  [INFERRED] A class of its own beside CConversationLinkEntry, as the two link
-//  classes of the lineage's dialog: the image lists the link destructor behind
-//  the entry's, though Cleanup frees an entry's reply links first.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
+//
+//
 
 class CConversationLinkReply
 {
@@ -58,11 +58,11 @@ public:
     unsigned long m_nIndex;                 // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationAnimation
 //
-//  An animation and emotion a participant plays with an entry.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define CONVERSATION_ANIMATION_NONE     0xFFFF
 #define CONVERSATION_EMOTION_NONE       0xFFFF
@@ -83,11 +83,11 @@ public:
     unsigned short m_nEmotion;              // +6
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationEntry
 //
-//  A line spoken by a creature of the conversation (132 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CConversationEntry
 {
@@ -120,11 +120,11 @@ public:
     unsigned long m_nAnimations;            // +128
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationReply
 //
-//  A line the player can choose (44 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CConversationReply
 {
@@ -145,11 +145,11 @@ public:
     unsigned short m_nEmotion;              // +42
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationTag
 //
-//  A participant of a conversation, by tag, and the object found for it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CConversationTag
 {
@@ -163,11 +163,11 @@ public:
     OBJECT_ID m_oidObject;                  // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversation
 //
-//  A running conversation: its dialog file, owner and camera (124 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 
 #define CONVERSATION_SECONDS_PER_CHAR   (0.15f * 0.75f)
@@ -241,7 +241,7 @@ public:
     BOOL m_bEndOfConversation;              // +52
     unsigned long m_nCurrentEntry;          // +56
     unsigned char m_nCurrentPlayerGender;   // +60
-    OBJECT_ID m_oidLastObject;           // +64
+    OBJECT_ID m_oidLastObject;              // +64
     unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidLastObject : 0xFFFFFFFF; }
     OBJECT_ID m_oidConversationOwner;       // +68
     CConversationTag* m_pTags;              // +72

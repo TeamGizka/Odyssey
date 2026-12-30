@@ -1,12 +1,12 @@
 #ifndef _CGUIEVENTSCHEDULER_H_
 #define _CGUIEVENTSCHEDULER_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguieventscheduler.h
 //
-//  Timed changes of an interface object: moves, fades, rotations, image
-//  animations and sounds, each starting at a time and running for a time.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 

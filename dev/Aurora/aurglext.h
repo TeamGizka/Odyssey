@@ -1,7 +1,7 @@
 #ifndef AURGLEXT_H
 #define AURGLEXT_H
 
-// Device capability bits, filled in when the renderer starts.
+//
 extern int existingextensions;
 
 extern unsigned int EXT_BGRA_BIT;

@@ -11,15 +11,15 @@ class CInventorySlot;
 class CGameObject_Inventory;
 class C2DA;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelstore.h
 //
-//  The store: the player's goods against the merchant's.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStore
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelStore : public CGuiPanel
 {
 public:
@@ -63,7 +63,7 @@ public:
     void OnB(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
 
-    BOOL m_bMadeHelpBar;                     // +212
+    BOOL m_bMadeHelpBar;                    // +212
     CGuiButton m_btnPurchase;               // +216
     CGuiButton m_btnD;                      // +924
     CGuiButton m_btnInv;                    // +1632

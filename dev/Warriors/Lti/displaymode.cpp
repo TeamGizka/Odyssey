@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  displaymode.cpp
 //
-//  A resolution of a device and the formats it allows.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "Lti/DisplayMode.h"
 #include "Lti/RenderSystem.h"
@@ -70,7 +70,7 @@ BYTE DisplayMode::alpha_bpp(D3DFORMAT eFormat)
     }
 }
 
-// The depth and the stencil bits of a depth format
+//
 BYTE DisplayMode::depth_bpp(D3DFORMAT eFormat)
 {
     switch (eFormat)

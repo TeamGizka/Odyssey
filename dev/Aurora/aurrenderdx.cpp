@@ -1,4 +1,3 @@
-// aurrenderdx.cpp: inline code of the Direct3D renderer, included by aurrenderdx.h.
 //
 //
 //
@@ -47,6 +46,7 @@
 //
 //
 //
+// PC 0x00598C70
 inline void D3DRender::GetViewPort(int* pViewport)
 {
     D3DVIEWPORT9 viewport;
@@ -160,7 +160,7 @@ inline void D3DRender::SetFrontFace(int nWinding)
 {
     SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
 }
-//
+// PC 0x005E5230
 inline void D3DRender::SetStencilMask(unsigned int nMask)
 {
     SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
@@ -177,7 +177,7 @@ inline void D3DRender::SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes n
 {
     SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
 }
-//
+// PC 0x004A3410
 inline void D3DRender::SetDepthFunc(Aurora::AuroraCompareFuncs nFunc)
 {
     SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
@@ -531,7 +531,7 @@ inline void D3DRender::LoadMatrix(const float* pMatrix)
 //
 //
 //
-// A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.
+//
 __forceinline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
 {
     D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];

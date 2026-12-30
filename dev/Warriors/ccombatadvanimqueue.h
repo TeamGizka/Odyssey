@@ -19,11 +19,11 @@
 #define PLAYANIMATION_QUEUE             0x20
 #define PLAYANIMATION_LOOP              0x40
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAnimationElement
 //
-//  One combat animation of the queue of a creature (64 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatAnimationElement
 {
@@ -84,23 +84,23 @@ public:
     float m_fSpeed;                         // +16
     int m_nRefractTime;                     // +20
     int m_nTimeBuffer;                      // +24
-    BOOL m_bHold;                            // +28
+    BOOL m_bHold;                           // +28
     int m_nType;                            // +32
-    BOOL m_bInputBased;                      // +36
-    BOOL m_bTransition;                      // +40
+    BOOL m_bInputBased;                     // +36
+    BOOL m_bTransition;                     // +40
     int m_nInput;                           // +44
-    BOOL m_bCombo;                           // +48
+    BOOL m_bCombo;                          // +48
     float m_fBlendTime;                     // +52
-    BOOL m_bFollowUp;                        // +56
-    BOOL m_bRemoved;                         // +60
+    BOOL m_bFollowUp;                       // +56
+    BOOL m_bRemoved;                        // +60
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAdvAnimQueue
 //
-//  The ring of combat animations queued for a creature (712 bytes). The slot
-//  after the ring holds a copy of the animation at its head.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombatAdvAnimQueue
 {
@@ -150,8 +150,8 @@ public:
     }
 
     CCombatAnimationElement m_aQueue[COMBAT_ANIM_QUEUE_SIZE + 1];   // +0
-    int m_nTail;                            // +704
-    int m_nHead;                            // +708
+    int m_nTail;                                                    // +704
+    int m_nHead;                                                    // +708
 };
 
 #endif

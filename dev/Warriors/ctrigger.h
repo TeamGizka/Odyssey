@@ -12,7 +12,7 @@
 
 class CTrigger;
 
-// The scripts of a trigger (nwscript SCRIPT_*).
+//
 #define SCRIPT_ONENTER                  1
 #define SCRIPT_ONEXIT                   2
 #define SCRIPT_ONUSERDEFINED            3
@@ -27,22 +27,22 @@ class CTrigger;
 #define SCRIPT_ONSUBCOMBATSTART         28
 #define SCRIPT_ONSUBCOMBATEND           29
 
-// The scripts RunCombatAreaScript runs.
+//
 #define COMBATAREA_SCRIPT_ENTER         0
 #define COMBATAREA_SCRIPT_EXIT          1
 #define COMBATAREA_SCRIPT_SUBCOMBATSTART 2
 #define COMBATAREA_SCRIPT_SUBCOMBATEND  3
 
-// SetActive: activate the area, or activate it as a sub combat
+//
 #define COMBATAREA_ACTIVATE             1
 #define COMBATAREA_ACTIVATE_SUBCOMBAT   2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAreaInfo
 //
-//  The combat state of a combat area trigger (164 bytes): who takes part,
-//  whether the fight runs, and the rewards when it ends.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombatAreaInfo
 {
@@ -82,21 +82,21 @@ public:
     BOOL m_bExitable;                        // +12
     BOOL m_bInvulnerable;                    // +16
     BOOL m_bCutsceneMode;                    // +20
-    CObjectId m_oidTrigger;                 // +24
-    BOOL m_bCombatOverride;                 // +28
+    CObjectId m_oidTrigger;                  // +24
+    BOOL m_bCombatOverride;                  // +28
     BOOL m_bStartActive;                     // +32
     void SetStartActive(BOOL bStartActive) { m_bStartActive = bStartActive; }
     BOOL m_bSubCombat;                       // +36
     BOOL GetSubCombat() { return m_bSubCombat; }
     CExoArrayList<CObjectId> m_lParticipants; // +40
-    CResRef m_cEnterScript;                 // +52
-    CResRef m_cExitScript;                  // +68
-    float m_fInitialCameraAngle;            // +84
-    CRandomRewards m_cRandomRewards;        // +88
-    int m_nCombatMusicState;                // +156
+    CResRef m_cEnterScript;                  // +52
+    CResRef m_cExitScript;                   // +68
+    float m_fInitialCameraAngle;             // +84
+    CRandomRewards m_cRandomRewards;         // +88
+    int m_nCombatMusicState;                 // +156
     int GetCombatMusicState() { return m_nCombatMusicState; }
     void SetCombatMusicState(int nCombatMusicState) { m_nCombatMusicState = nCombatMusicState; }
-    BOOL m_bFlatCombat;                      // +160, from isflat_combat.2da
+    BOOL m_bFlatCombat;                      // +160
 };
 
 //
@@ -274,11 +274,11 @@ public:
 //
 //
 //
-///////////////////////////////////////////////////////////////////////////////
-//  CTrigger
-//  A trigger of an area (448 bytes): an outline on the walkmesh that runs
-//  scripts as objects cross it; a combat area, an area transition or a trap.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CTrigger : public CGameObject
 {
@@ -369,7 +369,7 @@ public:
     CObjectId m_oidLastEntered;             // +392
     CObjectId m_oidLastExited;              // +396
     CObjectId m_oidLastDisarmed;            // +400
-    BOOL m_bHilited;                         // +404
+    BOOL m_bHilited;                        // +404
     CTriggerGeometry m_cGeometry;           // +408
     CCombatAreaInfo* m_pCombatAreaInfo;     // +440
     CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }
@@ -379,10 +379,10 @@ public:
     static const CExoString DEFAULT_DESTINATION_WAYPOINT;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTriggerList
-//  The triggers an object stands in, and the combat areas among them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CTriggerList
 {

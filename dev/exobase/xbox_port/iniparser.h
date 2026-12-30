@@ -1,11 +1,11 @@
 #ifndef _INIPARSER_H_
 #define _INIPARSER_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  CIniParser
 //
-//  An .ini file held in memory: sections in brackets, "entry=value" lines.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CIniParser
 {
@@ -31,7 +31,7 @@ public:
 
     char* m_pBuffer;                        // +0
     char* m_pBufferEnd;                     // +4
-    int m_bNewLineOnly;                     // +8, lines end without a carriage return
+    int m_bNewLineOnly;                     // +8
 };
 
 #endif

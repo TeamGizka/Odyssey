@@ -1,12 +1,12 @@
 #ifndef _CGUIHIDEREASONS_H_
 #define _CGUIHIDEREASONS_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiHideReasons
 //
-//  Why a group of interface elements is hidden, one bit per reason: the panels
-//  of the game screen and the floating texts.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CGuiHideReasons
 {

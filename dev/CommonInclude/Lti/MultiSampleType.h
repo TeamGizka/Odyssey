@@ -4,7 +4,7 @@
 #include <d3d9.h>
 #include "linklist2.h"
 
-// A multisample type of a display mode (20 bytes).
+//
 class MultiSampleType : public LinkList2<MultiSampleType>
 {
 public:

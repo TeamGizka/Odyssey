@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cplayercreature.cpp
 //
-//  The creature of the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include "exoresman.h"
@@ -70,25 +70,25 @@
 #include "careamap.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
 
-// how the henchman follows the breadcrumbs of the player, out of combat and in it
+//
 #define HENCHMAN_UPDATE_INTERVAL        30
 #define HENCHMAN_UPDATE_INTERVAL_COMBAT 10
 #define HENCHMAN_FOLLOW_DISTANCE        2.0f
 #define HENCHMAN_FOLLOW_DISTANCE_COMBAT 1.0f
 #define HENCHMAN_RUN_DISTANCE           4.0f
 
-// how the selection follows the objects near the player
+//
 #define PASSIVE_SELECTION_TRIGGER_RANGE 9.0f
 #define PASSIVE_SELECTION_RANGE         6.0f
 #define PASSIVE_SELECTION_HENCHMAN_FACING 0.94f
 
-// what a henchman starts with when the data of a level is loaded
+//
 #define HENCHMAN_TAG_PREFIX_LENGTH      5
 #define HENCHMAN_FACTION                7
 #define HENCHMAN_NEUTRAL_BEHAVIOR       4
 #define HENCHMAN_COMBAT_TEMPLATE        13
 
-// the rewards: the texts, the sound and the columns of items.2da they need
+//
 #define STATUS_REWARDS_SILENT           81
 #define REWARD_XP                       1
 #define FLOATY_TYPE_EXPERIENCE          4
@@ -99,14 +99,14 @@
 #define ITEMS_COLUMN_NAME               6
 #define ITEMS_COLUMN_REWARD             9
 
-// how the player fades as the camera comes close
+//
 #define PLAYER_EXPLORE_ALPHA            0.4f
 #define PLAYER_EXPLORE_FADE_DISTANCE    0.5f
 #define PLAYER_COMBAT_ALPHA             0.6f
 #define PLAYER_COMBAT_FADE_DISTANCE     0.65f
 #define PLAYER_ALPHA_STEP               0.05f
 
-// the animations from the combat stance to the pause, by the highest stat
+//
 #define COMBAT_ANIMATION_PAUSE_BODY     188
 #define COMBAT_ANIMATION_PAUSE_MIND     189
 #define COMBAT_ANIMATION_PAUSE_SPIRIT   190
@@ -117,10 +117,10 @@
 #define ANIMATION_PLAY_TRANSITION       1
 #define READY_TO_PAUSE_MAX_SPEED        1.8f
 
-// the henchman who may always be chosen
+//
 #define HENCHMAN_ZIN_BU                 12
 
-// the columns of henchmenaidata.2da: the combat modes
+//
 #define HENCHMENAIDATA_COLUMN_TYPE      8
 #define HENCHMENAIDATA_COLUMN_STATUS    6
 #define HENCHMENAIDATA_COLUMN_AITEMPLATE 1
@@ -129,30 +129,30 @@
 #define HENCHMENAIDATA_COLUMN_FACTION   4
 #define HENCHMENAIDATA_COLUMN_AVOIDSTATE 5
 
-// where a henchman is placed beside the object he joins
+//
 #define HENCHMAN_PLACE_DISTANCE         2.0f
 #define HENCHMAN_PLACE_DISTANCE_CLOSE   0.5f
 #define HENCHMAN_SAFE_RANGE             20.0f
 #define HENCHMAN_YA_ZHEN_RESREF         "j00h_yazhen0"
 #define VFX_HENCHMAN_ACTIVATED          8020
 
-// the columns of henchdefaultdata.2da with the combat mode a henchman starts with
+//
 #define HENCHDEFAULTDATA_COLUMN_BASERESREF 1
 #define HENCHDEFAULTDATA_COLUMN_DEFCOMBATMODE 2
 #define HENCHDEFAULTDATA_COLUMN_COMBATMODETYPE 9
 static int GetHenchmenINT(int nHenchman, int nColumn);
 
-// the rows of reward.2da with the sounds
+//
 #define REWARD_SILVER 10
 #define REWARD_LEVEL 4
 
-// the text over a creature that gains a level
+//
 #define TLK_STRREF_LEVEL_UP 6173
 
-// the status of the creatures of a combat area while the camera moves to or from the fight
+//
 #define STATUS_CAMERA_TRANSITION 63
 
-// the rows of the alignment table
+//
 #define ALIGNMENT_COLUMN_START          1
 #define ALIGNMENT_COLUMN_END            2
 #define ALIGNMENT_COLUMN_IDLEVFX        3
@@ -171,15 +171,15 @@ static int GetHenchmenINT(int nHenchman, int nColumn);
 #define PIXELFLARE_TRANSFORMATION_CLEAR 2
 #define ALIGNMENT_NUM_LEVELS 7
 
-// what a new level gives the player
+//
 #define PLAYER_LEVEL_STAT_BONUS     10
 #define PLAYER_LEVEL_STYLE_POINTS   3
 
-// the stat that stops a style switch, when none does
+//
 #define STYLE_SWITCH_STAT_NONE 4
 
-// the texts over the player who lacks the chi or the focus for a style
-// The seconds without input after which the camera begins to turn around the player
+//
+//
 #define PLAYER_IDLE_TIME                7.0f
 
 #define FLOATY_TYPE_NO_CHI              14
@@ -187,7 +187,7 @@ static int GetHenchmenINT(int nHenchman, int nColumn);
 #define TLK_STRREF_NOT_ENOUGH_CHI       113474
 #define TLK_STRREF_NOT_ENOUGH_FOCUS     75430
 
-// the actions of the player outside of the combat (CXbInput::GetPCInput)
+//
 #define PCACTION_RESERVED_4          4
 #define PCACTION_PAUSED_PANEL        5
 #define PCACTION_RESERVED_8          8
@@ -198,16 +198,16 @@ static int GetHenchmenINT(int nHenchman, int nColumn);
 
 BOOL g_ltiQuickSave = FALSE;
 int g_DIKF6WASUP = 1;
-// how far from the start the player may be placed
+//
 #define PLAYER_SAFE_RANGE               1000.0f
 
 extern BOOL g_bOverrideStartPosition;
-// the range of the henchman triggers searched around the player
+//
 #define HENCHMAN_TRIGGER_RANGE      100.0f
-// how far behind the start of a combat its save puts the player
+//
 #define COMBAT_RETRY_DISTANCE       1.0f
 #define FACTION_PLAYER              0
-// the martial styles an old player can start with
+//
 #define STYLE_THOUSAND_CUTS         21
 #define STYLE_LEAPING_TIGER         23
 #define STYLE_SHOOTING_STAR         24
@@ -215,19 +215,19 @@ extern BOOL g_bOverrideStartPosition;
 #define STYLE_LEGENDARY_STRIKE      52
 #define STATUS_RESERVED30               30
 #define CRUST_EFFECT_FOCUS_EMPTY        181
-// the updates the camera waits for the end of a combat
+//
 #define COMBAT_END_TIMEOUT              300
 extern Vector g_vPlayerStartPosition;
 //
 //
 //
 
-// the special weapons of the inventory, and the one the player always has
+//
 #define PLAYER_MAX_SPECIAL_WEAPONS      10
 #define INVENTORY_TYPE_SPECIAL_WEAPON   7
 #define SPECIAL_WEAPON_DEFAULT          12
 
-// the text over the player when a henchman joins or leaves
+//
 #define FLOATY_TYPE_HENCHMAN_STATE          11
 #define TLK_STRREF_HENCHMAN_STATE_CHANGED   19880
 
@@ -238,7 +238,7 @@ const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
 const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MAX_DISTANCE = 2.5f;
 const float CPlayerCreature::COMBAT_RUN_OVERRIDE_MIN_DISTANCE = 2.0f;
 const float CPlayerCreature::COMBAT_RUN_OVERRIDE_TIME = 0.25f;
-// Set while the player leaves combat
+//
 bool g_EndingCombat = false;
 
 //
@@ -700,7 +700,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
         m_nCurrentStyleIndex = 0;
     }
 
-    // a new game with an old player starts with a martial style
+    //
     if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
     {
         for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.GetSize(); m_nCurrentStyleIndex++)
@@ -772,7 +772,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
                 m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, sLabel.CStr(), bSuccess, (unsigned long)-1);
                 if (!bSuccess && nSlot <= 3)
                 {
-                    // the first four slots had names of their own once
+                    //
                     switch (nSlot)
                     {
                         case 0:
@@ -925,7 +925,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
         pAmulet->SubtractGemEffects();
     }
 
-    // a save made for another try at a combat stands outside of the combat area
+    //
     if (m_bCombatRetry)
     {
         vPosition = m_cPositional.GetPosition();
@@ -1061,7 +1061,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    // the rewards that were not shown yet
+    //
     if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0)
     {
         if (!pRes->AddList(&cFeedbackList, pStruct, "FeedbackItemList"))
@@ -1190,7 +1190,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
         pHealth->UpdateStats();
     }
 
-    // the camera follows the player from the start of the area
+    //
     if (m_pCamTransitionManager == NULL)
     {
         m_pCamTransitionManager = new CCamTransitionManager(this);
@@ -1199,7 +1199,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     GetCamTransitionManager()->m_bSetPosition = true;
     SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
 
-    // the rooms are drawn by the visibility list of the layout, if it has one
+    //
 
 
     BOOL bVisibility = FALSE;
@@ -1823,7 +1823,7 @@ void CPlayerCreature::Update()
     }
     if (GetPlayerControl())
     {
-        if (!IsBadlyInjured()) // a badly injured player only walks
+        if (!IsBadlyInjured())
         {
             float fSpeed = GetAppearance()->m_fDriveMaxSpeed;
             ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed);
@@ -1915,7 +1915,7 @@ void CPlayerCreature::Update()
     UpdateHenchman();
     DoIdleEffect(m_cAnimationController.GetCurrentAnimation());
 
-    // the player is animated even when he is not on the screen
+    //
     CAnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
@@ -1929,7 +1929,7 @@ void CPlayerCreature::Update()
     if (!m_nCombatState && !m_bPolymorphed && !GetIsStunnedOrKnockedDown() &&
         !m_pTriggerList->GetCombatActiveAreaCount(CObjectId::INVALID_ID))
     {
-        // out of combat the player takes his own form again
+        //
         int nAppearance = m_nAppearance;
         if (GetAppearanceType() != nAppearance)
         {
@@ -1960,11 +1960,11 @@ void CPlayerCreature::Update()
 #define TLK_STRREF_EXPERIENCE_GAINED        59187
 #define COMBAT_ANIMATION_KNEELDOWN          191
 #define COMBAT_ANIMATION_STANDUP            192
-// the combat movement state kept by cmovedata_creature.cpp
+//
 extern float g_fTimeInCombatDirectionForward;
 extern int g_nLastCombatMoveDirection;
 
-// the update counter of the main loop (WinMain.cpp)
+//
 //
 
 // PC 0x004F0760
@@ -2242,7 +2242,7 @@ void CPlayerCreature::RemoveBreadcrumbs()
     }
 }
 
-// the updates between two breadcrumbs, and the distance a new one must lie from the last
+//
 #define BREADCRUMB_INTERVAL             30
 #define BREADCRUMB_INTERVAL_COMBAT      10
 #define BREADCRUMB_MAX                  4
@@ -2343,7 +2343,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         m_cAmulet.ResolveCombatGems(TRUE);
         ClearPassiveSelection();
 
-        // a style that cannot be paid for any more is not kept
+        //
         int nStyle = GetCurrentStyle();
         int nStyleCost = 0;
         g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
@@ -2415,7 +2415,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
             ((CPanelFloatingText*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
         }
 
-        // the best rewards of the areas that were won decide the victory
+        //
         for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
         {
             CTrigger* pTrigger = m_pTriggerList->GetCombatArea(i, FALSE);
@@ -2520,7 +2520,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         pCamera->GetBehavior(-1)->GetType();
         if (m_bRestoreCameraPending && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
         {
-            // the view of the room is looked through first person
+            //
             CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(m_cPositional.GetPosition(), NULL);
             if (pRoom)
             {
@@ -3159,7 +3159,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 if (nState == 1 || nState == -1)
                 {
-                    // the panel is shown, and fades again when nothing follows
+                    //
                     if (pSelector->m_fAlpha < 1.0f || !pSelector->GetVisible())
                     {
                         pSelector->SetVisible(TRUE);
@@ -3230,7 +3230,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
         }
     }
 
-    // two taps of a direction evade
+    //
     if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP ||
         g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
     {
@@ -5330,7 +5330,7 @@ void CPlayerCreature::LoadHenchmanLevelData(int nHenchman, CCreature* pHenchman,
     pHenchman->m_sTag = m_aHenchmen[nHenchman].m_sTag;
     m_aHenchmen[nHenchman].m_oidHenchman = pHenchman->GetId();
     pHenchman->ResetAppearanceType();
-    // the table of the henchman has the name of the template without its prefix
+    //
     sTable = m_aHenchmen[nHenchman].m_sTag;
     sTable = sTable.Right(sTable.GetLength() - HENCHMAN_TAG_PREFIX_LENGTH);
     unsigned char nLevel = m_aHenchmen[nHenchman].m_nLevel;
@@ -5423,7 +5423,7 @@ BOOL CPlayerCreature::GetHenchmanAvailable(int nHenchman, int nType)
     return m_aHenchmen[nHenchman].m_pAvailable[nType];
 }
 
-// the message of a locked henchman without one of his own
+//
 #define TLK_STRREF_HENCHMAN_LOCKED      41440
 
 // Dead code: not in the PC executable
@@ -6301,7 +6301,7 @@ void CPlayerCreature::ActivateHenchmenCombatMode(int nHenchman)
     }
     if (nHenchman == m_nCurrentHenchman && m_nPreviousHenchman == HENCHMAN_NONE)
     {
-        // in some modes another henchman takes the place of this one
+        //
         int nNewHenchman;
         C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHDEFAULTDATA);
         if (m_aHenchmen[m_nCurrentHenchman].m_nSubtype == 0)
@@ -7700,7 +7700,7 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
-// a henchman's value in a column of henchdefaultdata.2da, 0 where the table has none
+//
 static int GetHenchmenINT(int nHenchman, int nColumn)
 {
     int nValue = 0;
@@ -7709,7 +7709,7 @@ static int GetHenchmenINT(int nHenchman, int nColumn)
     return nValue;
 }
 
-// the health ratio under which the heartbeat plays, and the rumble patterns it runs through
+//
 #define HEARTBEAT_HEALTH_RATIO          0.3f
 #define HEARTBEAT_RUMBLE_PATTERN_LAST   27
 //
@@ -7787,8 +7787,8 @@ BOOL CPlayerCreature::IsCurrentlySelectedHenchman(CCreature* pCreature)
     return bSelected;
 }
 
-// [INFERRED] The body is compiled out: the exception map of SetCurrentExperience keeps its eight nested strings
-// (four conversions, four sums), the words are not known. The Android build has the member, empty, at this place.
+//
+//
 void CPlayerCreature::LogPlayerStat(const CExoString& sStat, int nValue)
 {
     if (FALSE)
@@ -8912,11 +8912,11 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
     }
 }
 
-// The distances of the explore camera from the player
+//
 #define EXPLORE_CAMERA_DISTANCE         4.0f
 #define EXPLORE_CAMERA_HEIGHT           2.0f
 
-// Deletes a camera of the transition manager, which has to be its owner
+//
 #define DELETE_CAMERA(p) if (p) { EXOASSERT(p->m_pTransitionManager == this); if (p) { delete p; p = NULL; } }
 
 //

@@ -3,12 +3,12 @@
 
 #include "exobase.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWorldTimer
 //
-//  The game clock (64 bytes): a calendar day and a time of day kept as an
-//  offset from the snapshot time.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CWorldTimer
 {
@@ -94,16 +94,16 @@ public:
     void SetWorldTime(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, BOOL = FALSE);
     CExoString TranslateWorldTimeToString(unsigned long, unsigned long);
 
-    BOOL m_bFixedSnapshotRate;                   // +0
+    BOOL m_bFixedSnapshotRate;                  // +0
     int m_nFixedSnapshotRate;                   // +4
     unsigned __int64 m_nSnapshotTime;           // +8
     unsigned __int64 m_nLastTimer;              // +16
     unsigned __int64 m_nPreviousSnapshotTime;   // +24
-    BOOL m_bPaused;                              // +32
+    BOOL m_bPaused;                             // +32
     unsigned long m_nPausedCalendarDay;         // +36
     unsigned long m_nPausedTimeOfDay;           // +40
-    unsigned long m_nCalendarDayAdjustment;         // +44
-    unsigned long m_nTimeOfDayAdjustment;           // +48
+    unsigned long m_nCalendarDayAdjustment;     // +44
+    unsigned long m_nTimeOfDayAdjustment;       // +48
     unsigned char m_nMinutesPerHour;            // +52
     unsigned long m_nMillisecondsPerDay;        // +56
     unsigned long m_nSecondsPerDay;             // +60

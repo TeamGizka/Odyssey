@@ -6,7 +6,7 @@
 
 extern BOOL gUsingDVD;
 
-// The game's tables, listed by the 2DAs table and loaded in its row order.
+//
 class CTwoDimArrays
 {
 public:

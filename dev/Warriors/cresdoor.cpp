@@ -1,12 +1,12 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cresdoor.cpp
 //
-//  The template resource of a door.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cresdoor.h"
 
-// The scripts of the template
+//
 #define SCRIPT_DOOR_ON_HEARTBEAT                0
 #define SCRIPT_DOOR_ON_USER_DEFINED             3
 #define SCRIPT_DOOR_ON_DAMAGED                  4

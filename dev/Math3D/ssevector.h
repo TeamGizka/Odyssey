@@ -2,7 +2,7 @@
 #define SSEVECTOR_H
 #include <fvec.h>
 
-// Four floats given in memory order: a matrix row, a vertex component with its w, two texture coordinate pairs
+//
 class SSEVector4 : public F32vec4
 {
 public:

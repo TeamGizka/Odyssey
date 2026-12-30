@@ -7,20 +7,20 @@
 class CManagerWarriors;
 class CRoom;
 
-// The height of one button of the main menu list
+//
 #define MENU_BUTTON_HEIGHT          25
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelMenu
 //
-//  The main menu: the button list over the scene of the start rooms
-//  (4736 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPanelMenu : public CGuiPanel
 {
 public:
-    // One button of the main menu: its text and the help line it shows
+    //
     struct CMenuItem
     {
         CMenuItem()
@@ -80,14 +80,14 @@ public:
     CGuiLabel m_lblLegends;                 // +2560
     CGuiLabel m_lblHelp;                    // +3056
     CGuiLabel m_lblLogos;                   // +3552
-    CGuiLabel m_lblVersion;                 // +4048, never loaded
+    CGuiLabel m_lblVersion;                 // +4048
     CGui3DSceneView m_cSceneView;           // +4544
     CRoom* m_pRoom;                         // +4700
-    BOOL m_bMenuShown;                       // +4704
-    BOOL m_bDiskSpaceChecked;                // +4708
-    BOOL m_bStartingNewGame;                 // +4712
+    BOOL m_bMenuShown;                      // +4704
+    BOOL m_bDiskSpaceChecked;               // +4708
+    BOOL m_bStartingNewGame;                // +4712
     CResRef m_cListBackground;              // +4716
-    BOOL m_bSkipIntro;                       // +4732
+    BOOL m_bSkipIntro;                      // +4732
 };
 
 #endif

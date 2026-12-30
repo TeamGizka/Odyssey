@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguicontrol.cpp
 //
-//  The controls the interface panels are built of.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cguicontrol.h"
 #include "resgff.h"
@@ -507,7 +507,7 @@ CGuiControl::CGuiControl()
     m_nClickSound = 0;
     m_nID = -1;
     m_nFocusSound = 4;
-    // [INFERRED] The exception map guards the event scheduler here: a call that folded away. Form: the destructor's.
+    //
     if (m_pParent)
     {
         m_pParent->ReleaseMouse(this);
@@ -3350,7 +3350,7 @@ BOOL CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
     return FALSE;
 }
 
-// GetControl is inline in cguicontrol.h.
+//
 // PC 0x00521090
 short CGuiListBox::GetTopForVisibleUnequal(short nItem)
 {
@@ -4618,7 +4618,7 @@ CGuiLabelScrolling::CGuiLabelScrolling()
     m_nLines = 0;
     m_pDoneHandler = NULL;
     m_pDoneObject = NULL;
-    // [INFERRED] The PC image keeps the unwind frame of a call that folded away after the stores; form: Draw's use.
+    //
     if (m_nScrollDirection)
     {
         OnDoneScroll();
@@ -4698,7 +4698,7 @@ void CGuiLabelScrolling::SetString(const CExoString& sString)
     m_nLines = m_cExtent.m_nHeight / m_nLineHeight;
 }
 
-// no PC address: expanded in its callers (Mac 0x10048001E)
+// Not in the PC executable: every call is expanded inline
 void CGuiLabelScrolling::OnDoneScroll()
 {
     m_nScrollDirection = 0;

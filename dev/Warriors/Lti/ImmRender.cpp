@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ImmRender.cpp
 //
-//  Vertices sent one by one, drawn from a dynamic buffer.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "Lti/ImmRender.h"
 #include "Lti/RenderSystem.h"
@@ -11,7 +11,7 @@
 #define IMMRENDER_DEFAULT_VERTICES  2048
 #define IMMRENDER_NO_COUNT          0xFFFFFFFF
 
-// The colour of a vertex that is sent without one
+//
 DWORD ImmRender::dwDefColor = 0xFFFFFFFF;
 //
 //

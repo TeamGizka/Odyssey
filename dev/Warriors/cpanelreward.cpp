@@ -1,4 +1,4 @@
-// cpanelreward.cpp: the reward screen
+//
 #include "exobase.h"
 #include "exo2da.h"
 #include "../Aurora/aurgui.h"

@@ -3,12 +3,12 @@
 
 #include "genparser.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CLipParser
 //
-//  Reads the lip movements that go with a voice line, as text or packed
-//  (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define LIP_NUM_VISEMES         15
 #define LIP_NUM_TOP_WEIGHTS     3
@@ -27,8 +27,8 @@ public:
     int m_nFrameRate;                       // +4
     int m_nStartFrame;                      // +8
     int m_nEndFrame;                        // +12
-    unsigned char* m_pVisemes;              // +16, LIP_FRAME_BYTES each frame
-    float* m_pHeadMoves;                    // +20, LIP_FRAME_FLOATS each frame
+    unsigned char* m_pVisemes;              // +16
+    float* m_pHeadMoves;                    // +20
 };
 
 #endif

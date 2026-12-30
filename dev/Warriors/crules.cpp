@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  crules.cpp
 //
-//  The rules of the game: the 2DA tables, and what is read from them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include "exo2da.h"
@@ -191,7 +191,7 @@ void CRules::Create2DACaches()
         pVisualEffects->GetRowLabel(nRow, &sLabel);
         int nEffectId = sLabel.AsINT();
 
-        // keep the pairs in the order of the effect ids
+        //
         int nLow = 0;
         BOOL bDuplicate = FALSE;
         int nHigh = m_lVisualEffects.GetSize() - 1;

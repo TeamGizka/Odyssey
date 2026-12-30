@@ -23,7 +23,7 @@
 #define MG_TIMELINE_WARNING_SIZE        100
 #define MG_TIMELINE_PATH_SIZE           350
 
-// The line that ends a mission the player has won
+//
 #define TLK_STRREF_MG_SUCCESS           119434
 
 //
@@ -149,7 +149,7 @@ void CMGTimeLine::ReadFromFile(char* sFileName)
         return;
     }
 
-    // The size of the file
+    //
     if (fseek(pFile, 0, SEEK_END) != 0)
     {
         EXOWARNING(FALSE, "Error opening timeline from disk");
@@ -239,25 +239,25 @@ void CMGTimeLine::ReadFromDataBuffer(const char* pData, int nSize)
 
         if (sLine[0] != '#' && nNumTokens != 0 && nNumTokens != 1)
         {
-            // Every line starts with the time and the type of the event:
             //
-            //   <time> sss <value>
-            //   <time> sch <value>
-            //   <time> sfph <value>
-            //   <time> eol
-            //   <time> ebm <value>
-            //   <time> popup <value> <value> <value> <name>
-            //   <time> spu <value> <power up>
-            //   <time> se <enemy> <value> ...
             //
-            // The enemies take their own parameters:
             //
-            //   KAMIKAZE <n> <position> <value> <value> [power up]
-            //   WAYPOINT <n> <C or other> <count> <positions> <value> [power up]
-            //   TURRET <n> <value> <value> <value> <value>
-            //   ENDBOSS <n> <position> <position> <value> [power up]
-            //   SPIRITBOSS <n> <position> <position> <value> [power up]
-            //   MINE <n> <value> [power up]
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
             //
             //
             //

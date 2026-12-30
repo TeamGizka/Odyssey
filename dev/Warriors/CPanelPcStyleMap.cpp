@@ -1,4 +1,4 @@
-// CPanelPcStyleMap.cpp: the page that maps the player's styles to the quick slots
+//
 #include "exobase.h"
 #include "exoresman.h"
 #include "exo2da.h"

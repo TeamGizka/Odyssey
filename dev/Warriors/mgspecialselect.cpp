@@ -1,6 +1,6 @@
-///////////////////////////////////////////////////////////////////////////////
-//  mgspecialselect.cpp
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -306,7 +306,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
                 bSelected = nWeapon == g_pAppBase->GetGameOptions()->m_anMGSpecial[j];
                 if (!m_bFromMenu && bSelected)
                 {
-                    // The weapon must be one the player still has
+                    //
                     bSelected = FALSE;
                     for (int k = 0; !bSelected && k < MG_SPECIAL_SLOTS; k++)
                     {
@@ -378,7 +378,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
             m_lWeapons.Add(pNewButton);
             m_lbAvailable.AddControls(m_lWeapons, FALSE, FALSE, FALSE, TRUE);
 
-            // Empty the slot
+            //
             pButton->m_cText.m_cParams.SetText("");
             pButton->m_cText.SetStrRef(STRREF_INVALID);
             pButton->InitializeIcon("", "");
@@ -387,7 +387,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
             m_bSlotUsed[nSlot] = FALSE;
             m_nNextSlot = nSlot;
 
-            // The slots after it move up
+            //
             if (nSlot < MG_SPECIAL_SLOTS - 1)
             {
                 for (int i = nSlot + 1; i < MG_SPECIAL_SLOTS; i++)

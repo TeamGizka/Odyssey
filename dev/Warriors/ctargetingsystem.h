@@ -7,13 +7,13 @@
 class CCreature;
 
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTargetingSystem
 //
-//  The target a creature has selected and the visual effect that marks it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-// The answers of GetCombatTargetValidity
+//
 #define TARGET_VALIDITY_NONE            0
 #define TARGET_VALIDITY_OTHER_AREA      1
 #define TARGET_VALIDITY_VALID           2
@@ -21,12 +21,12 @@ class CCreature;
 #define TARGET_VALIDITY_NEUTRAL         4
 #define TARGET_VALIDITY_STEALTHED       5
 
-// Which target the system holds
+//
 #define TARGET_TYPE_NONE                0
 #define TARGET_TYPE_MAIN                1
 #define TARGET_TYPE_BACKGROUND          2
 
-// The targets a follower prefers
+//
 #define TARGET_CLASS_NONE               0
 #define TARGET_CLASS_PLAYER_TARGET      1
 #define TARGET_CLASS_OTHER              2
@@ -64,12 +64,12 @@ public:
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4
-    BOOL m_bStealthed;                       // +8
+    BOOL m_bStealthed;                      // +8
     BOOL m_bPlayerTarget;                   // +12
-    BOOL m_bCombatCookie;                    // +16
+    BOOL m_bCombatCookie;                   // +16
     BOOL m_bCombatCookiePassed;             // +20
     CObjectId m_oidLastTarget;              // +24
-    unsigned int m_nFavoredTargetClass;     // +28, TARGET_CLASS_
+    unsigned int m_nFavoredTargetClass;     // +28
     int m_nTargetChangeDelay;               // +32
     int m_nHenchmanTargetUpdates;           // +36
     CCreature* m_pCreature;                 // +40

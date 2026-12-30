@@ -7,12 +7,12 @@
 class CFloatyConfigBase;
 class CFloatyStorageElement;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyStorage
 //
-//  The floating elements of all objects, one storage element per object
-//  (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CFloatyStorage
 {
@@ -31,7 +31,7 @@ public:
     void Add(CFloatyConfigBase& cConfig, unsigned long nID);
 
     CExoArrayList<CFloatyStorageElement*> m_lElements; // +4
-    BOOL m_bVisible;                         // +16
+    BOOL m_bVisible;                                   // +16
 };
 
 #endif

@@ -130,7 +130,7 @@ static float walkmeshcolor_hitcheck[4] = { 0.0f, 0.0f, 0.8f, 1.0f };
 static float walkmeshcolor_walkable[4] = { 0.0f, 0.8f, 0.0f, 1.0f };
 static float walkmeshcolor_neither[4] = { 0.8f, 0.0f, 0.0f, 1.0f };
 static char* aabbcolornames[] = { "normal", "passable", "nolensflare" };
-// Index of the name; the colors are made again when it changes
+//
 static int aabbcolormode = 1;
 int rendervolumesassolids = 1;
 static float testpath[12] = { 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 2.0f, 0.0f, 2.0f, 0.0f, 0.0f };
@@ -138,15 +138,15 @@ Vector g_vOne(1.0f, 1.0f, 1.0f);
 static const Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static const float projectionalpha = 0.2f;
 extern const int enableplaceholders = 0;
-const float BOUNDING_BOX_MINIMUM_TOP = 0.1f;    // a flat box is drawn this high
-const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;    // of the ghosts; then the alpha of the last and the first
+const float BOUNDING_BOX_MINIMUM_TOP = 0.1f;
+const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;
 const float MOTION_TRAIL_MINIMUM_ALPHA = 0.01f;
 const float MOTION_TRAIL_MAXIMUM_ALPHA = 0.4f;
 Vector g_vZero;
 
 extern int g_nFaceMaterialsNum;
 float alphatest;
-// Depth offsets of the front and back passes of a skin shadow volume.
+//
 #define SKIN_SHADOW_FRONT_OFFSET 0.002f
 #define SKIN_SHADOW_BACK_OFFSET 0.004f
 
@@ -2318,7 +2318,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             }
             D3DRender::EndImmediatePrimitive();
 
-            // The other half of the blade is the first one mirrored at the edge.
+            //
             D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
             for (int i = 0; i < 2; ++i)
             {
@@ -2359,7 +2359,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             nPrevious += SEGMENT_CAPACITY;
         }
 
-        // The trail leaves the blade on the side it came from.
+        //
         Vector vEdge = m_aqSegmentOrientation[nNewest] * (pVertices[2] - pVertices[0]);
         Vector vMovement = m_avSegmentPosition[nPrevious] - m_avSegmentPosition[nNewest];
         Vector avEdge[2];
@@ -2786,14 +2786,14 @@ void PartTriMesh::UnMat()
         pMaterial->UnSetBlendingMode();
     }
 }
-// The materials of a part; nothing that reads one is left in any build.
+//
 class CAurMaterialContainer
 {
 public:
     CAurMaterialContainer();
 
     CBaseMaterial* m_apMaterials[10];       // +0
-    bool m_bLoaded;                     // +40
+    bool m_bLoaded;                         // +40
 };
 
 CAurMaterialContainer::CAurMaterialContainer()
@@ -2870,9 +2870,9 @@ void PartTriMesh::Project(const Vector& vPoint, float fDistance, const Plane& cP
         }
     }
 }
-// INFERRED: two debug helpers that compile out, in the form the K2 tree has beside RenderSkinnedVP. They are called
-// ahead of the bone matrix and ahead of the bone loop. DEBT: no Jade build shows them; the names are K2's, and the
-// counts of their locals are the ones that give the function below the image's order of terms.
+//
+//
+//
 static inline void SkinDebugSetup()
 {
     int nDebug1 = 0;

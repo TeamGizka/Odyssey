@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  SoundAPI.cpp
 //
-//  The sound layer of the PC build: samples and streams over DirectSound,
-//  their Ogg Vorbis and wave files.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <windows.h>
 #include <mmsystem.h>
@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include "SoundAPI.h"
 
-// A sound is named by one number: its place in the table, its flags and its channel
+//
 #define SOUND_INVALID               0xFFFFFFFF
 #define SOUND_FREED                 0xFEEEFEEE
 #define SOUND_INDEX(n)              ((n) & 0xFFFF)
@@ -22,15 +22,15 @@
 #define CHANNEL_MAX                 8
 #define CHANNEL_ALL                 15
 
-// The bit of s_nLoadSoundFlags that keeps the 3D sounds in software
+//
 #define SOUNDSYSTEM_SOFTWARE_3D     0x0004
-// The bit that reads only the first second of a sample when it is loaded
+//
 #define SOUNDSYSTEM_LOAD_PART       0x0008
 
-// Shorter sounds are not played as a pair, milliseconds
+//
 #define SOUND_MIN_3D_LENGTH         150
 
-// What a delay in milliseconds takes of the data, in whole samples
+//
 #define SOUND_DELAY_BYTES(nDelay, nBytesPerSecond)      (((unsigned long)(((nDelay) * 0.001f) * (nBytesPerSecond)) + 1) & 0xFFFFFFFE)
 
 #define SOUNDFLAG_STATIC            0x0001
@@ -78,18 +78,18 @@
 #define VOLUME_FADE_STEP            15
 #define MIN_WATCH_TIME              1500
 
-// How far the write cursor stands before the play cursor when a driver reports the same place for both
+//
 #define WRITE_CURSOR_LEAD           64
 
-// Whether a place of a ring buffer lies between two others
+//
 #define IN_RING_RANGE(nPosition, nStart, nEnd, nSize)   \
     ((nEnd) > (nStart) ? ((nPosition) >= (nStart) && (nPosition) <= (nEnd)) : (((nPosition) >= (nStart) && (nPosition) <= (nSize)) || (nPosition) <= (nEnd)))
 
 #define CHECK_DSOUND(call)          { HRESULT hResult = (call); if (hResult != DS_OK) DSoundError(hResult, __FILE__, __LINE__); }
 
-///////////////////////////////////////////////////////////////////////////////
-//  The Vorbis library, as far as the sounds use it
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 struct vorbis_info
 {
@@ -109,7 +109,7 @@ struct ov_callbacks
 struct OggVorbis_File
 {
     unsigned char m_pStream[72];         // +0
-    vorbis_info* vi;                        // +72
+    vorbis_info* vi;                     // +72
     unsigned char m_pDecoder[644];       // +76
 };
 
@@ -123,46 +123,46 @@ int ov_pcm_seek(OggVorbis_File* vf, __int64 pos);
 long ov_read(OggVorbis_File* vf, char* buffer, int length, int bigendianp, int word, int sgned, int* bitstream);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-//  The sounds
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
-// The file of an Ogg Vorbis sound, or its part of a larger file (20 bytes)
+//
 struct OggDataSource
 {
     HANDLE m_hFile;                         // +0
     long m_nStart;                          // +4
     long m_nEnd;                            // +8
-    int m_nOffset;                      // +12
+    int m_nOffset;                          // +12
     long m_nPosition;                       // +16
 };
 
-// 808 bytes
+//
 struct HSample
 {
-    IDirectSoundBuffer8** m_ppBuffers;      // +0, one for each channel
+    IDirectSoundBuffer8** m_ppBuffers;      // +0
     unsigned long m_nFlags;                 // +4
     int m_nNumBuffers;                      // +8
-    unsigned int m_nFrequency;              // +12, samples per second
+    unsigned int m_nFrequency;              // +12
     unsigned int m_nBytesPerSecond;         // +16
     int m_nVolume;                          // +20
-    unsigned int m_nLength;                 // +24, milliseconds
+    unsigned int m_nLength;                 // +24
     unsigned int m_nStartTime;              // +28
     IDirectSoundBuffer8** m_ppDuplicates;   // +32
     short m_nNumDuplicates;                 // +36
-    unsigned short m_nDuplicatesUsed;       // +38, one bit for each duplicate
-    HSample* m_pSource;                     // +40, the sound this one takes its buffers from
+    unsigned short m_nDuplicatesUsed;       // +38
+    HSample* m_pSource;                     // +40
     HMMIO m_hWaveFile;                      // +44
-    int m_nDataOffset;                      // +48, of the samples in the wave file
+    int m_nDataOffset;                      // +48
     unsigned int m_nStreamBufferSize;       // +52
     unsigned int m_nStreamPosition;         // +56
-    unsigned int m_nStreamChunkSize;        // +60, what one update fills
+    unsigned int m_nStreamChunkSize;        // +60
     unsigned char* m_pStreamBuffer;         // +64
     OggDataSource m_cOggSource;             // +68
     OggVorbis_File m_cOggFile;              // +88
 };
 
-// 832 bytes; the front is a HSample
+//
 struct HStream
 {
     IDirectSoundBuffer8** m_ppBuffers;
@@ -187,13 +187,13 @@ struct HStream
     OggVorbis_File m_cOggFile;
     unsigned long m_nNotifySound;           // +808
     bool m_bNotify;                         // +812
-    int m_nNotifyTime;                     // +816
+    int m_nNotifyTime;                      // +816
     _PCSoundCue* m_pCue;                    // +820
     void* m_pUserData;                      // +824
-    unsigned int m_nLeadTime;               // +828, silence before the sound, milliseconds
+    unsigned int m_nLeadTime;               // +828
 };
 
-// A sound whose end is watched, or whose end is to be reported (24 bytes)
+//
 struct SoundNotification
 {
     unsigned long m_nSound;                 // +0
@@ -805,7 +805,7 @@ static int GetFreeBuffer(HSample* pSample)
         if ((nValue & (DSBSTATUS_PLAYING | DSBSTATUS_LOOPING)) == 0)
             return i;
     }
-    // All of them play: the one that is furthest
+    //
     DWORD nFurthest;
     for (i = 0; i < pSample->m_nNumBuffers; i++)
     {
@@ -2894,7 +2894,7 @@ unsigned long SOUNDAPI_Load(const char* szFile, SOUNDAPI_TYPE nType, SOUNDAPI_IN
         pSample->m_nFlags |= SOUNDFLAG_STREAM;
         if (bWhole)
         {
-            // All of it is in the buffer: it becomes a sample
+            //
             if ((nType & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
             {
                 ov_clear(&pSample->m_cOggFile);
@@ -6950,7 +6950,7 @@ void SOUNDAPI_UpdateAllSamples()
     LeaveCriticalSection(&s_cCriticalSection);
 }
 
-// Nothing is deferred on this platform
+// PC 0x005E5400
 void SOUNDAPI_CommitDeferred3D()
 {
 }

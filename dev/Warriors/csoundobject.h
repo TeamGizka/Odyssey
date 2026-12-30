@@ -7,12 +7,12 @@
 
 class CArtPlaceable;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CSoundObject
 //
-//  A sound placed in an area (576 bytes). Activating the object plays its
-//  sound cue.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CSoundObject : public CGameObject
 {
@@ -41,11 +41,11 @@ public:
 
     CGameObject_Positional m_cPositional;   // +64
     CGameObject_SoundSource m_cSoundSource; // +104
-    BOOL m_bActive;                          // +456
+    BOOL m_bActive;                         // +456
     float m_fVolume;                        // +460
     CExoString m_sSoundCue;                 // +464
     CSoundCue m_cSoundCue;                  // +476
-    BOOL m_bShowDebugModel;                  // +568
+    BOOL m_bShowDebugModel;                 // +568
     CArtPlaceable* m_pDebugModel;           // +572
 };
 

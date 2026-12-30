@@ -197,7 +197,7 @@ void doconsole(char cKey)
         }
         break;
     case '\t':
-        // The console that completed the line is not in the shipped game.
+        //
         safestrcpy(comstring, NULL, sizeof(comstring));
         AurPostString(NULL, 0, 1, 1.0f);
         break;
@@ -206,7 +206,7 @@ void doconsole(char cKey)
         entertext = 0;
         safesprintf(sLine, 1024, "* %s", comstring);
         AurPostString(sLine, 0, 0, 5.0f);
-        // AurPostString(FuncInterp(comstring), 0, 1, 5.0f);
+        //
         AurPostString(NULL, 0, 1, 5.0f);
         break;
     default:

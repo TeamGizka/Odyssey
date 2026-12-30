@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  canimationsystem.cpp
 //
-//  Plays the animations of the objects: what blocks what, the transitions
-//  between two animations, the random twitches and what follows an animation.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include <string.h>
@@ -22,7 +22,7 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-// The columns of animations.2da
+//
 #define ANIMATION_COLUMN_NAME               1
 #define ANIMATION_COLUMN_PRIORITY           5
 #define ANIMATION_COLUMN_PLAYFLAGS          7
@@ -40,7 +40,7 @@
 #define ANIMATION_RETRY_DELAY               5.0f
 #define ANIMATION_COMBAT_DELAY              10.0f
 
-// A player who stands this long gets the longer twitches
+//
 #define ANIMATION_IDLE_TIME                 60.0f
 #define TWITCH_GROUP_IDLE                   0x20000
 
@@ -53,7 +53,7 @@ CExoArrayList<CAnimationList*> CAnimationSystem::m_Animations;
 int g_nNumAnims;
 BOOL g_bAllowTwitchHistory = TRUE;
 
-// Switch: the animation a model plays is matched to ours by its name
+//
 const int enableanimationnames = 1;
 
 static CGameObject* GetAnimatedObject(CObjectId oidObject)
@@ -283,7 +283,7 @@ void CAnimation::RemoveFromActiveAnims()
 //
 //
 
-// Repeats the animation when its delay is over. TRUE: no longer active.
+//
 // PC 0x00408470
 int CAnimation::Update(float fFrameTime)
 {
@@ -1130,7 +1130,7 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
     return nResult;
 }
 
-// Deletes the animations of an object its model no longer plays
+//
 
 //
 //
@@ -1220,8 +1220,8 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
     EXOASSERT(pModel);
 
-    // Mark every animation of the list that PlayAnimation does not hold,
-    // then take the mark off those the model plays and delete the rest
+    //
+    //
     int i;
 
     for (i = 0; i < lAnimations.GetSize(); i++)
@@ -1241,7 +1241,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
         }
     }
 
-    // What the model still plays stays
+    //
     for (i = pModel->GetNumberAnimations() - 1; i >= 0; i--)
     {
         char* sName;
@@ -1335,7 +1335,7 @@ void CAnimationSystem::CleanOutObject(CObjectId oidObject)
     }
 }
 
-// The list of an object, a new one when it has none
+//
 // PC 0x00406880
 int CAnimationSystem::GetIndexOfID(CObjectId oidObject)
 {
@@ -1393,7 +1393,7 @@ int CAnimationSystem::InsertObjectID(CObjectId oidObject)
     return i;
 }
 
-// The animation of ours the model of an object plays now
+//
 // PC 0x00406960
 CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
 {
@@ -1454,7 +1454,7 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
     return pAnimation;
 }
 
-// What plays between two animations, if anything
+//
 // PC 0x00406B50
 BOOL CAnimationSystem::GetTransitionAnim(CAnimation& cFrom, CAnimation& cTo, CAnimation* pTransition)
 {
@@ -1537,7 +1537,7 @@ BOOL CAnimationSystem::FindAlternateAnimation(CAnimation& cAnimation, int nModFl
     return FALSE;
 }
 
-// Draws two twitches of a group the animation has and takes the one played less
+//
 // PC 0x00406CD0
 BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGroupsBlocked)
 {

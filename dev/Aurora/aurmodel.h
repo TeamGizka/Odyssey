@@ -119,7 +119,7 @@ public:
     unsigned short m_nKeyIndex;
     unsigned short m_nColumnIndex;
     unsigned char m_nValueFormat;
-    // 3 bytes of padding
+    //
 };
 
 class AurGenericKey
@@ -541,7 +541,7 @@ public:
     int m_nTexIndexFlags;
 };
 
-// Streams of an interleaved vertex (MdlNodeTriMesh::m_nVertexFormat).
+//
 #define VERTEX_FORMAT_POSITION 0x0001
 #define VERTEX_FORMAT_TEXCOORD0 0x0002
 #define VERTEX_FORMAT_TEXCOORD1 0x0004
@@ -557,7 +557,7 @@ public:
 #define HIT_GEOM_EXCLUDED           -1
 #define DEFAULT_LIGHT_PRIORITY      5
 
-// The interleaved vertex streams of a mesh: stream 0 is the mesh's own, 1 to 3 lie in the model's pools.
+//
 struct VertexStreams
 {
     unsigned long m_anOffset[4];
@@ -566,7 +566,7 @@ struct VertexStreams
     int m_anPoolIndex[4];
 };
 
-// MdlNodeTriMesh::m_nFlags
+//
 #define MDLNODE_TRIMESH_HAS_UV_ANIM_INFO 0x0001
 #define MDLNODE_TRIMESH_LIGHTMAPPED 0x0002
 #define MDLNODE_TRIMESH_BACKGROUND_GEOMETRY 0x0004
@@ -690,13 +690,13 @@ void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
 
 #define MDL_MAX_SKIN_BONES 48
 
-// Three vertex shader constants per bone: the first 51 load at register 18, the rest at register 96.
+//
 #define SKIN_BONE_CONSTANT_COUNT (MDL_MAX_SKIN_BONES * 3)
 #define SKIN_BONE_FIRST_REGISTER 18
 #define SKIN_BONE_FIRST_COUNT 51
 #define SKIN_BONE_SECOND_REGISTER 96
 
-// Set by the object when its skeleton moved: the next skin drawn gathers the bones again.
+//
 #define GOB_FLAG_GATHER_BONES 0x200000
 
 class MdlNodeSkin : public MdlNodeTriMesh

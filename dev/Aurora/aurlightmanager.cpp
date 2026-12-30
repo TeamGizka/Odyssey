@@ -26,10 +26,10 @@ int enablerimlighting = 1;
 extern const int enablelighting;
 extern char* g_sConsoleBuffer;
 
-// [INFERRED] K2 closes its light loops by switching the unused slots off (aurlightmanager.cpp GetNearestLights,
-// EnableHighestPriorityLights: for (j = nLights; j < MAX_ENABLED_LIGHTS; j++) GLRender_DisableLight(j + 1)).
-// Jade's D3D9 renderer has no fixed-function light, so the call compiles out; the loop's read of nLight is what
-// keeps the counter in a register in the PC image.
+//
+//
+//
+//
 static void GLRender_DisableLight(unsigned long nLight)
 {
 }
@@ -433,9 +433,9 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
 void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, int nAffectType,
                                                CAurObjectLightContainer* pContainer)
 {
-    // [INFERRED] A debug line. The image keeps fTimeStep in memory and reads it there at each use; this compiler
-    // does that only when the address of the parameter goes to a call, and no call is left: the line was one
-    // that the release build compiles out. Its words are not recoverable.
+    //
+    //
+    //
     AurPrintf("LightManager::FadeIlluminationLightsInOut() time step %f (%p)\n", fTimeStep, &fTimeStep);
     if (nMaxLights >= AUR_MAX_ILLUMINATION_LIGHTS)
         nMaxLights = AUR_MAX_ILLUMINATION_LIGHTS;
@@ -804,7 +804,7 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
 {
     if (CurrentCamera == NULL)
         return;
-    // The constants of the camera
+    //
     Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
     Vector vCamera = CurrentCamera->Gob::m_vPosition;
     D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);

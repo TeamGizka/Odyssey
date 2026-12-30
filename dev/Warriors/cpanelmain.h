@@ -10,17 +10,17 @@
 class CManagerWarriors;
 class CGameObject;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmain.h
 //
-//  The panels of the main game screens.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStatic
 //
-//  A full screen of static, a random image of NUM_STATIC_IMAGES each time.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 #define NUM_STATIC_IMAGES 7
 
 class CPanelStatic : public CGuiPanel
@@ -36,12 +36,12 @@ public:
     static const char* m_pSplashScreens[NUM_STATIC_IMAGES];
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiInputPanic
 //
-//  Shown when the gamepad in use is lost: pauses the game until a button is
-//  pressed.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 class CGuiInputPanic : public CGuiPanel
 {
 public:
@@ -50,13 +50,13 @@ public:
     void OnButton(CGuiControl* pControl, long nParam);
     void ResizeToFit();
 
-    CGuiLabel m_lblPanic;                   // +212
+    CGuiLabel m_lblPanic;                    // +212
     BOOL m_bWasPaused;                       // +708
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelConversationEntry
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelConversationEntry : public CGuiPanel
 {
 public:
@@ -84,20 +84,20 @@ public:
     ePanelSize m_nPanelSize;                // +1576
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiLabelHilightReply
 //
-//  A line the player can choose in the list of replies.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CGuiLabelHilightReply : public CGuiLabelHilight
 {
 public:
     unsigned long m_nReplyIndex;            // +692
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelConversationReply
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelConversationReply : public CGuiPanel
 {
 public:
@@ -130,23 +130,23 @@ public:
     CGuiListBox m_lbReplies;
     CGuiLabel m_lblArrowLeft;               // +1568
     CGuiLabel m_lblArrowRight;              // +2064
-    BOOL m_bNoReplies;                       // +2560
+    BOOL m_bNoReplies;                      // +2560
     OBJECT_ID m_oidOwner;                   // +2564
     OBJECT_ID m_oidPlayer;                  // +2568
     unsigned long m_nEntry;                 // +2572
-    BOOL m_bEndOfConversation;               // +2576
+    BOOL m_bEndOfConversation;              // +2576
     int m_nSelectedReply;                   // +2580
     int m_nListTop;                         // +2584
     int m_nListBottomMargin;                // +2588
     ePanelSize m_nPanelSize;                // +2592
-    BOOL m_bReplying;                        // +2596
+    BOOL m_bReplying;                       // +2596
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelFloatingText
 //
-//  The text spoken over the head of an object, with a close label below it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelFloatingText : public CGuiPanel
 {
 public:
@@ -164,11 +164,11 @@ public:
     OBJECT_ID m_oidSpeaker;                 // +1712
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelPlayerDeath
 //
-//  Shown when the player dies: load a game, load the last one or quit.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelPlayerDeath : public CGuiPanel
 {
 public:
@@ -189,11 +189,11 @@ public:
     int m_nMode;                            // +3328
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCompass
 //
-//  The direction the camera looks in, in degrees.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CPanelCompass : public CGuiPanel
 {
 public:
@@ -208,9 +208,9 @@ public:
     CGuiLabel m_lblOrientation;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCurrentSelectedObject
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCurrentSelectedObject : public CGuiPanel
 {
 public:
@@ -221,15 +221,15 @@ public:
     void Pulse();
     void SetCurrentSelectedObject(CGameObject* pObject);
 
-    CGuiLabel m_lblName;                    // +212, m_nUserData holds the object's id
+    CGuiLabel m_lblName;                     // +212
     BOOL m_bFadedOut;                        // +708
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelSaveInProgress
-//  Shown while the game saves: the save itself runs a few frames after the
-//  panel first draws.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 class CPanelSaveInProgress : public CGuiPanel
 {
 public:
@@ -243,9 +243,9 @@ public:
     CExoString m_sSaveName;                 // +720
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCharacterRecord
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCharacterRecord : public CGuiPanel
 {
 public:
@@ -311,9 +311,9 @@ public:
     CAutoFullscreenGuiRimLoader m_cRimLoader;// +19432
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCharacterLevelUp
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCharacterLevelUp : public CGuiPanel
 {
 public:
@@ -400,9 +400,9 @@ public:
     Vector m_vAddedColor;                   // +19844
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCharacterProgress
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCharacterProgress : public CGuiPanel
 {
 public:
@@ -427,9 +427,9 @@ public:
     CGuiButton m_btnBack;                   // +2576
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleTraining
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelStyleTraining : public CGuiPanel
 {
 public:
@@ -439,9 +439,9 @@ public:
     CGuiLabel m_lblText;                    // +212
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleTrainingPopup
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 #define NUM_STYLE_TRAINING_OPTIONS  3
 
 class CPanelStyleTrainingPopup : public CGuiPanel
@@ -454,9 +454,9 @@ public:
     CGuiListBox m_lbOptions;                // +708
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelPaused
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelPaused : public CGuiPanel
 {
 public:

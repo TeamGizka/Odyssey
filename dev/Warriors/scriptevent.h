@@ -6,12 +6,12 @@
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CScriptEvent
 //
-//  An event sent to an object's scripts (52 bytes): the declaration the game
-//  objects need.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define SCRIPTEVENT_TYPE_HEARTBEAT      0
 #define SCRIPTEVENT_TYPE_PERCEPTION     1
@@ -65,10 +65,10 @@ public:
     void SetFloat(int nIndex, float fValue);
     unsigned short GetType() { return m_nType; }
 
-    unsigned short m_nType;                 // +0
-    CExoArrayList<int> m_nParamInteger;     // +4
-    CExoArrayList<float> m_fParamFloat;     // +16
-    CExoArrayList<CExoString> m_sParamString;   // +28
+    unsigned short m_nType;                             // +0
+    CExoArrayList<int> m_nParamInteger;                 // +4
+    CExoArrayList<float> m_fParamFloat;                 // +16
+    CExoArrayList<CExoString> m_sParamString;           // +28
     CExoArrayList<unsigned long> m_oidParamObjectID;    // +40
 };
 

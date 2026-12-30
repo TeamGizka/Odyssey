@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ctargetingsystem.cpp
 //
-//  The combat target of a creature: the choice of it, its lock and whether it
-//  may be attacked.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "ctargetingsystem.h"
 #include "../Math3D/math3d.h"
@@ -22,10 +22,10 @@
 #include "artplaceable.h"
 #include "ccombatanimation.h"
 
-// how high over the target its health bar stands
+//
 #define TARGET_FLOATY_HEIGHT    1.8f
 
-// how likely a creature turns between the player and the henchman, and helps the player
+//
 #define TARGET_HENCHMAN_CHANCE  0.005f
 #define TARGET_PLAYER_CHANCE    0.3f
 #define TARGET_ASSIST_CHANCE    0.7f
@@ -37,7 +37,7 @@
 #define REPUTATION_HOSTILE              0
 #define REPUTATION_FRIENDLY             100
 
-// Switch: a creature that is not its target's target turns that target onto itself
+//
 const int enabletargetchanges = 1;
 
 // PC 0x0046F150

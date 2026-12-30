@@ -8,15 +8,15 @@
 class CTrigger;
 class CManagerWarriors;
 
-// The button labels of the minigame confirmation
+//
 #define TLK_STRREF_MG_CONFIRMATION_YES  28504
 #define TLK_STRREF_MG_CONFIRMATION_NO   109492
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelConfirmation
 //
-//  A message box the player confirms.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelConfirmation : public CGuiPanel
 {
@@ -53,7 +53,7 @@ public:
     CExoString m_sMGWaypoint;               // +2156
     int m_nMGGroupId;                       // +2168
     CTrigger* m_pTransitionTrigger;         // +2172
-    BOOL m_bMGConfirmation;                  // +2176
+    BOOL m_bMGConfirmation;                 // +2176
 };
 
 #endif

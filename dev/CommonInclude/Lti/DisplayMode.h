@@ -6,7 +6,7 @@
 #include "PixelFormat.h"
 #include "MultiSampleType.h"
 
-// A resolution of a device and the formats it allows (64 bytes).
+//
 class DisplayMode : public LinkList2<DisplayMode>
 {
 public:

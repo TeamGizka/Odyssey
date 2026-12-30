@@ -5,7 +5,7 @@
 #include <d3d9.h>
 #include "RenderSystem.h"
 
-// Shadow copies of the device states, so a state is only read back from here.
+//
 class Dx9State
 {
 public:

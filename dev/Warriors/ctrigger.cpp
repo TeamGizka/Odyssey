@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ctrigger.cpp
 //
-//  The triggers of an area: area transitions, traps and combat areas.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include "exoresman.h"
@@ -27,14 +27,14 @@
 #include "../Aurora/aurscene.h"
 #include "../CommonInclude/exo2da.h"
 
-// The in game loop page that ends the demo
+//
 #define ISFLAT_COLUMN_FLAT              0
 #define MGRANDOM_COLUMN_FROM            0
 #define MGRANDOM_COLUMN_TO              1
 #define MGRANDOM_COLUMN_MISSIONGROUP    3
 #define INGAMELOOP_PAGE_DEMO_END 49
 
-// The area that ends the demo, and the waypoint an area transition uses when it names none
+//
 const CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
 const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
@@ -547,7 +547,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         }
         if (pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION)
         {
-            // Wait for the voice of whoever speaks first
+            //
             CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
             if (!pEvent->GetInteger(0))
             {
@@ -1564,7 +1564,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer->GetStatus(STATUS_TRANSFORMED))
         {
-            // Turn the player back before the script plays
+            //
             pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE);
             m_bSubCombatActive = FALSE;
             pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE);
@@ -1642,7 +1642,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
     }
 }
 
-// No PC copy: inlined into its callers
+//
 BOOL CCombatAreaInfo::HasScript(int nScript)
 {
     CGameObject* pObject;
@@ -1809,7 +1809,7 @@ BOOL CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubArea
     BOOL bChanged = FALSE;
     CObjectId oidLeft;
 
-    // Whatever the creature is still in is not left
+    //
     if (plSubAreas && plPrevious)
     {
         for (int i = 0; i < plSubAreas->GetSize(); i++)

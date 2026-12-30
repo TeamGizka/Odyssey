@@ -7,26 +7,26 @@
 class CManagerWarriors;
 class CCustomizeData;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CustomStyleData
 //
-//  A style a new character may begin with (36 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct CustomStyleData
 {
     CExoString m_sSelectedIcon;             // +0
     CExoString m_sIcon;                     // +12
     int m_nStyle;                           // +24
-    BOOL m_bLocked;                          // +28, every character has the style
+    BOOL m_bLocked;                         // +28
     STRREF m_nNameStrRef;                   // +32
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCustomStyle
 //
-//  The combat styles of a character made by the player (4228 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelCustomStyle : public CGuiPanel
 {
@@ -66,15 +66,15 @@ public:
     void UpdateXText();
     void UpdateYText();
 
-    CGuiLabel m_lblTitle;                   // +212
-    CExoArrayList<CGuiButton> m_lButtons;   // +708
-    CExoArrayList<CGuiLabel> m_lIcons;      // +720
-    CExoArrayList<CustomStyleData*> m_lStyleData;// +732
-    CGuiListBox m_lbDesc;                   // +744
-    CGuiButton m_btnDone;                   // +2100
-    CGuiButton m_btnBack;                   // +2808
-    CGuiButton m_btnHelp;                   // +3516
-    CCustomizeData* m_pCustomData;          // +4224
+    CGuiLabel m_lblTitle;                           // +212
+    CExoArrayList<CGuiButton> m_lButtons;           // +708
+    CExoArrayList<CGuiLabel> m_lIcons;              // +720
+    CExoArrayList<CustomStyleData*> m_lStyleData;   // +732
+    CGuiListBox m_lbDesc;                           // +744
+    CGuiButton m_btnDone;                           // +2100
+    CGuiButton m_btnBack;                           // +2808
+    CGuiButton m_btnHelp;                           // +3516
+    CCustomizeData* m_pCustomData;                  // +4224
 };
 
 #endif

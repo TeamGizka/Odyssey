@@ -13,22 +13,22 @@
 #define VERT_COMPONENT_BONE_INDICES 13
 #define VERT_COMPONENT_PACKED_BONES 14
 
-// The node's stride field after conversion: the PC streams keep their own strides.
+//
 #define VERT_STRIDE_CONVERTED -22222
 
-// Xbox normals pack 11:11:10 signed bits.
+//
 #define VERT_NORMAL_XY_SCALE (1.0f / 1023.0f)
 #define VERT_NORMAL_Z_SCALE (1.0f / 511.0f)
 
-// Xbox bone indices name vertex shader registers; a negative index wraps past the second block.
+//
 #define VERT_BONE_INDEX_WRAP 190
 #define VERT_BONE_INDEX_DYNAMIC_OFFSET 45
 #define VERT_BONE_INDEX_DYNAMIC_BASE 18
 
 //
 
-// The Xbox vertex layout and the PC streams: component i of a vertex is xbVertComponentSize[i] bytes in the
-// Xbox data, pcVertComponentSize[i] bytes in the PC stream vertModelStream[i].
+//
+//
 static const int xbVertComponentSize[VERT_COMPONENT_COUNT] = {
     12, 8, 8, 8, 8, 4, 4, 12, 4, 4, 4, 4, 16, 8, 0
 };
@@ -352,12 +352,12 @@ void InitVertexConv()
     }
 }
 
-///////////////////////////////////////////////////////////////////////////////
-//  TokenMemoryManager
 //
-//  The console's memory of push buffer tokens: here the lists come from the
-//  heap and there are no tokens.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class TokenMemoryManager
 {

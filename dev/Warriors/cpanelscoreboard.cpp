@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelscoreboard.cpp
 //
-//  A list of names and scores kept in a file, and the panel that shows it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdlib.h>
 #include "exobase.h"
@@ -15,7 +15,7 @@
 #include "crules.h"
 #include "crules.h"
 
-// The columns of the table of score boards
+//
 #define SCORE_BOARD_COLUMN_FILE             1
 #define SCORE_BOARD_COLUMN_FORMAT           2
 #define SCORE_BOARD_COLUMN_MOVE             3
@@ -30,11 +30,11 @@
 #define SCORE_BOARD_COLUMN_BACKGROUND       12
 #define SCORE_BOARD_COLUMN_TIME             13
 
-// How a score is written
+//
 #define SCORE_FORMAT_MILLISECONDS           1
 #define SCORE_FORMAT_SECONDS                2
 
-// How the entries come onto the screen
+//
 #define SCORE_MOVE_NONE                     0
 #define SCORE_MOVE_UP                       1
 #define SCORE_MOVE_DOWN                     2

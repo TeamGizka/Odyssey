@@ -48,9 +48,9 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
                                   int nVertices, BOOL bHitCheck, float* pfColor,
                                   void* pHitData)
 {
-    // [INFERRED] A debug line. The image keeps bHitCheck in memory and reads it there at each use; this compiler
-    // does that only when the address of the parameter goes to a call, and no call is left: the line was one
-    // that the release build compiles out. Its words are not recoverable.
+    //
+    //
+    //
     AurPrintf("AurPartTriggerCreate() hit check %d (%p)\n", bHitCheck, &bHitCheck);
     PartTrigger* pTrigger = new PartTrigger(&global_nodetrigger);
     CHitInfo hitInfo(0);

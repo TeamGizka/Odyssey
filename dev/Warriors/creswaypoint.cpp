@@ -1,12 +1,12 @@
-///////////////////////////////////////////////////////////////////////////////
-//  creswaypoint.cpp
 //
-//  The template resource of a waypoint.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "creswaypoint.h"
 
-// The image folds this body with the other template resources' ParseFile.
+// PC 0x004A7100
 BOOL CResWaypoint::ParseFile(void* pData)
 {
     CResStruct cTopLevel;

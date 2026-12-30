@@ -2027,7 +2027,7 @@ void SolveCubic(float fC0, float fC1, float fC2, float* pReal, float* pImaginary
     } while (fabsf(fValue) < 0.5f * fabsf(fOldValue));
     fRoot = fabsf(fValue) < fabsf(fOldValue) ? fRoot : fOldRoot;
 
-    // The pair of complex roots
+    //
     float fReal;
     float fImaginary;
     float fSquare = fP + (fThird + fRoot) * (fThird + fRoot) * 0.75f;
@@ -2125,7 +2125,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
 
     if (fLinear < 0.000001f)
     {
-        // A quadratic in the square of x
+        //
         float fSquare = fA * fA * 0.25f;
         float fDiscriminant = fSquare - fC;
         float fCenter = fA * -0.5f;
@@ -2215,7 +2215,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
     }
     else if (fC == 0.0f)
     {
-        // One root is zero
+        //
         float afReal[3];
         float afImaginary[3];
         int nCubic;
@@ -2238,7 +2238,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
     }
     else
     {
-        // The roots of the cubic resolvent, and the square root of each
+        //
         float afReal[3];
         float afImaginary[3];
         float afRadius[3];
@@ -2253,7 +2253,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
         afAngle[1] *= 0.5f;
         afAngle[2] *= 0.5f;
 
-        // The three angles together have to give the sign of the linear part
+        //
         float fDifference = (fB > 0.0f ? PI : TWO_PI) - (afAngle[0] + afAngle[1] + afAngle[2]);
         fDifference -= (int)(fDifference / TWO_PI) * TWO_PI;
         if (fabsf(fDifference) > HALF_PI)
@@ -2283,7 +2283,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
         pReal[i] -= fShift;
     }
 
-    // Each root made better
+    //
     for (i = 0; i < nRoots; i++)
     {
         float fX = pReal[i];
@@ -2395,7 +2395,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
         }
     }
 
-    // The roots that stand more than once
+    //
     for (i = 0; i < 4 - nRoots; i++)
     {
         pReal[nRoots + i] = afExtraReal[i];
@@ -2433,7 +2433,7 @@ void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnR
             }
             else
             {
-                // Nearly without a linear part
+                //
                 float fOffset = (fSquare / (-8.0f * fC0 * fC2) + 1.0f) * sqrtf(-fC0 / fC2);
                 float fCenter = fC1 / (-2.0f * fC2);
                 pRoots[0] = fCenter + fOffset;
@@ -2452,7 +2452,7 @@ void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnR
         }
         else
         {
-            // Nearly a line
+            //
             pRoots[0] = -fC0 / fC1;
             pRoots[1] = -fC1 / fC2 - pRoots[0];
             *pnRoots = 2;
@@ -2551,7 +2551,7 @@ void SolveVandermonde(float* pCoefficients, float* pX, float* pY, int nCount, fl
         pWork = pAllocated;
     }
 
-    // The product of (x - pX[i])
+    //
     int i;
     int j;
     pWork[0] = -pX[0];

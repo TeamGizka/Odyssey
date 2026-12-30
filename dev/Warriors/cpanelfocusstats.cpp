@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelfocusstats.cpp
 //
-//  The effects of the focus of the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cpanelfocusstats.h"
 
@@ -13,7 +13,7 @@
 #include "cplayercreature.h"
 #include "exo2da.h"
 
-// The columns of focuseffects.2da
+//
 #define FOCUSEFFECTS_FOCUS          1
 #define FOCUSEFFECTS_TITLE          4
 #define FOCUSEFFECTS_DESCRIPTION    5

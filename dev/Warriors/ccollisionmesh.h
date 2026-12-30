@@ -11,11 +11,11 @@
 
 class CResWOK;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWalkHitInfo
 //
-//  What a walk test hit: the face, the point and the blocking surface.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CWalkHitInfo
 {
@@ -24,7 +24,7 @@ public:
     enum { INTERSECTION_LINE = 1, INTERSECTION_CORNER = 2,
            INTERSECTION_TRIANGLE = 3 };
 
-    // The materials a walk test is made against (m_nCheckType).
+    //
     enum
     {
         CHECK_WALKABLE = 0,
@@ -77,7 +77,7 @@ public:
     Vector m_vDirection;                    // +68
     OBJECT_ID m_oidBlocker;                 // +80
     int m_nIntersectionType;                // +84
-    BOOL m_bIgnoreHeight;                    // +88
+    BOOL m_bIgnoreHeight;                   // +88
     float m_fHitDistance;                   // +92
     int m_nCheckType;                       // +96
     int m_nRoom;                            // +100
@@ -96,12 +96,12 @@ public:
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCollisionMesh
 //
-//  The walk mesh of a room, a door or a placeable (160 bytes).  A room's mesh
-//  is the AABB part of its Aurora room; the others are loaded from a WOK.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCollisionMesh
 {
@@ -220,7 +220,7 @@ public:
 
     int m_nType;                            // +4
     int m_nMeshType;                        // +8
-    CResRef m_cModelName;                      // +12
+    CResRef m_cModelName;                   // +12
     CRes* m_pRes;                           // +28
     Vector m_vWorldPosition;                // +32
     Vector m_vPosition;                     // +44
@@ -230,7 +230,7 @@ public:
     CAurRoom* m_pAurRoom;                   // +76
     Vector m_vBoundingBoxMin;               // +80
     Vector m_vBoundingBoxMax;               // +92
-    BOOL m_bBinary;                          // +104
+    BOOL m_bBinary;                         // +104
     int m_nAdjacencyCount;                  // +108
     int* m_pFaceMaterials;                  // +112
     Vector m_avUsePoints[2];                // +116

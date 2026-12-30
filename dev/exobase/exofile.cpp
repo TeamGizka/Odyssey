@@ -8,7 +8,7 @@ public:
     static void Log(const char* sFormat, ...);
 };
 
-// Asynchronous reads go straight to the disk: the buffer size is rounded up to whole blocks.
+//
 #define EXOFILE_ASYNC_BLOCK_SIZE 1024
 #define EXOFILE_SECTOR_SIZE 512
 
@@ -916,7 +916,7 @@ BOOL CExoFile::ReadAsyncComplete(BOOL bWait)
 //
 //
 //
-// The bytes the last finished read brought
+//
 unsigned long CExoFile::ReadAsyncBytesRead()
 {
     if (m_pAsyncData == NULL)

@@ -3,7 +3,7 @@
 
 #include "exobase.h"
 
-// Columns of a style's animation table (*as.2da)
+//
 #define STYLEANIM_COLUMN_ANIM                       1
 #define STYLEANIM_COLUMN_ANIM_SPEED                 2
 #define STYLEANIM_COLUMN_MIN_RANGE                  3
@@ -46,12 +46,12 @@
 #define STYLEANIM_COLUMN_KNOCKDOWN_AVAILABLE        40
 #define STYLEANIM_COLUMN_KNOCKBACK_EFFECT           41
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimMoveStorage
 //
-//  One animation of a style (204 bytes): a row of the style's animation
-//  table (the *as.2da columns), loaded from the animation array image.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CAnimMoveStorage
 {
@@ -71,7 +71,7 @@ public:
     void SetHitSound(int nValue) { m_nHitSound = nValue; }
     void SetActiveParts(int nValue) { m_nActiveParts = nValue; }
     void SetAIMoveType(int nValue) { m_nAIMoveType = nValue; }
-    int GetAIMoveType() { return m_nAIMoveType; }  // name inferred: getter of SetAIMoveType, no symbol in the Android or Mac builds
+    int GetAIMoveType() { return m_nAIMoveType; }
     void SetContinueAnim(int nValue) { m_nContinueAnim = nValue; }
     void SetRefractTime(int nValue) { m_nRefractTime = nValue; }
     void SetTimeBuffer(int nValue) { m_nTimeBuffer = nValue; }
@@ -80,7 +80,7 @@ public:
     const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
     void SetImpactScriptText(const CExoString& sValue) { m_sImpactScript = sValue; }
     void SetEffectId(int nValue) { m_nEffectId = nValue; }
-    int GetEffectId() { return m_nEffectId; }  // name inferred: getter of SetEffectId, no symbol in the Android or Mac builds
+    int GetEffectId() { return m_nEffectId; }
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
     void SetEffectParameter(int nValue) { m_nEffectParameter = nValue; }
     void SetImpactVisualEffectId(int nValue) { m_nImpactVisualEffectId = nValue; }
@@ -103,59 +103,59 @@ public:
     void SetCameraBehavior(int nValue) { m_nCameraBehavior = nValue; }
     void SetKnockdownAvailable(int nValue) { m_nKnockdownAvailable = nValue; }
     void SetKnockbackEffect(int nValue) { m_nKnockbackEffect = nValue; }
-    int GetKnockbackEffect() { return m_nKnockbackEffect; }  // name inferred: getter of SetKnockbackEffect, no symbol in the Android or Mac builds
-    // PC 0x0046A510: the destructor is the compiler's own
+    int GetKnockbackEffect() { return m_nKnockbackEffect; }
+    //
 
-    CExoString m_sAnim;                     // +0, anim
-    float m_fAnimSpeed;                     // +12, animspeed
-    float m_fMinRange;                      // +16, minrange
-    float m_fMaxRange;                      // +20, maxrange
-    int m_nHealthDamage;                    // +24, hdamage
-    int m_nChiDamage;                       // +28, cdamage
-    int m_nFocusDamage;                     // +32, fdamage
-    int m_nDrunkDamage;                     // +36, ddamage
-    int m_nEnergyDamage;                    // +40, edamage
-    CExoString m_sSwingSound;               // +44, swingsound
-    int m_nHitSound;                        // +56, hitsound
-    int m_nActiveParts;                     // +60, activeparts
-    int m_nAIMoveType;                      // +64, aimovetype
-    int m_nContinueAnim;                    // +68, continueanim
-    int m_nRefractTime;                     // +72, refracttime
-    int m_nTimeBuffer;                      // +76, timebuffer
-    int m_nSpellId;                         // +80, spellid
-    CResRef m_cImpactScript;                // +84, impactscript
+    CExoString m_sAnim;                     // +0
+    float m_fAnimSpeed;                     // +12
+    float m_fMinRange;                      // +16
+    float m_fMaxRange;                      // +20
+    int m_nHealthDamage;                    // +24
+    int m_nChiDamage;                       // +28
+    int m_nFocusDamage;                     // +32
+    int m_nDrunkDamage;                     // +36
+    int m_nEnergyDamage;                    // +40
+    CExoString m_sSwingSound;               // +44
+    int m_nHitSound;                        // +56
+    int m_nActiveParts;                     // +60
+    int m_nAIMoveType;                      // +64
+    int m_nContinueAnim;                    // +68
+    int m_nRefractTime;                     // +72
+    int m_nTimeBuffer;                      // +76
+    int m_nSpellId;                         // +80
+    CResRef m_cImpactScript;                // +84
     CExoString m_sImpactScript;             // +100
-    int m_nEffectId;                        // +112, -1 when the move ends a chain
+    int m_nEffectId;                        // +112
     float m_fEffectDuration;                // +116
     int m_nEffectParameter;                 // +120
-    int m_nImpactVisualVFXId;                    // +124
-    int m_nImpactVisualEffectId;                     // +128
-    int m_nMoveVisualEffectId;                     // +132
-    BOOL m_bUnblockable;                      // +136
-    BOOL m_bWeaponStreak;                   // +140, the streak of the weapon during the move
+    int m_nImpactVisualVFXId;               // +124
+    int m_nImpactVisualEffectId;            // +128
+    int m_nMoveVisualEffectId;              // +132
+    BOOL m_bUnblockable;                    // +136
+    BOOL m_bWeaponStreak;                   // +140
     float m_fTransitionTime;                // +144
     int m_nBlendType;                       // +148
     int m_nStartFrame;                      // +152
-    BOOL m_bGrabSuccess;                 // +156, no damage animation cuts it off
-    BOOL m_bGrabFail;                      // +160, the style does not change the speed
+    BOOL m_bGrabSuccess;                    // +156
+    BOOL m_bGrabFail;                       // +160
     int m_nGrabMonster;                     // +164
     int m_nThrownAnimation;                 // +168
-    int m_nSynergyPrestate;                  // +172
-    int m_nSynergyStart;                   // +176
-    float m_fSynergyDuration;              // +180
+    int m_nSynergyPrestate;                 // +172
+    int m_nSynergyStart;                    // +176
+    float m_fSynergyDuration;               // +180
     int m_nSynergyEffect;                   // +184
-    BOOL m_bPlayFullSpeed;                // +188
+    BOOL m_bPlayFullSpeed;                  // +188
     int m_nCameraBehavior;                  // +192
-    int m_nKnockdownAvailable;                  // +196
-    int m_nKnockbackEffect;                       // +200
+    int m_nKnockdownAvailable;              // +196
+    int m_nKnockbackEffect;                 // +200
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStyleAnimStorage
 //
-//  The animations of a style; a style that uses the shared animations
-//  numbers its own after them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CStyleAnimStorage
 {
@@ -171,7 +171,7 @@ public:
     CAnimMoveStorage* m_pMoves;             // +0
     int m_nNumMoves;                        // +4
     int m_nStyle;                           // +8
-    BOOL m_bUseShared;                       // +12
+    BOOL m_bUseShared;                      // +12
 };
 
 #endif

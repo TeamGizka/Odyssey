@@ -14,11 +14,11 @@
 #include "aurgrass.h"
 #include "Lti\Dx9_State.h"
 
-// Corners of one grass quad, before it is turned and scaled.
+//
 #define AUR_GRASS_QUAD_HALF_WIDTH 0.5f
-// The texture holds the four grass kinds as a 2 x 2 grid.
+//
 #define AUR_GRASS_TEXTURE_CELL 0.5f
-// A third texture coordinate that the four-component vertex format leaves unused.
+//
 #define AUR_GRASS_UNUSED_COORDINATE 1.7014118e38f
 
 float CAurTriangleBin::m_fNearRadiusSquared = 225.0f;
@@ -30,7 +30,7 @@ extern char returnvalue[1024];
 extern char* g_sConsoleBuffer;
 
 const int enablegrasswind = 1;
-// INFERRED: the executable keeps an unread 1.0 of this file. DEBT: the name, and which 1.0 it is.
+//
 const float GRASS_CLUMP_RADIUS = 1.0f;
 
 List<CAurGrassInfo> g_GrassInfo;
@@ -45,13 +45,13 @@ bool AurGrassMaterialInUse(int nMaterial)
     return g_GrassInfo[nMaterial].m_bInUse;
 }
 
-// A random value from 0 up to 1
+//
 static float RandomUnit()
 {
     return (float)(rand() / 32768.0f);
 }
 
-// A random value from 0 up to fMax
+//
 static float RandomFloat(float fMax)
 {
     return (float)(RandomUnit() * fMax);

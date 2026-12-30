@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ctriggergeometry.cpp
 //
-//  The outline of a trigger: its load and save, the tests against it and the
-//  way it is drawn.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include <math.h>
@@ -13,7 +13,7 @@
 #include "../Aurora/aurtrigger.h"
 #include "../Aurora/cdgeometry.h"
 
-// How a trigger shows
+//
 
 const Vector CTriggerGeometry::COLOR_TRAP(1.0f, 0.0f, 0.0f);
 const Vector CTriggerGeometry::COLOR_AREATRANSITION(0.0f, 0.0f, 1.0f);

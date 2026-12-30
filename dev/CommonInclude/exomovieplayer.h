@@ -4,11 +4,11 @@
 #include "exobase.h"
 #include "exoresman.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CExoMoviePlayer
 //
-//  Plays the Bink movies of the game, with their subtitles.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct BINK;
 class CInputTypeManager;
@@ -77,19 +77,19 @@ public:
     static BOOL m_bRenderedFrame;
     static DWORD cm_dwRenderFrameVertexShader;
 
-    BOOL m_bSeenBefore;                      // +0, the player has seen the movie
-    BOOL m_bCanSkip;                         // +4
+    BOOL m_bSeenBefore;                     // +0
+    BOOL m_bCanSkip;                        // +4
     CMovieSubtitle* m_pSubtitles;           // +8
     int m_nNumSubtitles;                    // +12
-    int m_nSubtitle;                        // +16, the one shown now or next
+    int m_nSubtitle;                        // +16
     CExoString m_sSkipText;                 // +20
-    CMovieBuffer m_cBuffer;                 // +32, nothing fills it on the PC
+    CMovieBuffer m_cBuffer;                 // +32
     int m_pD3DDevice;                       // +44
     CInputTypeManager* m_pInputType;        // +48
     BOOL m_bMuted;                          // +52
     float m_afVolumes[2];                   // +56
     float m_fFrameTime;                     // +64
-    BOOL m_bPlaying;                         // +68
+    BOOL m_bPlaying;                        // +68
     BINK* m_pBink;                          // +72
     int m_nFrameParity;                     // +76
 };

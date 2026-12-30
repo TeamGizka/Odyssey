@@ -3722,7 +3722,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
     g_pExoResMan->RemoveResourceDirectory(sDirectory + ":");
     VM_DEBUG_PRINTF("</RunScriptTest>\n");
 
-    // The scripts write their results into the log file: look for a failed one behind the marker
+    //
     CExoFile* pLogFile = new CExoFile("LOGS:nwclientlog1", RESTYPE_TXT, CExoFile::ACCESSMODE_READ);
     if (pLogFile->FileOpened())
     {

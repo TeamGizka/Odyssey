@@ -1,4 +1,4 @@
-// cpanelplayerstatus.cpp: the icons that tell the player of a change
+//
 #include "exobase.h"
 #include "cguimanager.h"
 #include "cpanelplayerstatus.h"
@@ -315,7 +315,7 @@ BOOL CPanelPlayerStatus::IsStatusActive(ePlayerStatus nStatus)
     return GetIndexOfStatus(nStatus) >= 0;
 }
 
-// no PC address: expanded in its callers (Android x86 0x0061BD50)
+// Not in the PC executable: every call is expanded inline
 void CPanelPlayerStatus::SetMoneyTextExtent(CGuiExtent cExtent)
 {
     m_lblMoneyText.SetExtent(cExtent);

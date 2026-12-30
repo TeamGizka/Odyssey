@@ -5,18 +5,18 @@
 
 #define BEZIERTRACK_MAX_CURVES      8
 
-// The points of a curve
+//
 #define BEZIERCURVE_START           0
 #define BEZIERCURVE_START_CONTROL   1
 #define BEZIERCURVE_END_CONTROL     2
 #define BEZIERCURVE_END             3
 #define BEZIERCURVE_NUM_POINTS      4
 
-///////////////////////////////////////////////////////////////////////////////
-//  CBezierTrack
 //
-//  A camera track of bezier curves (452 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CBezierTrack
 {
@@ -33,16 +33,16 @@ public:
 
     Vector m_vCurves[BEZIERTRACK_MAX_CURVES][BEZIERCURVE_NUM_POINTS];   // +0
     BOOL m_bStationary;                     // +384
-    int m_nTargetType;                     // +388
-    Vector m_vTrackDirection;               // +392, from the first point to the last
-    Vector m_vCurveDirection;               // +404, of the current curve
+    int m_nTargetType;                      // +388
+    Vector m_vTrackDirection;               // +392
+    Vector m_vCurveDirection;               // +404
     int m_nNumCurves;                       // +416
     int m_nCurrentCurve;                    // +420
     float m_fCurveLength;                   // +424
     float m_fCurvePosition;                 // +428
-    float m_fTargetDistance;                   // +432
-    float m_fTargetDistanceMin;                   // +436
-    Vector m_vPathOffset;                  // +440
+    float m_fTargetDistance;                // +432
+    float m_fTargetDistanceMin;             // +436
+    Vector m_vPathOffset;                   // +440
 };
 
 #endif

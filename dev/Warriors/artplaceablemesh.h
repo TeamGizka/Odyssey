@@ -3,12 +3,12 @@
 
 #include "ccollisionmesh.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWalkToPoint
 //
-//  A point a creature walks to before it uses a placeable, in the
-//  placeable's space (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CWalkToPoint
 {
@@ -20,11 +20,11 @@ public:
     float m_fOrientation;                   // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStateMesh
 //
-//  The walk mesh of one state of a placeable, read from its PWK (196 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStateMesh : public CCollisionMesh
 {
@@ -72,12 +72,12 @@ public:
     int m_nWalkTos;                         // +192
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CArtPlaceableMesh
 //
-//  The walk meshes of a placeable, one for each state, and the one the
-//  placeable's state makes active (28 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CArtPlaceableMesh
 {
@@ -99,10 +99,10 @@ public:
     BOOL GetMeshLocalCenter(Vector& vCenter);
     BOOL GetMeshRadius(float& fRadius);
 
-    // Inferred: CArea::NoPlaceablesOnLine holds both bodies expanded (the active mesh test, then
-    // the copy through a reference of its own) and no build has a copy or a symbol of them.
-    // The names follow the members they write; CSWRoomSurfaceMesh::SetOrientation is the
-    // nearest attested relative.
+    //
+    //
+    //
+    //
     void SetWorldPosition(const Vector& vWorldPosition)
     {
         if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)

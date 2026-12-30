@@ -1,12 +1,12 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cressoundobject.cpp
 //
-//  The template resource of a sound object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cressoundobject.h"
 
-// The image folds this body with CResStaticFile::ParseFile.
+// PC 0x004A7100
 BOOL CResSoundObject::ParseFile(void* pData)
 {
     CResStruct cTopLevel;

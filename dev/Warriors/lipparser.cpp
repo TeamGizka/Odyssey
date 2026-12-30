@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  lipparser.cpp
 //
-//  Reads the lip movements that go with a voice line.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include <string.h>
@@ -10,8 +10,8 @@
 #include "lipparser.h"
 #include "../Math3D/math3d.h"
 
-// The face and head values that follow the viseme weights on each line of a
-// raw lip file.
+//
+//
 #define LIP_RAW_BLINK           0
 #define LIP_RAW_SQUINT          1
 #define LIP_RAW_BROW_LEFT       2

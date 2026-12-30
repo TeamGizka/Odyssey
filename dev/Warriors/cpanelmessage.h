@@ -6,11 +6,11 @@
 #include "cguimanager.h"
 #include "../exosound/exosound.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelMessage
 //
-//  The review of the messages of the game (5572 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelMessage : public CGuiPanel
 {
@@ -34,7 +34,7 @@ public:
     CGuiButton m_btnBack;                   // +920
     CGuiLabel m_lblTitle;                   // +1628
     CGuiListBox m_lbChoices;                // +2124
-    CGuiLabel m_lblHearIcon;                // +3480, not in the layout of the PC
+    CGuiLabel m_lblHearIcon;                // +3480
     CGuiLabel m_lblHearText;                // +3976
     CGuiLabel m_lblBackIcon;                // +4472
     CGuiLabel m_lblBackText;                // +4968

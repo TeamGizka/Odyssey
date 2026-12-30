@@ -45,7 +45,7 @@ const float DANGLY_BONE_MAXIMUM_ACCELERATION = 100.0f;
 const float DANGLY_BONE_INERTIA = 0.2f;
 const float DANGLY_BONE_SLIDE_FRICTION = 0.9f;
 const float DANGLY_BONE_WIND_SCALE = 1.0f;
-// The way out of a collision volume: turn in steps of five degrees, then halve the last step down to a tenth of a degree
+//
 const float DANGLY_BONE_COLLISION_ANGLE_STEP = 0.08726646f;
 const float DANGLY_BONE_COLLISION_ANGLE_TOLERANCE = 0.0017453292f;
 const float DANGLY_BONE_COLLISION_ANGLE_DIVISOR = 2.0f;
@@ -1589,7 +1589,7 @@ static float Interpolate(const float& fFirst, const float& fSecond, float fPosit
     return (1.0f - fPosition) * fFirst + fSecond * fPosition;
 }
 
-// The last keys of a face node's weights are the poses of the speech sounds.
+//
 #define NUM_VISEMES 21
 #define ANIMATION_TRANSITION_TIME_OFFSET 100.0f
 
@@ -4185,7 +4185,7 @@ void Gob::Animate(float fTimeStep)
     }
 }
 
-// A key of a weighted run turns the head about three axes and each eye about two.
+//
 #define FACE_ANGLES 7
 
 // PC 0x0060F760

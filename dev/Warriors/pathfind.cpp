@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  pathfind.cpp
 //
-//  The hex grid of an area and the path finding of the creatures over it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <float.h>
 #include "pathfind.h"
@@ -966,7 +966,7 @@ int CGrid::ApplyGridPatch(CGridPatch* pPatch)
     return 0;
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 int CGridPatch::GetCostByPatchIndex(int nIndex)
 {
     unsigned char nCost;
@@ -1036,12 +1036,12 @@ CPathNode::CPathNode()
     m_nCell = GRID_CELL_INVALID;
 }
 
-// No code of its own in the executable: the calls are expanded
+// PC 0x005E5400
 CPathNode::~CPathNode()
 {
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 CPathList::CPathList()
 {
     m_pHead = NULL;
@@ -1107,7 +1107,7 @@ void CPathList::RemoveNode(unsigned long nCell)
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void CPathList::ClearList()
 {
     m_nNodes = 0;
@@ -1158,7 +1158,7 @@ CPathNodePool::CPathNodePool(unsigned long nNodes)
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 CPathNodePool::~CPathNodePool()
 {
     delete[] m_pNodes;

@@ -4,11 +4,11 @@
 #include "cresstaticfile.h"
 #include "ctriggergeometry.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAmbientSound
 //
-//  A sound cue of a sound environment (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CAmbientSound
 {
@@ -26,11 +26,11 @@ public:
     BOOL m_bActive;                         // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CSoundEnvironment
 //
-//  The music, reverb and ambient sounds of a room of the area (40 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CSoundEnvironment
 {
@@ -46,7 +46,7 @@ public:
         }
         return NULL;
     }
-    unsigned int GetNumAmbientSounds() { return m_nAmbientSounds; } // name inferred
+    unsigned int GetNumAmbientSounds() { return m_nAmbientSounds; }
 
     CExoString m_sRoomName;                 // +0
     int m_nMusicState;                      // +12
@@ -58,24 +58,24 @@ public:
     unsigned int m_nAmbientSounds;          // +36
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CSoundEnvironmentTrigger
 //
-//  An outline that selects a sound environment (36 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CSoundEnvironmentTrigger
 {
 public:
     CTriggerGeometry m_cGeometry;           // +0
-    unsigned long m_nIndex;                 // +32, the sound environment
+    unsigned long m_nIndex;                 // +32
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CResArea
 //
-//  The template resource of an area (ARE, 336 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CResArea : public CResStaticFile
 {
@@ -83,11 +83,11 @@ public:
     virtual ~CResArea();
     virtual BOOL ParseFile(void* pData);
 
-    CResStaticScriptArray m_cScripts;       // +160
-    CResRef m_cLayout;                      // +280
-    CResRef m_cAreaMap;                     // +296
-    int m_nAreaMapHeight;                   // +312
-    int m_nAreaMapWidth;                    // +316
+    CResStaticScriptArray m_cScripts;                   // +160
+    CResRef m_cLayout;                                  // +280
+    CResRef m_cAreaMap;                                 // +296
+    int m_nAreaMapHeight;                               // +312
+    int m_nAreaMapWidth;                                // +316
     CSoundEnvironment* m_pSoundEnvironments;            // +320
     int m_nSoundEnvironments;                           // +324
     CSoundEnvironmentTrigger* m_pEnvironmentTriggers;   // +328

@@ -4,12 +4,12 @@
 #include "cguicontrol.h"
 #include "cguimanager.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelSplashScreens
 //
-//  The images of a table shown one after the other, each for its time.
-//  INFERRED: the file, named after cpanelsplashscreens.cpp.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPanelSplashScreens : public CGuiPanel
 {
@@ -21,10 +21,10 @@ public:
     void OnSkip(CGuiControl* pControl, long nParam);
     void DisplayCurrent();
 
-    int m_nCurrent;                         // +212, the row shown
-    unsigned __int64 m_nEndUpdate;          // +216, the update it is shown until
-    BOOL m_bSkippable;                       // +224
-    BOOL m_bMusicStopped;                    // +228
+    int m_nCurrent;                         // +212
+    unsigned __int64 m_nEndUpdate;          // +216
+    BOOL m_bSkippable;                      // +224
+    BOOL m_bMusicStopped;                   // +228
     C2DA* m_p2DA;                           // +232
 };
 

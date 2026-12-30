@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  settingsserializer.cpp
 //
-//  The settings of the game in its ini file.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -57,7 +57,7 @@ void SettingsSerializer::Init(const char* sGame)
         OutputDebugStringA("SettingsSerializer::Init(): Registry key not found!\r\n");
         GameRegKey = NULL;
     }
-    // Reading a setting writes its first value into a new file
+    //
     GetSetting("Difficulty", "Combat", 1, false, false);
     GetSetting("Difficulty", "Minigame", 1, false, false);
     GetSetting("Feedback", "Subtitles", 2, false, false);

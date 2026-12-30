@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cconversation.cpp
 //
-//  A conversation: the entries spoken by the creatures, the replies of the
-//  player, the camera and the panels that show them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include "cconversation.h"
@@ -289,7 +289,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
             }
         }
 
-        // The animations and emotions of the participants.
+        //
         pGFF->GetList(&lSubList, &cEntry, "AnimationList");
         m_pEntries[i].m_nAnimations = pGFF->GetListCount(&lSubList);
         if (m_pEntries[i].m_nAnimations)
@@ -308,7 +308,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
         }
     }
 
-    // The replies of the player.
+    //
     if (bLoadReplies)
     {
         pGFF->GetList(&lList, &cTopLevel, "ReplyList");
@@ -478,8 +478,8 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
     }
     else if (nIndex == CONVERSATION_INDEX_PLAYER)
     {
-        // The player the conversation is with: there is none in a
-        // conversation that is only overheard.
+        //
+        //
         if (m_oidLastObject == OBJECT_INVALID)
         {
             return NULL;
@@ -489,9 +489,9 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
     }
     else
     {
-        // A participant named by its tag in the conversation file: the
-        // object is looked up once, the nearest of that tag to the owner
-        // or to the owner of the camera.
+        //
+        //
+        //
         if ((unsigned long)nIndex >= m_nTags || nIndex < 0)
         {
             EXOWARNING(FALSE, "File format error: Tag index of speaker/listener is out of range");
@@ -503,9 +503,9 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
 
     if (oidObject == OBJECT_INVALID)
     {
-        // Not looked up yet: search the objects with the tag for the
-        // one nearest to the owner, or to the owner of the camera when
-        // the conversation has one.
+        //
+        //
+        //
         float fNearest = FLT_MAX;
         OBJECT_ID oidNearest = OBJECT_INVALID;
         unsigned long nNth = 0;
@@ -513,7 +513,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
 
         if (m_oidOwnerForCamera != OBJECT_INVALID)
         {
-            // The conversation is seen from the owner of the camera.
+            //
             CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
             if (pCameraOwner)
             {
@@ -521,8 +521,8 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
             }
         }
 
-        // The lookup returns OBJECT_INVALID behind the last object that
-        // has the tag.
+        //
+        //
         OBJECT_ID oidFound;
         do
         {
@@ -539,24 +539,24 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
             }
         } while (oidFound != OBJECT_INVALID);
 
-        // Kept for the next line that names this participant.
+        //
         oidObject = oidNearest;
         m_pTags[nIndex].m_oidObject = oidNearest;
     }
 
-    // The object found takes part in this conversation.
+    //
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (!pObject)
     {
         return NULL;
     }
 
-    // The object must not be in another conversation: an owner that is
-    // not in its own conversation any more does not hold it.
+    //
+    //
     if (pObject->GetConversationOwner() != OBJECT_INVALID && pObject->GetConversationOwner() != m_oidConversationOwner)
     {
-        // The other conversation still holds the object while its owner
-        // is in it.
+        //
+        //
         CGameObject* pOtherOwner = g_pAppBase->GetCampaign()->GetGameObject(pObject->GetConversationOwner());
         if (pOtherOwner && pOtherOwner->GetConversationOwner() == pObject->GetConversationOwner())
         {
@@ -773,7 +773,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         return FALSE;
     }
 
-    // The speaker and the listener of the entry.
+    //
     CGameObject* pSpeaker = GetObject(pOwner, m_pEntries[nEntry].m_nSpeakerIndex, TRUE);
     if (!pSpeaker)
     {
@@ -790,7 +790,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     }
     m_oidListener = pListener->GetId().GetId();
 
-    // The entry goes to the history of the conversation.
+    //
     //
     //
     //
@@ -803,7 +803,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
 
     if (m_oidPlayer != OBJECT_INVALID)
     {
-        // A conversation with the player shows the entry in its panel.
+        //
         //
         //
         //
@@ -819,7 +819,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     m_nCurrentEntry = nEntry;
 
-    // The speaker and the listener face each other.
+    //
     //
     //
     //
@@ -838,8 +838,8 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         }
     }
 
-    // A speaker without animations of its own stops a looping animation
-    // and talks.
+    //
+    //
     //
     //
     //

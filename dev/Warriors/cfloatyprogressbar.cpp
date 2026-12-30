@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfloatyprogressbar.cpp
 //
-//  The floating health and chi bar over an object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -24,7 +24,7 @@
 #include "ccombat.h"
 #include "ccombatstyles.h"
 
-// The part of its model's scale a bar over a large creature is lifted by.
+//
 #define FLOATY_LARGE_MODEL_SCALE    0.8f
 #define FLOATY_BAR_CHANGE_TIME      0.1f
 

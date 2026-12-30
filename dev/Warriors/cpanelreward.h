@@ -7,19 +7,19 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelreward.h
 //
-//  The reward screen: one row for each reward a script hands out (experience,
-//  silver, items, styles, text) and a second list of the items taken away.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The height of a reward row and of its icon
+//
 #define REWARD_ROW_HEIGHT           32
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelReward
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelReward : public CGuiPanel
 {
 public:
@@ -47,15 +47,15 @@ public:
         m_sScript = sScript;
     }
 
-    CGuiListBox m_lbText;                   // +212, the rewards
-    CGuiListBox m_lbRemoved;                // +1568, the items taken away
+    CGuiListBox m_lbText;                   // +212
+    CGuiListBox m_lbRemoved;                // +1568
     CGuiButton m_btnDone;                   // +2924
-    CGuiLabel m_lblButtonA;                 // +3632, never loaded
+    CGuiLabel m_lblButtonA;                 // +3632
     CGuiLabel m_lblHeader;                  // +4128
     CGuiLabel m_lblRemoved;                 // +4624
-    CExoArrayList<CGuiControl*> m_lRewards; // +5120, rows not yet in m_lbText
-    CExoArrayList<CGuiControl*> m_lRemoved; // +5132, rows not yet in m_lbRemoved
-    CExoString m_sScript;                   // +5144, run on the player when the screen closes
+    CExoArrayList<CGuiControl*> m_lRewards; // +5120
+    CExoArrayList<CGuiControl*> m_lRemoved; // +5132
+    CExoString m_sScript;                   // +5144
     CGamePause m_cGamePause;                // +5156
 };
 

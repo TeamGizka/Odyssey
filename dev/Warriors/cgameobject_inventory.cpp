@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_inventory.cpp
 //
-//  The inventory part of a game object: its item slots, sorted by item type.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "resgff.h"
 #include "cgameobject_inventory.h"
@@ -13,23 +13,23 @@
 #include "crules.h"
 #include "cvartable.h"
 
-// The columns of items.2da
+//
 #define ITEMS_COLUMN_TAG            0
 #define ITEMS_COLUMN_TYPE           1
 #define ITEMS_COLUMN_COST           3
 #define ITEMS_COLUMN_NAME           6
 #define ITEMS_COLUMN_DESCRIPTION    7
 
-// An item id that no row of items.2da has
+//
 const unsigned char CGameObject_Inventory::ITEM_NOT_FOUND = 255;
 
-// The most items one slot holds
+//
 #define INVENTORYSLOT_MAX_COUNT     255
 
-// An item count that stands for all of them
+//
 #define ITEM_COUNT_ALL              0xFF
 
-// The global booleans of the campaign: 32 of them in each global integer
+//
 #define SCRIPTVAR_GLOBAL_OBJECT     0x80000000
 #define SCRIPTVAR_BOOLEANS_PER_INT  32
 

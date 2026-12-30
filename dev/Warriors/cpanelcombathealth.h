@@ -6,12 +6,12 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCombatHealth
 //
-//  The combat health panel: the health and chi bars, the combat timer and
-//  the combat counter (6464 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPanelCombatHealth : public CGuiPanel
 {
@@ -28,7 +28,7 @@ public:
 
     CGuiLabel m_lblTimer;                   // +212
     CGuiLabel m_lblCount;                   // +708
-    CGuiLabel m_lblHealthFlash;             // +1204, the health just lost
+    CGuiLabel m_lblHealthFlash;             // +1204
     CGuiLabel m_lblChiFlash;                // +1700
     CGuiLabel m_lblFocusFlash;              // +2196
     CGuiProgressBar m_pbHealth;             // +2692
@@ -38,15 +38,15 @@ public:
     CGuiLabel m_lblBack;                    // +4916
     CGuiLabel m_lblLowHealth;               // +5412
     CGuiLabel m_lblLowChi;                  // +5908
-    int m_nBarWidth;                        // +6404, the width of the health bar in the layout
+    int m_nBarWidth;                        // +6404
     int m_nTimerState;                      // +6408
     int m_nTimerMinutes;                    // +6412
     double m_fTimerSeconds;                 // +6416
     int m_nTimerFinishMinutes;              // +6424
-    unsigned char m_pReserved6428[4];       // +6428, not named yet
+    unsigned char m_pReserved6428[4];       // +6428
     double m_fTimerFinishSeconds;           // +6432
     CResRef m_cTimerScript;                 // +6440
-    BOOL m_bStatsChanged;                    // +6456, the player's base stats changed
+    BOOL m_bStatsChanged;                   // +6456
     int m_nCombatCounter;                   // +6460
 };
 

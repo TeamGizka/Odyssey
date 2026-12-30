@@ -6,12 +6,12 @@ class CResGFF;
 class CResStruct;
 class CExoString;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CVirtualMachineCommands
 //
-//  The game's implementation of the script commands: one handler per
-//  nwscript command, called through the command table.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 extern int E3;
 extern int Kiosk;
@@ -1119,7 +1119,7 @@ public:
 
     unsigned long m_nObjectIterator;        // +12
     CommandFunction* m_pCommands;           // +16
-    unsigned char m_pReserved20[4];         // +20, not named yet
+    unsigned char m_pReserved20[4];         // +20
 
     virtual ~CVirtualMachineCommands();
     virtual void InitializeCommands();

@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcustomvideo.h
 //
-//  The advanced video options: resolution, refresh rate, antialiasing and the
-//  effects of the renderer.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #ifndef _CPANELCUSTOMVIDEO_H_
 #define _CPANELCUSTOMVIDEO_H_
@@ -15,7 +15,7 @@
 
 class CManagerWarriors;
 
-// The rows of the panel.
+//
 enum VideoOption
 {
     VIDEO_OPTION_ASPECT_RATIO = 0,
@@ -30,9 +30,9 @@ enum VideoOption
     NUM_CUSTOM_VIDEO_OPTIONS
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCustomVideo
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelCustomVideo : public CGuiPanel
 {
 public:
@@ -59,7 +59,7 @@ public:
     void OnMouseWheel(CGuiControl* pControl, long nParam);
 
     CGamePause m_cGamePause;                // +212
-    BOOL m_bBothAspectRatios;                // +216
+    BOOL m_bBothAspectRatios;               // +216
     CGuiListBox m_lbOptions;                // +220
     CGuiListBox m_lbValues;                 // +1576
     CGuiLabel m_lblTitle;                   // +2932

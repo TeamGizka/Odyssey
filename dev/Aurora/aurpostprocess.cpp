@@ -16,7 +16,7 @@
 
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName);
 
-// Splits an indexed triangle list into one strip; the strip's indices are allocated with new[].
+//
 unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsigned int* pnStripIndices,
                                 unsigned short** ppStripIndices, int nFlags);
 
@@ -24,31 +24,31 @@ int animationfootprint = 0;
 int countanimnodes = 0;
 int countprunedanimnodes = 0;
 
-// An AABB keeps its interleaved vertices for rendering as well as its CPU copy.
+//
 int aabbhaveinterleaveddata = 0;
 
-// Post-processing orders faces for the vertex cache and tries a strip.
+//
 int pruneanimations = 1;
 bool g_bTrimeshPerformancePostProcess = true;
 
-// The vertex cache simulated when the faces of a mesh are ordered.
+//
 #define MDL_VERTEX_CACHE_SIZE 15
 
-// A strip replaces the list of a mesh when it has fewer indices than this part of them.
+//
 const float MDL_STRIP_INDEX_RATIO = 0.95f;
 
-// The radius of a model with an emitter does not fall below this.
+//
 #define MDL_EMITTER_MINIMUM_RADIUS 40.0f
 
-// A vertex of a mesh and a vertex of its skin stump model closer than this on every axis share one normal.
+//
 #define MDL_SKIN_STUMP_SEAM_TOLERANCE 0.005f
 
-// A weapon trail is drawn from four ascii vertices, numbered by the red channel of their colors.
+//
 #define WEAPONTRAIL_ASCII_VERTICES 4
 
 extern const int gpushadows;
 
-// An edge of a face, for pairing the faces that share it; either direction matches.
+//
 struct ShadowEdge
 {
     int m_nVertex1;
@@ -61,7 +61,7 @@ struct ShadowEdge
                (m_nVertex1 == other.m_nVertex2 && m_nVertex2 == other.m_nVertex1);
     }
 };
-// How a simulated vertex cache replaces its entries.
+//
 enum CacheType
 {
     CACHE_FIFO = 0,
@@ -2541,7 +2541,7 @@ void PostProcessModel(Model* pModel)
                     char sBuffer[512];
                     sprintf(sBuffer, "Could not find transitionsnap node %s.",
                             !pFirst ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
-                    // INFERRED: nothing reads the message, so a print that compiles out stood here. DEBT: which print, no build has it.
+                    //
                     AurPrintf("%s", sBuffer);
                 }
             }
@@ -2586,8 +2586,8 @@ void PostProcessModel(Model* pModel)
                 qFirstOrientation = Quaternion();
                 for (pNode = snap.m_pFirstNode; pNode != NULL; pNode = pNode->m_pParentNode)
                 {
-                    // INFERRED: vRotated and the order of the terms in the two walks. DEBT: found by search; the Mac body accepts
-                    // them and does not single them out.
+                    //
+                    //
                     Vector vRotated = pNode->m_qOrientation * vFirstPosition;
                     vFirstPosition = vRotated + pNode->m_vPosition;
                     qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;

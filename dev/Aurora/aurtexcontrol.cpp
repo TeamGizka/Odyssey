@@ -1383,7 +1383,7 @@ void RingDistortTextureController::Control()
                 float fGreen;
                 if (fDistance != 0.0f)
                 {
-                    // The wave pushes away from the middle of the ring
+                    //
                     fRed = fWave * fX / fDistance;
                     fGreen = fWave * fY / fDistance;
                 }

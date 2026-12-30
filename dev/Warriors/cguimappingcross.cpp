@@ -1,4 +1,4 @@
-// cguimappingcross.cpp: the cross that maps a style to a style slot
+//
 #include "exobase.h"
 #include "cguimanager.h"
 #include "cguimappingcross.h"

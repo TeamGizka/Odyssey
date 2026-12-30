@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanele3disabled.cpp
 //
-//  The notice over a page the demo builds do not allow.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "cguimanager.h"
@@ -10,7 +10,7 @@
 #define STRREF_DISABLED             114868
 #define STRREF_DISABLED_IN_DEMO     117002
 
-// The number of the demo the build was made for.
+//
 extern int E3;
 
 // PC 0x0054F4E0

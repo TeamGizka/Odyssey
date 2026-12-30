@@ -4,12 +4,12 @@
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCheckArea
 //
-//  The check of the walk mesh and of the frame rate, position by position,
-//  that a debug command starts in the area of the player.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCheckArea
 {
@@ -20,11 +20,11 @@ public:
     static BOOL m_bInitPosition;
     static Vector m_vCurrentCheckPosition;
     static float m_fCurrentFacing;
-    static float m_nTimerDuration;                  // seconds at one position
+    static float m_nTimerDuration;
     static unsigned long m_nTimerDurationCalendar;
     static unsigned long m_nTimerDurationTimeOfDay;
-    static float m_fFacingGranularity;              // degrees between two views
-    static float m_fWalkMeshGranularity;            // metres between two positions
+    static float m_fFacingGranularity;
+    static float m_fWalkMeshGranularity;
 };
 
 #endif

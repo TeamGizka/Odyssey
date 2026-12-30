@@ -190,7 +190,7 @@ enum MdlNodeType
     MDL_NODE_ANIM = 0x40000
 };
 
-// The bytes a node takes in the binary model file, by kind.
+//
 struct MdlNodeBinarySize
 {
     MdlNodeBinarySize()
@@ -230,7 +230,7 @@ struct MdlNodeBinarySize
     int m_nControllers;
 };
 
-// Two vertices of different meshes closer than this on every axis share one normal.
+//
 #define MDL_SKIN_SEAM_TOLERANCE 0.001f
 
 class MdlNode
@@ -775,7 +775,7 @@ public:
     char m_bBranch;
 };
 
-// One slot of the shared particle pool.
+//
 struct ParticlePoolSlot
 {
     ParticlePoolSlot() {}

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cwartlktable.cpp
 //
-//  The tokens of the game's strings: names, colours and the keys of actions.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <string.h>
 #include "exobase.h"
@@ -14,7 +14,7 @@
 #include "cplayercreature.h"
 #include "cwartlktable.h"
 
-// The action codes of the StringTokens table
+//
 enum
 {
     TOKEN_ACTION_STRREF             = 0,
@@ -63,7 +63,7 @@ enum
     TOKEN_ACTION_BUTTON_NEXT_TARGET = 43,
 };
 
-// The colours of a token, one byte each for red, green and blue
+//
 #define TOKEN_COLOR_CHECK       "<c\x01\xFE\x01>"
 #define TOKEN_COLOR_ACTION      "<c\xFE\x01\x01>"
 #define TOKEN_COLOR_HIGHLIGHT   "<c\x01\x01\xFE>"

@@ -3,7 +3,7 @@
 
 #include "cbehaviourcamera.h"
 
-// The camera moves in progress, flags of m_nState
+//
 #define CUTSCENE_CAMERA_TRUCK           0x00000001
 #define CUTSCENE_CAMERA_DOLLY           0x00000002
 #define CUTSCENE_CAMERA_BOOM            0x00000004
@@ -20,7 +20,7 @@
 #define CUTSCENE_CAMERA_ORBIT           0x00002000
 #define CUTSCENE_CAMERA_SMOOTH_PATH     0x00004000
 
-// How the camera turns to its target
+//
 #define CUTSCENE_TRACK_LOOK_AT          0
 #define CUTSCENE_TRACK_KEEP_PITCH       1
 #define CUTSCENE_TRACK_KEEP_YAW         2
@@ -47,19 +47,19 @@
 #define DIALOGSHOT_SIDE_RIGHT           2
 #define DIALOGSHOT_RANDOM               99
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneMove, CCutsceneTurn
 //
-//  One move of the cutscene camera along a line (44 bytes), one change of an
-//  angle (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 struct CCutsceneMove
 {
-    BOOL m_bSmooth;                          // +0
+    BOOL m_bSmooth;                         // +0
     float m_fTimeLeft;                      // +4
     float m_fTime;                          // +8
-    float m_fAcceleration;                  // +12, of a smooth move
+    float m_fAcceleration;                  // +12
     float m_fSpeed;                         // +16
     Vector m_vDestination;                  // +20
     Vector m_vStart;                        // +32
@@ -69,17 +69,17 @@ struct CCutsceneTurn
 {
     float m_fTimeLeft;                      // +0
     float m_fSpeed;                         // +4
-    BOOL m_bSmooth;                          // +8
+    BOOL m_bSmooth;                         // +8
     float m_fTime;                          // +12
-    float m_fAcceleration;                  // +16, of a smooth turn
+    float m_fAcceleration;                  // +16
     float m_fTurned;                        // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneSmoothPath
 //
-//  The camera waypoints a smooth move goes through (44 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define MAX_SMOOTH_PATH_WAYPOINTS       8
 
@@ -94,23 +94,23 @@ public:
 
     BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
-    CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
-    int m_nNumWaypoints;                    // +32
-    float m_fElapsed;                       // +36
-    float m_fTime;                          // +40, for the whole path
+    CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS];    // +0
+    int m_nNumWaypoints;                                    // +32
+    float m_fElapsed;                                       // +36
+    float m_fTime;                                          // +40
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneCommandQueue
 //
-//  The camera waypoints that wait for their time (40 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct CCutsceneCommand
 {
     unsigned char m_nType;                  // +0
     CObjectId m_oidWaypoint;                // +4
-    float m_fTime;                          // +8, seconds
+    float m_fTime;                          // +8
 };
 
 class CCutsceneCommandQueue
@@ -123,19 +123,19 @@ public:
     void Update();
     void ClearCommandQueue();
 
-    // The camera of the queue and its commands
+    //
     CCutsceneCamera* m_pCamera;             // +0
     unsigned __int64 m_nStartTime;          // +8
     unsigned __int64 m_nNextTime;           // +16
-    CExoLinkedList m_lCommands; // +24
+    CExoLinkedList m_lCommands;             // +24
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCutsceneCamera
 //
-//  The camera behaviour of the cutscenes (640 bytes): the declaration the
-//  script commands need.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCutsceneCamera : public CBehaviourCamera
 {
@@ -173,7 +173,7 @@ public:
         m_nLastState = m_nState;
         m_nState &= ~nState;
     }
-    // [INFERRED] the image's Control keeps one compiler temporary where it reads the flag
+    //
     BOOL IsTargetValid() { return m_bTargetValid; }
 
     void TargetPosition(Vector vPosition, float fTime, BOOL bPauseConversation);
@@ -238,48 +238,48 @@ public:
     float m_fTargetElapsed;                 // +136
     Vector m_vTargetPosition;               // +140
     float m_fTargetOffset;                  // +152
-    int m_nTrackStyle;                      // +156, CUTSCENE_TRACK_
+    int m_nTrackStyle;                      // +156
     CCutsceneMove m_cMove;                  // +160
     unsigned int m_nLastState;              // +204
-    unsigned int m_nState;                  // +208, CUTSCENE_CAMERA_
+    unsigned int m_nState;                  // +208
     CCutsceneMove m_cTruck;                 // +212
     CCutsceneMove m_cDolly;                 // +256
     CCutsceneMove m_cBoom;                  // +300
     float m_fPanTimeLeft;                   // +344
     float m_fPanSpeed;                      // +348
-    BOOL m_bPanRelative;                     // +352
-    BOOL m_bPanSmooth;                       // +356
+    BOOL m_bPanRelative;                    // +352
+    BOOL m_bPanSmooth;                      // +356
     float m_fPanTime;                       // +360
     float m_fPanAcceleration;               // +364
     float m_fPanTurned;                     // +368
     CCutsceneTurn m_cTilt;                  // +372
     CCutsceneTurn m_cBank;                  // +396
-    float m_fViewAngle;                     // +420, the view angle the cutscene restores
+    float m_fViewAngle;                     // +420
     CCutsceneTurn m_cZoom;                  // +424
     int m_nCameraMode;                      // +448
     CObjectId m_oidSpeaker;                 // +452
     CObjectId m_oidListener;                // +456
-    CObjectId m_oidAxisSpeaker;             // +460, the two the axis was taken from
-    CObjectId m_oidAxisListener;             // +464
-    Vector m_vSpeakerPosition;                  // +468, the two at the last shot
-    Vector m_vListenerPosition;                  // +480
+    CObjectId m_oidAxisSpeaker;             // +460
+    CObjectId m_oidAxisListener;            // +464
+    Vector m_vSpeakerPosition;              // +468
+    Vector m_vListenerPosition;             // +480
     int m_nRandomSeed;                      // +492
-    int m_nPauseCount;                      // +496, the moves the conversation waits for
-    unsigned int m_nPauseState;             // +500, their flags
-    CGameObject* m_pOwner;                  // +504, the owner of the conversation
+    int m_nPauseCount;                      // +496
+    unsigned int m_nPauseState;             // +500
+    CGameObject* m_pOwner;                  // +504
     CCutsceneCommandQueue* m_pCommandQueue; // +508
     unsigned char m_nLastShotType;          // +512
     unsigned char m_nLastShotLength;        // +513
     unsigned char m_nLastEmphasis;          // +514
-    BOOL m_bLastReactive;                     // +516, the last shot showed the listener
-    int m_nRepeatedShots;                     // +520, times the last shot was kept
-    int m_nShotSide;                     // +524, side of the axis, 1 or 2
+    BOOL m_bLastReactive;                   // +516
+    int m_nRepeatedShots;                   // +520
+    int m_nShotSide;                        // +524
     int m_nDialogSide;                      // +528
-    CObjectId m_oidSideSpeaker;             // +532, the speaker the side was chosen for
-    Vector m_vShotAxis;                  // +536, from the speaker to the listener
+    CObjectId m_oidSideSpeaker;             // +532
+    Vector m_vShotAxis;                     // +536
     Vector m_vCurrentTarget;                // +548
-    BOOL m_bTargetValid;                     // +560
-    BOOL m_bFallbackShot;                     // +564, a plain shot replaces a blocked one
+    BOOL m_bTargetValid;                    // +560
+    BOOL m_bFallbackShot;                   // +564
     Vector m_vStartPosition;                // +568
     Quaternion m_qStartPose;                // +580
     CCutsceneSmoothPath m_cSmoothPath;      // +596

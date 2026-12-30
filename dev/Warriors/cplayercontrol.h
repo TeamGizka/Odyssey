@@ -9,10 +9,10 @@ class CPlayerControlCamRelative;
 class CCreature;
 class CAurCamera;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerControl
-//  Moves the player with the stick (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPlayerControl
 {
@@ -51,14 +51,14 @@ public:
 
     CCreature* m_pPlayer;                   // +4
     CAurCamera* m_pCamera;                  // +8
-    BOOL m_bEnabled;                         // +12
+    BOOL m_bEnabled;                        // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerMoveState
-//  Velocity and position of the player, the two halves of a Runge-Kutta step
-//  (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPlayerMoveState
 {
@@ -70,10 +70,10 @@ public:
     Vector m_vPosition;                     // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerControlCamRelative
-//  Moves the player relative to the camera (164 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPlayerControlCamRelative : public CPlayerControl
 {
@@ -102,23 +102,23 @@ public:
     void ResestInput();
     void SetAcceleration(float fAcceleration);
 
-    float m_fUpDown;                        // +16, the input of the frame
+    float m_fUpDown;                        // +16
     float m_fLeftRight;                     // +20
     BOOL m_bReversed;                       // +24
     float m_fNormalLeftRight;               // +28
     float m_fReversedLeftRight;             // +32
-    Vector m_vDirection;                    // +36, name inferred: where the stick points in the world
+    Vector m_vDirection;                    // +36
     Vector m_vLastDirection;                // +48
-    float m_fTurnSpeed;                     // +60, degrees a second
-    float m_fTurnDirection;                 // +64, 1 or -1
+    float m_fTurnSpeed;                     // +60
+    float m_fTurnDirection;                 // +64
     CPlayerMoveState m_cState;              // +68
     CPlayerMoveState m_cLastState;          // +92
-    Vector m_vLastMoveInput;                // +116, the input of the last step
+    Vector m_vLastMoveInput;                // +116
     CObjectId m_oidPlayer;                  // +128
     Vector m_vLastInput;                    // +132
-    Vector m_vLastFacing;                   // +144, where the camera looked for the last input
-    BOOL m_bCameraTransition;                // +156, the camera moves to its next behaviour
-    BOOL m_bKeepFacing;                      // +160, name inferred: the input stays relative to m_vLastFacing
+    Vector m_vLastFacing;                   // +144
+    BOOL m_bCameraTransition;               // +156
+    BOOL m_bKeepFacing;                     // +160
 };
 
 #endif

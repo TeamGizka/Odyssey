@@ -1,4 +1,4 @@
-// cworldmap.cpp: the world map page of the in-game ring
+//
 #include <windows.h>
 #include "exobase.h"
 #include "exoresman.h"
@@ -891,7 +891,7 @@ void CPanelWorldMap::AreaUpdate()
     }
     else
     {
-        // The size of the world comes from the first row.
+        //
         if (m_lAreas.GetSize() <= 0)
         {
             m_pWorldMapTable->GetINTEntry(0, WORLDMAPINFO_COLUMN_RIGHT, &m_nWorldWidth);
@@ -903,7 +903,7 @@ void CPanelWorldMap::AreaUpdate()
         CExoString sText;
         Vector vPosition;
 
-        // One button for each area the player may see.
+        //
         int nRows = m_pWorldMapTable->GetNumRows() - 1;
         for (int nRow = 1; nRow <= nRows; nRow++)
         {
@@ -915,7 +915,7 @@ void CPanelWorldMap::AreaUpdate()
                 continue;
             }
 
-            // Place the button on the world map.
+            //
             m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_X, &vPosition.m_fX);
             m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_Y, &vPosition.m_fY);
             CGuiExtent cMap = m_lblMapImage.m_cExtent;
@@ -927,19 +927,19 @@ void CPanelWorldMap::AreaUpdate()
             cExtent.m_nWidth = 32;
             cExtent.m_nHeight = 32;
 
-            // The part of the world the area covers.
+            //
             cWorldExtent.m_nLeft = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_LEFT);
             cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM);
             cWorldExtent.m_nWidth = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT) - cWorldExtent.m_nLeft;
             cWorldExtent.m_nHeight = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_TOP) - cWorldExtent.m_nTop;
             CWorldMapAreaStorage* pArea = new CWorldMapAreaStorage;
 
-            // The button sits where the area is on the world map.
+            //
             pArea->m_cMapExtent = cExtent;
             pArea->m_cWorldExtent = cWorldExtent;
             pArea->m_cButton.SetExtent(cExtent);
 
-            // The name, the tag and the map of the area.
+            //
             pArea->m_nNameStrRef = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_AREA_NAME);
             pArea->m_sTag = sTag;
             pArea->m_nRow = nRow;
@@ -947,7 +947,7 @@ void CPanelWorldMap::AreaUpdate()
             pArea->m_bFlipped = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_FLIPPED);
             pArea->m_fFogOfWarAlpha = m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_FOG_ALPHA);
 
-            // The image of the button follows the state of the area.
+            //
             CExoString sImage;
             switch (g_pAppBase->GetCampaign()->GetAreaStateByTag(pArea->m_sTag))
             {
@@ -1581,7 +1581,7 @@ void CPanelWorldMap::SetToArea(CExoString sArea)
     }
 }
 
-// The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)
+// PC 0x005562F0
 void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
@@ -2381,11 +2381,11 @@ void CPanelWorldMap::PlacePlayerInArea()
         return;
     }
 
-    // The row of the area in worldmapinfo.2DA.
+    //
     int nRow = m_lAreas[m_nCurrentArea]->m_nRow;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
 
-    // Where the player stands inside the area.
+    //
     EXOWARNING(pPlayer, "CPanelWorldMap::PlacePlayerInArea - PlayerCreature is NULL");
     Vector vPosition = pPlayer->m_cPositional.GetPosition();
     CGuiExtent cMap = m_cAreaMapExtent;

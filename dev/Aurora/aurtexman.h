@@ -359,7 +359,7 @@ struct FontVertex
     float m_fV;
 };
 
-// The four corners of one character.
+//
 struct FontQuad
 {
     FontQuad() {}

@@ -8,7 +8,7 @@
 #define NUM_GAMEPADS                    4
 #define NUM_PLAYERS                     2
 
-// The numbers of actions in the input classes
+//
 #define NUM_GUI_ACTIONS                 29
 #define NUM_PC_ACTIONS                  41
 #define NUM_COMBAT_ACTIONS              43
@@ -18,21 +18,21 @@
 
 #define GUIACTION_SELECT                5
 #define GUIACTION_START                 9
-#define GUIACTION_GAMEPAD               17  // the gamepad that selected
+#define GUIACTION_GAMEPAD               17
 
-#define THUMB_THRESHOLD                 20480   // from here on a stick counts as pushed
+#define THUMB_THRESHOLD                 20480
 
-#define INPUT_TAP_TIME                  250     // the longest press that is a tap, in milliseconds
+#define INPUT_TAP_TIME                  250
 #define THUMB_SCALE                     32768.0f
 #define MOUSE_SCALE                     0.02475f
-#define TRIGGER_SCALE                   0.0039215689f   // 1 / 255
+#define TRIGGER_SCALE                   0.0039215689f
 #define TRIGGER_THRESHOLD               160
 #define BUTTON_THRESHOLD                40
 
 #define RUMBLE_LEFT_MOTOR               1
 #define RUMBLE_RIGHT_MOTOR              2
 
-// The state of the keyboard and the mouse read this frame
+//
 extern unsigned char* g_KeyState;
 extern DIMOUSESTATE* g_MouseState;
 extern DIJOYSTATE* g_JoyState;
@@ -40,11 +40,11 @@ extern int g_MouseWheelGranularity;
 extern bool g_bMousePresent;
 extern bool bIs360Controller;
 
-///////////////////////////////////////////////////////////////////////////////
-//  The state of a gamepad, as on the console with the keys of the PC build
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
-// The bits of the buttons
+//
 #define XINPUT_GAMEPAD_DPAD_UP          0x00000001
 #define XINPUT_GAMEPAD_DPAD_DOWN        0x00000002
 #define XINPUT_GAMEPAD_DPAD_LEFT        0x00000004
@@ -86,7 +86,7 @@ extern bool bIs360Controller;
 
 struct _XINPUT_GAMEPAD
 {
-    DWORD wButtons;                         // +0, a bit for each button and quick key
+    DWORD wButtons;                         // +0
     BYTE bAnalogButtons[8];                 // +4
     SHORT sThumbLX;                         // +12
     SHORT sThumbLY;                         // +14
@@ -101,12 +101,12 @@ struct _XINPUT_STATE
     _XINPUT_GAMEPAD Gamepad;                // +4
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CXbGamepad
 //
-//  One gamepad, and the keyboard, the mouse and the joystick that stand in
-//  for it (13224 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CXbGamepad
 {
@@ -122,7 +122,7 @@ public:
     _XINPUT_STATE m_cLastState;             // +28
     unsigned char m_cCapabilities[32];      // +56
     InputSettings m_cInputSettings;         // +88
-    IDirectInputDevice8* m_pKeyboard;       // +13048, NULL while the port is empty
+    IDirectInputDevice8* m_pKeyboard;       // +13048
     unsigned char* m_pKeyState;             // +13052
     IDirectInputDevice8* m_pMouse;          // +13056
     DIMOUSESTATE* m_pMouseState;            // +13060
@@ -134,17 +134,17 @@ public:
     float m_fDeadZoneRX;                    // +13128
     float m_fDeadZoneRY;                    // +13132
     unsigned char m_cFeedback[72];          // +13136
-    unsigned long m_nLeftDuration;          // +13208, how long the motors run
+    unsigned long m_nLeftDuration;          // +13208
     unsigned long m_nRightDuration;         // +13212
     unsigned long m_nLeftStartTime;         // +13216
     unsigned long m_nRightStartTime;        // +13220
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CXbInput
 //
-//  The input devices of the game and what their controls do (60076 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CXbInput
 {
@@ -155,7 +155,7 @@ public:
     BOOL OpenGamepad(int nPort);
     void CloseGamepad(int nPort);
     void SetActiveGamepad(int nGamepad, int nPlayer = 0);
-    int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }  // name inferred: the getter beside SetActiveGamepad
+    int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }
     BOOL UpdateGamepads();
     unsigned char GetControllerType(int nGamepad);
     BOOL SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
@@ -177,7 +177,7 @@ public:
     BOOL IsApproved(unsigned char);
     void MapControl(int, int, int, int);
 
-    // The last direction and the present one in one value.
+    //
     int GetTransition(int nLastValue, int nValue);
 
     int GetThumbDirection(int nValue);
@@ -187,38 +187,38 @@ public:
     float ApplyDeadZone(int nPort, int nControl, float fValue);
     BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; }
     BOOL GetKeyPressed(int nKey) { return GetKeyDown(nKey) && !(m_aLastKeyState[nKey] & 0x80); }
-    unsigned char m_aKeyState[256];         // +0
-    unsigned char m_aLastKeyState[256];     // +256
-    DIMOUSESTATE m_cLastMouseState;         // +512
-    DIMOUSESTATE m_cMouseState;             // +528
-    DIDEVICEINSTANCE m_cJoystickInfo;       // +544
-    IDirectInputEffect* m_pEffect;          // +1124, the rumble of a joystick
-    int m_nNumEffects;                      // +1128
-    DIJOYSTATE m_cJoyState;                 // +1132
-    int m_nNumJoysticks;                    // +1212
-    IDirectInput8* m_pDirectInput;          // +1216
-    IDirectInputDevice8* m_pKeyboard;       // +1220
-    IDirectInputDevice8* m_pMouse;          // +1224
-    IDirectInputDevice8* m_pJoystick;       // +1228
-    CXbGamepad m_aGamepads[NUM_GAMEPADS];   // +1232
-    int m_anActiveGamepads[NUM_PLAYERS];    // +54128, or -1
-    int m_nLastActiveGamepad;               // +54136
-    int m_nNumGamepads;                     // +54140
-    unsigned long m_nOpenGamepads;          // +54144, a bit for each port
-    int m_nLastGamepad;                     // +54148, that selected in the menus
-    CInputClass<NUM_GUI_ACTIONS> m_cGUIInput;               // +54152
-    CInputClass<NUM_PC_ACTIONS> m_cPCInput;                 // +55320
-    CInputClass<NUM_COMBAT_ACTIONS> m_cCombatInput;         // +56824
+    unsigned char m_aKeyState[256];                 // +0
+    unsigned char m_aLastKeyState[256];             // +256
+    DIMOUSESTATE m_cLastMouseState;                 // +512
+    DIMOUSESTATE m_cMouseState;                     // +528
+    DIDEVICEINSTANCE m_cJoystickInfo;               // +544
+    IDirectInputEffect* m_pEffect;                  // +1124
+    int m_nNumEffects;                              // +1128
+    DIJOYSTATE m_cJoyState;                         // +1132
+    int m_nNumJoysticks;                            // +1212
+    IDirectInput8* m_pDirectInput;                  // +1216
+    IDirectInputDevice8* m_pKeyboard;               // +1220
+    IDirectInputDevice8* m_pMouse;                  // +1224
+    IDirectInputDevice8* m_pJoystick;               // +1228
+    CXbGamepad m_aGamepads[NUM_GAMEPADS];           // +1232
+    int m_anActiveGamepads[NUM_PLAYERS];            // +54128
+    int m_nLastActiveGamepad;                       // +54136
+    int m_nNumGamepads;                             // +54140
+    unsigned long m_nOpenGamepads;                  // +54144
+    int m_nLastGamepad;                             // +54148
+    CInputClass<NUM_GUI_ACTIONS> m_cGUIInput;       // +54152
+    CInputClass<NUM_PC_ACTIONS> m_cPCInput;         // +55320
+    CInputClass<NUM_COMBAT_ACTIONS> m_cCombatInput; // +56824
     CInputClass<NUM_MINIGAME_ACTIONS> m_cMinigameInput;     // +58384
-    CInputClass<NUM_MOVIE_ACTIONS> m_cMovieInput;           // +59104
+    CInputClass<NUM_MOVIE_ACTIONS> m_cMovieInput;   // +59104
     CInputClass<NUM_PLACEABLE_ACTIONS> m_cPlaceableInput;   // +59544
-    int m_nNumFrames;                       // +60068, since an action was last set
-    float m_fIdleTime;                      // +60072, the seconds of those frames
+    int m_nNumFrames;                               // +60068
+    float m_fIdleTime;                              // +60072
 };
 
-// The numbers of the actions, as CAppBase::SetEventDescriptions maps them
+//
 
-// of the menus
+//
 #define GUIACTION_MOUSE_LEFT            0
 #define GUIACTION_MOUSE_MIDDLE          1
 #define GUIACTION_MOUSE_RIGHT           2
@@ -237,7 +237,7 @@ public:
 #define GUIACTION_LSTICK_Y              27
 #define GUIACTION_RSTICK_Y              28
 
-// of the player outside combat
+//
 #define PCACTION_EXPLORE                0
 #define PCACTION_LOOK_X                 2
 #define PCACTION_LOOK_Y                 3
@@ -274,7 +274,7 @@ public:
 #define PCACTION_QUICK_LOAD             39
 #define PCACTION_QUICK_SAVE             40
 
-// of the player in combat
+//
 #define COMBATACTION_BLOCK              0
 #define COMBATACTION_LOOK_Y             1
 #define COMBATACTION_LOOK_X             2
@@ -305,11 +305,11 @@ public:
 #define COMBATACTION_FIGHT_STYLE_10     37
 #define COMBATACTION_QUICK_LOAD         41
 
-// of a movie
+//
 #define MOVIEACTION_START               0
 #define MOVIEACTION_SKIP                1
 
-// of a placeable that takes the input
+//
 #define PLACEABLEACTION_EXIT            0
 #define PLACEABLEACTION_MOVE_X          1
 #define PLACEABLEACTION_MOVE_Y          2

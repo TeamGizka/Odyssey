@@ -12,11 +12,11 @@ class Vector;
 #define COMBATCD_PLAYER_ENTRIES  15
 #define COMBATCD_OTHER_ENTRIES   40
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatCDElement
 //
-//  One attack that may still hit one target (32 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatCDElement
 {
@@ -31,15 +31,15 @@ public:
     int m_nMove;                            // +12
     unsigned int m_nStyle;                  // +16
     unsigned char m_nStyleLevel;            // +20
-    BOOL m_bActive;                          // +24
-    BOOL m_bEnabled;                         // +28
+    BOOL m_bActive;                         // +24
+    BOOL m_bEnabled;                        // +28
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatCD
 //
-//  The collision detection of the attacks in combat (1760 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatCD
 {
@@ -64,7 +64,7 @@ public:
     void OutOfCombatCollisionCheck(CObjectId oidObject);
 
     CCombatCDElement m_aPlayerElements[COMBATCD_PLAYER_ENTRIES]; // +0
-    CCombatCDElement m_aOtherElements[COMBATCD_OTHER_ENTRIES]; // +480
+    CCombatCDElement m_aOtherElements[COMBATCD_OTHER_ENTRIES];   // +480
 };
 
 #endif

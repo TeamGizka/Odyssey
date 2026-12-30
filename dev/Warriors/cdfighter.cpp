@@ -1,15 +1,15 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cdfighter.cpp
 //
-//  The collision parts of a fighting creature, by the kind of its skeleton.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <string.h>
 #include "cdfighter.h"
 #include "ccreatureappearance.h"
 #include "CCreature.h"
 
-// The parts of the nine kinds of skeleton
+//
 char* CCdFighter::m_PartNamesAux[] =
 {
     "BLArmUppeL01_Collision",

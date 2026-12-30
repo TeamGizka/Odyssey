@@ -6,11 +6,11 @@
 
 class CGameObject;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWarTlkTable
 //
-//  The game's talk table: the tokens of the game, for the object that speaks.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CWarTlkTable : public CTlkTable
 {
@@ -24,7 +24,7 @@ public:
     unsigned char GetObjectGender();
 
     CGameObject* m_pObject;                 // +80
-    BOOL m_bUseObject;                       // +84
+    BOOL m_bUseObject;                      // +84
     BOOL m_bRemoveActions;                  // +88
 };
 

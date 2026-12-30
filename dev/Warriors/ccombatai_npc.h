@@ -10,14 +10,14 @@
 class CCreature;
 class CCombatAIQueue;
 
-// The neutral statuses of a creature's combat AI
+//
 #define NEUTRAL_STATUS_COMBAT_WALK      1
 #define NEUTRAL_STATUS_INVULNERABLE     2
 #define NEUTRAL_STATUS_NO_READY         3
 #define NEUTRAL_STATUS_NO_ORIENT        4
 #define NEUTRAL_STATUS_BEHAVIOR         5
 
-// The columns of combatneutrals.2da
+//
 #define COMBATNEUTRALS_COLUMN_COMBATSTANCE     1
 #define COMBATNEUTRALS_COLUMN_DAMAGE           2
 #define COMBATNEUTRALS_COLUMN_DAMAGEANIMATIONS 3
@@ -28,11 +28,11 @@ class CCombatAIQueue;
 
 #define NEUTRAL_ANIMATION_DEFAULT       8
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAI
 //
-//  The combat decisions of a creature that is not the player (376 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatAI
 {
@@ -133,7 +133,7 @@ public:
     CCreature* m_pCreature;                 // +4
     CObjectId m_oidTarget;                  // +8
     CCreature* m_pTarget;                   // +12
-    BOOL m_bInitial;                         // +16
+    BOOL m_bInitial;                        // +16
     float m_fTargetDistance;                // +20
     CExoArrayList<int> m_lHealAnimations;   // +24
     CExoArrayList<int> m_lIdleAnimations;   // +36
@@ -141,31 +141,31 @@ public:
     float m_afStateProbabilities[6];        // +72
     BOOL m_abAvoidCombatState[6];           // +96
     int m_nRecoveryTime;                    // +120
-    int GetRecoveryTime() const { return m_nRecoveryTime; }  // name inferred: the 2DA column RecoveryTime it is read from
+    int GetRecoveryTime() const { return m_nRecoveryTime; }
     int m_nAggressiveness;                  // +124
     CCombatAIQueue* m_pCombatQueue;         // +128
     CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }
-    CExoArrayList<CExoArrayList<int> > m_lAttackingMoves; // +132, the moves of each damage range
+    CExoArrayList<CExoArrayList<int> > m_lAttackingMoves; // +132
     int m_nDamageRangeLow;                  // +144
     int m_nDamageRangeHigh;                 // +148
     float m_fMinAttackRange;                // +152
     float m_fMaxAttackRange;                // +156
-    BOOL m_bCheckChi;                        // +160
+    BOOL m_bCheckChi;                       // +160
     int m_nChiThreshold;                    // +164
     Vector m_vDesiredOrientation;           // +168
     void SetDesiredOrientation(Vector vOrientation) { m_vDesiredOrientation = vOrientation; }
     Vector m_vMovePosition;                 // +180
     int m_nMoveState;                       // +192
     int m_nCombatAIState;                   // +196
-    int m_anFavoredInputs[4];               // +200, the button combination of each favored move
+    int m_anFavoredInputs[4];               // +200
 
-    BOOL m_bScriptedMove;                    // +216
+    BOOL m_bScriptedMove;                   // +216
     int m_nForcedState;                     // +220
-    BOOL m_bStatusChanged;                   // +224
+    BOOL m_bStatusChanged;                  // +224
     float m_fReactionDelay;                 // +228
-    BOOL m_bRotating;                        // +232
-    BOOL m_bMoving;                          // +236
-    BOOL m_bMovingToPosition;                // +240
+    BOOL m_bRotating;                       // +232
+    BOOL m_bMoving;                         // +236
+    BOOL m_bMovingToPosition;               // +240
     int m_nCombatSpeed;                     // +244
     int m_nMoveDirection;                   // +248
     int m_nRotateDirection;                 // +252
@@ -181,14 +181,14 @@ public:
     int m_nLastMove;                        // +308
     CExoArrayList<int> m_lPossibleMoves;    // +312
     int m_nBlockTime;                       // +324
-    BOOL m_bFastAttackDisabled;              // +328
-    BOOL m_bFastBlockDisabled;               // +332
-    BOOL m_bCheckLineOfSight;                // +336
-    int m_nTurnFrames;                      // +340, frames spent turning
-    BOOL m_bBoss;                            // +344, rank.2da columns from here
-    BOOL m_bFocusMode;                       // +348
+    BOOL m_bFastAttackDisabled;             // +328
+    BOOL m_bFastBlockDisabled;              // +332
+    BOOL m_bCheckLineOfSight;               // +336
+    int m_nTurnFrames;                      // +340
+    BOOL m_bBoss;                           // +344
+    BOOL m_bFocusMode;                      // +348
     int m_nEvasion;                         // +352
-    BOOL m_bBossEffects;                     // +356
+    BOOL m_bBossEffects;                    // +356
     int m_nIntelligence;                    // +360
     int m_nSlamChance;                      // +364
     int m_nAdvancedEvasionChance;           // +368

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject.cpp
 //
-//  The base of every object of the game world.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cgameobject.h"
@@ -19,15 +19,15 @@
 #include "resgff.h"
 #include "cgameeffect.h"
 
-// A room index below this one is a room that is not loaded: GAMEOBJECT_ROOM_UNLOADED - nRoom
+//
 #define GAMEOBJECT_ROOM_UNLOADED        -3
 
-// The status a transformation ends with, and how long both statuses last
+//
 #define STATUS_TRANSFORM_ENDING         74
 #define TRANSFORM_END_DURATION          2.0f
-// The area in which no object has a room
+//
 #define AREA_TAG_CUTSCENE               "j00p_cutscene"
-// What an action tells the queue
+//
 const int CGameObject::ACTION_IN_PROGRESS = 1;
 const int CGameObject::ACTION_COMPLETE = 2;
 const int CGameObject::ACTION_FAILED = 3;
@@ -676,7 +676,7 @@ void CGameObject::ClearAllEffects()
             continue;
         }
 
-        // The effects a henchman puts on the player stay
+        //
         if (AsCPlayerCreature() && pEffect->GetCreator() == AsCPlayerCreature()->GetCurrentHenchmenObjectId() &&
             (pEffect->GetType() == EFFECT_TYPE_RELEASEPOWERUP || pEffect->GetType() == EFFECT_TYPE_MODSTATOVERTIME ||
              pEffect->GetType() == EFFECT_TYPE_MODSTYLETYPEDAMAGE))

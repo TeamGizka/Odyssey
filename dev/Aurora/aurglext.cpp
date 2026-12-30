@@ -14,10 +14,10 @@ DECLARE_HANDLE(HPBUFFERARB);
 
 extern "C"
 {
-    // WGL_ARB_extensions_string
+    //
     const unsigned char*(WINAPI* wglGetExtensionsStringARB)(HDC hDC);
 
-    // GL_ARB_multitexture
+    //
     void (WINAPI* glMultiTexCoord2iARB)(GLenum target, GLint s, GLint t);
     void (WINAPI* glMultiTexCoord3fARB)(GLenum target, GLfloat s, GLfloat t, GLfloat r);
     void (WINAPI* glMultiTexCoord2fvARB)(GLenum target, const GLfloat* v);
@@ -26,7 +26,7 @@ extern "C"
     void (WINAPI* glActiveTextureARB)(unsigned int nTexture);
     void (WINAPI* glClientActiveTextureARB)(unsigned int nTexture);
 
-    // GL_ARB_vertex_program
+    //
     void (WINAPI* glVertexAttrib1sARB)(GLuint index, GLshort x);
     void (WINAPI* glVertexAttrib1fARB)(GLuint index, GLfloat x);
     void (WINAPI* glVertexAttrib1dARB)(GLuint index, GLdouble x);
@@ -108,7 +108,7 @@ extern "C"
         GLvoid** pointer);
     unsigned char (WINAPI* glIsProgramARB)(unsigned int);
 
-    // GL_NV_register_combiners
+    //
     void (WINAPI* glCombinerParameterfvNV)(unsigned int nPName, float const* pfParams);
     void (WINAPI* glCombinerParameterivNV)(GLenum pname, const GLint* params);
     void (WINAPI* glCombinerParameterfNV)(GLenum pname, GLfloat param);
@@ -133,18 +133,18 @@ extern "C"
     void (WINAPI* glGetFinalCombinerInputParameterivNV)(GLenum variable, GLenum pname,
         GLint* params);
 
-    // GL_EXT_fog_coord
+    //
     void (WINAPI* glFogCoordPointerEXT)(GLenum type, GLsizei stride, const GLvoid* pointer);
     void (WINAPI* glFogCoordfEXT)(GLfloat coord);
 
-    // GL_EXT_compiled_vertex_array
+    //
     void (WINAPI* glLockArraysEXT)(GLint first, GLsizei count);
     void (WINAPI* glUnlockArraysEXT)(void);
 
-    // GL_EXT_secondary_color
+    //
     void (WINAPI* glSecondaryColor3fvEXT)(const GLfloat* v);
 
-    // GL_NV_vertex_program
+    //
     void (WINAPI* glGenProgramsNV)(int, unsigned int*);
     void (WINAPI* glDeleteProgramsNV)(int, const unsigned int*);
     void (WINAPI* glLoadProgramNV)(unsigned int, unsigned int, int, const unsigned char*);
@@ -163,12 +163,12 @@ extern "C"
     void (WINAPI* glVertexAttrib3fvNV)(GLuint index, const GLfloat* v);
     void (WINAPI* glVertexAttrib4fvNV)(GLuint index, const GLfloat* v);
 
-    // GL_NV_vertex_array_range
+    //
     void*(WINAPI* wglAllocateMemoryNV)(int, float, float, float);
     void (WINAPI* wglFreeMemoryNV)(void*);
     void (WINAPI* glVertexArrayRangeNV)(GLsizei length, const GLvoid* pointer);
 
-    // GL_NV_fence
+    //
     void (WINAPI* glDeleteFencesNV)(GLsizei n, const GLuint* fences);
     void (WINAPI* glGenFencesNV)(GLsizei n, GLuint* fences);
     GLboolean (WINAPI* glIsFenceNV)(GLuint fence);
@@ -177,17 +177,17 @@ extern "C"
     void (WINAPI* glFinishFenceNV)(GLuint fence);
     void (WINAPI* glSetFenceNV)(GLuint fence, GLenum condition);
 
-    // GL_ARB_texture_compression
+    //
     void (WINAPI* glGetCompressedTexImageARB)(GLenum target, GLint level, GLvoid* img);
     void (WINAPI* glCompressedTexImage2DARB)(unsigned int nTarget, int nLevel,
         unsigned int nInternalFormat, int nWidth, int nHeight, int nBorder, int nImageSize,
         const void* pData);
 
-    // GL_ATI_pn_triangles
+    //
     void (WINAPI* glPNTrianglesiATI)(GLenum pname, GLint param);
     void (WINAPI* glPNTrianglesfATI)(GLenum pname, GLfloat param);
 
-    // WGL_ARB_render_texture and pixel buffers
+    //
     int (WINAPI* wglChoosePixelFormatARB)(HDC hDC, const int* pnAttributes,
         const float* pfAttributes, unsigned int nMaxFormats, int* pnPixelFormat,
         unsigned int* pnNumFormats);
@@ -200,7 +200,7 @@ extern "C"
         unsigned int nAttributes, const int* pnAttributes, int* pnValues);
     BOOL (WINAPI* wglQueryPBufferARB)(HPBUFFERARB, int, int*);
 
-    // GL_ATI_fragment_shader
+    //
     unsigned int (WINAPI* glGenFragmentShadersATI)(unsigned int);
     void (WINAPI* glBindFragmentShaderATI)(unsigned int nShader);
     void (WINAPI* glDeleteFragmentShaderATI)(unsigned int);
@@ -226,7 +226,7 @@ extern "C"
     void (WINAPI* glSetFragmentShaderConstantATI)(unsigned int nConstant,
         const float* pfValue);
 
-    // GL_EXT_vertex_shader
+    //
     void (WINAPI* glBeginVertexShaderEXT)(void);
     void (WINAPI* glEndVertexShaderEXT)(void);
     void (WINAPI* glBindVertexShaderEXT)(GLuint id);

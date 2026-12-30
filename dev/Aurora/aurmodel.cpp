@@ -87,7 +87,7 @@ const int MdlNodeTriMesh::DEFAULT_PROPERTIES = 0;
 const float HITCHECK_FADED_ALPHA = 0.25f;
 const int rendercollisionvolumes = 0;
 const float LOOSE_BOX_MIN_SIZE_SQUARED = 0.04f;
-// INFERRED: the executable keeps an unread 2.0 here. DEBT: the name, and which 2.0 it is.
+//
 const float SPAWN_AT_CAMERA_DISTANCE = 2.0f;
 extern const int enableselectors = 1;
 
@@ -430,7 +430,7 @@ void MaxTree::FreeTheFreeList()
     m_lFreeTokens.SetSize(0);
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void MaxTree::InternalDestructor()
 {
     if (m_pRootNode != NULL)
@@ -584,10 +584,10 @@ int Model::AddRef(Model* pModel)
     return ++m_nReferenceCount;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-//  AurMemUse
-//  The memory a model takes, by kind, and the sum of the kinds.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 struct AurMemUse
 {
@@ -599,13 +599,13 @@ struct AurMemUse
     void Clear();
 
     mutable int m_nTotal;                   // +0
-    int m_nNodes;                       // +4
-    int m_nGeometry;                       // +8
+    int m_nNodes;                           // +4
+    int m_nGeometry;                        // +8
     int m_nAnimations;                      // +12
-    int m_nVertexBuffers;                      // +16, one of the two kinds that count as volatile
-    int m_nMaterials;                      // +20
-    int m_nParts;                      // +24
-    int m_nTextures;                      // +28, the other
+    int m_nVertexBuffers;                   // +16
+    int m_nMaterials;                       // +20
+    int m_nParts;                           // +24
+    int m_nTextures;                        // +28
 };
 
 AurMemUse::AurMemUse()
@@ -655,7 +655,7 @@ void AurMemUse::Clear()
 
 //
 static const int cullwithLOD = 0;
-// A part still to be measured by GetLooseBoundingBox, with its place in the world.
+//
 struct PartTransform
 {
     Quaternion m_qOrientation;
@@ -708,7 +708,7 @@ void MdlNode::AddToFreeTokenList(unsigned long nPool)
     m_pModel->m_lFreeTokens.Add(nPool);
 }
 
-// The folded twin of MdlNode::InternalDestructor above
+// PC 0x005A2C40
 void MdlNodeAnim::InternalDestructor()
 {
     MdlNode::InternalDestructor();
@@ -1855,7 +1855,7 @@ PartWeaponTrail::~PartWeaponTrail()
     m_nNextSegment = 0;
 }
 
-// The folded twin of MdlNodeTriMesh::InternalDestructor above
+// PC 0x005A2C70
 void MdlNodeAABB::InternalDestructor()
 {
     if (m_pVertexData)
@@ -2117,7 +2117,7 @@ void MdlNodeTriMesh::SetHasUVAnimInfo(bool bSet)
         m_nFlags &= ~MDLNODE_TRIMESH_HAS_UV_ANIM_INFO;
 }
 
-// The folded twin of MdlNodeTriMesh::InternalDestructor above
+// PC 0x005A2C70
 void MdlNodeWeaponTrail::InternalDestructor()
 {
     if (m_pVertexData)
@@ -2370,7 +2370,7 @@ void PartGob::ResetDefaultValues()
     Part::ResetDefaultValues();
 }
 
-// The folded twin of MdlNodeTriMesh::InternalDestructor above
+// PC 0x005A2C70
 void MdlNodeSkin::InternalDestructor()
 {
     if (m_pVertexData)
@@ -2841,7 +2841,7 @@ void Gob::EnableAlwaysRender()
     SetObjectFlags(GOB_FLAG_ALWAYS_RENDER);
 }
 
-// The folded twin of MdlNodeTriMesh::InternalDestructor above
+// PC 0x005A2C70
 void MdlNodeCloth::InternalDestructor()
 {
     if (m_pVertexData)
@@ -4291,7 +4291,7 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 #define BOUNDING_BOX_STACK_SIZE 50
 #define BOUNDING_BOX_STACK_ALIGNMENT 64
 
-// What Part::GetBoundsThisPart returns.
+//
 #define PART_BOUNDS_BOX 2
 #define PART_BOUNDS_SPHERE 3
 
@@ -5260,7 +5260,7 @@ char TreeSetGeometryFlags(Part* pPart)
     return pPart->m_bIncludeChildBounds;
 }
 
-// Mac 0x1001CC7A8 (expanded in its only PC caller)
+// Not in the PC executable: every call is expanded inline
 void Gob::ProcessGob()
 {
     if (TreeHasTransparency(m_pRootPart))

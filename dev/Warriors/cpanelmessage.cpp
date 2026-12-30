@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmessage.cpp
 //
-//  The review of the messages of the game: the last lines of conversation,
-//  their speakers, and the voice of the chosen one.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "cpanelmessage.h"
@@ -16,12 +16,12 @@
 #define STRREF_HELP_BACK        130071
 #define STRREF_HELP_MESSAGE     130072
 
-// The hear button is this faint while the chosen line has no voice.
+//
 #define MESSAGE_NO_VOICE_ALPHA  0.3f
 
 #define MESSAGE_BUTTON_MARGIN   14
 
-// An analog button sends how far it is down, a digital one 1 or -1.
+//
 static BOOL IsAnalogPressed(long nParam)
 {
     return nParam < -1 || nParam > 1;
@@ -135,7 +135,7 @@ void CPanelMessage::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// One body with CPanelMinigame::OnListUp in the image.
+// PC 0x0056C250
 void CPanelMessage::OnListUp(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_lbChoices)
@@ -144,7 +144,7 @@ void CPanelMessage::OnListUp(CGuiControl* pControl, long nParam)
     }
 }
 
-// One body with CPanelMinigame::OnListDown in the image.
+// PC 0x0056C270
 void CPanelMessage::OnListDown(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_lbChoices)

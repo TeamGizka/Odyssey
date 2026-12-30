@@ -1,7 +1,7 @@
 #include "aurorainterface.h"
 #include <stdio.h>
 
-#define PACKED_TEXTURE_TAG          0x204B4150  // 'PAK '
+#define PACKED_TEXTURE_TAG          0x204B4150
 
 // PC 0x00640F00
 template CResHelper<CResTGA, RESTYPE_TGA>::~CResHelper<CResTGA, RESTYPE_TGA>();

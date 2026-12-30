@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  winmain.cpp
 //
-//  The program of the PC build: its window, its clock and its screen.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <new>
@@ -39,13 +39,13 @@
 
 #define MILLISECONDS_PER_SECOND     1000
 
-// The surface materials: the material of a face without one, and the flags kept of each row
+//
 #define NO_FACE_MATERIAL            0x40000000
 #define FACE_MATERIAL_FLAGS         5
 
 #define CLEAR_ALL                   (CLEAR_COLOR | CLEAR_DEPTH_STENCIL)
 
-// The screen the panels are laid out for
+//
 #define SCREEN_WIDTH_1152           1152
 
 //
@@ -56,18 +56,18 @@
 #define TLK_STRREF_OPTIONS_NOT_LOADED 129422
 #define TLK_STRREF_QUICK_SAVE       130592
 
-// The memory of the console the game was written for, in kilobytes
+//
 #define TOTAL_MEMORY                131072.0f
 
-// The seconds of one frame, at most and at least
+//
 #define MAX_FRAME_TIME              0.25f
 #define MIN_FRAME_TIME              0.0001f
 
-#define CLAMPED_FRAME_TIME          33          // milliseconds
-#define ATTRACT_MODE_IDLE_TIME      30000000    // microseconds
+#define CLAMPED_FRAME_TIME          33
+#define ATTRACT_MODE_IDLE_TIME      30000000
 
 #define SAVE_DISK_SPACE             0x3200000
-#define SAVE_SCREEN_TIME            3000        // milliseconds
+#define SAVE_SCREEN_TIME            3000
 #define SAVE_SCREEN_STEPS           17
 //
 
@@ -283,7 +283,7 @@ void PlayGame()
     int nNumRequested = 0;
     exportmembers = 0;
 
-    // One copy of the game at a time
+    //
     hMutex = OpenMutex(SYNCHRONIZE, FALSE, "JadeEmpire");
     if (hMutex)
         goto Failed;
@@ -352,7 +352,7 @@ Failed:
     g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     g_pAppBase->ResetIdleTime();
 
-    // An artist's file names an area to start in
+    //
     CExoString sArea;
     char szSection[] = "Autoload";
     char szEntry[] = "Area";
@@ -490,7 +490,7 @@ Failed:
             g_pAppBase->m_fRealFrameTime = 0.0f;
         }
 
-        // A movie has the screen for itself
+        //
         if (g_pAppBase->GetMoviePlayer() && g_pAppBase->GetMoviePlayer()->IsMoviePlaying() &&
             !g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
         {
@@ -528,7 +528,7 @@ Failed:
             g_LogRenderPathsNextFrame = false;
         }
 
-        // The game stops while its device or its window is away
+        //
         D3DRender::BeginScene();
         if (!bInD3dScene)
         {
@@ -635,7 +635,7 @@ Failed:
         if (g_pExoSound && g_pAppBase->GetCampaign())
             g_pExoSound->Update(g_pAppBase->GetCampaign()->GetCamera(), FALSE);
 
-        // The saves the scripts and the player asked for
+        //
         if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint == TRUE)
         {
             if (!g_pAppBase->IsPlayerInCombatState())
@@ -679,7 +679,7 @@ Failed:
                         g_pAppBase->GetCampaign()->Save("", SAVETYPE_AUTOSAVE);
                     }
 
-                    // The save screen stays for three seconds
+                    //
                     int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nStartTime) / 1000);
                     nWait = nWait > 0 ? nWait : 0;
                     for (int i = SAVE_SCREEN_STEPS; i > 0; i--)
@@ -705,15 +705,15 @@ Failed:
             g_ltiQuickSave = FALSE;
         }
 
-        // The way to the next area is a reboot into the running game's save
+        //
         if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_bPendingNewArea == TRUE)
         {
             CExoString sSaveName;
             sSaveName.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
             sSaveName = g_pExoBase->GetExoAliasList()->ResolveFileName(sSaveName, RESTYPE_INVALID);
-            // [INFERRED] A dead statement. The image keeps two objects alive together here, and PlayGame is the first
-            // function of the file to name the safe pointer built from a pointer. The callee is not known.
-            // DEBT: the name SetDebugObjects and the form of a call are inferred
+            //
+            //
+            //
             if (FALSE)
                 SetDebugObjects(NULL, NULL);
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;

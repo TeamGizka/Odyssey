@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_ai.cpp
 //
-//  The thinking part of a game object: its action queue, its conversations
-//  and the text it speaks over its head.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include "cconversation.h"
@@ -30,7 +30,7 @@
 #include "../exosound/exosound.h"
 #include "../script/script.h"
 
-// the view angle of the camera as a conversation starts, degrees
+//
 #define CONVERSATION_VIEW_ANGLE 55.0f
 
 #define ANIMATION_RESET_DIALOG          342
@@ -38,38 +38,38 @@
 #define VOCUE_RESULT_NOT_FOUND          300
 
 
-// The queue lengths that are cut back
+//
 #define ACTION_QUEUE_WARNING_LIMIT      75
 #define ACTION_QUEUE_CLEAR_LIMIT        500
 #define ACTION_QUEUE_DELETE_LIMIT       1000
 
-// The faction of an object no faction was given to
+//
 #define AI_FACTION_UNASSIGNED           50
 
-// The script events the AI signals to its own object
+//
 #define SCRIPTEVENT_TYPE_PERCEPTION_VANISHED 2
 
-// A conversation delay that lasts until the voice over ends, and one that skips it
+//
 #define CONVERSATION_DELAY_UNTIL_VO     ((unsigned long)-1)
 #define CONVERSATION_DELAY_SKIP_VO      ((unsigned long)-2)
 
-// The script run on each heartbeat (nwscript SCRIPT_ONHEARTBEAT)
+//
 #define SCRIPT_ONHEARTBEAT              0
 
-// The animations that end a walk and a played animation
+//
 #define ANIMATION_RESET_PAUSE           313
 
-// A played animation this long or longer loops, and the flag of an animation a script plays
+//
 #define ANIMATION_DURATION_LOOPING      30.0
 #define ANIMATION_FLAG_SCRIPTED         0x800
-// The sound set entry a refused conversation plays, and the animation of the player who listens
+//
 #define SOUNDSET_HELLO                  6
 #define ANIMATION_CONVERSATION_LISTEN   8
-// The drive states of a player
+//
 #define PLAYER_DRIVE_NONE               0
 #define PLAYER_DRIVE_DRIVING            1
 #define PLAYER_DRIVE_STOPPED            2
-// The fade of the voice over a conversation stops
+//
 #define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
 const int CGameObject_AI::ACTION_IN_PROGRESS = 1;
 const int CGameObject_AI::ACTION_COMPLETE = 2;
@@ -297,7 +297,7 @@ BOOL CGameObject_AI::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess = TRUE;
     CResStruct cAIStruct;
 
-    // Spread the heartbeats of the objects over the heartbeat interval
+    //
     unsigned long nIndex = m_pParent->GetId().GetIndex();
     unsigned long nStagger = 0;
     for (int i = 1; i < 9; i++)
@@ -411,7 +411,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 cNode.m_anParamType[6], cNode.m_pParameter[6], cNode.m_anParamType[7], cNode.m_pParameter[7],
                 cNode.m_anParamType[8], cNode.m_pParameter[8]);
 
-            // The queued action holds copies now; the script situation went to it whole
+            //
             for (unsigned int j = 0; j < cNode.GetNumParams(); j++)
             {
                 switch (cNode.m_anParamType[j])
@@ -1313,7 +1313,7 @@ BOOL CGameObject_AI::AIUpdate()
     double fTimeFactor = m_fTimeFactor;
     m_nAIUpdateDifference = (unsigned long)(fTimeFactor * nElapsed);
     UpdateFloatingTextDuration();
-    // Tell a creature when the player comes into and goes out of its sight
+    //
     if (!GetParent()->GetDead() && GetParent()->AsCCreature() && !GetParent()->AsCPlayerCreature())
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -1738,7 +1738,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         if (m_pParent->AsCCreature())
         {
-            // A creature gets no feedback about the lock
+            //
         }
         return ACTION_FAILED;
     }
@@ -1749,7 +1749,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         if (m_pParent->AsCCreature())
         {
-            // A creature gets no feedback about the lock
+            //
         }
         return ACTION_FAILED;
     }
@@ -2464,7 +2464,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         bStart = TRUE;
     }
     g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
-    // A looping animation played again replaces the queued ones of the same kind
+    //
     BOOL bDone = FALSE;
     if (fDuration >= ANIMATION_DURATION_LOOPING)
     {

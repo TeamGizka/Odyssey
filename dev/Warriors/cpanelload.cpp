@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelload.cpp
 //
-//  The load game and save game panels.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "vmachinecommands.h"
@@ -23,21 +23,21 @@
 #include "crebootinfo.h"
 #include "cwartlktable.h"
 
-// The most saves the save folder holds.
+//
 #define SAVE_MAX_GAMES              4096
 
-// The files a save needs in the save folder.
+//
 #define SAVE_FILES_NEEDED           101
 
-// The free room a save needs, and the room the player is told to make.
+//
 #define SAVE_FREE_BYTES             (25 * 1024 * 1024)
 #define SAVE_FREE_BYTES_WANTED      (50 * 1024 * 1024)
 
-// The save screen stays up at least this long, in milliseconds.
+//
 #define SAVE_SCREEN_TIME            3000
 #define SAVE_SCREEN_STEPS           17
 
-// The errors of a save file.
+//
 #define SAVE_ERROR_NONE             0
 #define SAVE_ERROR_NO_IMAGE_FILE    1
 #define SAVE_ERROR_WRITE_IMAGE      4
@@ -70,7 +70,7 @@
 extern BOOL disablemipmapsonincomingtextures;
 void AurDumpDelayFreedTexture(const char* sName);
 
-// The order the saves are sorted in, by their time.
+//
 BOOL g_bTimeCompareAscending = TRUE;
 
 // PC 0x00555C70
@@ -1039,7 +1039,7 @@ void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
     }
 }
 
-// The panel closes on its own, the handler has nothing left to do.
+// PC 0x0059F580
 void CPanelSave::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
 {
 }

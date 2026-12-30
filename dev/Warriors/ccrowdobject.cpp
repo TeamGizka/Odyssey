@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccrowdobject.cpp
-//  A crowd: people of the background that walk between goals inside an area.
-//  Each is a vehicle steered by the sum of simple forces.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include <math.h>
@@ -28,7 +28,7 @@
 #include "pathfind.h"
 #include "resgff.h"
 
-// The table that says the ground of a crowd is flat
+//
 #define ISFLAT_COLUMN_FLAT              0
 #define TWODA_ISFLAT_CROWD              181
 
@@ -44,7 +44,7 @@
 #define CROWD_ANIMATION_FLEE            4
 #define CROWD_ANIMATION_LAST_STAND      12
 
-// The costs of the cells nobody walks on
+//
 #define GRID_COST_NOT_WALKABLE          254
 #define GRID_COST_BLOCKED               255
 
@@ -931,7 +931,7 @@ CCrowdGoal::CCrowdGoal()
 //
 //
 //
-// A field is written only when it does not hold its default.
+//
 static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
 {
     if (nValue == nDefault)
@@ -1628,7 +1628,7 @@ void CCrowdObject::Init()
     m_nActivityLevel = 0;
 }
 
-int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
+int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }
 
 // PC 0x004D7A60
 void CCrowdObject::LoadAppearance()
@@ -1654,7 +1654,7 @@ void CCrowdObject::LoadAppearance()
     BOOL bSuccess;
     if (!pRes->GetTopLevelStruct(&cTopLevelStruct))
     {
-        // Nothing to read
+        //
         EXOWARNING(FALSE, "Failed to get top level in crowd attribute GFF");
         delete pRes;
     }

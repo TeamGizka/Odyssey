@@ -3,7 +3,7 @@
 
 #include <d3d9.h>
 
-// The device settings the render paths read.
+//
 struct RenderSettings
 {
     RenderSettings();

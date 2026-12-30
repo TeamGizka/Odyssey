@@ -3,13 +3,13 @@
 
 #include "ccombatadvanimqueue.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAnimQueue
 //
-//  The first ring of combat animations, before CCombatAdvAnimQueue: an
-//  animation that leaves the queue is taken out at once and the rest moves up.
-//  The slot after the ring holds a copy of the animation at its head.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 class CCombatAnimQueue
 {
@@ -36,8 +36,8 @@ public:
     BOOL ResynchAnimQueue();
 
     CCombatAnimationElement m_aQueue[COMBAT_ANIM_QUEUE_SIZE + 1];   // +0
-    int m_nEndOfQueue;                      // +704
-    int m_nCurrentPlaceInQueue;             // +708
+    int m_nEndOfQueue;                                              // +704
+    int m_nCurrentPlaceInQueue;                                     // +708
 };
 
 #endif

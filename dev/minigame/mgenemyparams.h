@@ -4,11 +4,11 @@
 #include "exobase.h"
 #include "mgobject.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGEnemyParams
 //
-//  One row of the enemy table of the mini-game (84 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CMGEnemyParams
 {
@@ -16,7 +16,7 @@ public:
     CExoString m_sModel;                    // +0
     int m_nHitPoints;                       // +12
     int m_nHitDamage;                       // +16
-    int m_nOrientation;                     // +20, how the model turns to its course
+    int m_nOrientation;                     // +20
     CMGWeaponDef m_nPrimaryWeapon;          // +24
     CMGWeaponDef m_nSecondaryWeapon;        // +28
     CExoString m_sDeathSound;               // +32

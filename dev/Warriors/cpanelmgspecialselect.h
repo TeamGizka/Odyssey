@@ -7,23 +7,23 @@
 #define MG_SPECIAL_SLOTS        3
 #define MG_SPECIAL_WEAPONS      10
 
-// The columns of mgweapons.2da
+//
 #define MGWEAPONS_COLUMN_NAME           16
 #define MGWEAPONS_COLUMN_ICON           18
 #define MGWEAPONS_COLUMN_DESCRIPTION    19
 
-// "All the slots are taken"
+//
 #define TLK_STRREF_MG_SPECIALS_FULL     117547
 
-// The step of the focus: the next or the previous control
+//
 #define FOCUS_STEP_NEXT                 2
 #define FOCUS_STEP_PREVIOUS             -2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelMGSpecialSelect
 //
-//  The choice of the special weapons taken into a minigame.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelMGSpecialSelect : public CGuiPanel
 {
@@ -53,10 +53,10 @@ public:
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void UpdateNextButton();
 
-    // The buttons, labels and lists of the panel; the first button has no
-    // control in the layout file
+    //
+    //
 
-    CGuiButton m_btnSelect;                 // +212, not in the layout
+    CGuiButton m_btnSelect;                 // +212
     CGuiButton m_btnBack;                   // +920
     CGuiButton m_btnStart;                  // +1628
     CGuiLabel m_lblSelected;                // +2336
@@ -66,15 +66,15 @@ public:
     CGuiLabel m_lblDescription;             // +5180
     CGuiListBox m_lbDescription;            // +5676
     CGuiIconTextButton m_btnSpecial[MG_SPECIAL_SLOTS];      // +7032
-    BOOL m_bSlotUsed[MG_SPECIAL_SLOTS];      // +10932
-    int m_nNextSlot;                        // +10944, -1 when every slot is used
+    BOOL m_bSlotUsed[MG_SPECIAL_SLOTS];     // +10932
+    int m_nNextSlot;                        // +10944
     CExoArrayList<CGuiControl*> m_lWeapons; // +10948
     C2DA* m_pWeapons2DA;                    // +10960
     int m_nMissionGroup;                    // +10964
     CExoString m_sAreaTag;                  // +10968
     CExoString m_sWaypoint;                 // +10980
-    bool m_bTwoPlayers;                     // +10992, handed on to the campaign
-    int m_nSecondGamepad;                   // +10996, handed on to the campaign
+    bool m_bTwoPlayers;                     // +10992
+    int m_nSecondGamepad;                   // +10996
     bool m_bFromMenu;                       // +11000
 };
 

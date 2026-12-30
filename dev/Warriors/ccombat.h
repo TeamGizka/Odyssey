@@ -14,14 +14,14 @@ class CCombatCD;
 class CCutsceneMoveSystem;
 
 
-///////////////////////////////////////////////////////////////////////////////
-//  CProbabilityModifiers
 //
-//  The modifiers of the decisions of the combat AI (12 bytes): a list for
-//  each combat state, seven entries a row.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// combataiprob.2da: a thousand row labels for each state
+//
 #define PROBABILITY_MODIFIER_STATES     6
 #define PROBABILITY_MODIFIER_TARGETS    6
 #define PROBABILITY_MODIFIER_STATE_ROWS 1000
@@ -38,12 +38,12 @@ public:
     CExoArrayList<CExoArrayList<int> > m_lModifiers; // +0
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombat
 //
-//  The combat system of the game (60 bytes): input, styles, weapon collision
-//  and the cutscene moves.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombat
 {
@@ -289,20 +289,20 @@ public:
         return m_pCombatStyles->GetMoveImpactScript(nAnimation, nStyle);
     }
 
-    int m_nState;                           // +0
-    int m_nPreviousState;                   // +4
-    CCombatInput* m_pCombatInput;           // +8
-    CCombatStyles* m_pCombatStyles;         // +12
+    int m_nState;                               // +0
+    int m_nPreviousState;                       // +4
+    CCombatInput* m_pCombatInput;               // +8
+    CCombatStyles* m_pCombatStyles;             // +12
     CCombatStyles* GetCombatStyles() const { return m_pCombatStyles; }
-    CCombatCD* m_pCombatCD;                 // +16
+    CCombatCD* m_pCombatCD;                     // +16
     CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
     CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; }
-    CExoString m_sComboDescription;         // +24
-    BOOL m_bFindNewTarget;                  // +36
-    int m_nMonitoredButton;                 // +40
-    BOOL m_bSignalBlockBroken;               // +44
+    CExoString m_sComboDescription;             // +24
+    BOOL m_bFindNewTarget;                      // +36
+    int m_nMonitoredButton;                     // +40
+    BOOL m_bSignalBlockBroken;                  // +44
     CProbabilityModifiers m_cProbabilityModifiers; // +48
 };
-extern const int dumpState;                     // whether the animations played are written to the log
+extern const int dumpState;
 
 #endif

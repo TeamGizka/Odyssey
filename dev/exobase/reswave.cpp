@@ -1,8 +1,8 @@
 #include "exoresman.h"
 
-#define WAVE_FILE_TYPE  0x45564157          // "WAVE"
-#define WAVE_FORMAT_TAG 0x20746D66          // "fmt "
-#define WAVE_DATA_TAG   0x61746164          // "data"
+#define WAVE_FILE_TYPE  0x45564157
+#define WAVE_FORMAT_TAG 0x20746D66
+#define WAVE_DATA_TAG   0x61746164
 
 unsigned int CResWave::m_snWaveDataCount = 0;
 float CResWave::m_sfFudgeFactor = 4.0f;

@@ -4,16 +4,16 @@
 #include <stdlib.h>
 #include "canimbase.h"
 
-// A random value from 0 up to 1
+//
 inline float RandomFraction()
 {
     float fRandom = rand() * (1.0f / 32768.0f);
     return fRandom;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimBaseProjectile, CAnimBaseVisualEffect
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CAnimBaseProjectile : public CAnimBase
 {

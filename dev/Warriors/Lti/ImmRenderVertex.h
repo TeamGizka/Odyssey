@@ -3,12 +3,12 @@
 
 #include "Lti/ImmRender.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  The kinds of vertices the immediate mode sends: a position with a texture
-//  coordinate and a colour, or with one to four texture coordinates.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-// The streams of the texture coordinates after the first
+//
 #define IMMRENDER_STREAM_TEXCOORD1      4
 #define IMMRENDER_STREAM_TEXCOORD2      5
 #define IMMRENDER_STREAM_TEXCOORD3      6

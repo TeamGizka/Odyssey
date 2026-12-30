@@ -9,17 +9,17 @@ class CResGFF;
 class CResStruct;
 class CObjectId;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTutorial
 //
-//  The tutorials of the game: which were shown, how often, and how each
-//  kind is shown.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define TUTORIAL_TYPE_MASK      0xFF000000
 #define TUTORIAL_ID_MASK        0x00FFFFFF
 
-// The speaker of the tutorial lines in the conversation history
+//
 #define TUTORIAL_SPEAKER_STRREF     72269
 
 enum eTutorial

@@ -6,11 +6,11 @@
 
 #define MGSTATS_MAX_SHIPS       2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelMGInGameStats
 //
-//  The health, the chi and the lives of the ship in the mini-game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelMGInGameStats : public CGuiPanel
 {
@@ -21,9 +21,9 @@ public:
     void SetLives(int nLives);
     void SetChiIsPulsing(BOOL bPulsing);
 
-    CGuiLabel m_albShip[MGSTATS_MAX_SHIPS]; // +212, the ships left
+    CGuiLabel m_albShip[MGSTATS_MAX_SHIPS]; // +212
     CGuiProgressBar m_pbHealth;             // +1204
-    CGuiProgressBar m_pbChi;                // +1760 (2316 bytes)
+    CGuiProgressBar m_pbChi;                // +1760
 };
 
 // PC 0x00681910

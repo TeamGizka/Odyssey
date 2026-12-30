@@ -24,7 +24,7 @@ public:
     float* m_pHeadMoves;
 };
 
-// The packed form of the same lip data.
+//
 class CBIP : public CResHelper<CResBIP, RESTYPE_BIP>
 {
 public:

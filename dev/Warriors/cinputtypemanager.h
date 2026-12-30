@@ -1,12 +1,12 @@
 #ifndef _CINPUTTYPEMANAGER_H_
 #define _CINPUTTYPEMANAGER_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cinputtypemanager.h
 //
-//  Who takes the input: each manager pushes its input type while it lives.
-//  The declaration the interface needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 enum eInputType
 {
@@ -19,7 +19,7 @@ enum eInputType
     INPUT_TYPE_NONE = 6
 };
 
-// What CAppBase::SetInputClass takes.
+//
 enum eInputClass
 {
     INPUT_CLASS_COMBAT = 0,

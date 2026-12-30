@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  careaambients.cpp
 //
-//  The ambient sound cues of an area: those of the whole area play from the
-//  start, those of a room's sound environment while the player is in it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "careaambients.h"
 #include "carea.h"
@@ -19,7 +19,7 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
     m_pbRoomCueKept = NULL;
     m_nAreaCues = 0;
 
-    // The first sound environment is the area's own
+    //
     CSoundEnvironment* pEnvironment = pArea->GetSoundEnvironment(0);
     if (pEnvironment)
     {
@@ -193,7 +193,7 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
         }
     }
 
-    // The area's own cues take the attenuation of its environment
+    //
     CSoundEnvironment* pAreaEnvironment = m_pArea->GetSoundEnvironment(0);
     if (pAreaEnvironment)
     {
@@ -221,7 +221,7 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
     }
     memset(m_pbRoomCueKept, 0, m_nRoomCues * sizeof(int));
 
-    // A cue already playing that the new environment also has keeps playing
+    //
     unsigned int nPlaying;
     for (nPlaying = 0; nPlaying < m_nRoomCues; nPlaying++)
     {
@@ -248,7 +248,7 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
             }
         }
     }
-    // The new environment's other cues start in free slots
+    //
     unsigned int nSlot = 0;
     for (unsigned int nCue = 0; pRoomEnvironment && nCue < pRoomEnvironment->GetNumAmbientSounds(); nCue++)
     {

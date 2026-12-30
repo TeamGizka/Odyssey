@@ -4,14 +4,14 @@
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CEngineAnimation
 //
-//  Blends one scene value (fog, ocean, wind, flare ...) of the current area
-//  from its present value to a new one over a game time.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// the value an animation blends
+//
 #define ENGINEANIMATION_TYPE_ACCUMULATION_RATIO     0
 #define ENGINEANIMATION_TYPE_FOG_NEAR               1
 #define ENGINEANIMATION_TYPE_FOG_FAR                2
@@ -44,7 +44,7 @@
 #define ENGINEANIMATION_TYPE_WIND_DIRECTION         103
 #define ENGINEANIMATION_TYPE_WIND_VARIATION         104
 
-// how the value moves over the time
+//
 #define ENGINEANIMATION_BLEND_LINEAR        0
 #define ENGINEANIMATION_BLEND_SQUARE        1
 #define ENGINEANIMATION_BLEND_SQUARE_ROOT   2
@@ -66,7 +66,7 @@ public:
     unsigned long m_nEndCalendarDay;        // +16
     unsigned long m_nEndTimeOfDay;          // +20
     unsigned short m_nType;                 // +24
-    BOOL m_bFinished;                        // +28
+    BOOL m_bFinished;                       // +28
 };
 
 class CAnimateFloat : public CEngineAnimation

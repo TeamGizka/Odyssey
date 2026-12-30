@@ -8,8 +8,8 @@
 #define WIND_TWO_PI 6.2831855f
 
 extern const int oldwind = 0;
-// INFERRED: the executable keeps an unread 5.0 here; the wave of the wind divides by it (0.2 and 0.04).
-// DEBT: the name.
+//
+//
 const float WIND_WAVE_LENGTH = 5.0f;
 
 static float windPeriodAdjustment = 1.0f;

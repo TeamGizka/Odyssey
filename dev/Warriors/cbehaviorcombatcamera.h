@@ -20,12 +20,12 @@ class CWalkHitInfo;
 #define COMBAT_CAMERA_BEHAVIOR_ROTATION     7
 #define COMBAT_CAMERA_BEHAVIOR_DEFAULTCLOSE 9
 #define COMBAT_CAMERA_BEHAVIOR_DEFAULTFAR   10
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatMoveCamera
 //
-//  The rectangle around the two fighters the combat camera moves on (136
-//  bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CCombatMoveCamera
 {
@@ -53,21 +53,21 @@ public:
     CObjectId m_oidTarget2;                 // +20
     CGameObject* m_pTarget1;                // +24
     CGameObject* m_pTarget2;                // +28
-    Vector m_vEdges[2];                     // +32, one behind each target
+    Vector m_vEdges[2];                     // +32
     Vector m_vRectangle[COMBAT_CAMERA_RECTANGLE_POINTS]; // +56
-    float m_fHeight;                        // +104, of the shorter target
+    float m_fHeight;                        // +104
     BOOL m_bPositiveAngle;                  // +108
-    BOOL m_bFollowPlayer;                    // +112
+    BOOL m_bFollowPlayer;                   // +112
     Vector m_vLastOpponentPosition;         // +116
-    BOOL m_bResetEdges;                      // +128
+    BOOL m_bResetEdges;                     // +128
     int m_nResetEdgesFrames;                // +132
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCameraCombat
 //
-//  The camera of the combat mode (272 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCameraCombat : public CBehaviourCamera
 {
@@ -127,7 +127,7 @@ public:
     float m_fMinHeight;                     // +72
     float m_fOrbitReleaseTime;              // +76
     float m_fHeightOffset;                  // +80
-    float m_fMaxHeight;                     // +84, above the ground
+    float m_fMaxHeight;                     // +84
     float m_fFocusSpeed;                    // +88
     float m_fAngleSpeed;                    // +92
     float m_fDefaultAngle;                  // +96
@@ -144,17 +144,17 @@ public:
     float m_fAngle;                         // +164
     float m_fFocus[3];                      // +168
     float m_fMaxAngle;                      // +180
-    float m_fFreeDistanceFactor;             // +184
-    float m_fFreeHeightFactor;               // +188
-    float m_fAngleStep;                      // +192
+    float m_fFreeDistanceFactor;            // +184
+    float m_fFreeHeightFactor;              // +188
+    float m_fAngleStep;                     // +192
     CCombatMoveCamera* m_pMoveCamera;       // +196
     BOOL m_bOrbiting;                       // +200
-    BOOL m_bKeepFocus;                       // +204
+    BOOL m_bKeepFocus;                      // +204
     BOOL m_bKeepAngle;                      // +208
     BOOL m_bIgnoreMinDistance;              // +212
-    float m_fTargetRadius;                  // +216, the room the two targets need
-    float m_fPlayerDistance;                // +220, from the camera to the player
-    float m_fOrbitSpeed;                     // +224
+    float m_fTargetRadius;                  // +216
+    float m_fPlayerDistance;                // +220
+    float m_fOrbitSpeed;                    // +224
     float m_fOrbitRadius;                   // +228
     Vector m_vSmoothedTarget;               // +232
     BOOL m_bHoldOrbitPosition;              // +244

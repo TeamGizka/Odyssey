@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcharselect.cpp
 //
-//  The character selection panel of a new game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -23,7 +23,7 @@
 #include "cwartlktable.h"
 #include "worldtimer.h"
 
-// The help texts of the controls.
+//
 #define STRREF_HELP_CHARACTER       130139
 #define STRREF_HELP_ACCEPT          130126
 #define STRREF_HELP_MAIN_MENU       130088
@@ -37,21 +37,21 @@
 #define STRREF_NO_STYLE             35668
 #define STRREF_SELECT_CHARACTER     130648
 
-// SetDescription without a player.
+//
 #define PLAYER_CUSTOM               -1
 #define PLAYER_HELP                 -5
 
-// The players the kiosk version offers.
+//
 #define KIOSK_LAST_PLAYER           2
 
-// The room for the model above the panel.
+//
 #define MODELVIEW_TOP               -16
 
-// CPlayerSelectData::m_nSelectable
+//
 #define PLAYER_SELECTABLE_ALWAYS    1
 #define PLAYER_SELECTABLE_PREORDER  2
 
-// The columns of players.2da.
+//
 #define PLAYERS_APPEARANCE          1
 #define PLAYERS_NAME                2
 #define PLAYERS_STYLE1              3
@@ -70,16 +70,16 @@
 #define PLAYERS_TYPE                16
 #define PLAYERS_HIDE_IN_KIOSK       17
 
-// The columns of appearance.2da.
+//
 #define APPEARANCE_MODEL            1
 #define APPEARANCE_PORTRAIT         25
 
-// The rare animation of the character is played once in so many.
+//
 #define RARE_ANIMATION_CHANCE       50
 #define GENDER_FEMALE               1
 
-// INFERRED: an unread rectangle in the executable, stored as the other panels store theirs.
-// DEBT: the name, and which of the panels from the amulet to this one it belongs to.
+//
+//
 static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
 
 //

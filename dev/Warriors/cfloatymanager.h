@@ -10,11 +10,11 @@
 
 class CGameObject;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyManager
 //
-//  The floating texts over objects: the declaration the creature needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define FLOATY_TYPE_STATUS      18
 #define FLOATY_TYPE_ACQUIRE     3
@@ -62,6 +62,6 @@ public:
     static unsigned int m_nNextAvailableID;
 };
 
-extern int g_nShowFloaties; // above zero, the floaties of hits are shown
+extern int g_nShowFloaties;
 
 #endif

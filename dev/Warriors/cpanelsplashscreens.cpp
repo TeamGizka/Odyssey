@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelsplashscreens.cpp
 //
-//  The images of a table shown one after the other, each for its time.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -13,12 +13,12 @@
 
 //
 
-// The columns of the table
+//
 #define SPLASH_COLUMN_IMAGE         0
 #define SPLASH_COLUMN_SECONDS       1
 #define SPLASH_COLUMN_SKIPPABLE     2
 
-// The music ends this many seconds before the last image does.
+//
 #define SPLASH_MUSIC_FADE_SECONDS   4
 
 // PC 0x00582E30

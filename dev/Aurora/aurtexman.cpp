@@ -71,14 +71,14 @@ static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight
 //
 //
 //
-//
+// PC 0x005A07E0
 static int NoProcessedRasterHeader(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnDataSize,
                                    int* pnTextureType, float* pfAlphaBlending, float* pfBumpMapScale, char* pnMipMapCount)
 {
     return 0;
 }
 
-// The readers of a texture, set by the game
+//
 extern "C"
 {
 unsigned char* (*AurGetRaster)(char*, int*, int*, int*) = ImageRead;

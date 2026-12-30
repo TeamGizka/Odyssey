@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cappbase.cpp
-//  The application: what the game and its screens share.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -66,7 +66,7 @@
 #include "../Aurora/aurrenderdx.h"
 #include "Lti/Lti_Debug.h"
 
-// The version of the demo the console left for the reboot
+//
 #define DEMO_REBOOT_NONE            2
 #define LAUNCH_TYPE_END_GAME        0
 #define LAUNCH_TYPE_RESTART         1
@@ -75,7 +75,7 @@
 #define LAUNCH_TYPE_MINIGAME        4
 #define LAUNCH_TYPE_QUICK_START     5
 
-// The results of ReadCRCFile
+//
 #define READ_CRC_FILE_OK            0
 #define READ_CRC_FILE_NOT_FOUND     1
 #define READ_CRC_FILE_FAILED        2
@@ -90,7 +90,7 @@
 
 #define WORLD_TIME_SCALE            1000000
 
-// How often the rims of the henchmen are looked at behind the load screen
+//
 #define HENCHMEN_RIM_INTERVAL       0.5f
 
 #define STATUS_NO_FOCUS             66
@@ -101,21 +101,21 @@
 #define MODEL_BODY                  255
 #define MODEL_MOUNT                 254
 
-// The buttons of the question before a minigame
+//
 #define TLK_STRREF_MINIGAME_YES     35200
 #define TLK_STRREF_MINIGAME_NO      35201
 
 //
 //
-// What the reboot into the menu tells the player
+//
 #define TLK_STRREF_NEW_GAME_FAILED  43781
 #define TLK_STRREF_LOAD_GAME_FAILED 46952
 #define REBOOT_WAIT_TIME            100
 #define REBOOT_WAIT_LOOPS           100
-// The number of a save stands behind its prefix
+//
 #define SAVE_NUMBER_POSITION        5
 #define BUILD_NUMBER                173741
-// Deletes an object the application owns
+//
 #define APP_DELETE(p)               if (p) { delete p; p = NULL; }
 #define STATUS_HEALING              5
 
@@ -124,7 +124,7 @@
 //
 //
 //
-// The page a reboot hands on to the next title
+//
 struct LAUNCH_DATA
 {
     unsigned char Data[3072];
@@ -132,7 +132,7 @@ struct LAUNCH_DATA
 //
 //
 //
-// What the title that starts the game asks for (512 bytes)
+//
 struct KINGDOM_LAUNCH_DATA
 {
     int m_nTitle;                           // +0
@@ -920,7 +920,7 @@ void CAppBase::StartServices()
     g_pExoBase = new CExoBase(m_pTlkTable);
     g_pExoBase->LoadAliases(cAliasFile);
 
-    // The folders of the language stand beside the ones of the game
+    //
     sLanguage = "English";
     sPath.Format("%s%s", g_sLaunchDir, sLanguage.CStr());
     g_pExoBase->GetExoAliasList()->Add("LOCALIZEDROOT", sPath);
@@ -968,7 +968,7 @@ void CAppBase::StartServices()
     m_cDyingEffects.Load();
     CCrustEffect::InitializeColumnIndexLUTs();
 
-    // The code of a preorder is not read on the PC
+    //
     if (!Kiosk && !CoverMount)
     {
         unsigned char* pData = NULL;
@@ -1160,7 +1160,7 @@ void CAppBase::Update(BOOL bDrawScene)
     if (GetControllerRumble())
         GetControllerRumble()->UpdateRumble(GetElapsed(), GetRealFrameTime());
 
-    // A minigame leaves the script that goes on with the game
+    //
     if (m_cMiniGameStats.m_nScore != -1 && !m_bMiniGameScriptRun)
     {
         if (m_cMiniGameStats.m_sResumeScript[0])
@@ -2676,7 +2676,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
         {
             if (pCreature->m_cFocus.GetStatCur() <= 0.0)
             {
-                // Without focus the creature only shows that it has none
+                //
                 if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
                 {
                     CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, CRUST_DURATION_ANIMATION);
@@ -2685,8 +2685,8 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
             }
             else
             {
-                // Everybody but the creature in focus slows down; the player
-                // gives his factor to the whole scene
+                //
+                //
                 float fTimeFactor = pCreature->m_cFocus.GetTimeFactor();
                 m_oidFocusCreature = oidCreature;
                 CCreature* pFocusCreature = NULL;
@@ -4507,7 +4507,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
 
     if (g_pAppBase->m_pRebootInfo->GetType() != REBOOT_TYPE_AUTO_LOAD)
     {
-        // The window keeps answering while the disc settles
+        //
         Sleep(REBOOT_WAIT_TIME);
         for (int i = 0; i < REBOOT_WAIT_LOOPS; i++)
         {

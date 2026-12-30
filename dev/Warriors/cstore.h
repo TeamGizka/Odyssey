@@ -9,7 +9,7 @@
 
 //
 
-// The template scripts of a store (nwscript SCRIPT_*).
+//
 #ifndef SCRIPT_ONCLICK
 #define SCRIPT_ONCLICK                  7
 #endif
@@ -20,11 +20,11 @@
 #define SCRIPT_ONCLOSE                  10
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPriceOverride
 //
-//  A price the scripts set for one item of a store.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPriceOverride
 {
@@ -33,11 +33,11 @@ public:
     int m_nCost;                            // +4
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStore
 //
-//  A merchant's store (156 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStore : public CGameObject
 {
@@ -71,10 +71,10 @@ public:
 
     CExoArrayList<CPriceOverride> m_lBuyPriceOverrides;     // +64
     CExoArrayList<CPriceOverride> m_lSellPriceOverrides;    // +76
-    float m_fMarkUp;                        // +88
-    float m_fMarkDown;                      // +92
-    CGameObject_Positional m_cPositional;   // +96
-    CGameObject_Inventory m_cInventory;     // +136
+    float m_fMarkUp;                                        // +88
+    float m_fMarkDown;                                      // +92
+    CGameObject_Positional m_cPositional;                   // +96
+    CGameObject_Inventory m_cInventory;                     // +136
 };
 //
 //
@@ -140,7 +140,7 @@ public:
 //
 //
 //
-//
+// PC 0x004FA040
 inline CResRef* CStore::GetScript(int nScript)
 {
     EXOASSERTMSG(m_pStaticCResObject, "CStore::GetScript() Static CResObject NULL");

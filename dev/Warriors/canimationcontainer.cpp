@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  canimationcontainer.cpp
 //
-//  The table of the animations: speeds, priorities, the versions other states
-//  of a creature use, the modifications and the twitch groups.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <stdio.h>
 #include "exobase.h"
@@ -13,7 +13,7 @@
 #include "CCreature.h"
 #include "canimationcontainer.h"
 
-// Columns of animations.2da
+//
 #define ANIMATIONS_COL_NAME             1
 #define ANIMATIONS_COL_SPEED            2
 #define ANIMATIONS_COL_NEUTRAL          3
@@ -31,11 +31,11 @@
 #define ANIMATIONS_COL_MOVESPEED        20
 #define ANIMATIONS_COL_IGNOREWALKMESH   26
 
-// What Load keeps of a row while it links the rows.
+//
 struct CAnimationLoadStruct
 {
     int m_nPrevModification;                // +0
-    BOOL m_bLinked;                          // +4
+    BOOL m_bLinked;                         // +4
     int m_nTwitchGroup;                     // +8
     int m_nNumModified;                     // +12
 };
@@ -207,7 +207,7 @@ void CAnimationContainer::Load()
             m_pAnimations[i].m_nModFlags = nValue;
         }
 
-        // the animations this one modifies
+        //
         pTable->GetCExoStringEntry(i, ANIMATIONS_COL_MODIFIES, &sValue);
 
         int nRead = 0;
@@ -226,8 +226,8 @@ void CAnimationContainer::Load()
             pLoad[i].m_nNumModified++;
             EXOASSERT(nModified < i);
 
-            // the modifications of an animation hang on it as a list, the
-            // one with the most flags first
+            //
+            //
             int nPrev = nModified;
             while (pLoad[nPrev].m_nPrevModification >= 0)
             {
@@ -238,7 +238,7 @@ void CAnimationContainer::Load()
                 nPrev = pLoad[nPrev].m_nPrevModification;
             }
 
-            // put this one between
+            //
             int nNext = m_pAnimations[nPrev].m_nNextModification;
             m_pAnimations[nPrev].m_nNextModification = i;
             pLoad[i].m_nPrevModification = nPrev;
@@ -249,8 +249,8 @@ void CAnimationContainer::Load()
                 pLoad[nNext].m_nPrevModification = i;
             }
 
-            // an animation that modifies several others can not be
-            // modified itself
+            //
+            //
             EXOASSERT(pLoad[nPrev].m_nNumModified < 2 || nModified == nPrev);
         }
 
@@ -267,7 +267,7 @@ void CAnimationContainer::Load()
     }
     delete pTable;
 
-    // link the animations of each twitch group
+    //
     for (i = 0; i < m_nNumAnimations; i++)
     {
         while (i < m_nNumAnimations && pLoad[i].m_bLinked)

@@ -11,7 +11,7 @@
 #define EXCEL_SHEET_NAME_SIZE 32
 #define EXCEL_NUMBER_SIZE     128
 
-// The records of a workbook stream that the reader understands.
+//
 #define EXCEL_RECORD_NUMBER2      0x0003
 #define EXCEL_RECORD_FORMULA      0x0006
 #define EXCEL_RECORD_EOF          0x000A
@@ -37,14 +37,14 @@
 #define EXCEL_BIFF7               7
 #define EXCEL_BIFF8               8
 
-// A floating point number of the file and its bytes.
+//
 union UExcelDouble
 {
     double fValue;
     unsigned char aBytes[8];
 };
 
-// Reads a worksheet of an Excel workbook (an OLE compound file) into a 2DA.
+//
 class CExcelReader : public I2DAProducer
 {
 public:

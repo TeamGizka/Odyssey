@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_soundsource.cpp
 //
-//  The sound part of a game object: its sound set, its voice-over cues and
-//  the cues it plays in the world.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cgameobject_soundsource.h"
@@ -13,12 +13,12 @@
 #include "ccampaign.h"
 #include "crules.h"
 
-// The gender of a creature
+//
 #define GENDER_FEMALE               1
 
-// How far above its position the voice of an object sits
+//
 #define SOUNDSOURCE_HEIGHT_OFFSET   0.5f
-// The sound set mask that allows every entry
+//
 #define SOUNDSET_MASK_ALL           -1
 
 // PC 0x004E3500

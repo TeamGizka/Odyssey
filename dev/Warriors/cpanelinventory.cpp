@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelinventory.cpp
 //
-//  The inventory of the player: plot items, techniques and flyer upgrades.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -16,13 +16,13 @@
 #include "crules.h"
 #include "cwartlktable.h"
 
-// The columns of items.2da the list reads.
+//
 #define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
 #define ITEMS_COLUMN_DESCRIPTION    7
 
-// The room between two items of the list, and between the filter and the lists.
+//
 #define INVENTORY_ITEM_SPACING      7
 #define INVENTORY_LIST_SPACING      4
 #define INVENTORY_ICON_SIZE         25
@@ -125,7 +125,7 @@ void CPanelInventory::BuildItemList()
         }
         if (bShow)
         {
-            // [INFERRED] The exception map holds two string temporaries of a compiled-out block that filled both names.
+            //
             if (INVENTORY_DEBUG)
             {
                 C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();

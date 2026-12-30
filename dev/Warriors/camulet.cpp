@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  camulet.cpp
 //
-//  The amulet of the player: the permanent gems, and the open slots the
-//  player fills with gems.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "resgff.h"
@@ -256,7 +256,7 @@ void CAmulet::ResolveCombatGems(BOOL bEquip)
     }
 }
 
-// Empty in this build
+// PC 0x005E5400
 void CAmulet::SubtractGemEffects()
 {
 }

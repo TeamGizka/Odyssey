@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  artplaceable.cpp
 //
-//  A placeable object: its states, its walk meshes and its use.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include <string.h>
@@ -40,10 +40,10 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 
-// The slot that means the whole model
+//
 #define ANIMBASE_SLOT_MODEL         255
 
-// The kinds of state machine, and what the user does with each
+//
 #define FSM_CLASS_DOOR              1
 #define FSM_CLASS_CONTAINER         2
 #define FSM_CLASS_LEVER             3
@@ -68,14 +68,14 @@
 #define GEM_DETECT_TRAPS            16
 #define PLACEABLE_USE_NO_MODEL      -2
 
-// The states every state machine has
+//
 #define PLACEABLE_STATE_CLOSED      1
 #define PLACEABLE_STATE_DESTROYED   2
 
 #define STATE_TAG_LENGTH            32
 
-// How long the script waits for the lock to turn, in milliseconds
-// The images over a hilited placeable
+//
+//
 #define FLOATY_ID_NONE              -1
 #define PLACEABLE_FLOATY_HEIGHT     1.8f
 #define PLACEABLE_FLOATY_SIZE       32
@@ -90,7 +90,7 @@ CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 CExoString CArtPlaceable::m_StringRv;
 
-// How a placeable in use range pulses
+//
 float fColorInc = 0.015f;
 float fColorShiftMin = 0.2f;
 float fColorShiftMax = 0.5f;
@@ -322,7 +322,7 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
     bSuccess = bSuccess && pRes->WriteFieldBYTE(pStruct, m_bFlashOnSelected, "FlashOnSelected", 1);
 
     //
-    // The state a chain of automatic transitions ends in
+    //
     int nState = m_nState;
     if (IsActive())
     {
@@ -378,7 +378,7 @@ void CArtPlaceable::Activate()
     {
         if (m_nState >= 0 && m_nState < GetFSM().m_nNumStates)
         {
-            // Play the way to the state from the one before it
+            //
             int nInput;
             int nState = GetFSM().GetPrevState(m_nState, nInput);
             if (nState != -1)
@@ -898,7 +898,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             break;
         case SCRIPTEVENT_TYPE_CONVERSATION:
             {
-                // Wait for the voice of whoever speaks first
+                //
                 CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
                 if (!pEvent->GetInteger(0))
                 {
@@ -1382,7 +1382,7 @@ int CArtPlaceable::Use(char* sUse, OBJECT_ID oidUser, bool bForce)
                     GetNearestWalkTo(pUser->AsCCreature()->m_cPositional.GetPosition());
             }
 
-            // A door that closes by itself waits until nobody stands in it
+            //
             GetFSM().SetState(m_nState);
             if (nInput == GetFSM().GetInputAuto() && GetFSM().GetClass() == FSM_CLASS_DOOR && GetFSM().Feed(nInput) != -1
                 && strstr(GetFSM().GetStateTag(GetFSM().GetState()), "2CLOSED"))
@@ -1529,7 +1529,7 @@ void CArtPlaceable::Update()
         }
     }
 
-    // The placeable pulses while the player can use it
+    //
     if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0
         && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
     {
@@ -1558,7 +1558,7 @@ void CArtPlaceable::Update()
         }
     }
 
-    // A player who has the gem sees the traps
+    //
     if (m_bTrapped && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE))
         && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() && m_nState != PLACEABLE_STATE_DESTROYED
         && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetGemCount(GEM_DETECT_TRAPS) > 0)
@@ -1587,7 +1587,7 @@ void CArtPlaceable::Update()
         }
     }
 
-    // The eye of the statue follows the player
+    //
     if (m_bStatueEye)
     {
         SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition() - m_cPositional.GetPosition());

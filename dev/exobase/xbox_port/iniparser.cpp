@@ -484,7 +484,7 @@ int CIniParser::WriteIniEntry(char* szValue, char* szFile, char* szSection, char
         fprintf(pFile, "\n%s=%s", szEntry, szValue);
         if (szLine != NULL)
         {
-            // The old line of the entry is left out
+            //
             szLine += strlen(szLine) + 2;
             if (szLine >= m_pBufferEnd)
             {
@@ -523,7 +523,7 @@ int CIniParser::WriteIniEntry(char* szValue, char* szFile, char* szSection, char
             }
             fprintf(pFile, "\n%s", szLine);
         }
-        // The new entry stands before the empty line that ends the section
+        //
         while (szLine != NULL)
         {
             fprintf(pFile, "\n%s", szLine);

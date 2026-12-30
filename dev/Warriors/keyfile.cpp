@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  keyfile.cpp
 //
-//  The key file: a scrambled file that lets a build run until a given day.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include <string.h>
@@ -81,7 +81,7 @@ void KeyFileWrite(FILE* pFile, KeyFileData* pData)
     cData.nYear = pData->nYear;
     cData.nVersion = pData->nVersion;
 
-    // What the two texts leave free is filled with noise
+    //
     KeyFileSeed(time(NULL));
     for (int i = 16; i < sizeof(KeyFileData); i++)
     {
@@ -134,8 +134,8 @@ void KeyFileGetCurrentTime(int* pMonth, int* pDay, int* pYear)
     *pYear = cTime.wYear;
 }
 
-// INFERRED: strcmpi. The image was linked with this old C name, no unit of ours spelled it
-// DEBT: no build shows which function spells it so
+//
+//
 int KeyFileValidate(char* szFileName, char* szName, int nVersion, KeyFileData* pData)
 {
     int nMonth;

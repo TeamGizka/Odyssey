@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccombat.cpp
 //
-//  The combat system of the game: input, styles, collision and the choice of
-//  the player's target.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "ccombat.h"
 #include "crules.h"
@@ -37,10 +37,10 @@
 
 #define ARTPLACEABLE_STATE_DESTROYED    2
 
-// The animations a style stands ready with
+//
 //
 
-// The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
+//
 
 BOOL g_bDisplaySoundSet = FALSE;
 BOOL g_bDisplayProbabilities = FALSE;
@@ -52,10 +52,10 @@ extern const int dumpState = 0;
 const float TARGET_RANGE_WIDE = 20.0f;
 #define TARGET_ANGLE_TOLERANCE      DEG_TO_RAD
 #define TARGET_ANGLE_LIMIT          (359.0f * DEG_TO_RAD)
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatTargetInfo
-//  A target the player can change to and where it stands (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatTargetInfo
 {
@@ -700,7 +700,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
         }
         if (nNumTargets)
         {
-            // With a few targets close by the far ones do not count
+            //
             BOOL bWideRange = TRUE;
             if (nNumClose >= MIN_CLOSE_TARGETS)
             {
@@ -855,7 +855,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
         {
             fDelta += TWO_PI;
         }
-        // A target in the same direction comes after the current one when it is farther away
+        //
         BOOL bBehind = FALSE;
         if (fAngle == fCurrentAngle)
         {

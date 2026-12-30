@@ -8,11 +8,11 @@
 class C2DA;
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelFocusStats
 //
-//  The effects of the focus of the player (5280 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelFocusStats : public CGuiPanel
 {
@@ -40,7 +40,7 @@ public:
     CGuiLabel m_lblDPad;                    // +4268
     CGuiLabel m_lblDPadText;                // +4764
     C2DA* m_p2DA;                           // +5260
-    BOOL m_bPlaceCurFocus;                   // +5264, the label follows the bar when it is filled
+    BOOL m_bPlaceCurFocus;                  // +5264
     Vector m_vDefaultColor;                 // +5268
 };
 

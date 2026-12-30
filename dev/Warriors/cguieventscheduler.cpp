@@ -1,10 +1,10 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguieventscheduler.cpp
 //
-//  Timed changes of an interface object. Each event is a list of steps, each
-//  step with the time it is due at; the update applies the steps that are due
-//  and cleans them out.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include <stdlib.h>

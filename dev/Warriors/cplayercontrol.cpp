@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cplayercontrol.cpp
-//  Moves the player relative to the camera while he explores.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "../Math3D/math3d.h"
@@ -20,11 +20,11 @@
 #include "cmovementsystem.h"
 #include "cbehaviourcamera.h"
 
-// The speeds of a control without a player
+//
 #define DEFAULT_MAX_SPEED               6.0f
 #define DEFAULT_MAX_ACCELERATION        25.0f
 
-// In combat the player runs this much faster than the style walks
+//
 #define COMBAT_RUN_SPEED_FACTOR         1.333f
 #define PLAYER_TURN_SPEED               540.0f
 
@@ -36,9 +36,9 @@ const int CPlayerControl::WARDRIVE_TURN = 0x0100;
 const int CPlayerControl::WARDRIVE_UP = 0x1000;
 const int CPlayerControl::WARDRIVE_DOWN = 0x2000;
 
-// Within this angle, in degrees, a run is one towards the combat target
+//
 const float COMBAT_FORWARD_ANGLE = 60.0f;
-extern const float COMBAT_FACING_ANGLE = 15.0f;    // nothing in the program reads it any more
+extern const float COMBAT_FACING_ANGLE = 15.0f;
 
 static BOOL playerIsEvading = FALSE;
 #define SAME_INPUT_COSINE               0.985f
@@ -47,7 +47,7 @@ static BOOL playerIsEvading = FALSE;
 
 #define WALK_SPEED_FACTOR               0.25f
 #define INPUT_OPTION_STRAFE_BACKWARDS   6
-#define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
+#define AREA_INDEX_TURNED_CAMERA        81
 
 float g_fLJoystickScale = 1.0f;
 
@@ -439,7 +439,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
             vInput.Normalize();
         }
 
-        // after a cut the stick keeps its meaning until it is moved
+        //
         if (!m_bKeepFacing && !m_bCameraTransition)
         {
             vFacing = m_pCamera->GetOrientation().zdir();
@@ -469,7 +469,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
         Quaternion qFacing = YawPitchRoll(Yaw(vFacing), 0.0f, 0.0f);
         unsigned char bIdle = vInput.IsZero();
 
-        // the player turns towards the stick
+        //
         if (m_bEnabled && !bIdle)
         {
             Vector vWorld = qFacing * vInput;
@@ -539,7 +539,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
             }
         }
 
-        // a slow player without input stands still
+        //
         BOOL bMove = TRUE;
         if (bIdle && (m_cLastState.m_vVelocity.m_fX != 0.0f || m_cLastState.m_vVelocity.m_fY != 0.0f) && fabs(m_cLastState.m_vVelocity.m_fX) < STAND_STILL_SPEED && fabs(m_cLastState.m_vVelocity.m_fY) < STAND_STILL_SPEED)
         {
@@ -568,7 +568,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
                 m_cLastState.m_vVelocity.m_fY = 0.0f;
             }
 
-            // the state after the frame, with four steps of Runge and Kutta
+            //
             CPlayerMoveState cStep(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
             CPlayerMoveState cFirst(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
             CPlayerMoveState cSecond(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
@@ -593,7 +593,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
                 float fAnimationSpeed = magnitude(m_cState.m_vVelocity);
                 if (bCombatMove)
                 {
-                    // in combat the player moves in one of eight directions
+                    //
                     float fSnapped = 0.0f;
                     float fYaw = Yaw(m_pPlayer->m_cPositional.GetOrientation());
                     float fAngle = Yaw(vPosition - vLastPosition) - fYaw;
@@ -720,7 +720,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     EXOASSERT(m_pPlayer);
     CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
 
-    // the input is turned from the view of the player into the world
+    //
     Vector vFacing(0.0f, 0.0f, 0.0f);
     vFacing = m_pPlayer->m_cPositional.GetOrientation();
     vFacing.m_fZ = 0.0f;
@@ -755,7 +755,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
         Vector vVelocity(0.0f, 0.0f, 0.0f);
         if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
         {
-            // the player looks at the one he fights
+            //
             CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_pPlayer->GetMainCombatTarget());
             vOrientation = pTarget->m_cPositional.GetPosition() - m_pPlayer->m_cPositional.GetPosition();
             if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
@@ -781,7 +781,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                 int nArea = g_pAppBase->GetCampaign()->GetActiveAreaIndex();
                 if (nArea == AREA_INDEX_TURNED_CAMERA)
                 {
-                    // the input keeps its sense while the player passes under the camera
+                    //
                     float fYaw = Yaw(vOrientation);
                     float fLimit = 90.0f;
                     if (fYaw >= -fLimit && fYaw <= fLimit)
@@ -817,7 +817,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
             vOrientation = vFacing;
             if (pPlayerCreature && m_bEnabled)
             {
-                // the camera input turns the player
+                //
                 float fAverage = (pPlayerCreature->m_fPreviousTurnInput + pPlayerCreature->m_fTurnInput) * 0.5f;
                 float fTurn = fAverage * 0.5f;
                 float fMaxTurn = 89.5f;
@@ -916,8 +916,8 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
             SetVector(vVelocity, 0.0f, 0.0f, 0.0f);
         }
 
-        // the first frame of an evasion
-        // pushes the player off
+        //
+        //
         if (pPlayerCreature->GetStatus(STATUS_EVASION))
         {
             if (!playerIsEvading)

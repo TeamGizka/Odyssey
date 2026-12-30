@@ -12,7 +12,7 @@ class CCrustEffect;
 class StringCallBack;
 class CAurObject;
 
-// The door actions (nwscript DOOR_ACTION_*)
+//
 #define DOOR_ACTION_OPEN                0
 #define DOOR_ACTION_UNLOCK              1
 #define DOOR_ACTION_BASH                2
@@ -128,11 +128,11 @@ class CAurObject;
 //
 //
 
-///////////////////////////////////////////////////////////////////////////////
-//  CArtPlaceable
 //
-//  A placeable object (1448 bytes): the declaration the script commands need.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CArtPlaceable : public CGameObject
 {
@@ -213,8 +213,8 @@ public:
     int GetKeyItemId() { return m_nKeyItemId; }
     // PC 0x0045EB80
     Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation(); }
-    // Inferred accessor: CArea::NoPlaceablesOnLine loads the mesh before the arguments of each call.
-    // Named after LoadSurfaceMesh and the lineage's GetSurfaceMesh; the member keeps its older name.
+    //
+    //
     CArtPlaceableMesh* GetSurfaceMesh() { return m_pPlaceableMesh; }
     CObjectId GetLastUsedBy() { return m_oidLastUsedBy; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
@@ -228,59 +228,59 @@ public:
     CGameObject_Inventory m_cItemRepository; // +544
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
-    CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states
-    class CGridPatch* m_pPatches;           // +660, what the placeable costs on the hex grid
+    CArtPlaceableMesh* m_pPlaceableMesh;    // +656
+    class CGridPatch* m_pPatches;           // +660
     int m_nPatches;                         // +664
-    unsigned char m_pReserved668[4];        // +668, not named yet
+    unsigned char m_pReserved668[4];        // +668
     CGameObject_AI m_cAI;                   // +672
     class CCdTree* m_pCdTree;               // +960
     CCdTree* GetCdTree() const { return m_pCdTree; }
     CObjectId m_oidLastUsedBy;              // +964
-    int m_nNextUse;                         // +968, the use GetUse gives next
-    CResArtPlaceable* m_pResArtPlaceable;   // +972, the state machine resource GetIsOpen reads
-    CResRef m_cFSM;                         // +976, the state machine of the placeable
-    BOOL m_bPowerUpsSpawned;                 // +992
-    int m_nCanActivate;                     // +996, which floating image LabelCanActivate shows, or CAN_ACTIVATE_NOT_SET
+    int m_nNextUse;                         // +968
+    CResArtPlaceable* m_pResArtPlaceable;   // +972
+    CResRef m_cFSM;                         // +976
+    BOOL m_bPowerUpsSpawned;                // +992
+    int m_nCanActivate;                     // +996
     int m_nHiliteFloaty;                    // +1000
     int m_nNearestWalkTo;                   // +1004
     StringCallBack* m_pPowerUpCallBack;     // +1008
     StringCallBack* m_pTransitionCallBack;  // +1012
     int m_nNameFloaty;                      // +1016
-    CResRef m_cAppearance;                  // +1020, a model in place of the one of its row
-    CResRef m_cReference;                   // +1036, the model and the walk meshes in use
+    CResRef m_cAppearance;                  // +1020
+    CResRef m_cReference;                   // +1036
     CObjectId m_oidLastDamager;             // +1052
     CObjectId m_oidLastHostile;             // +1056
     CObjectId m_oidLastDisarmed;            // +1060
     CObjectId m_oidKiller;                  // +1064
-    BOOL m_bDeleteOnKill;                     // +1068
+    BOOL m_bDeleteOnKill;                   // +1068
     int m_nGold;                            // +1072
     unsigned long m_nUniqueId;              // +1076
-    int m_nKeyItemId;                       // +1080, the item that unlocks it
+    int m_nKeyItemId;                       // +1080
     int m_nHealth;                          // +1084
     CExoLocString m_lsFullName;             // +1088
-    CWalkToPoint* m_pWalkToPoint;           // +1108, the point the floating text stands at
+    CWalkToPoint* m_pWalkToPoint;           // +1108
     CGameObject_Inventory m_cInventory;     // +1112
-    BOOL m_bLocked;                          // +1132
-    BOOL m_bTrapped;                         // +1136
+    BOOL m_bLocked;                         // +1132
+    BOOL m_bTrapped;                        // +1136
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148
     CExoString m_sSoundCue;                 // +1152
     CSoundCue m_cStateSound;                // +1164
-    CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
+    CExoLocString m_lsAreaTransition;       // +1256
     CTriggerList* m_pTriggerList;           // +1276
-    BOOL m_bTransparent;                     // +1280
-    BOOL m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
-    BOOL m_bFlashOnSelected;                 // +1288
-    bool m_bSignalStateChange;              // +1292, Use is to signal the state it ends in
+    BOOL m_bTransparent;                    // +1280
+    BOOL m_bBlocksLine;                     // +1284
+    BOOL m_bFlashOnSelected;                // +1288
+    bool m_bSignalStateChange;              // +1292
     int m_nPreviousState;                   // +1296
     bool m_bHilited;                        // +1300
-    float m_fPowerUpTime;                   // +1304, the seconds until its items lie on the ground
-    BOOL m_bInUseRange;                      // +1308
+    float m_fPowerUpTime;                   // +1304
+    BOOL m_bInUseRange;                     // +1308
     Vector m_vGlowColor;                    // +1312
     int m_nGlowDirection;                   // +1324
-    class CGridPatch* m_pBackupPatch;       // +1328, what the hex grid costs while the patch is off
-    BOOL m_bAutoUsePending;                  // +1332, a door waits until nobody stands in it
+    class CGridPatch* m_pBackupPatch;       // +1328
+    BOOL m_bAutoUsePending;                 // +1332
     float m_fAutoUseTime;                   // +1336
     CSoundCue m_cLockedSound;               // +1340
     float GetDefaultAlpha() { return m_fDefaultAlpha; }
@@ -291,10 +291,10 @@ public:
             m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha();
         }
     }
-    BOOL m_bStatueEye;                       // +1432, the tag is j08p_righteye or j08p_lefteye
+    BOOL m_bStatueEye;                      // +1432
     float m_fDefaultAlpha;                  // +1436
     CCrustEffect* m_pCrustEffect;           // +1440
-    unsigned char m_pReserved1444[4];       // +1444, not named yet
+    unsigned char m_pReserved1444[4];       // +1444
 };
 
 #endif

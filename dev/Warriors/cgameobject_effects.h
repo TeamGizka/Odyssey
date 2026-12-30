@@ -8,11 +8,11 @@ class CGameEffect;
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGameObject_Effects
 //
-//  The game effects applied to a game object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGameObject_Effects
 {
@@ -23,7 +23,7 @@ public:
     BOOL m_bUpdatingEffects;
     int m_nCurrentEffect;
     CExoArrayList<CGameEffect*> m_lEffects;
-    CExoArrayList<CGameEffect*>* GetEffectList() { return &m_lEffects; }  // name inferred: no symbol in the Android or Mac builds
+    CExoArrayList<CGameEffect*>* GetEffectList() { return &m_lEffects; }
     CExoArrayList<unsigned long> m_lEffectTargets;
     CExoArrayList<CGameEffect*> m_lPendingEffects;
     CExoArrayList<CGameEffect*> m_lDelayedEffects;

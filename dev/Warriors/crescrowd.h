@@ -6,12 +6,12 @@
 #define RESTYPE_CROWD               3007
 #define RESTYPE_CROWD_ATTRIBUTE     3025
 
-///////////////////////////////////////////////////////////////////////////////
-//  CResCrowdObject
 //
-//  The template of a crowd (184 bytes): its row of crowdlist and the
-//  animations its members play.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CResCrowdObject : public CResStaticFile
 {

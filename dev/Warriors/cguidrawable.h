@@ -1,12 +1,12 @@
 #ifndef _CGUIDRAWABLE_H_
 #define _CGUIDRAWABLE_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguidrawable.h
 //
-//  The drawable pieces of the interface: extents, borders, images, texts and
-//  scenes, with the parameters they are built from.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -38,9 +38,9 @@ class CRoom;
 
 #define GUI_TEXT_ALIGNMENT_DEFAULT 9
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiTextParams
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiTextParams
 {
 public:
@@ -76,9 +76,9 @@ public:
 #define GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL 4
 #define GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL 8
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiImageParams
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiImageParams
 {
 public:
@@ -129,9 +129,9 @@ public:
 #define GUI_BORDER_FILL_MODE_CENTER 1
 #define GUI_BORDER_FILL_MODE_STRETCH 2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiBorderParams
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiBorderParams
 {
 public:
@@ -183,9 +183,9 @@ public:
     BOOL m_b6VertexPoly;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiDrawable
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiDrawable
 {
 public:
@@ -221,9 +221,9 @@ public:
     CGuiEventScheduler m_cEventScheduler;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiBorder
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiBorder : public CGuiDrawable
 {
 public:
@@ -259,9 +259,9 @@ public:
     bool m_bRotateCentered;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiImage
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiImage : public CGuiDrawable
 {
 public:
@@ -281,9 +281,9 @@ public:
     CGuiImageParams m_cParams;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiText
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiText : public CGuiDrawable
 {
 public:
@@ -319,9 +319,9 @@ public:
 #define GUI_INDICATOR_TOP_RIGHT     GUI_INDICATOR_RIGHT
 #define GUI_INDICATOR_BOTTOM_RIGHT  (GUI_INDICATOR_BOTTOM | GUI_INDICATOR_RIGHT)
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiIndicatorParams
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiIndicatorParams
 {
 public:
@@ -336,9 +336,9 @@ public:
 
     unsigned long m_bStartTerminator : 1;
     unsigned long m_bEndTerminator : 1;
-    unsigned long m_bVertical : 1;          // never set or read
-    unsigned long m_nStart : 6;             // the corner of the extent the line starts at
-    unsigned long m_nEnd : 6;               // the corner it ends at
+    unsigned long m_bVertical : 1;
+    unsigned long m_nStart : 6;
+    unsigned long m_nEnd : 6;
     float m_fAlpha;
     CResRef m_cCornerImage;
     CResRef m_cEdgeImage;
@@ -346,11 +346,11 @@ public:
     CGuiIndicator* m_pIndicator;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiIndicator
 //
-//  A line from one corner of its extent to another, straight or with a joint.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CGuiIndicator : public CGuiDrawable
 {
 public:
@@ -377,9 +377,9 @@ public:
 
 #define GUI_SCENE_MAX_ACTIVE_LAYOUTS 8
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiScene
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiScene : public CGuiDrawable, public IRoomSettingsReader
 {
 public:
@@ -420,7 +420,7 @@ public:
     //
     //
     //
-    CRoom* GetRooms() { return m_pRooms; }  // name inferred: no symbol in the Android or Mac builds
+    CRoom* GetRooms() { return m_pRooms; }
 protected:
     static CExoString m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelminigame.cpp
 //
-//  The page of the main menu that starts a flying mission already unlocked.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdlib.h>
@@ -21,7 +21,7 @@
 #define STRREF_MISSION_LOCKED       49245
 #define STRREF_MISSION_LOCKED_DESC  113184
 
-// The mission 13 is not played: the 14th row stands in its place.
+//
 #define MG_MISSION_GROUP_UNUSED     13
 #define MG_MISSION_GROUP_LAST       14
 

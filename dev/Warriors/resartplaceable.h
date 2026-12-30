@@ -3,13 +3,13 @@
 
 #include "cresstaticfile.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CResArtPlaceable
 //
-//  The template resource of a placeable (340 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-// The scripts of a placeable
+//
 #define SCRIPT_PLACEABLE_ON_HEARTBEAT       0
 #define SCRIPT_PLACEABLE_ON_USER_DEFINED    3
 #define SCRIPT_PLACEABLE_ON_DAMAGED         4

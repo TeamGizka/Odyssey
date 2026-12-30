@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  carea.cpp
-//  An area of the campaign: its rooms, objects, hex grid and fog of war.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include "exoresman.h"
@@ -38,10 +38,10 @@
 #include <stdio.h>
 
 const float CArea::EPSILON = 0.004f;
-// The area performance settings, a section per area tag
+//
 char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 
-// The layout an artist loads in place of the area's own
+//
 extern CExoString g_strArtOverrideINI;
 BOOL g_bOverrideStartPosition = FALSE;
 Vector g_vPlayerStartPosition;
@@ -676,7 +676,7 @@ void CArea::Init()
     m_nMusicOverride = 0xFFFF;
 }
 
-// One step of the loading screen's progress, when it is up
+//
 #define LOADING_SCREEN_STEP() \
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)) \
     { \
@@ -735,7 +735,7 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
         g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid = &m_cGrid;
         LOADING_SCREEN_STEP();
 
-        // The sound sets every area needs at once
+        //
         CSoundSet* pSoundSet;
         g_pExoSound->AcquireSoundSet("SS_J0S_DMNTOAD", &pSoundSet);
         g_pExoSound->AcquireSoundSet("SS_J0S_DMNHORSE", &pSoundSet);
@@ -827,7 +827,7 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
     g_pExoSound->ActivateWaveBank("AMBIENTCREATURE");
     g_pExoSound->ActivateSoundBank("AMBIENTCREATURE");
 
-    // The banks of the areas with their own creatures
+    //
     CExoString sTag = m_sTag;
     if (sTag == "j04_scholar" || sTag == "j05_throne")
     {
@@ -1140,8 +1140,8 @@ void CArea::LoadRooms(const CResRef& cLayout)
         }
     }
 
-    // A room whose name ends in '_' holds the walk mesh of the rooms named
-    // like it
+    //
+    //
     CExoString sRoomName;
     CExoString sOtherName;
     int nOther;
@@ -1964,7 +1964,7 @@ void CArea::Update()
 
     g_pAppBase->GetCampaign()->CObjectStorage::Update(m_oidSelf.GetArea());
 
-    // The rooms follow the listener: the camera or the player
+    //
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     Vector vPosition;
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
@@ -2072,7 +2072,7 @@ void CArea::OnCreate()
     }
 }
 
-// The surface materials whose footsteps a room can replace
+//
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
@@ -3848,7 +3848,7 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
         return TRUE;
     }
 
-    // A column per henchman: the rooms of the base camp they stand in
+    //
     int nColumns = pFollowerRooms->GetNumColumns();
     CExoString sHenchman;
     CExoString sRim;
@@ -3906,7 +3906,7 @@ void CArea::PreLoadVOBanks()
         delete pGFF;
         return;
     }
-    // The banks of the henchmen, wherever the player is
+    //
     CExoString sBank;
     if (!pGFF->GetList(&cList, &cTopLevel, "HenchMen"))
     {
@@ -3929,7 +3929,7 @@ void CArea::PreLoadVOBanks()
         }
     }
     LOADING_SCREEN_STEP();
-    // The banks of this area
+    //
     CExoString sArea(m_sTag);
     sArea = sArea.LowerCase();
     if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
@@ -3960,7 +3960,7 @@ BOOL CArea::ShouldCutsceneUpdateRooms()
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
 
-    // The cutscenes that move the camera through rooms the player is not in
+    //
     CGameObject* pObject = g_pAppBase->GetCampaign()->m_pConversationObject;
     CExoString sConversation;
     if (pObject && pObject->GetCGameObject_AI())

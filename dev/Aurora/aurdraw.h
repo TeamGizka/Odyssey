@@ -3,7 +3,7 @@
 
 class Vector;
 
-// [INFERRED] compiled-out debug lines, as K2's aurdraw.h
+//
 inline void AurDrawLine(const Vector& vStart, const Vector& vEnd)
 {
 }
@@ -17,8 +17,8 @@ inline void AurDrawLine(const Vector& vStart, const Vector& vEnd, int nColor)
 //
 void AurDrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor);
 
-// [INFERRED] The Android build keeps AurPrintf(char const*, ...) with an empty body and no caller; the PC release
-// holds neither the function nor a call. Its lines compile out here (K2: aurora.h AurPrintf, aurfont.cpp).
+//
+//
 inline void AurPrintf(const char* szFormat, ...)
 {
 }

@@ -3,11 +3,11 @@
 
 #include "exobase.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStatus
 //
-//  One status of an object: the declaration the creature needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define STATUS_HEALING          5
 #define TLK_STRREF_HEALING      21010
@@ -75,7 +75,7 @@
 #define STATUS_STEALTHED        68
 #define STATUS_TRANSFORMATION_DEPLETED 96
 
-// Why a transformation ran out (the flag of STATUS_TRANSFORMATION_DEPLETED)
+//
 #define TRANSFORMATION_DEPLETED_CHI     1
 #define TRANSFORMATION_DEPLETED_FOCUS   2
 
@@ -103,15 +103,15 @@ public:
 
     void ResolveExpiry();
 
-    float m_fDuration;                      // +12, seconds
+    float m_fDuration;                      // +12
     unsigned long m_nExpiryCalendarDay;     // +16
     unsigned long m_nExpiryTimeOfDay;       // +20
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CStatusList
-//  The statuses of an object (12 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CStatusList
 {

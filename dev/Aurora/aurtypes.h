@@ -1,11 +1,11 @@
 #ifndef AURTYPES_H
 #define AURTYPES_H
 
-///////////////////////////////////////////////////////////////////////////////
-//  aurtypes.h
 //
-//  The vertices of the renderer and the vertex a model file is read into.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "../Math3D/math3d.h"
@@ -56,7 +56,7 @@ public:
                const Vector* pTexture1, const Vector* pTexture2, const Vector* pTexture3,
                const Vector* pColor, const float* pfAlpha);
     bool operator==(const VertexData& other);
-    // nFlag: 1, 2, 4 or 8 for the first to the fourth texture
+    //
     bool HasTexture(int nFlag) const { return (m_nTextureFlags & nFlag) != 0; }
 
     Vector m_vPosition;

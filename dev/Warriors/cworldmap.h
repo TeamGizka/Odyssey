@@ -6,34 +6,34 @@
 class C2DA;
 class CAurGUIBitfield;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CWorldMapAreaStorage
 //
-//  One area of worldmapinfo.2da on the world map: its button, where it sits on
-//  the map and the part of the world it covers (788 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 struct CWorldMapAreaStorage
 {
     CGuiButton m_cButton;                   // +0
-    CGuiExtent m_cMapExtent;                // +708, the button on the world map
-    CGuiExtent m_cWorldExtent;              // +724, the area in world units
-    CResRef m_cAreaMap;                     // +740, the image of the area map
+    CGuiExtent m_cMapExtent;                // +708
+    CGuiExtent m_cWorldExtent;              // +724
+    CResRef m_cAreaMap;                     // +740
     STRREF m_nNameStrRef;                   // +756
     CExoString m_sTag;                      // +760
-    int m_nRow;                             // +772, the row of worldmapinfo.2da
+    int m_nRow;                             // +772
     BOOL m_bAllowQuickTravel;               // +776
-    BOOL m_bFlipped;                         // +780, the area map is turned 180 degrees
+    BOOL m_bFlipped;                        // +780
     float m_fFogOfWarAlpha;                 // +784
     BOOL IsExplored() const { return m_fFogOfWarAlpha > 0.95f; }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelWorldMap
 //
-//  The world map page of the in-game ring: the world map with its areas, and
-//  the map of one area with its map notes.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define WORLDMAP_VIEW_WORLD     0
 #define WORLDMAP_VIEW_AREA      1
@@ -98,7 +98,7 @@ public:
     void SnapToArea();
     void WorldSpaceToWindowSpace(const Vector&, Vector&);
 
-    int m_nViewMode;                        // +212, WORLDMAP_VIEW_*
+    int m_nViewMode;                        // +212
     CGuiLabel m_lblBackground;              // +216
     CGuiLabel m_lblTitleArea;               // +712
     CGuiLabel m_lblMapImage;                // +1208
@@ -116,14 +116,14 @@ public:
     bool m_bMoveCursor;                     // +5860
     bool m_bTravelFromRing;                 // +5861
     CGuiLabel m_lblText;                    // +5864
-    BOOL m_bDrawText;                        // +6360
+    BOOL m_bDrawText;                       // +6360
     CGuiLabel m_lblPlayerArea;              // +6364
     CGuiLabel m_lblMapNote;                 // +6860
     CGuiLabel m_lblCloud;                   // +7356
     CGuiLabel m_lblLegendBar;               // +7852
     CGuiLabel m_lblWorld;                   // +8348
     CGuiLabel m_lblTextNA;                  // +8844
-    BOOL m_bFlipped;                         // +9340
+    BOOL m_bFlipped;                        // +9340
     int m_nAreaMapShown;                    // +9344
     int m_nCurrentArea;                     // +9348
     int m_nCurrentMapNote;                  // +9352
@@ -132,7 +132,7 @@ public:
     C2DA* m_pWorldMapTable;                 // +9364
     int m_nPlayerX;                         // +9368
     int m_nPlayerY;                         // +9372
-    BOOL m_bUpdateSelection;                 // +9376
+    BOOL m_bUpdateSelection;                // +9376
     int m_nPlayerArea;                      // +9380
     CGuiExtent m_cAreaMapExtent;            // +9384
     int m_nNumWaypointNotes;                // +9400

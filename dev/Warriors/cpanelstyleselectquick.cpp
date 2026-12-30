@@ -1,4 +1,4 @@
-// cpanelstyleselectquick.cpp: the quick change list of the style slots
+//
 #include "exobase.h"
 #include "exo2da.h"
 #include "../Aurora/aurora.h"
@@ -15,7 +15,7 @@
 #include "crules.h"
 #include "cwartlktable.h"
 
-// The time an icon or the background takes to its new place
+//
 #define QUICKSELECT_MOVE_TIME       0.25f
 
 // PC 0x0058A900

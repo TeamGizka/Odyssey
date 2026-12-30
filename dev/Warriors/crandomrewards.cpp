@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  crandomrewards.cpp
 //
-//  What a creature leaves behind when it is defeated: silver, experience,
-//  treasure and powerups, shared out by the weight of each blow.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "crandomrewards.h"
 #include "cgameobject.h"
@@ -17,7 +17,7 @@
 #include "crules.h"
 #include "exo2da.h"
 
-// The columns of the rewards table (the area's rewards 2DA).
+//
 #define REWARDS_COLUMN_XP               0
 #define REWARDS_COLUMN_SILVER           1
 #define REWARDS_COLUMN_TREASURE         2
@@ -28,10 +28,10 @@
 #define REWARDS_COLUMN_VICTORYANIMATION 7
 #define REWARDS_COLUMN_VICTORYMUSIC     8
 
-// The column of the treasure table that holds the value and the item.
+//
 #define TREASURE_COLUMN_VALUE           2
 
-// The columns of the powerup chance table, one row a difficulty.
+//
 #define POWERUPCHANCE_COLUMN_HEALTH_MAX     3
 #define POWERUPCHANCE_COLUMN_HEALTH_CHANCE  4
 #define POWERUPCHANCE_COLUMN_HEALTH_CLASS   5
@@ -39,7 +39,7 @@
 #define POWERUPCHANCE_COLUMN_CHI_CHANCE     7
 #define POWERUPCHANCE_COLUMN_CHI_CLASS      8
 
-// The powerup chance at the easy and at the other difficulties.
+//
 #define POWERUP_CHANCE_MODIFIER_EASY    1.15f
 #define POWERUP_CHANCE_MODIFIER         0.85f
 

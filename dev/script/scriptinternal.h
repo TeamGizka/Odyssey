@@ -26,12 +26,12 @@ class CVirtualMachine;
 
 #define CSCRIPTCOMPILER_OBJECT_INVALID                      0x7f000000
 
-// What an entry of the hash table stands for
+//
 #define CSCRIPTCOMPILER_HASH_IDENTIFIER                     1
 #define CSCRIPTCOMPILER_HASH_KEYWORD                        2
 #define CSCRIPTCOMPILER_HASH_ENGINE_STRUCTURE               3
 
-// The kinds of symbol the final code refers to
+//
 #define CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY               1
 #define CSCRIPTCOMPILER_SYMBOL_FUNCTION_EXIT                2
 #define CSCRIPTCOMPILER_SYMBOL_BREAK                        3

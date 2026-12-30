@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmain.cpp
 //
-//  The game's interface manager and the panels of the main game screens.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <string.h>
@@ -123,13 +123,13 @@
 #define STRREF_HELP_LEVELUP_BALANCED 130083
 #define STRREF_HELP_LEVELUP_CANCEL  130085
 
-// What one point of body, mind or spirit adds to health, focus or chi
+//
 #define LEVELUP_STAT_PER_POINT      10.0f
 
 #define MODELVIEW_ALIGNMENT_MAX     205
 #define MODELVIEW_ALIGNMENT_BOTTOM  230
 
-// The layout an artist loads in place of the area's own
+//
 BOOL g_bArtistOverride = FALSE;
 CResRef g_cOverrideLayout;
 
@@ -140,7 +140,7 @@ static Vector vYellow(0.75f, 0.55f, 0.01f);
 #define STRREF_PROGRESS_FAVORITE_STYLE 44905
 static Vector vWhite(0.91f, 0.91f, 0.91f);
 
-// The animation of the player while a line is spoken or answered
+//
 #define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
 #define ANIMATION_RESET_DIALOG              342
 #define STRREF_TUTORIAL_JOURNAL             26867

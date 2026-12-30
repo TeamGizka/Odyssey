@@ -11,13 +11,13 @@
 #include "Lti/SettingsSerializer.h"
 extern const int debugvertexshaders = 0;
 
-int g_bVertexProgramCacheDirty = 0;    // INFERRED: one unread word of the executable. DEBT: the name
+int g_bVertexProgramCacheDirty = 0;
 bool g_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bAllowVertexProgramCaching = false;
 VertexProgram* VertexProgram::cm_pLastProg = NULL;
-// INFERRED: unread in the executable; the Xbox build loads these four into constant 17 of its fixed function
-// declarations, the c[17] of the shader text. DEBT: the name.
+//
+//
 static float cFFVPConstants[4] = { 0.0f, 1.0f, 0.5f, 2.0f };
 
 D3DVERTEXELEMENT9 cStandardVPDeclaration[] =
@@ -2592,7 +2592,7 @@ void VertexProgram::DestroyDeviceShader()
     }
 }
 
-// No code of its own in the executable: every call is expanded
+// Not in the PC executable: every call is expanded inline
 void VertexProgram::FindNumberOfAllowedLights(bool bFixedFunction)
 {
     m_nNumLights = 3;
@@ -2670,7 +2670,7 @@ int VertexProgram::GetStartingConstantForBone(int nBone)
 
 int VertexProgram::GetBoneNumberForStartingConstant(int nConstant)
 {
-    // The bones past the first 17 stand in the negative constants
+    //
     if (cm_bScreenSpaceShaders && nConstant >= -94 && nConstant <= -2)
     {
         return (nConstant + 94) / 3 + 17;

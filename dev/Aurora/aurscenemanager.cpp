@@ -14,7 +14,7 @@
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
-// Set when the loaded rooms must be worked out again on the next frame.
+//
 int nForceVGUpdate = 0;
 CHitInfo* CurrentHitInfo = NULL;
 extern const int enableselectors;
@@ -36,10 +36,10 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes);
 
 #define LIGHT_PLANE_DISTANCE_MINIMUM -10000.0f
 int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes);
-// The render bucket of the particles and emitters sorted with the other renderables.
+//
 #define AUR_SORTED_BUCKET_PARTICLES 3
 extern const int renderaabb = 0;
-// The grass of a triangle bin is given up past this part of the squared range.
+//
 const float GRASS_DESTROY_RANGE_SQUARED = 2.25f;
 extern const float g_fTransparentLastMax = 0.7f;
 
@@ -249,10 +249,10 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
     }
 }
 
-// Frames between two checks of the visible rooms still to load.
+//
 #define AUR_LOCAL_NODE_FRAMES 10
 #define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
-// The state AurResourceImageFileState gives for an image file that is ready to read.
+//
 #define AUR_RESOURCE_IMAGE_FILE_READY 2
 
 // PC 0x00613EF0

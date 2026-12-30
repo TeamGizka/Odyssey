@@ -17,7 +17,7 @@ int Parse(char* sText, Vector& vVector);
 
 
 #define AUR_ATTACH_CALLBACK_DELAY 10.0f
-#define AUR_LOOSE_FOLLOW_TURN 30.0f          // degrees each second, back to the target
+#define AUR_LOOSE_FOLLOW_TURN 30.0f
 #define GOB_OBJECT_FLAG_IN_VIEW_VOLUME 0x80000
 
 // PC 0x005DDF00
@@ -476,7 +476,7 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
     {
         Quaternion qOrientation = m_pObject->GetOrientation();
         Vector vRight = qOrientation * cross(m_vUp, m_vForward);
-        // Level the view first when it leans to one side.
+        //
         if (fabs(vRight.m_fZ) > 0.001f)
         {
             vRight = normalize(vRight);

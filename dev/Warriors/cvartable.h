@@ -8,11 +8,11 @@ class CResGFF;
 class CResStruct;
 class CScriptLocation;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CScriptVar, CScriptVarTable
 //
-//  The numbered script variables of the objects, kept by the campaign.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define SCRIPTVAR_TYPE_INT          1
 #define SCRIPTVAR_TYPE_FLOAT        2

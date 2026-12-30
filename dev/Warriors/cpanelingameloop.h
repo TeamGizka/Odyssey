@@ -10,11 +10,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiButton_OverlayHilite
 //
-//  A button that draws its border over the hilite while it is active.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGuiButton_OverlayHilite : public CGuiButton
 {
@@ -29,16 +29,16 @@ public:
     }
 };
 
-// The number of tabs of the in-game ring
+//
 #define INGAMELOOP_NUM_TABS         9
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelInGameLoop
 //
-//  The ring of the in-game pages: a tab per page (character record, styles,
-//  henchmen, amulet, journal, world map, load, save, options) and the page
-//  of the current tab (9328 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 class CPanelInGameLoop : public CGuiPanel
 {
@@ -84,22 +84,22 @@ public:
 
     static int m_iCurrentTab;
 
-    int m_nSelectedTab;                     // +212
-    float m_fScrollTime;                    // +216
-    float m_fScrollDelay;                   // +220
-    BOOL m_bLocked;                          // +224
-    CGamePause m_cGamePause;                // +228
-    CExoString m_sExitScript;               // +232
-    BOOL m_bWaitingForFade;                  // +244
+    int m_nSelectedTab;                         // +212
+    float m_fScrollTime;                        // +216
+    float m_fScrollDelay;                       // +220
+    BOOL m_bLocked;                             // +224
+    CGamePause m_cGamePause;                    // +228
+    CExoString m_sExitScript;                   // +232
+    BOOL m_bWaitingForFade;                     // +244
     CAutoFullscreenGuiRimLoader m_cRimLoader;   // +248
-    CExoString m_sWorldMapArea;             // +252
-    CGuiLabel m_lblTabLeft;                 // +264
-    CGuiLabel m_lblTabRight;                // +760
-    CGuiLabel m_lblTabName;                 // +1256
-    CGuiLabel m_lblTabHelp;                 // +1752
+    CExoString m_sWorldMapArea;                 // +252
+    CGuiLabel m_lblTabLeft;                     // +264
+    CGuiLabel m_lblTabRight;                    // +760
+    CGuiLabel m_lblTabName;                     // +1256
+    CGuiLabel m_lblTabHelp;                     // +1752
     CGuiButton_OverlayHilite m_btnJournalPulse; // +2248
     CGuiButton m_abtnTabs[INGAMELOOP_NUM_TABS]; // +2956
-    int m_nPreviousTab;                     // +9328
+    int m_nPreviousTab;                         // +9328
 };
 
 #endif

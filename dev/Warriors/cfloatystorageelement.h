@@ -6,11 +6,11 @@
 
 class CFloatyObject;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CFloatyStorageElement
 //
-//  The floating elements of one object (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CFloatyStorageElement
 {
@@ -35,8 +35,8 @@ public:
     void Add(CObjectId oidObject, CFloatyObject* pObject);
     void Update();
 
-    CObjectId m_oidObject;                  // +4
-    BOOL m_bPreventOverlaps;                 // +8
+    CObjectId m_oidObject;                    // +4
+    BOOL m_bPreventOverlaps;                  // +8
     CExoArrayList<CFloatyObject*> m_lObjects; // +12
 };
 

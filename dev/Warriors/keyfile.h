@@ -4,12 +4,12 @@
 #include <stdio.h>
 #include <windows.h>
 
-///////////////////////////////////////////////////////////////////////////////
-//  KeyFileData
 //
-//  What a key file holds: the last day it is good for, the version it is good
-//  up to and the text it was made for (1020 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 struct KeyFileData
 {
@@ -21,7 +21,7 @@ struct KeyFileData
     char szDescription[988];                // +32
 };
 
-// What KeyFileValidate gives back
+//
 #define KEYFILE_VALID               0
 #define KEYFILE_NOT_FOUND           1
 #define KEYFILE_CORRUPT             2

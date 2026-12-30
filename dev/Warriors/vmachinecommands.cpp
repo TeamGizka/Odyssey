@@ -1,11 +1,11 @@
-///////////////////////////////////////////////////////////////////////////////
-//  vmachinecommands.cpp
 //
-//  The script commands of the game: the command table and one handler per
-//  nwscript command.  A handler pops its parameters from the stack of the
-//  virtual machine, finds the objects they name, calls the game and pushes
-//  its result.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "vmachinecommands.h"
@@ -87,7 +87,7 @@
 
 
 
-// The colour and the strength of the sepia view
+//
 extern const Vector vSepiaColor(0.753f, 0.465f, 0.262f);
 extern const float fSepiaDesaturation = 0.18f;
 
@@ -29253,7 +29253,7 @@ int CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave(int nCommandId, 
     return 0;
 }
 
-// The player creature: area 0, the first persistent object
+//
 #define OBJECT_PLAYERCREATURE           0x28020000
 
 char* script(char* sArguments)

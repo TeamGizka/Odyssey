@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmenu.cpp
-//  The main menu: the button list over the scene of the start rooms.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -23,13 +23,13 @@
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
 
-// The resource image of the main menu
+//
 #define MENU_RESOURCE_IMAGE         "HD0:\\Data\\mmenu-a"
 
-// The music of the main menu when it is entered from the game
+//
 #define MENU_MUSIC_STATE            9400
 
-// The disk space the saved games need, and the files a save directory may hold
+//
 #define MENU_MIN_FREE_DISK_SPACE    26214400
 #define MENU_FREE_DISK_SPACE_NEEDED 52428800
 #define MENU_MAX_SAVE_FILES         4096
@@ -67,7 +67,7 @@
 CExoArrayList<CPanelMenu::CMenuItem> CPanelMenu::aButtonStrRefPreGame;
 int CPanelMenu::m_nLastUsedButtonIndex = 0;
 
-// The place of the title when the menu is shown and when it is hidden
+//
 static CGuiExtent s_cShowMenuTitle(54, 158, 256, 64);
 static CGuiExtent s_cHideMenuTitle(134, 159, 372, 93);
 
@@ -694,31 +694,31 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
 
             switch (((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef)
             {
-            case STRREF_NEW_GAME:       // New Game
+            case STRREF_NEW_GAME:
                 StartNewGame();
                 break;
-            case STRREF_LOAD_GAME:       // Load Game
+            case STRREF_LOAD_GAME:
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD);
                 g_pAppBase->GetGuiManager()->GetLoad()->SetInGame(false);
                 break;
-            case STRREF_SAVE_GAME:       // Save Game
+            case STRREF_SAVE_GAME:
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE);
                 break;
-            case STRREF_OPTIONS:       // Options
+            case STRREF_OPTIONS:
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
                 break;
-            case STRREF_MINIGAMES:       // Play Mini-games
+            case STRREF_MINIGAMES:
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME);
                 break;
-            case STRREF_JOURNAL:       // Journal
+            case STRREF_JOURNAL:
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL);
                 break;
@@ -726,21 +726,21 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD);
                 break;
-            case STRREF_CHARACTER:       // Character
+            case STRREF_CHARACTER:
                 break;
-            case STRREF_STYLES:      // Styles
+            case STRREF_STYLES:
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE);
                 break;
-            case STRREF_JIN_LIN:      // Jin Lin
+            case STRREF_JIN_LIN:
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MAP);
                 break;
-            case STRREF_CHARACTER_RECORD:      // Character Record
+            case STRREF_CHARACTER_RECORD:
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_SELECT);
                 break;
-            case STRREF_CREDITS:     // Game Credits
+            case STRREF_CREDITS:
                 if (SettingsSerializer::GetSetting("Render", "NoMovies", 0, false, true))
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
@@ -765,13 +765,13 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 g_pExoSound->Pause(FALSE);
                 CGuiManager::m_MouseInfo.ShowMouseCursor();
                 break;
-            case STRREF_TRAILER:    // Play Trailer
+            case STRREF_TRAILER:
                 g_pAppBase->ActivateAttractMode();
                 break;
-            case STRREF_EXIT:    // Exit
+            case STRREF_EXIT:
                 Exit(pControl, nParam);
                 break;
-            case STRREF_GAME_DEMOS:     // Game Demos
+            case STRREF_GAME_DEMOS:
                 g_pAppBase->SetRebootInfo(new CRebootInfoDemos);
                 break;
             default:
@@ -1053,18 +1053,18 @@ void CPanelMenu::InitMenuItems()
     aButtonStrRefPreGame.num = 0;
     if (Kiosk)
     {
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_TRAILER, STRREF_TRAILER_DESC));    // Play Trailer
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));     // Exit
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_TRAILER, STRREF_TRAILER_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));
     }
     else
     {
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));         // New Game
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_LOAD_GAME, STRREF_LOAD_GAME_DESC));         // Load Game
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_MINIGAMES, STRREF_MINIGAMES_DESC));         // Play Mini-games
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_OPTIONS, STRREF_OPTIONS_DESC));         // Options
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_CREDITS, STRREF_CREDITS_DESC));      // Game Credits
-        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));     // Exit
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_NEW_GAME, STRREF_NEW_GAME_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_LOAD_GAME, STRREF_LOAD_GAME_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_MINIGAMES, STRREF_MINIGAMES_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_OPTIONS, STRREF_OPTIONS_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_CREDITS, STRREF_CREDITS_DESC));
+        aButtonStrRefPreGame.Add(CMenuItem(STRREF_EXIT, STRREF_EXIT_DESC));
     }
 }
 

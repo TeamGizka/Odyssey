@@ -1,10 +1,10 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cbehaviourcamera.cpp
 //
-//  The camera behaviours outside combat and cutscenes: the exploration
-//  camera, the first person view, the free camera, the camera on a track and
-//  the move from one of them to the next.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include <float.h>
 #include <math.h>
@@ -52,10 +52,10 @@ char* firstword(char* sLine);
 #define FIRST_PERSON_CAMERA_PITCH       90.0f
 #define FIRST_PERSON_CAMERA_MIN_PITCH   60.0f
 #define FIRST_PERSON_CAMERA_MAX_PITCH   120.0f
-#define FIRST_PERSON_CAMERA_MAX_TURN    89.5f           // in one frame
+#define FIRST_PERSON_CAMERA_MAX_TURN    89.5f
 #define FIRST_PERSON_CAMERA_OFFSET      0.25f
 
-#define CAMERA_STYLE_TABLE              2               // of the game's tables
+#define CAMERA_STYLE_TABLE              2
 #define ON_A_STICK_CAMERA_START_HEIGHT  1.5f
 #define ON_A_STICK_CAMERA_INPUT_SCALE   75.0f
 #define ON_A_STICK_CAMERA_MAX_CHECKS    2
@@ -63,7 +63,7 @@ char* firstword(char* sLine);
 #define ON_A_STICK_CAMERA_BLOCKED_SCALE 5.0f
 #define CAMERA_COLLISION_LIFT_CLEARANCE 0.15f
 #define STATIC_TRACKER_CAMERA_VIEW_ANGLE 45.0f
-const float LOOSE_FOLLOW_CAMERA_TURN = 30.0f;       // degrees each second, back to the target
+const float LOOSE_FOLLOW_CAMERA_TURN = 30.0f;
 const float ON_A_STICK_CAMERA_FOLLOW_SPEED = 20.0f;
 const float CAMERA_PERSONAL_SPACE = 0.35f;
 const float KINGDOM_CAMERA_MIN_ORBIT_SPEED = 1.0f;
@@ -71,10 +71,10 @@ const float KINGDOM_CAMERA_MAX_ORBIT_SPEED = 15.0f;
 const float KINGDOM_CAMERA_ORBIT_STEP = 1.0f;
 const float FLY_CAMERA_SPEED = 15.0f;
 #define KINGDOM_CAMERA_FOLLOW_DELAY     11.0f
-#define KINGDOM_CAMERA_PAUSED_TURN      0.325f          // the turn counts less while the game is paused
+#define KINGDOM_CAMERA_PAUSED_TURN      0.325f
 #define KINGDOM_CAMERA_COMBAT_DISTANCE  5.0f
 #define KINGDOM_CAMERA_MIN_PITCH        82.0f
-#define KINGDOM_CAMERA_PITCH_SPEED      35.0f           // degrees each second, back to the level view
+#define KINGDOM_CAMERA_PITCH_SPEED      35.0f
 #define KINGDOM_CAMERA_MAX_PITCH        102.5f
 #define KINGDOM_CAMERA_MAX_HEIGHT       2.0f
 #define KINGDOM_CAMERA_MIN_DISTANCE     3.0f
@@ -82,13 +82,13 @@ const float FLY_CAMERA_SPEED = 15.0f;
 #define KINGDOM_CAMERA_MAX_CLIMB        3.0f
 #define CAMERA_TRANSITION_TIME          0.3f
 #define CAMERA_COMBAT_TRANSITION_TIME   1.0f
-#define CAMERA_TRANSITION_MAX_DISTANCE  4.0f            // from the player
+#define CAMERA_TRANSITION_MAX_DISTANCE  4.0f
 #define STATUS_NEAR_WALL                60
 #define ACTION_CAMERA_TURN              2
 #define ACTION_CAMERA_LOOK              3
 //
 
-static BOOL KingdomHandleInputWasCalled = FALSE;      // PC 0x0076C5B0, the look input counts this frame
+static BOOL KingdomHandleInputWasCalled = FALSE;
 float CameraLookUp = 30.0f;
 float CameraLookDown = 30.0f;
 float CameraRotate = 90.0f;
@@ -503,7 +503,7 @@ int CCameraOnAStick::Control(float fTimeStep)
             m_vDesiredPosition = vDesired;
         }
 
-        // Pull the camera in front of what stands between it and the target
+        //
         Vector vHitRight;
         Vector vHitLeft;
         Vector vHitUp;
@@ -565,7 +565,7 @@ int CCameraOnAStick::Control(float fTimeStep)
             }
         }
 
-        // Move there step by step, faster when the straight way is blocked
+        //
         if (!m_bResetToTargetOrientation)
         {
             BOOL bBlocked = m_pObject->GetScene()->HitCheck(m_vLastPosition, vDesired, NULL, NULL);

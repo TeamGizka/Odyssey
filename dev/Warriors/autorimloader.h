@@ -3,12 +3,12 @@
 
 #include "exobase.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAutoRimLoader, CAutoFullscreenGuiRimLoader
 //
-//  A resource image that stays loaded as long as its loader exists (16 bytes),
-//  and the loader of the images the full screen panels need.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CAutoRimLoader
 {
@@ -19,7 +19,7 @@ public:
     void CompleteLoad();
 
     BOOL m_bBackgroundLoad;                  // +0
-    CExoString m_sFileName;                 // +4
+    CExoString m_sFileName;                  // +4
 };
 
 class CAutoFullscreenGuiRimLoader

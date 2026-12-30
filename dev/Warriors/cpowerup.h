@@ -10,12 +10,12 @@
 class CAnimBase;
 class CCreature;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPowerUp
 //
-//  A power-up lying on the ground (136 bytes). The ground piles have taken its
-//  place: what is left warns when it is used.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CPowerUp
 {
@@ -42,7 +42,7 @@ public:
     CAnimBase* m_pAnimBase;                 // +88
     unsigned char m_nAnimationState;        // +92
     unsigned short m_nAnimation;            // +94
-    unsigned short m_nPowerUpType;          // +96, a row of powerups.2da
+    unsigned short m_nPowerUpType;          // +96
     unsigned long m_nStartDay;              // +100
     unsigned long m_nStartTime;             // +104
     unsigned long m_nExpireDay;             // +108

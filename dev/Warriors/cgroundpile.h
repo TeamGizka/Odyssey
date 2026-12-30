@@ -10,15 +10,15 @@
 class CAnimBase;
 class CCreature;
 
-// How long an item table row says a ground pile lasts (m_nDurationType)
+//
 #define GROUNDPILE_DURATION_TEMPORARY   1
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGroundPile
 //
-//  Items lying on the ground (136 bytes): the player picks them up by coming
-//  close.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CGroundPile
 {
@@ -50,16 +50,16 @@ public:
     unsigned long m_nStartTime;             // +84
     unsigned long m_nExpireDay;             // +88
     unsigned long m_nExpireTime;            // +92
-    unsigned int m_nDuration;               // +96, in seconds
+    unsigned int m_nDuration;               // +96
     unsigned char m_nDurationType;          // +100
     unsigned long m_nGravityDay;            // +104
     unsigned long m_nGravityTime;           // +108
-    BOOL m_bActive;                          // +112
-    BOOL m_bAnimationDone;                   // +116
-    BOOL m_bUseableByNPC;                    // +120
-    BOOL m_bCombatOnly;                      // +124
+    BOOL m_bActive;                         // +112
+    BOOL m_bAnimationDone;                  // +116
+    BOOL m_bUseableByNPC;                   // +120
+    BOOL m_bCombatOnly;                     // +124
     float m_fGravityRange;                  // +128
-    BOOL m_bCanUseTransformed;               // +132
+    BOOL m_bCanUseTransformed;              // +132
 };
 
 #endif

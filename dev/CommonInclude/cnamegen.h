@@ -4,7 +4,7 @@
 #include "exoresman.h"
 #include "resltr.h"
 
-// Name tables: <race><gender>.ltr; the animal and familiar tables have no gender.
+//
 #define NAMEGEN_RACE_CHINA     0
 #define NAMEGEN_RACE_JAPAN     1
 #define NAMEGEN_RACE_FAMILIAR  0xFFFE

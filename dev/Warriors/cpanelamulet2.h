@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelamulet2.h
 //
-//  The panels of the Dragon Amulet: the gems it holds and the player's
-//  statistics.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #ifndef _CPANELAMULET2_H_
 #define _CPANELAMULET2_H_
@@ -17,14 +17,14 @@ class CInputTypeManager;
 class CGem;
 class CManagerWarriors;
 
-// The controls taken out of a list, deleted after the input of the frame
+//
 extern CExoArrayList<CGuiControl*> g_guiDeleteList;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiEquipableGemButton
 //
-//  A gem of the list, with the mark of the amulet before its icon.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CGuiEquipableGemButton : public CGuiIconTextButton
 {
 public:
@@ -52,9 +52,9 @@ public:
     CGuiBorder m_cAmuletIcon;               // +1300
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAmuletBase
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelAmuletBase : public CGuiPanel
 {
 public:
@@ -105,13 +105,13 @@ public:
     float m_fPulsePeriod;                       // +12852
     int m_nNumSlots;                            // +12856
     CAmulet* m_pAmulet;                         // +12860
-    CInputTypeManager* m_pInputTypeManager;     // +12864, set when a script shows the panel
+    CInputTypeManager* m_pInputTypeManager;     // +12864
     CExoString m_sExitScript;                   // +12868
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAmuletStats
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelAmuletStats : public CPanelAmuletBase
 {
 public:
@@ -161,9 +161,9 @@ public:
     CGuiLabel m_lblNumIntimi;                   // +29956
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAmulet2
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CPanelAmulet2 : public CPanelAmuletBase
 {
 public:

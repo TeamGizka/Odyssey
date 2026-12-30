@@ -10,11 +10,11 @@ class CAurObject;
 
 class CRebootInfoQuickStart;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCustomizeData
 //
-//  The abilities and styles of a character made by the player (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCustomizeData
 {
@@ -42,11 +42,11 @@ public:
     int m_nStyle2;                          // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPlayerSelectData
 //
-//  A character of players.2da (120 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPlayerSelectData
 {
@@ -67,19 +67,19 @@ public:
     int m_nHealth;                          // +68
     int m_nFocus;                           // +72
     int m_nChi;                             // +76
-    int m_nSelectable;                      // +80 (PLAYER_SELECTABLE_)
+    int m_nSelectable;                      // +80
     CExoString m_sIdleAnimation;            // +84
     CExoString m_sRareAnimation;            // +96
     int m_nTypeStrRef;                      // +108
-    BOOL m_bHideInKiosk;                     // +112
+    BOOL m_bHideInKiosk;                    // +112
     int m_nRow;                             // +116
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelCharacterSelect
 //
-//  The selection of the character of a new game (16640 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelCharacterSelect : public CGuiPanel
 {
@@ -159,8 +159,8 @@ public:
     CGuiLabel m_lblBodyStat;                // +15100
     CGuiLabel m_lblMindStat;                // +15596
     CGuiLabel m_lblSpiritStat;              // +16092
-    CRebootInfoQuickStart* m_pRebootInfo;   // +16588, the demonstration to start
-    CCustomizeData* m_pCustomData;          // +16592, the character made by the player
+    CRebootInfoQuickStart* m_pRebootInfo;   // +16588
+    CCustomizeData* m_pCustomData;          // +16592
     int m_nLastPlayer;                      // +16596
     int m_nStatOffset;                      // +16600
     int m_nNumPlayers;                      // +16604

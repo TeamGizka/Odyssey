@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ceffectlisthandlereffects.cpp
-//  The handlers of the effect list: what each type of game effect does to a
-//  game object when it is applied, pulsed and removed.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "ceffectlisthandler.h"
@@ -47,17 +47,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Columns of damagearmor.2da
+//
 #define DAMAGEARMOR_COLUMN_DURATIONVFX          6
 
-// The script event of a creature that dies
+//
 #define SCRIPTEVENT_TYPE_DEAD                   39
 
 //
 //
 //
 
-// The floaties and strings of a hit that does not do its full damage
+//
 #define FLOATY_TYPE_IMMUNE                      9
 #define FLOATY_TYPE_UNBLOCKABLE                 13
 #define STRREF_FLOATY_BLOCKED                   9244
@@ -66,15 +66,15 @@
 #define STRREF_FLOATY_ABSORBED                  34766
 #define STRREF_FLOATY_IMMUNE                    60210
 
-// A creature with this status shows no damage animation
+//
 #define STATUS_NO_DAMAGE_ANIMATION              59
 
-// The table areaofeffect.2da, and the effect that stops the AI of the creatures in range
+//
 #define TWODA_AREAOFEFFECT                      70
 #define AREAEFFECT_DISABLE_EFFECT               14
 #define AREAEFFECT_STATMODIFY_EFFECT            5
 
-// The columns of poison.2da
+//
 #define POISON_COLUMN_PERIOD                    2
 #define POISON_COLUMN_DAMAGE                    3
 #define POISON_COLUMN_CRUST                     7
@@ -85,18 +85,18 @@ int g_nFirstTransform = 0;
 #define POISON_COLUMN_FLOATY                    15
 #define STATUS_POISON_DRUNK                     14
 #define FLOATY_TYPE_POISON                      12
-// The columns of floaty.2da
+//
 #define FLOATY_COLUMN_STARTHEIGHT               4
 #define FLOATY_COLUMN_ENDHEIGHT                 5
 #define FLOATY_COLUMN_RANDOMIZE                 14
 
-// The delayed effect that ends a transformation (2DA number)
+//
 #define EFFECT_2DA_TRANSFORM                    54
 
-// Columns of modstatovertime.2da
+//
 #define MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS 14
 
-// Columns of statmodifybase.2da
+//
 #define STATMODIFYBASE_COLUMN_DURATION          1
 #define STATMODIFYBASE_COLUMN_COMPOUND          2
 #define STATMODIFYBASE_COLUMN_HEALTH            3
@@ -108,11 +108,11 @@ int g_nFirstTransform = 0;
 #define STATMODIFYBASE_COLUMN_STATUS            15
 #define STATMODIFYBASE_NUM_STATS                7
 
-// Floaty texts
+//
 #define TLK_STRREF_INVULNERABLE                 60210
 #define TLK_STRREF_UNLIMITED_CHI                60211
 
-// Columns of effectsovertime.2da
+//
 #define CONFUSION_ROW_KNOCKDOWN                 5
 #define CONFUSION_GETUP_ANIMATION               180
 #define KNOCKBACK_COLUMN_PROGRAMMATIC           1
@@ -137,18 +137,18 @@ int g_nFirstTransform = 0;
 #define EFFECTSOVERTIME_COLUMN_PARAMETER        5
 #define EFFECTSOVERTIME_COLUMN_IMMEDIATEPULSE   7
 
-// The stats a damage over time effect drains: health, chi, focus, drunk
+//
 #define DAMAGEOVERTIME_NUM_STATS                4
 
-// How likely a decapitation keeps the head on
+//
 #define DECAPITATION_CHANCE                     0.2f
 
-// How likely the follower comments on the death of a boss
+//
 #define BOSS_KILL_COMMENT_CHANCE                1.0f
-// Why a transformation ended
+//
 #define TLK_STRREF_INSUFFICIENT_CHI             113474
 #define TLK_STRREF_OUT_OF_FOCUS                 75430
-// Columns of statmodify.2da
+//
 #define STATMODIFY_COLUMN_COMPOUND              1
 #define STATMODIFY_COLUMN_DAMAGE                2
 #define STATMODIFY_COLUMN_HEALTH                3
@@ -156,11 +156,11 @@ int g_nFirstTransform = 0;
 #define STATMODIFY_COLUMN_PLAYANIMATION         8
 #define STATMODIFY_COLUMN_DAMAGEDEVENT          9
 #define STATMODIFY_NUM_STATS                    4
-// Columns of poison.2da
+//
 #define POISON_COLUMN_DURATIONVFX               7
 #define POISON_COLUMN_LARGEVFX                  8
 #define POISON_COLUMN_ADDITIONALSTATUS          14
-// Why the floaties are hidden while a transformation starts
+//
 #define TRANSFORMATION_HIDE_REASON              16
 
 int CEffectListHandler::OnApplyLink(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -334,12 +334,12 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
     return DELETE_EFFECT;
 }
 
-// Columns of multipleeffects.2da: effect_N, parameter_N and overrideduration_N for five effects
-// (effect_N is column 3N - 2)
+//
+//
 #define MULTIPLEEFFECTS_NUM_EFFECTS             5
 #define MULTIPLEEFFECTS_COLUMNS_PER_EFFECT      3
 
-// the managed floaty of an effect made of several effects
+//
 #define FLOATY_TYPE_EFFECT                      12
 // PC 0x00505A70
 int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffect* pEffect)
@@ -2285,12 +2285,12 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
     return DELETE_EFFECT;
 }
 
-// The attribute an ability effect changes
+//
 #define ABILITY_BODY                            0
 #define ABILITY_MIND                            1
 #define ABILITY_SPIRIT                          2
 
-// The icons of the attribute and movement effects
+//
 #define EFFECT_ICON_ABILITY_INCREASE_BODY       1
 #define EFFECT_ICON_ABILITY_INCREASE_MIND       2
 #define EFFECT_ICON_ABILITY_INCREASE_SPIRIT     3
@@ -2300,7 +2300,7 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
 #define EFFECT_ICON_MOVEMENT_SPEED_INCREASE     7
 #define EFFECT_ICON_MOVEMENT_SPEED_DECREASE     8
 
-// The effect icons of the player (CPlayerCreature::m_aEffectIcons)
+//
 #define EFFECT_ICONS                            30
 #define EFFECT_ICON_FLAGS                       0
 #define EFFECT_ICON_COUNT                       1
@@ -3169,7 +3169,7 @@ int CEffectListHandler::OnRemoveEffectDying(CGameObject* pObject, CGameEffect* p
     return DELETE_EFFECT;
 }
 
-// The status of a creature that was dead when the game was saved
+//
 #define STATUS_DEAD_ON_LOAD                     57
 
 // PC 0x00508B20
@@ -3429,7 +3429,7 @@ int CEffectListHandler::OnRemoveEffectRingOut(CGameObject* pObject, CGameEffect*
     return DELETE_EFFECT;
 }
 
-// The animations a resurrected creature plays
+//
 #define ANIMATION_HENCH_RESURRECT               260
 #define ANIMATION_RESET_PAUSE                   313
 
@@ -4440,7 +4440,7 @@ int CEffectListHandler::OnRemoveEffectStatBattery(CGameObject* pObject, CGameEff
     return DELETE_EFFECT;
 }
 
-// Columns of statbattery.2da
+//
 #define STATBATTERY_COLUMN_TARGETHEALTH          5
 #define STATBATTERY_COLUMN_DRAINERCHI            10
 #define STATBATTERY_NUM_STATS                    4
@@ -4520,7 +4520,7 @@ int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject
     return DELETE_EFFECT;
 }
 
-// The burning animations of a confused creature, and the appearance that lacks the first
+//
 #define ANIMATION_BURNWALK                      253
 #define ANIMATION_BURNING                       249
 #define APPEARANCE_TROGRE                       55
@@ -4739,7 +4739,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     return DELETE_EFFECT;
 }
 
-// Columns of modstatovertime.2da
+//
 #define MODSTATOVERTIME_COLUMN_DURATION         1
 #define MODSTATOVERTIME_COLUMN_PERIOD           2
 #define MODSTATOVERTIME_COLUMN_HEALTH           3
@@ -4792,17 +4792,17 @@ int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGame
     return nResult;
 }
 
-// How long a heartbeat visual of modstatovertime.2da plays, in milliseconds
+//
 #define MODSTATOVERTIME_VFX_DURATION            1000
 
-// More columns of modstatovertime.2da
+//
 #define MODSTATOVERTIME_COLUMN_HEARTBEATVFX     7
 #define MODSTATOVERTIME_COLUMN_LARGEBEATVFX     8
 #define MODSTATOVERTIME_COLUMN_CREATORVFX       9
 #define MODSTATOVERTIME_COLUMN_HEARTBEATANIM    11
 #define MODSTATOVERTIME_COLUMN_SOUNDSET         13
 
-// The combat animation a power up plays
+//
 #define COMBAT_ANIM_TYPE_IDLE                   12
 
 // PC 0x0050B1C0
@@ -4990,7 +4990,7 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-// Columns of modstyletypedam.2da
+//
 #define MODSTYLETYPEDAM_COLUMN_STYLETYPE        1
 #define MODSTYLETYPEDAM_COLUMN_DAMAGEMOD        2
 #define MODSTYLETYPEDAM_COLUMN_ANIMATION        3
@@ -5338,7 +5338,7 @@ int CEffectListHandler::OnRemoveEffectModStyleTypeDamage(CGameObject* pObject, C
     return DELETE_EFFECT;
 }
 
-// Columns of releasepowerups.2da
+//
 #define RELEASEPOWERUPS_COLUMN_DURATION         1
 #define RELEASEPOWERUPS_COLUMN_PERIOD           2
 
@@ -5376,10 +5376,10 @@ int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameE
     return nResult;
 }
 
-// How far in front of the creator a released power up lands
+//
 #define RELEASEPOWERUP_DROP_DISTANCE            1.5f
 
-// The column of releasepowerups.2da with the item dropped
+//
 #define RELEASEPOWERUPS_COLUMN_POWERUP          3
 
 // PC 0x0050BA40
@@ -5648,7 +5648,7 @@ int CEffectListHandler::OnRemoveEffectUnblockable(CGameObject* pObject, CGameEff
     return DELETE_EFFECT;
 }
 
-// Stats statshield.2da shields, one column each from the first
+//
 #define STATSHIELD_NUM_STATS                    4
 
 // PC 0x0050C510

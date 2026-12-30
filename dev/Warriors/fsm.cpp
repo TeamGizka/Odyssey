@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  fsm.cpp
 //
-//  A finite state machine: states, inputs, and the table of transitions
-//  from each state on each input.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <string.h>
 #include "exobase.h"
@@ -342,7 +342,7 @@ int CFSM::GetPrevState(int nState, int& nInput)
                 nPrevInput = nOn;
                 if (nOn == m_nInputAuto)
                 {
-                    // follow the "auto" input back to the state that fed it
+                    //
                     EXOWARNING(m_nPrevStateDepth < m_nNumStates, "CFSM::GetPrevState(): Bad data! The FSM has a cycle that feeds on \"auto\" input");
 
                     EXOASSERT(m_nPrevStateDepth < m_nNumStates);

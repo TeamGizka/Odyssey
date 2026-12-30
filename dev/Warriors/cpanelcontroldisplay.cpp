@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcontroldisplay.cpp
 //
-//  The panels that show and change the keys and the controller buttons.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -40,25 +40,25 @@ const STRREF CPanelControllerDisplay::STRREF_NOT_BOUND = 130652;
 const STRREF CPanelControllerDisplay::STRREF_BOUND = 130653;
 
 
-// Only these actions can have a mouse button.
+//
 #define ACTION_FIRST_MOUSE          4
 #define ACTION_LAST_MOUSE           11
 
 
-// The mouse buttons follow the 256 keys.
+//
 #define FIRST_MOUSE_KEY             256
 
 #define NUM_KEY_ROWS                35
 #define NUM_CONTROLLER_ROWS         16
 
-// The rows of the controller list: four axes, two sticks, then the buttons.
+//
 #define ROW_LAST_AXIS               3
 #define ROW_FIRST_BUTTON            6
 #define ROW_TRIGGERS                14
 #define ROW_DPAD                    15
 #define NUM_AXIS_ACTIONS            4
 
-// The size of the panels on the screen, 1 as built.
+//
 extern float g_ScrYScale;
 
 //
@@ -501,7 +501,7 @@ static int ScaleToGui(int nSize)
     return (int)(nSize * g_ScrYScale + 0.5f);
 }
 
-// The row of the list is an action; four actions have no row.
+//
 static int RowToAction(int nRow)
 {
     return nRow >= ROW_FIRST_BUTTON ? nRow + NUM_AXIS_ACTIONS : nRow;
@@ -1429,7 +1429,7 @@ void CPanelControlDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
+// PC 0x00543500
 void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1 || nParam == 1)
@@ -1778,7 +1778,7 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
                 m_btnCancel.SetMouseClicks(TRUE);
                 m_btnDefault.SetHilightOnOver(TRUE);
                 m_btnDefault.SetMouseClicks(TRUE);
-                char szBuffer[128];        // not used, only the stack check is left of it
+                char szBuffer[128];
                 STR_RES cText;
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
                 m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());

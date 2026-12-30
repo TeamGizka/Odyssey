@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguiamulet.cpp
 //
-//  The first panel of the amulet: every gem of the game on a page of
-//  buttons and the open slots of the amulet beside it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exoresman.h"
@@ -18,7 +18,7 @@
 #include "cgem.h"
 #include "cinputtypemanager.h"
 
-// The columns of gui_amulet.2da
+//
 #define GUI_AMULET_COLUMN_LEFT      1
 #define GUI_AMULET_COLUMN_TOP       2
 #define GUI_AMULET_COLUMN_WIDTH     3
@@ -26,7 +26,7 @@
 #define GUI_AMULET_COLUMN_TRANSTONEXT 5
 #define GUI_AMULET_COLUMN_TRANSTOPREV 6
 
-// Its rows
+//
 #define GUI_AMULET_ROW_AMULET       0
 #define GUI_AMULET_ROW_AMULET_MODE  1
 #define GUI_AMULET_ROW_BACKPACK_MODE 2
@@ -34,10 +34,10 @@
 #define AMULET_FADE_STEP            0.1f
 #define AMULET_FADE_TIME            0.125f
 
-// The width of the frame round a gem of the page
+//
 #define AMULET_HILITE_BORDER        4
 
-// The places of the amulet, of its slots and of the backpack in each mode
+//
 static int s_anAmuletExtent[4] = { 60, 108, 217, 269 };
 static int s_anSlot1Extent[4] = { 160, 210, 20, 20 };
 static int s_anSlot2Extent[4] = { 120, 125, 20, 20 };
@@ -304,7 +304,7 @@ void CPanelAmulet::InitStorage()
 
 void CPanelAmulet::ClearStorage()
 {
-    // only the first rows are given back, as many as a row has gems
+    //
     for (int nRow = 0; nRow < AMULET_NUM_GEMS_IN_ROW; nRow++)
     {
         delete[] m_ppInventoryButtons[nRow];
@@ -381,7 +381,7 @@ void CPanelAmulet::SetAmuletType(int nType)
         m_pOpenButtons[4].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
         SendControlToBack(&m_pOpenButtons[4]);
         SendControlToBack(&m_pOpenButtons[3]);
-        // the first slots as well
+        //
     case 1:
     case 2:
         m_pOpenButtons[0].SetVisible(TRUE);
@@ -467,7 +467,7 @@ void CPanelAmulet::SetMode(eMode nMode, BOOL bAnimate, BOOL bForce)
         CGuiExtent cFrom = m_lblBackpack.m_cExtent;
         CGuiExtent cTo = m_lModes[nInfo]->m_cExtent;
         m_lblBackpack.m_cEventScheduler.AddEventMove(cFrom, cTo, fMoveTime, 0.0f, GUI_EVENT_TYPE_APPEND);
-        // the row is taken with the number of rows, the gem with the length of a row
+        //
         SetActiveControl(&m_ppInventoryButtons[m_nInventoryGem / AMULET_NUM_GEM_ROWS][m_nInventoryGem % AMULET_NUM_GEMS_IN_ROW], FALSE);
         fFadeTo = 1.0f;
         fFadeDelay += fMoveTime;
@@ -540,8 +540,8 @@ void CPanelAmulet::OnExitButton(CGuiControl* pControl, long nParam)
 {
 }
 
-// Shows whether the player has the gem: blue in the backpack, yellow in the
-// amulet, red for none.
+//
+//
 void CPanelAmulet::CheckInventoryForOneGem(int nRow, int nColumn, int nGem)
 {
     CResRef cHilite;

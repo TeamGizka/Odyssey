@@ -27,11 +27,11 @@ class CResStruct;
 
 #define MG_NUM_SPECIALS                 3
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMGPlayerShip
 //
-//  The ship of a player (664 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CMGPlayerShip : public CMGObject
 {
@@ -81,7 +81,7 @@ public:
     float m_fHealth;                        // +224
     float m_fBaseArmor;                     // +228
     float m_fMaxHealth;                     // +232
-    int m_nSpecial;                         // +236, the special weapon in use
+    int m_nSpecial;                         // +236
     int m_nSpecialAmmo;                     // +240
     int m_nAirLevel;                        // +244
     int m_nGroundLevel;                     // +248

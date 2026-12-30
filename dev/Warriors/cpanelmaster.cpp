@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelmaster.cpp
 //
-//  The panel that starts a Jade Master game from a finished game.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exotlktable.h"
@@ -29,7 +29,7 @@
 #define STRREF_SILVER               130281
 #define STRREF_MASTER_CONFIRM       130662
 
-// The alignment stat runs from evil to good around the neutral value.
+//
 #define ALIGNMENT_EVIL              25
 #define ALIGNMENT_NEUTRAL           127
 #define ALIGNMENT_GOOD              230
@@ -391,7 +391,7 @@ void CPanelMaster::ShowError(STRREF nStrRef)
     ShowError(cError.m_sString);
 }
 
-// Shares its body with the other empty handlers.
+// PC 0x0059F580
 void CPanelMaster::OnStyles(CGuiControl* pControl, long nParam)
 {
 }

@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-// The smallest page the manager takes from the heap.
+//
 #define FASTMEMMAN_MIN_PAGE_SIZE 1024
 #define FASTMEMMAN_INITIAL_PAGES 8
 
@@ -14,7 +14,7 @@ struct CFastMemoryPage
     int m_nSize;
 };
 
-// Hands out memory from large pages and frees it all at once.
+//
 class CFastMemoryManager
 {
 public:

@@ -6,11 +6,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelstyleinfo.h
 //
-//  The page that describes one style.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelStyleInfo : public CGuiPanel
 {
@@ -23,7 +23,7 @@ public:
 
     CGuiLabel m_lblName;                    // +212
     CGuiListBox m_lbDesc;                   // +708
-    CGuiLabel m_lblStyleName;               // +2064, the same control of the layout again
+    CGuiLabel m_lblStyleName;               // +2064
     CGuiLabel m_lblPower;                   // +2560
     CGuiLabel m_lblSpeed;                   // +3056
     CGuiLabel m_lblDamage;                  // +3552

@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  aimaster.cpp
 //
-//  The AI master: the AI lists of the game objects, the event queue and the
-//  time slices of the AI updates.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "resgff.h"
@@ -30,8 +30,8 @@ const unsigned long CAIMaster::EVENT_SPAWN_BODY_BAG = 5;
 const unsigned long CAIMaster::EVENT_CLOSE_OBJECT = 6;
 const unsigned long CAIMaster::EVENT_OPEN_OBJECT = 7;
 
-// The script event that a click on a dead creature sends, and how long the
-// next one is ignored (in milliseconds)
+//
+//
 #define ONCLICKDEAD_DELAY                   500
 
 //
@@ -713,7 +713,7 @@ void CAIMaster::UpdateState()
     }
 }
 
-// Not in the PC executable: nothing outside this file calls it
+// Not in the PC executable: every call is expanded inline
 BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
     if (m_lEvents.GetHeadPos() == NULL)

@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cstore.cpp
 //
-//  A merchant's store: its prices, its template, and the store panel.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cstore.h"
@@ -18,7 +18,7 @@
 #include "../script/script.h"
 
 //
-// Why the in-game panels and floaty texts are hidden while a store is open.
+//
 #define STORE_HIDE_REASON           4
 
 //

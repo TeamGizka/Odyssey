@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  rendersettings.cpp
-//  The render settings of the PC build.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "exobase.h"
@@ -13,7 +13,7 @@
 #define RENDER_DEFAULT_HEIGHT   480
 #define RENDER_DEFAULT_REFRESH  60
 
-// The width that takes the smallest letters with a height of 768 or less
+//
 #define RENDER_WIDTH_1152       1152
 
 extern float g_fFontScale;
@@ -81,7 +81,7 @@ void RenderSettings::Load()
     m_bFrameBufferEffects = SettingsSerializer::GetSetting("Render", "FrameBufferFx", 1, false, false) != 0;
     m_bMotionTrails = SettingsSerializer::GetSetting("Render", "FocusTrails", 1, false, false) != 0;
     m_bAllowAtiAntiAliasing = SettingsSerializer::GetSetting("Render", "AllowAtiFSAA", 0, false, false) != 0;
-    // The letters are drawn smaller on a higher picture
+    //
     if (m_nHeight <= 480)
         g_fFontScale = 0.89f;
     else if (m_nHeight <= 600)

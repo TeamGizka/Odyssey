@@ -5,14 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The resource type of a wave bank
+//
 #define RESTYPE_XWB             2066
 
-// The names in the bank files, and the length of an empty line
+//
 #define BANK_NAME_LENGTH        32
 #define BANK_EMPTY_LINE_LENGTH  4
 
-// How far a sound is heard, against the distance in the bank file
+//
 #define BANK_DISTANCE_SCALE     1.25f
 
 
@@ -25,21 +25,21 @@
 
 
 
-// The variations and the waves are played in their order up to this one, else at random
+//
 #define SOUND_ORDER_SEQUENCE    2
 
-// What the rolloff takes from the volume over the whole distance
+//
 #define SOUND_ROLLOFF_VOLUME    300.0f
 
-// The ways the music changes from one variation to another
+//
 #define SOUND_TRANSITION_NONE       0
 #define SOUND_TRANSITION_CROSSFADE  1
 #define SOUND_TRANSITION_SOUND      2
 
-// Set while the sound and the wave bank of a cue are loaded together
+//
 static bool LoadingAdditionalSoundBanks = false;
 
-// Set while a bank stops its cues: they are freed by the bank
+//
 static bool bDontFreePCSoundCue = false;
 
 //
@@ -1777,7 +1777,7 @@ BOOL CWaveBank::Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOve
             unsigned int i;
             for (i = 0; i < m_pData->m_nNumWaves; i++)
             {
-                // The number of the wave, its name, which is made the path of the sound file, and its format
+                //
                 fgets(szLine, 255, m_pFile);
                 char* szToken = strtok(szLine, " ");
                 char* szName = strtok(NULL, " ");
@@ -1848,7 +1848,7 @@ BOOL CWaveBank::Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOve
             unsigned int i;
             for (i = 0; i < m_pData->m_nNumWaves; i++)
             {
-                // The number of the wave, its name, which is made the path of the sound file, and its format
+                //
                 fgets(szLine, 255, m_pFile);
                 char* szToken = strtok(szLine, " ");
                 char* szName = strtok(NULL, " ");
@@ -2068,7 +2068,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
     else
         sFile.Format("SOUND:%s", m_sName.CStr());
 
-    // The cues of an indexed bank come from the list of the cues
+    //
     if (m_nIndex != -1)
         bNewCues = false;
 
@@ -2089,7 +2089,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         return FALSE;
     }
 
-    // The name of the bank stands between quotes
+    //
     char szLine[256] = "";
     char* szToken;
     fgets(szLine, 255, pFile);
@@ -2148,7 +2148,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         }
     }
 
-    // The properties of the sounds
+    //
     fgets(szLine, 255, pFile);
     nCount = atoi(szLine);
     if (nCount > 0)
@@ -2179,7 +2179,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         pProperties->m_nCategory = atoi(szCategory);
         if (pProperties->m_nCategory < 0 || pProperties->m_nCategory > (int)m_pData->m_nNumCategories)
         {
-            // An effect when the category is not known
+            //
             k = 0;
             for (unsigned int j = 0; j < m_pData->m_nNumCategories; j++)
             {
@@ -2216,7 +2216,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         szToken = strtok(NULL, " ");
         pProperties->m_anMixBinVolumes[1] = atoi(szToken);
 
-        // The lines of the effects, up to an empty one
+        //
         fgets(szLine, 255, pFile);
         while (strlen(szLine) != BANK_EMPTY_LINE_LENGTH)
         {
@@ -2408,7 +2408,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
             fgets(szLine, 255, pFile);
         }
 
-        // The waves it is played with
+        //
         pProperties->m_nNumWaves = atoi(szLine);
         unsigned int nNumWaves = pProperties->m_nNumWaves;
         if (pProperties->m_nNumWaves > 0)
@@ -2456,7 +2456,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         }
     }
 
-    // The cues
+    //
     fgets(szLine, 255, pFile);
     nCount = atoi(szLine);
     if (bNewCues && nCount > 0)
@@ -2601,7 +2601,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
         }
     }
 
-    // The waves of a bank that is not streamed are loaded now
+    //
     if (!m_pData->m_pWaveBankData->m_bStreamed)
     {
         unsigned int nNumLoaded = m_pData->m_lProperties.num;
@@ -2646,7 +2646,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
         return;
     }
     SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE);
-    // The voice over files are named vo...: they fade out
+    //
     if (pCue->m_pWave != NULL && pCue->m_pWave->m_szFileName[6] == 'v' && pCue->m_pWave->m_szFileName[7] == 'o')
     {
         float fVolume = -0.0001f * pCue->m_nVolume;
@@ -2737,7 +2737,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
     else if (!bPlayingWaitSounds)
         *ppCue = NULL;
 
-    // The pitch follows the slow mode only when it is asked for
+    //
     if (bSlowMode)
     {
         if ((int)nCue >= m_pData->m_lCues.GetSize())
@@ -2904,7 +2904,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         (*ppCue)->m_pVariation = pVariation;
         if (g_pExoSound->m_bRestartCues)
         {
-            // It waits until the audio starts again
+            //
             _PCSoundWait* pWait = new _PCSoundWait;
             pWait->m_pCue = *ppCue;
             pWait->m_pSoundBank = this;
@@ -2964,7 +2964,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         }
         if (pProperties->m_nDelay != 0 && !(*ppCue)->m_bDelayed)
         {
-            // It is played again after a time
+            //
             _PCSoundDelay* pDelay = new _PCSoundDelay;
             pDelay->m_nMaxDelay = pProperties->m_nDelay;
             pDelay->m_nStart = GetTickCount();
@@ -3377,7 +3377,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         (*ppCue)->m_pVariation = pVariation;
         if (g_pExoSound->m_bRestartCues)
         {
-            // It waits until the audio starts again
+            //
             _PCSoundWait* pWait = new _PCSoundWait;
             pWait->m_pCue = *ppCue;
             pWait->m_pSoundBank = this;
@@ -3432,7 +3432,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
         }
         if (pProperties->m_nDelay != 0 && !(*ppCue)->m_bDelayed)
         {
-            // It is played again after a time
+            //
             _PCSoundDelay* pDelay = new _PCSoundDelay;
             pDelay->m_nMaxDelay = pProperties->m_nDelay;
             pDelay->m_nStart = GetTickCount();
@@ -4179,8 +4179,8 @@ SecondCueFailed:
 //
 //
 
-// NOTE: DEBT: which cleanup each failure uses is read from the code; the two labels, their
-// names (as in PlayCue) and their place at the end are inferred.
+//
+//
 // PC 0x0067AB50
 BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsigned long nVariation, BOOL bSlowMode, unsigned long& nResult)
 {

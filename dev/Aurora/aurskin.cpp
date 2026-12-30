@@ -35,7 +35,7 @@ void RenderFlatNonTextured(PartTriMesh* pPart);
 void RenderFlatDecal(PartTriMesh* pPart);
 void RenderFabricLightMapped(PartTriMesh* pPart);
 
-// Skin drawing switches.
+//
 extern const int cachelastrenderpath;
 extern const int forcedoublesided;
 extern const int enabledoublesided;
@@ -603,7 +603,7 @@ char* usebumpspecularanddiffuse(char* sArguments)
     return "Displaying both specular and diffuse highlights on bumpmapped objects.";
 }
 
-// The bones of the skin being drawn, shared with the shadow projection.
+//
 List<Quaternion> g_qbones;
 List<Vector> g_tbones;
 SkinBoneRow g_vbones[SKIN_BONE_CONSTANT_COUNT];
@@ -880,7 +880,7 @@ SkinVertexWeight::~SkinVertexWeight()
     delete[] m_apBones[3];
 }
 
-// A bone name of the weights, copied; a missing name becomes an empty one.
+//
 #define COPY_BONE_NAME(sTo, sFrom) \
     { \
         char* sCopy; \

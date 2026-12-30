@@ -5,11 +5,11 @@
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  _CWalkMeshHeader
 //
-//  The header of a binary walk mesh (WOK) resource.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class _CWalkMeshHeader
 {
@@ -26,11 +26,11 @@ public:
     int m_nMaterialOffset;                  // +88
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CResWOK
 //
-//  A walk mesh resource.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CResWOK : public CRes
 {
@@ -54,7 +54,7 @@ public:
                             : Vector(0.0f, 0.0f, 0.0f);
     }
 
-    BOOL m_bLoaded;                        // +40
+    BOOL m_bLoaded;                         // +40
     unsigned long m_nWOKSize;               // +44
     unsigned char* m_pWOKData;              // +48
     _CWalkMeshHeader* m_pWOKHeader;         // +52

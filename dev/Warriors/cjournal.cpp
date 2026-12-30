@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cjournal.cpp
 //
-//  The journal of the player: quests, their task groups and tasks.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -808,7 +808,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             pTask->m_bNotifyComplete = pGFF->ReadFieldINT(&cTaskStruct, "NotifyComplete", bSuccess);
         }
 
-        // Each task group lists the indices of its tasks.
+        //
 
         pGFF->GetList(&lTaskGroupList, pStruct, "TaskGroupList");
 

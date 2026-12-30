@@ -6,19 +6,19 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelminigame.h
 //
-//  The page of the main menu that starts a flying mission already unlocked.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-// One row of mggroups.2da
+//
 struct CMGMission
 {
     int m_nMissionGroup;                    // +0
     int m_nTitleStrRef;                     // +4
     int m_nDescStrRef;                      // +8
-    int m_nGroup;                           // +12, what unlocks it
+    int m_nGroup;                           // +12
     int m_nGUISlot;                         // +16
 };
 

@@ -1,13 +1,13 @@
 #ifndef _CGUICONTROL_H_
 #define _CGUICONTROL_H_
 
-///////////////////////////////////////////////////////////////////////////////
-//  cguicontrol.h
 //
-//  The interface objects and the controls the panels are built of: labels,
-//  buttons, toggles, sliders, progress bars, scroll bars, list boxes and the
-//  scene view.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include "cgui.h"
 #include "cguidrawable.h"
@@ -151,9 +151,9 @@
 //
 //
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiControl
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiControl : public CGuiObject
 {
 public:
@@ -253,7 +253,7 @@ public:
               const CExoString& sName);
     BOOL GetVisible() { return m_bVisible; }
     void SetVisible(BOOL bVisible) { m_bVisible = bVisible; }
-    // Setters of the mouse flags, names inferred from the members
+    //
     void SetMouseClicks(BOOL bMouseClicks)
     {
         m_bMouseClicks = bMouseClicks;
@@ -299,9 +299,9 @@ public:
     void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
-    void SetEvents(const CExoArrayList<CGuiControlEvent>& lEvents) { m_lEvents = lEvents; } // name inferred: nothing calls it; the order of the list assignments shows it
-    BOOL GetActive() { return m_bActive; } // name inferred: getter of SetActive
-    char GetFocusSound() { return m_nFocusSound; } // name inferred
+    void SetEvents(const CExoArrayList<CGuiControlEvent>& lEvents) { m_lEvents = lEvents; }
+    BOOL GetActive() { return m_bActive; }
+    char GetFocusSound() { return m_nFocusSound; }
 
     CGuiObject* m_pParent;
     CExoArrayList<CGuiControlEvent> m_lEvents;
@@ -311,7 +311,7 @@ public:
     unsigned long m_bMouseClicks : 1;
     unsigned long m_bHilightOnOver : 1;
     unsigned long m_bSelectable : 1;
-    // the other 26 bits of the flags word are never copied or read
+    //
     int m_nEvent;
     long m_nEventParam;
     int m_nID;
@@ -322,9 +322,9 @@ public:
     CGuiEventScheduler m_cEventScheduler;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGui3DSceneView
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGui3DSceneView : public CGuiControl
 {
 public:
@@ -358,9 +358,9 @@ public:
     CGuiScene* m_pScene;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiNavigable
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiNavigable : public CGuiControl
 {
 public:
@@ -383,9 +383,9 @@ public:
     CGuiControl* m_apMoveToControl[GUI_NAVIGATE_DIRECTIONS];
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiLabel
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiLabel : public CGuiControl
 {
 public:
@@ -413,9 +413,9 @@ public:
     CGuiText m_cText;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiLabelHilight
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiLabelHilight : public CGuiLabel
 {
 public:
@@ -438,9 +438,9 @@ public:
     CGuiBorder m_cHilite;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiButton
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiButton : public CGuiNavigable
 {
 public:
@@ -493,9 +493,9 @@ public:
 //
 //
 //
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiButtonToggle
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiButtonToggle : public CGuiButton
 {
 public:
@@ -527,9 +527,9 @@ public:
     CGuiBorder m_cToggleHilite;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiSlider
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiSlider : public CGuiNavigable
 {
 public:
@@ -571,9 +571,9 @@ public:
     CGuiImage m_cThumb;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiProgressBar
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiProgressBar : public CGuiControl
 {
 public:
@@ -608,11 +608,11 @@ public:
     CGuiBorder m_cFill;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiProgressBarReveal
 //
-//  The bar that uncovers its fill instead of stretching it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 class CGuiProgressBarReveal : public CGuiProgressBar
 {
 public:
@@ -624,9 +624,9 @@ public:
 
 #define GUI_SCROLLBAR_MIN_THUMB_SIZE 4
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiScrollBar
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiScrollBar : public CGuiControl
 {
 public:
@@ -686,9 +686,9 @@ public:
     CGuiImage m_cArrow;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiListBox
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiListBox : public CGuiNavigable
 {
 public:
@@ -846,7 +846,7 @@ public:
         m_fAutoScrollRepeat = fRepeat;
         m_fAutoScrollDelay = fDelay;
     }
-    void SetAutoScrollSpeed(float fSpeed, float fStartSpeed)  // name inferred: the speed twin of SetAutoScroll; the PC CPanelHenchmen ctor stores both speeds through the list box address, no Mac/Android symbol
+    void SetAutoScrollSpeed(float fSpeed, float fStartSpeed)
     {
         m_fAutoScrollStartSpeed = fStartSpeed;
         m_fAutoScrollSpeed = fSpeed;
@@ -901,9 +901,9 @@ public:
     float m_fAutoScrollMaxSpeed;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiLabelScrolling
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 class CGuiLabelScrolling : public CGuiLabel
 {
 public:
@@ -940,10 +940,10 @@ public:
     CGuiObject* m_pDoneObject;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiTreeView
-//  A label that opens and closes, with up to eight branches of its own kind.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 #define GUI_TREEVIEW_MAX_BRANCHES 8
 #define GUI_TREEVIEW_BRANCH_HEIGHT 20
 #define GUI_TREEVIEW_IMAGE_SIZE 8
@@ -1001,11 +1001,11 @@ public:
     CGuiExtent m_cViewPort;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiIconTextButton
-//  A button with an icon before its text: the icon's frame, the frame of the
-//  chosen button and the icon itself.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 class CGuiIconTextButton : public CGuiButton
 {
 public:
@@ -1075,7 +1075,7 @@ public:
     CGuiBorder m_cIcon;                     // +708
     CGuiBorder m_cIconHilite;               // +904
     CGuiBorder m_cIconImage;                // +1100
-    BOOL m_bFixedIconSize;                   // +1296
+    BOOL m_bFixedIconSize;                  // +1296
 };
 
 #endif

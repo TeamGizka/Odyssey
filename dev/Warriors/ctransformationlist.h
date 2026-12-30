@@ -5,11 +5,11 @@
 
 class CTransformation;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTemporaryStyle
 //
-//  A style a creature holds for a time: the declaration the creature needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CTemporaryStyle
 {
@@ -26,17 +26,17 @@ public:
     unsigned __int64 GetEffectId() { return m_nEffectId; }
     void SetEffectId(unsigned __int64 nEffectId) { m_nEffectId = nEffectId; }
 
-    int m_nNewStyle;                       // +8, the style it brings
+    int m_nNewStyle;                        // +8
     int m_nStyle;                           // +12
-    unsigned __int64 m_nEffectId;           // +16, the effect that keeps the style on
+    unsigned __int64 m_nEffectId;           // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTransformation
 //
-//  A temporary style that changes the creature into another (row of
-//  transformation.2da).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CTransformation : public CTemporaryStyle
 {
@@ -57,15 +57,15 @@ public:
     int m_nNewLevel;                        // +28
     int m_nPreviousAppearance;              // +32
     int m_nPreviousLevel;                   // +36
-    int m_nTransformation;                  // +40, row of transformation.2da
+    int m_nTransformation;                  // +40
     int m_nFlags;                           // +44
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTransformationList
 //
-//  The temporary styles of a creature, the current one last.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CTransformationList
 {

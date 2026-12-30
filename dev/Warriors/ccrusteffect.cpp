@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccrusteffect.cpp
-//  An effect drawn as a crust over a creature's model: the models it is made
-//  of, its states from impact to cessation, and the lists of those in play.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include <stdio.h>
@@ -49,7 +49,7 @@
 #define GROUND_CHECK_HEIGHT         10.0f
 #define DEGREES_TO_RADIANS          0.017453292f
 
-// The effects of low detail that play all the same
+//
 #define CRUST_EFFECT_LOW_KEPT_FIRST 19
 #define CRUST_EFFECT_LOW_KEPT_SECOND 41
 

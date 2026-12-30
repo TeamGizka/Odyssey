@@ -6,12 +6,12 @@
 class CVisualEffect;
 class CCrustEffect;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CEffectLodManager
 //
-//  Keeps the count of the visual and crust effects that may be dropped when
-//  too many play at once, and removes the oldest ones past the limit.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 
 #define LOD_EFFECT_TYPE_VISUAL      0

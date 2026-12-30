@@ -11,7 +11,7 @@ public:
     static void Log(const char* sFormat, ...);
 };
 
-// Entries of the resource extension table; the last is the empty extension of an unknown type.
+//
 #define EXOBASE_RESOURCE_TYPE_COUNT 101
 
 unsigned int CExoHash::m_nCRC32[256];

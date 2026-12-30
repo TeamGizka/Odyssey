@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  canimbasedoor.cpp
 //
-//  The animated model of a door.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <stdio.h>
 #include "exobase.h"
@@ -11,7 +11,7 @@
 #include "../Aurora/aurmodel.h"
 #include "canimbasedoor.h"
 
-// The animations of a door
+//
 #define ANIMATION_DOOR_OPENING1         300
 #define ANIMATION_DOOR_OPENING2         301
 #define ANIMATION_DOOR_CLOSING1         302

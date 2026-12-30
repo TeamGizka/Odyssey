@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cstylestorage.cpp
 //
-//  The moves of a style, loaded from the style's move table.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exoresman.h"
 #include "cstylestorage.h"
@@ -17,10 +17,10 @@
 
 #define MOVE_NONE                       -1
 
-// The text that joins the moves before (token 0) and the move itself (token 1)
+//
 #define STRREF_COMBO_AFTER              4191
 
-// The number of the shared animations among the styles
+//
 #define STYLE_SHARED_ANIMATIONS         33
 //
 //
@@ -156,7 +156,7 @@ char* DumpStyleArrayImages(char* sArguments)
         EXOASSERTMSG(pFile, "DumpStyleArrayImages : fopen error\n");
 
         //
-        // Every style: its moves, its animations and a line of the summary
+        //
         //
         for (unsigned int i = 0; i < nNumStyles; i++)
         {
@@ -165,15 +165,15 @@ char* DumpStyleArrayImages(char* sArguments)
             int nStyle = pStorage->m_nStyle;
             BOOL b2DA = GetStyleStorageFileName(nStyle, sName);
 
-            // The moves of the style
+            //
             sprintf(szFile, "%s\\MAI_%d.pvd", szDirectory, nStyle);
             pStorage->DumpMoveArrayImage(szFile);
 
-            // The animations of the style
+            //
             sprintf(szFile, "%s\\AAI_%d.pvd", szDirectory, nStyle);
             pAnimStorage->DumpAnimArrayImage(szFile);
 
-            // The table or the workbook they come from
+            //
             if (b2DA)
             {
                 sprintf(szLine, "%s.2da", sName.CStr());
@@ -183,21 +183,21 @@ char* DumpStyleArrayImages(char* sArguments)
                 sprintf(szLine, "%s.xlc", sName.CStr());
             }
 
-            // The name of the file
+            //
             if (fwrite(szLine, strlen(szLine), 1, pFile) != 1)
             {
                 EXOASSERTMSG(FALSE, "DumpStyleArrayImages : fwrite error\n");
             }
 
-            // The end of the line
+            //
             szLine[0] = '\r';
             szLine[1] = '\n';
             fwrite(szLine, 2, 1, pFile);
         }
 
         //
-        // The animations all styles share: one image, under the number of the shared style
-        // (it is not one of the groups above)
+        //
+        //
         //
         CStyleAnimStorage* pSharedStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage();
         sprintf(szFile, "%s\\AAI_%d.pvd", szDirectory, STYLE_SHARED_ANIMATIONS);
@@ -327,7 +327,7 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
     }
     if (bFailed)
     {
-        // Without the table the moves come from the image of the array
+        //
         char szName[256];
         sprintf(szName, "MAI_%d", nStyle);
         BOOL bLoaded = FALSE;

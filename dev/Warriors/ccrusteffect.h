@@ -13,12 +13,12 @@ class CCreature;
 class CGameEffect;
 class Quaternion;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCrustEffect
 //
-//  An effect drawn as a crust over a creature's model, and the models it is
-//  made of.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define CRUST_EFFECT_HEALING_DURATION 10
 #define CRUST_EFFECT_CHI_MODE       16
@@ -35,7 +35,7 @@ class Quaternion;
 #define CRUST_EFFECT_WFLOWER_CHAI_DIALOG 250
 #define CRUST_EFFECT_WFLOWER_YAHZ_DIALOG 251
 
-// The states of a crust effect, in the order it runs through them
+//
 #define CRUST_STATE_NONE            0
 #define CRUST_STATE_START           1
 #define CRUST_STATE_IMPACT          2
@@ -44,11 +44,11 @@ class Quaternion;
 #define CRUST_STATE_CESSATION       5
 #define CRUST_STATE_DONE            6
 
-// The durations with a meaning of their own
+//
 #define CRUST_DURATION_ANIMATION    -1
 #define CRUST_DURATION_PERMANENT    -2
 
-// A model of a crust effect (188 bytes)
+//
 class CCrustVisualEffect
 {
 public:
@@ -62,12 +62,12 @@ public:
     int m_nShakeType;                       // +16
     int m_nShakeDelay;                      // +20
     int m_nShakeDuration;                   // +24
-    int m_nMaterial;                        // +28, a row of effectsmat.2da
+    int m_nMaterial;                        // +28
     CResRef m_cAmpEffect;                   // +32
     CResRef m_cModel;                       // +48
     CExoString m_sNode;                     // +64
-    BOOL m_bOrientWithGround;                // +76
-    BOOL m_bHasSound;                        // +80
+    BOOL m_bOrientWithGround;               // +76
+    BOOL m_bHasSound;                       // +80
     CExoString m_sSound;                    // +84
     CSoundCue m_cSoundCue;                  // +96
 };
@@ -132,16 +132,16 @@ private:
     static CExoArrayList<CCrustEffect*> m_lstActiveEffects;
 public:
     CExoArrayList<CCrustVisualEffect*> m_lstVisualEffects; // +0
-    int m_nEffect;                          // +12, a row of visualcrusts.2da
-    int m_nDuration;                        // +16, in milliseconds, or CRUST_DURATION_
-    int m_nState;                           // +20, CRUST_STATE_
+    int m_nEffect;                          // +12
+    int m_nDuration;                        // +16
+    int m_nState;                           // +20
     CObjectId m_oidTarget;                  // +24
     int m_nStartTime;                       // +28
     int m_nSoundIndex;                      // +32
-    BOOL m_bTargetGone;                      // +36
-    BOOL m_bPostponeable;                    // +40
-    BOOL m_bPositional;                      // +44, placed in the area rather than on the model
-    BOOL m_bDurationFromAnimation;           // +48
+    BOOL m_bTargetGone;                     // +36
+    BOOL m_bPostponeable;                   // +40
+    BOOL m_bPositional;                     // +44
+    BOOL m_bDurationFromAnimation;          // +48
     EffectLodability m_eLod;                // +52
     CGameEffect* m_pCessationEffect;        // +56
     CGameEffect* m_pImpactEffect;           // +60
@@ -151,8 +151,8 @@ public:
     int m_nAttachFlags;                     // +84
     CExoString m_sSound;                    // +88
     CSoundCue m_cSoundCue;                  // +100
-    BOOL m_bInLodList;                       // +192
-    BOOL m_bDeletedByLod;                    // +196
+    BOOL m_bInLodList;                      // +192
+    BOOL m_bDeletedByLod;                   // +196
 };
 
 char* CCRUSTEFFECT_Reload2DAs(char* sArguments);

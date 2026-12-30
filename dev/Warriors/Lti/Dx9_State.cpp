@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  Dx9_State.cpp
 //
-//  The states of the device: their names, their defaults and the shadow copies.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include "Lti\Dx9_State.h"
@@ -11,7 +11,7 @@ DWORD Dx9State::RenderStates[MAX_RENDER_STATES] = { 0 };
 DWORD Dx9State::SamplerStates[MAX_SAMPLERS][MAX_SAMPLER_STATES] = { 0 };
 DWORD Dx9State::TextureStates[MAX_TEXTURE_STAGES][MAX_TEXTURE_STATES] = { 0 };
 
-// The states without a name have no default
+//
 const char* Dx9State::RenderStateNames[MAX_RENDER_STATES] =
 {
     NULL, NULL, NULL, NULL,
@@ -116,7 +116,7 @@ const DWORD Dx9State::RenderStateDefaults[MAX_RENDER_STATES] =
     0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-// The states without a name have no default
+//
 const char* Dx9State::TextureStateNames[MAX_TEXTURE_STATES] =
 {
     NULL,
@@ -166,7 +166,7 @@ const DWORD Dx9State::TextureStateDefaults[MAX_TEXTURE_STATES] =
     0, 0, 0, 0,
 };
 
-// The states without a name have no default
+//
 const char* Dx9State::SamplerStateNames[MAX_SAMPLER_STATES] =
 {
     NULL,

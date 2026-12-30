@@ -10,25 +10,25 @@ class CArea;
 class CMiniGame;
 class CPathEngine;
 
-// What the campaign is loading
+//
 #define CAMPAIGN_LOAD_NORMAL        0
 #define CAMPAIGN_LOAD_JADEMASTER    1
 #define CAMPAIGN_LOAD_NEW           2
 
-// The save types of CCampaign::Save
+//
 #define SAVETYPE_NORMAL             0
 #define SAVETYPE_PLOTPOINT          1
 #define SAVETYPE_AUTOSAVE           2
 #define SAVETYPE_COMBAT_RETRY       3
 #define SAVETYPE_INPROGRESS         4
 
-// The folder of the running game's files
+//
 #define CAMPAIGN_INPROGRESS         "INPROGRESS"
 
-// The lines of conversation the campaign remembers
+//
 #define CAMPAIGN_MAX_CONVERSATION_HISTORY   100
 
-// The effects and vectors of the area's visual settings a cutscene can change
+//
 #define CAMPAIGN_NUM_FX_FLOATS      26
 #define CAMPAIGN_NUM_FX_VECTORS     5
 
@@ -43,11 +43,11 @@ class CInputTypeManager;
 class CCutsceneStuntModelManager;
 class Quaternion;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatRetryData
 //
-//  The campaign and area saved in memory before a fight, for a retry.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatRetryData
 {
@@ -73,11 +73,11 @@ public:
     int m_nAreaDataSize;                    // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CAreaCache
 //
-//  What the campaign keeps of an area it is not in: its tag, name and state.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CAreaCache
 {
@@ -97,11 +97,11 @@ public:
     unsigned long m_nHintsUsed;             // +56
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CConversationHistoryElement
 //
-//  One line of conversation the player has heard.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CConversationHistoryElement
 {
@@ -111,11 +111,11 @@ public:
     CResRef m_cSoundBank;                   // +40
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTagLookupEntry
 //
-//  One object of the tag lookup, sorted by the hash of its tag.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CTagLookupEntry
 {
@@ -125,15 +125,15 @@ public:
     CExoString m_sTag;                      // +8
 };
 
-// Texts of the saved games, in the talk table
+//
 #define STRREF_AUTO_SAVE            57810
 #define STRREF_SAVE_PLAYED_TIME     71143
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCampaign
 //
-//  The running campaign: its areas, saves, cutscenes and minigames.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCampaign : public CObjectStorage
 {
@@ -249,7 +249,7 @@ public:
     CMiniGame* m_pMiniGame;                 // +288
     CAurCamera* m_pCamera;                  // +292
     CResRef m_cResRef;                      // +296
-    CResRef* m_pMiniGames;                  // +312, the minigames played
+    CResRef* m_pMiniGames;                  // +312
     unsigned long m_nNumMiniGames;          // +316
     int m_nHintNum;                         // +320
     int m_nLoadHintOverride;                // +324
@@ -264,27 +264,27 @@ public:
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
     BOOL m_bAutoSavePending;                // +364
-    BOOL m_bAutoSavePlotPoint;               // +368
-    BOOL m_bAutoSave;                        // +372
-    BOOL m_bPendingNewArea;                  // +376
+    BOOL m_bAutoSavePlotPoint;              // +368
+    BOOL m_bAutoSave;                       // +372
+    BOOL m_bPendingNewArea;                 // +376
     CExoLocString m_lsAutoSavePlotPointName;    // +380
     CResRef m_cAutoSaveImage;               // +400
-    int m_nChapter;                         // +416, the chapter (GetChapter/SetChapter)
+    int m_nChapter;                         // +416
     int m_nPendingArea;                     // +420
     CExoString m_sPendingAreaTag;           // +424
     CExoString m_sPendingWayPoint;          // +436
-    BOOL m_bLoadedFromAreaTransition;        // +448
+    BOOL m_bLoadedFromAreaTransition;       // +448
     HANDLE m_hProgressThread;               // +452
     HANDLE m_hProgressEvent;                // +456
     int m_nProgressSteps;                   // +460
     int m_nProgressStep;                    // +464
     int m_nProgressType;                    // +468
     float m_fLoadProgress;                  // +472
-    STRREF m_nLoadErrorStrRef;              // +476, the message of a failed load
+    STRREF m_nLoadErrorStrRef;              // +476
     CPathEngine* m_pPathEngine;             // +480
-    CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
-    float m_fViewAngle;                     // +488, the camera's view angle before the cutscene
-    unsigned long m_nHexGridSize;           // +492, the cutscenes running
+    CGameObject* m_pConversationObject;     // +484
+    float m_fViewAngle;                     // +488
+    unsigned long m_nHexGridSize;           // +492
     unsigned long GetHexGridSize() const { return m_nHexGridSize; }
     unsigned int m_nConversationCutscenes;  // +496
     int m_nScriptCutscenes;                 // +500
@@ -295,7 +295,7 @@ public:
     float m_fAnimatedCameraTime;            // +536
     BOOL m_bAnimatedCameraPausedConversation;    // +540
     CExoArrayList<CAreaCache> m_aAreaCache; // +544
-    BOOL m_bPlayerIsDeadTimer;               // +556
+    BOOL m_bPlayerIsDeadTimer;              // +556
     unsigned __int64 m_nPlayerIsDeadTime;   // +560
     CInputTypeManager* m_pMiniGameInput;    // +568
     CInputTypeManager* m_pCutsceneInput;    // +572
@@ -309,17 +309,17 @@ public:
     BOOL m_bRunningRegisteredScript;        // +780
     CCutsceneStuntModelManager* m_pStuntModelManager;   // +784
     CCombatRetryData* m_pCombatRetryData;   // +788
-    BOOL m_bCombatStyleShoutOverride;        // +792
+    BOOL m_bCombatStyleShoutOverride;       // +792
     int m_nCountYPound;                     // +796
     int m_nInGameLoopTab;                   // +800
     OBJECT_ID m_oidLastConversationSpeaker; // +804
     CExoString m_sMostRecentSavePath;       // +808
     CExoString m_sMostRecentSave;           // +820
     int m_nDialogShotConstraint;            // +832
-    BOOL m_bWaitOnSoundReady;                // +836
+    BOOL m_bWaitOnSoundReady;               // +836
     unsigned __int64 m_nWaitOnSoundReadyTime;   // +840
-    int m_nLoadType;                        // +848, CAMPAIGN_LOAD_
-    BOOL m_bImportedPlayer;                  // +852
+    int m_nLoadType;                        // +848
+    BOOL m_bImportedPlayer;                 // +852
 };
 
 extern BOOL g_bInHenchmanPolymorph;

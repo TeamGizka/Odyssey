@@ -230,8 +230,8 @@ public:
     float m_fMinDistance;
     float m_fMaxDistance;
     float m_fViewBorder;
-    float m_fRotationSpring;                // 4.0
-    float m_fHeightSpring;                  // 1.0
+    float m_fRotationSpring;
+    float m_fHeightSpring;
     BOOL m_bCenterOnTarget;
     BOOL m_bCentering;
     BOOL m_bTargetChanged;

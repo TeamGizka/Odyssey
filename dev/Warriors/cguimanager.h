@@ -4,13 +4,13 @@
 #include "cguicontrol.h"
 #include "cguihidereasons.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiManager
 //
-//  The interface screens: the manager is declared with the panels in cgui.h.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
-// Rows of guisounds.2da
+//
 #define GUI_SOUND_A_BUTTON              0
 #define GUI_SOUND_B_BUTTON              1
 #define GUI_SOUND_START_BUTTON          2
@@ -50,11 +50,11 @@ class CPanelReward;
 class CPanelPlayerStatus;
 class CGuiKeyBoardSymbols;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CManagerWarriors
 //
-//  The game's interface manager and its panels.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGuiPanel;
 
@@ -152,7 +152,7 @@ enum ePanelTypes
 };
 
 #define NUM_PANEL_TYPES 109
-#define HIDE_GUI_IN_GAME_LOOP 1             // why the panels of the game screen are hidden
+#define HIDE_GUI_IN_GAME_LOOP 1
 #define HIDE_GUI_COMBAT 32
 class CGuiFade;
 class CRoom;
@@ -275,17 +275,17 @@ public:
     CGuiPanel* m_pKeyBoard;                 // +84
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
-    CGuiPanel* m_pStyleChoices;             // +96, a CPanelStyleChoices
+    CGuiPanel* m_pStyleChoices;             // +96
     CGuiPanel* m_pCurrentSelectedObject;    // +100
     CGuiPanel* GetCurrentSelectedObject() const { return m_pCurrentSelectedObject; }
     CGuiPanel* m_pCurrentSelectedHenchman;  // +104
     CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pCombatStyleSelector; }
-    CPanelCombatStyleSelector1* m_pCombatStyleSelector; // +108, the combat style selector
-    CGuiPanel* m_pStyleLevelUp;             // +112, a CPanelStyleLevelUp
+    CPanelCombatStyleSelector1* m_pCombatStyleSelector; // +108
+    CGuiPanel* m_pStyleLevelUp;             // +112
     CGuiPanel* m_pScoreBoard;               // +116
     CGuiPanel* m_pDebugPanel;               // +120
     CGuiPanel* m_pMessage;                  // +124
-    CGuiPanel* m_pMGMultiplayer;            // +128, a CPanelMGMultiplayer
+    CGuiPanel* m_pMGMultiplayer;            // +128
     CGuiPanel* m_pMGInGameStats;            // +132
     BOOL IsGameSceneSaved() { return m_bGameSceneSaved; }
     CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; }
@@ -293,8 +293,8 @@ public:
     CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; }
     CPanelInventory* GetInventoryPanel() { return (CPanelInventory*)m_pPanels[PANEL_INVENTORY]; }
     CPanelInGameLoop* GetInGameLoopPanel() { return (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP]; }
-    BOOL m_bGameSceneSaved;                  // +136
-    CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
+    BOOL m_bGameSceneSaved;                 // +136
+    CGuiPanel** m_pPanels;                  // +140
     CInputTypeManager* m_pInputTypeManager; // +144
     CGuiHideReasons m_cHiddenInGameGUIs;    // +148
     CRoom* m_pSavedRoom;                    // +152

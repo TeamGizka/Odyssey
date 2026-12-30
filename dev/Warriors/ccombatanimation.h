@@ -7,11 +7,11 @@
 class CCreature;
 
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCombatAnimation
 //
-//  The combat animations of a creature: the declaration the creature needs.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CCombatAnimation
 {
@@ -78,13 +78,13 @@ public:
     int m_nDelayTime;                       // +16
     CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
     CCombatAnimationElement m_cPlayingAnimation; // +732
-    float m_fAnimationTime;                 // +796, how long the animation at the head has been playing
+    float m_fAnimationTime;                 // +796
     BOOL m_bSwitchingStyle;                 // +800
-    unsigned int m_nNewStyle;               // +804, the style of a style switch
+    unsigned int m_nNewStyle;               // +804
     unsigned char m_nNewStyleLevel;         // +808
     int m_nPreviousStyle;                   // +812
     BOOL m_bCameraBehaviorChanged;          // +816
-    BOOL m_bMovementAllowed;                 // +820
+    BOOL m_bMovementAllowed;                // +820
     int m_nNeutralAnimation;                // +824
     int GetNeutralAnimation() const { return m_nNeutralAnimation; }
     BOOL m_bPlayNextAnimation;              // +828

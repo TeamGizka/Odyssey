@@ -48,14 +48,14 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define BLURRED_MIN_LENGTH 0.0000001f
 #define EMITTER_FULL_TURN 6.2831855f
 
-// A branch leaves the bolt at up to 45 degrees
+//
 #define LIGHTNING_BRANCH_TILT 0.7853982f
 #define LIGHTNING_POSITION_TOLERANCE 0.001f
 #define LIGHTNING_MOVE_TOLERANCE 0.1
 
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
-// Packs four floats from 0 to 1 into a vertex color
+//
 static DWORD RGBAFloatToIntSSE(float fRed, float fGreen, float fBlue, float fAlpha)
 {
     static const float fTwoFiveFive = 255.0f;
@@ -86,7 +86,7 @@ static DWORD RGBAFloatToIntSSE(float fRed, float fGreen, float fBlue, float fAlp
 }
 
 //
-// The alpha of the object the emitter hangs on, or 1 when it has none
+//
 static float GetObjectAlpha(CAurObject* pObject)
 {
     float fAlpha = 1.0f;
@@ -1403,7 +1403,7 @@ void PartEmitter::RenderLinked()
         int nColumn = nFrame - nXGrid * nRow;
         DWORD nColor = ((((((DWORD)((fObjectAlpha * fAlpha) * 255.0f) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) |
                          (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
-        // A quad starts where the one ahead of it ended
+        //
         RenderVertexVTC* pVertex = &pBuffer[4 * i];
         RenderVertexVTC* pLast = pVertex - 1;
         int j;
@@ -1914,7 +1914,7 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
     vEnd = vSecond - vCameraPosition;
     vEnd = Vector(vEnd * vCameraX, vEnd * vCameraY, vEnd * vCameraZ);
 
-    // Both ends are projected onto the near plane
+    //
     Vector vProjectedStart;
     Vector vProjectedEnd;
     float fDepth = fabsf(vStart.m_fZ);
@@ -2420,7 +2420,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     unsigned char bAffectedByWind = (unsigned char)pNode->m_EmitterFlags.m_bAffectedByWind;
     int nWindCounter = m_lstActive.GetSize();
 
-    // How a particle follows the emitter is the same for all of them
+    //
     void (PartEmitter::*pfnInherit)(Particle*);
     if ((unsigned char)static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_EmitterFlags.m_bInheriting)
     {
@@ -2966,7 +2966,7 @@ void LightningEmitter::UpdateBranches()
         Quaternion qTurn;
         if (fPosition > 0.5f)
         {
-            // The branch ends where the bolt ends.
+            //
             pBranch->m_fTargetSize = m_fTargetSize;
             pBranch->m_lstControlPoints[1] = m_pTarget->GetPosition();
             qTilt = Quaternion(vPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
@@ -2997,7 +2997,7 @@ void LightningEmitter::UpdateBranches()
     }
 }
 
-// A random value from -0.5 to 0.5.
+//
 static float RandomOffset()
 {
     return (((float)rand()) / (float)RAND_MAX) - 0.5f;
@@ -3045,7 +3045,7 @@ void LightningEmitter::UpdateControlPoints()
     m_lstPreviousTangents.SetSize(nControlPoints);
     UpdateEndControlPoints();
 
-    // The points between the ends lie on the curve that leaves the emitter and enters the target
+    //
     Vector& vFirst = m_lstControlPoints[0];
     Vector vTangent(0.0f, 0.0f, 0.0f);
     Vector& vLast = m_lstControlPoints[m_lstControlPoints.m_nCount - 1];
@@ -3202,7 +3202,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
                 vOffset = vLongitudinal * fAlong;
                 m_lstActive[i]->m_vPosition += vJitterDirection * fOffset + vOffset;
             }
-            // Each branch starts at the particle nearest to its first control point.
+            //
             float fLength = magnitude(vDistance);
             vDirection = vDistance / fLength;
             for (int nBranch = 0; nBranch < m_nBranches; ++nBranch)
@@ -3292,7 +3292,7 @@ void LightningEmitter::Update(float fTimeStep)
     }
     else if (!m_bBranch)
     {
-        // Between two strokes the bolt only turns and moves with its ends.
+        //
         Vector vNewDirection = m_pTarget->GetPosition() - m_vOrigin;
         Quaternion qRotation = RotationArc(m_vTargetDirection, vNewDirection);
         if (magnitude(m_vOrigin - m_vStart) >= LIGHTNING_MOVE_TOLERANCE ||

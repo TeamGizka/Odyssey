@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include "../exosound/exosound.h"
 
-// The entries of a sound set, the rows of soundset.2da
+//
 #define SOUNDSET_ENTRY_INVALID                      0
 #define SOUNDSET_ENTRY_ATTACK                       1
 #define SOUNDSET_ENTRY_BATTLECRY                    2
@@ -39,11 +39,11 @@ class CGameObject;
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGameObject_SoundSource
 //
-//  The sound part of a game object: its sound set and the cues it plays.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CGameObject_SoundSource : public CSoundSource
 {
@@ -81,8 +81,8 @@ public:
     CSoundCue m_cSoundSetCue;
     CSoundCue m_cVoiceCue;
     CSoundCue m_cOneShotCue;
-    int m_nSoundSetPriority;                // +344, of the sound set entry playing
-    int m_nSoundSetMask;                    // +348, the sound set entries allowed, one bit each
+    int m_nSoundSetPriority;                // +344
+    int m_nSoundSetMask;                    // +348
 };
 
 #endif

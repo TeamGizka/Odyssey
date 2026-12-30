@@ -1,14 +1,14 @@
 #ifndef _CMOVESTORAGE_H_
 #define _CMOVESTORAGE_H_
 
-// The previous move of a move that starts a chain
+//
 #define MOVE_ANY                        200
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMoveStorage
 //
-//  One move of a style (48 bytes): the move array image row.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CMoveStorage
 {
@@ -31,16 +31,16 @@ public:
     int m_nDescStrRef;                      // +4
     int GetAnimation() { return m_nAnimation; }
     int GetPreviousMove() { return m_nPreviousMove < 0 ? MOVE_ANY : m_nPreviousMove; }
-    int m_nPreviousMove;                    // +8, -1 when it starts a chain
-    unsigned long m_nPrereqChoices;              // +12, the learned-move bit it needs
-    int m_nInput;                           // +16, the button combination (0x100, 0x101...)
+    int m_nPreviousMove;                    // +8
+    unsigned long m_nPrereqChoices;         // +12
+    int m_nInput;                           // +16
     int m_nAnimation;                       // +20
     int m_nHealthCost;                      // +24
     int m_nChiCost;                         // +28
     int m_nFocusCost;                       // +32
     int m_nDrunkCost;                       // +36
     int m_nBackupMove;                      // +40
-    int m_nChiQuantaCost;                     // +44
+    int m_nChiQuantaCost;                   // +44
 };
 
 #endif

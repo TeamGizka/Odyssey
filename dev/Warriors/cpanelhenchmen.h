@@ -7,11 +7,11 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelHenchmen
 //
-//  The followers screen (16084 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelHenchmen : public CGuiPanel
 {
@@ -34,7 +34,7 @@ public:
     void OnX(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblTitle;                   // +212
-    CGuiButton m_btnHenchman[PLAYER_NUM_HENCHMEN];// +708, by the column GUIIndex
+    CGuiButton m_btnHenchman[PLAYER_NUM_HENCHMEN];// +708
     CGuiButton m_btnNoHenchman;             // +9912
     CGuiButton m_btnAttack;                 // +10620
     CGuiButton m_btnSupport;                // +11328

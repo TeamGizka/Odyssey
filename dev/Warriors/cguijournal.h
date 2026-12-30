@@ -7,24 +7,24 @@
 class CManagerWarriors;
 class CJournal;
 
-// The quests the journal lists
+//
 #define JOURNAL_FILTER_ACTIVE       0
 #define JOURNAL_FILTER_SIDE         1
 #define JOURNAL_FILTER_MAIN         2
 #define JOURNAL_FILTER_COMPLETE     3
 #define JOURNAL_NUM_FILTERS         4
 
-// The buttons of the journal, as the left and right move through them
+//
 #define JOURNAL_BUTTON_FILTER       2
 #define JOURNAL_BUTTON_REVIEW       3
 #define JOURNAL_BUTTON_PLOT         4
 #define JOURNAL_BUTTON_EXIT         5
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiJournal
-//  The journal: the quests of the player and the tasks of the selected quest
-//  (10840 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CGuiJournal : public CGuiPanel
 {
@@ -65,12 +65,12 @@ public:
     CGuiButton m_btnReview;                 // +920
     CGuiButton m_btnPlot;                   // +1628
     CGuiButton m_btnExit;                   // +2336
-    CGuiButton m_btnSort;                   // +3044, never loaded
+    CGuiButton m_btnSort;                   // +3044
     int m_nActiveButton;                    // +3752
     CGuiListBox m_lbQuests;                 // +3756
     CGuiListBox m_lbTasks;                  // +5112
-    CGuiLabel m_lblQuests;                  // +6468, never loaded
-    CGuiLabel m_lblTasks;                   // +6964, never loaded
+    CGuiLabel m_lblQuests;                  // +6468
+    CGuiLabel m_lblTasks;                   // +6964
     CGuiLabel m_lblFilter;                  // +7460
     CGuiListBox m_lbDesc;                   // +7956
     CGuiLabel m_lblDescription;             // +9312
@@ -82,8 +82,8 @@ public:
     unsigned char m_nGender;                // +10812
     CExoArrayList<int> m_lViewedQuests;     // +10816
     CAutoFullscreenGuiRimLoader m_cRimLoader; // +10828
-    BOOL m_bTasksChanged;                    // +10832
-    BOOL m_bLoaded;                          // +10836
+    BOOL m_bTasksChanged;                   // +10832
+    BOOL m_bLoaded;                         // +10836
 };
 
 #endif

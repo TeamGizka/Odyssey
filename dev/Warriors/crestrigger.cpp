@@ -1,12 +1,12 @@
-///////////////////////////////////////////////////////////////////////////////
-//  crestrigger.cpp
 //
-//  The template resource of a trigger.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "crestrigger.h"
 
-// The scripts of the template
+//
 #define SCRIPT_TRIGGER_ON_HEARTBEAT             0
 #define SCRIPT_TRIGGER_ON_ENTER                 1
 #define SCRIPT_TRIGGER_ON_EXIT                  2

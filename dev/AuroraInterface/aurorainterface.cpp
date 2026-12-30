@@ -9,7 +9,7 @@ static int g_nMaxTexMem = 64 * 1024 * 1024;
 
 CExoLinkedList CAuroraInterface::m_lstModel;
 
-// Space held by code that is not part of this build.
+//
 //
 //
 //
@@ -282,7 +282,7 @@ void CAuroraInterface::ReleaseRaster(void* pRaster, int nDataSize, int nTXISize,
         pTexture->UnloadTexture();
         delete pTexture;
     }
-    // Space held by branches that are not part of this build.
+    //
     //
     //
     //

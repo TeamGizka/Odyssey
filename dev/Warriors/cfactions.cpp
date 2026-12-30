@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cfactions.cpp
 //
-//  The reputations between the factions: the table of repute.2da, and the
-//  reputations the game changed since.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "cfactions.h"
 #include "exobase.h"
@@ -84,7 +84,7 @@ void CFactions::Init()
     m_nNumOtherFactions = pRepute->GetNumRows();
     EXOWARNING(m_nNumFactions == m_nNumOtherFactions, NULL);
 
-    // the first column holds the labels
+    //
     m_nNumFactions--;
     m_pReputations = new unsigned char[m_nNumFactions * m_nNumOtherFactions];
 

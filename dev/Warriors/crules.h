@@ -8,11 +8,11 @@
 #include "cfocusrules.h"
 #include "cgemrules.h"
 
-///////////////////////////////////////////////////////////////////////////////
-//  CTwoDimArrays
 //
-//  The 2DA tables of the rules: the declaration the game objects need.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #define TWODA_SURFACEMAT        0
 #define SURFACE_MATERIAL_RING_OUT 22
@@ -34,7 +34,7 @@
 #define TWODA_OVERMATERIALS     29
 #define TWODA_SCOREBOARD        30
 
-// What a script command returns for a name missing from globals.2da
+//
 #define GLOBALS_ERROR_NOT_FOUND -17389
 #define TWODA_QUESTXP           34
 #define TWODA_VISUALCRUSTS      37
@@ -107,7 +107,7 @@
 #define READYANIMATIONS_COLUMN_BACKUPANIM 3
 #define MAPPINS_COLUMN_TGA              1
 
-// Columns of worldmapinfo.2da.
+//
 #define WORLDMAPINFO_COLUMN_TAG                     1
 #define WORLDMAPINFO_COLUMN_MAP                     2
 #define WORLDMAPINFO_COLUMN_LEFT                    3
@@ -167,12 +167,12 @@ public:
     unsigned long m_nNum2DAs;               // +0
     CExoArrayList<C2DA*> m_l2DAs;           // +4
     BOOL GetUseExcel() { return m_bUseExcel; }
-    BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
+    BOOL m_bUseExcel;                       // +16
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRules
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 struct VisualEffectPair
 {
@@ -200,12 +200,12 @@ public:
     CTwoDimArrays* Get2DArrays() { return m_p2DArrays; }
     unsigned char GetReputation(int nFaction, int nOtherFaction) { return m_cFactions.GetReputation(nFaction, nOtherFaction); }
 
-    CTwoDimArrays* m_p2DArrays;             // +0
-    CFactions m_cFactions;                  // +4
-    CAnimationContainer m_cAnimations;      // +24
-    CFocusRules m_cFocusRules;              // +44
-    CGemRules m_cGemRules;                  // +48
-    CExoArrayList<VisualEffectPair> m_lVisualEffects;   // +76, sorted by effect id
+    CTwoDimArrays* m_p2DArrays;                         // +0
+    CFactions m_cFactions;                              // +4
+    CAnimationContainer m_cAnimations;                  // +24
+    CFocusRules m_cFocusRules;                          // +44
+    CGemRules m_cGemRules;                              // +48
+    CExoArrayList<VisualEffectPair> m_lVisualEffects;   // +76
 };
 
 extern CRules* g_pRules;

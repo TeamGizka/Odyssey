@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  croom.cpp
 //
-//  A room of an area: spawning its Aurora room, its walk mesh and the render
-//  settings the area applies when the player enters it.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include "croom.h"
 #include "croomsurfacemesh.h"
@@ -780,7 +780,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
     AurSetGlobalWindGustMax(m_fWindGustMax);
     AurSetGlobalWindUpdate(GetWindUpdate());
 
-    // The environment model goes with the player from room to room
+    //
     if (m_cEnvironmentModel.IsValid() && !bFade)
     {
         if (pPreviousRoom && m_cEnvironmentModel == CResRef(pPreviousRoom->m_cEnvironmentModel))

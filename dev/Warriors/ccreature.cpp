@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccreature.cpp
-//  The creatures of the game world.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <math.h>
 #include "exoresman.h"
@@ -12,22 +12,22 @@
 #include "ccombat.h"
 #include "ctrigger.h"
 
-// how far from the camera a creature still turns its head, and how long the turn takes
+//
 #define LOOKAT_CAMERA_DISTANCE_SQUARED  100.0f
 #define LOOKAT_BLEND_TIME               0.25f
 
-// what a boss shows when an effect is replaced by its boss effect
+//
 #define CRUST_BOSS_RESIST               185
 #define CRUST_BOSS_RESIST_LARGE         192
 #define FLOATY_TYPE_BOSS_RESIST         17
 #define STRREF_WEAPON_GAINED            41777
 #define STRREF_BOSS_RESIST              116743
 
-// the longest a temporary effect lasts when it is applied again
+//
 #define MAX_EFFECT_DURATION_PLAYER      5.0f
 #define MAX_EFFECT_DURATION             20.0f
 
-// the turns of SetOrientation
+//
 #define MAX_TURN_PER_FRAME              10.0f
 #define EFFECT_2DA_DECAPITATION         2
 #define DEATH_REGULAR                   1
@@ -146,12 +146,12 @@
 #define MAX_OVERRIDE_MATERIAL           5
 #define SAFE_LOCATION_RANGE             1000.0f
 #define HEIGHT_INVALID                  -9.0f
-// The parts of a creature model with a material of their own
+//
 #define LOCAL_MATERIAL_BODY             0
 #define LOCAL_MATERIAL_HEAD             1
 #define LOCAL_MATERIAL_CLOTH            2
 
-// The icon above a creature: what it shows (bits) and its image
+//
 #define FLOATY_ICON_SELECTED            0x1
 #define FLOATY_ICON_PLOT                0x2
 #define FLOATY_ICON_IN_RANGE            0x4
@@ -164,7 +164,7 @@
 
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
-// The style whose moves 200 to 202 keep the direction of the creature
+//
 #define STYLE_FIRE              5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
@@ -565,10 +565,10 @@ void CCreature::SetAnimModBit(int nBit, BOOL bSet)
     }
 }
 
-// The values of the functions below
+//
 #define STATUS_FEAR             50
 
-// the evasive moves of a creature in combat (style moves) and in exploration (animations)
+//
 #define MOVE_BLOCK_HOLD                 15
 #define MOVE_EVADE_OVER                 87
 #define MOVE_EVADE_BACKWARD             89
@@ -583,17 +583,17 @@ void CCreature::SetAnimModBit(int nBit, BOOL bSet)
 #define ANIMATION_EXPLORE_EVADE_FOCUS   271
 #define EVADE_DIRECTION_COSINE          0.7071067811865001
 #define EVADE_OVER_RANGE_SQUARED        20.25f
-// the sizes a creature is saved with, and the scale each stands for
+//
 #define CREATURE_SIZE_SMALL             1
 #define CREATURE_SIZE_LARGE             2
 #define CREATURE_SIZE_CUSTOM            3
 #define CREATURE_SCALE_SMALL            0.95f
 #define CREATURE_SCALE_LARGE            1.05f
-// the turning of a creature, frame by frame
+//
 #define MAX_TARGET_YAW                  90.0f
 #define ORIENTATION_REACHED_COSINE      0.99999f
 #define MAX_TURN_ANIMATION_SPEED        0.6f
-// the death of a creature (death.2da)
+//
 #define EFFECT_2DA_STATTRANSFER         42
 #define CRUST_HENCHMAN_SUPPORT          10
 #define ANIMATION_DEAD_BACK2_LOOP       300
@@ -621,12 +621,12 @@ BOOL CCreature::IsDyingAnimationName(char* sName)
     return strcmp(sName, "diebck2") == 0;
 }
 
-// the walk along a path, frame by frame
+//
 #define WALK_MAX_FRAME_TIME             0.1f
 #define WALK_TURN_SPEED                 15.0f
 
-// The values of the functions from here on
-// the swing sounds: a cue by the number of the event, from the appearance for three of them
+//
+//
 #define SWING_SOUND_NUM                 29
 #define SWING_SOUND_APPEARANCE_1        23
 #define SWING_SOUND_APPEARANCE_2        24
@@ -1559,7 +1559,7 @@ void CCreature::Transform(int nAppearance, int nHeadType)
         m_pCombatAnimation->PlayReadyAnimation(0.0f);
     }
 
-    // The new model runs at the speed of the old one
+    //
     SetTimeFactor(fTimeFactor);
     GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetBaseAnimationSpeed(fBodySpeed, true);
     if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
@@ -1587,7 +1587,7 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
     GetAppearance()->CreateSpawnCrust(GetAppearanceType());
 
-    // Put the models into the pose of the new skeleton at once
+    //
     Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     if (pModel)
     {
@@ -2986,7 +2986,7 @@ void CCreature::EquipWeapons(BOOL bForce)
         }
     }
 
-    // The hooks left over take the weapon of the other hand
+    //
     int nWeapon = 0;
     while (nHook < m_lWeaponHooks.m_nCount && nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount)
     {
@@ -3488,7 +3488,7 @@ void CCreature::HandleLandingEvent()
     }
 }
 
-// The sound cues a creature keeps, by index in m_aSoundCues
+//
 char* g_pCreatureSounds[] = { "Heal" };
 
 const float PERCENT_FACTOR = 0.01f;
@@ -4374,7 +4374,7 @@ void CCreature::UpdateState()
             m_fStateTime += fCost;
             if (fTotal >= 1.0f && m_fStateTime >= 1.0f)
             {
-                // Heal in whole points and keep the rest
+                //
                 float fAmount = floor(fTotal);
                 float fChiCost = floor(m_fStateTime);
                 if (GetChi() < fChiCost)
@@ -6829,7 +6829,7 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, BOOL bNoInterse
     return bResult;
 }
 
-// The values of the event handler
+//
 #define SCRIPT_CREATURE_ON_USER_DEFINED         3
 #define SCRIPT_CREATURE_ON_DAMAGED              4
 #define SCRIPT_CREATURE_ON_DEATH                5
@@ -7121,7 +7121,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
         }
         else if (nEventId == CAIMaster::EVENT_SPAWN_BODY_BAG)
         {
-            // The body goes, the model of the body bag takes its place
+            //
             CResRef* pModel = cData.ReleaseAsCResRef();
             if (pModel && pModel->IsValid())
             {
@@ -7236,7 +7236,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 //
             case SCRIPTEVENT_TYPE_CONVERSATION:
                 {
-                    // Wait for the voice of whoever speaks first
+                    //
                     CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
                     if (!pEvent->GetInteger(0))
                     {
@@ -9087,7 +9087,7 @@ void CCreature::LookAtNearestObject()
     }
     else
     {
-        // The nearest creature to anyone else is the creature itself
+        //
         oidObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(vPosition, OBJECT_TYPE_CREATURE, LOOKAT_OBJECT_RANGE, 1);
     }
     CGameObject* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
@@ -9404,7 +9404,7 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
         }
         if (!bIgnoreBlock)
         {
-            // What the block of the style takes off
+            //
             CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree();
             int nAnimation = pStyleTree->GetStyleStorage(GetCurrentStyle())->GetMove(0)->GetAnimation();
             if (nAnimation != -1)
@@ -14056,8 +14056,8 @@ void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescript
             }
             else
             {
-                // [INFERRED] The image stores the choices of the level here and never reads them: the store stays only
-                // when the address of the local goes to a call that is compiled out. The text of the line is not recoverable.
+                //
+                //
                 pNewStyle->m_cLevelInfo.GetChoices(i + 1, &nChoices);
                 EXOLOG("ApplyStyleLevelUp: style %d level %d choice %d is not new (%p)\n", pStyle->m_nStyle, i + 1, j, &nChoices);
             }
@@ -15298,7 +15298,7 @@ void CCreature::CheckForStyleInitialization()
                 pLevelUp->Load2DArray();
             }
 
-            // Build the levels of the style again from its first one
+            //
             cPrevious = *m_lStyles[i];
             m_lStyles[i]->m_cLevelInfo.Clear();
             ApplyStyleLevelUp(m_lStyles[i], &cPrevious, pLevelUp, 0);
@@ -16131,7 +16131,7 @@ void CCreature::ControlCreatureAlpha()
 
     if (m_bScriptFade)
     {
-        // A script asked for the change; wait until the model has reached it
+        //
         if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() == m_fDestAlpha)
         {
             m_bScriptFade = 0;
@@ -16161,7 +16161,7 @@ void CCreature::ControlCreatureAlpha()
     fRadius *= GetPersonalSpace();
     if (fDistance < fRadius)
     {
-        // The creature stands between the camera and the player
+        //
         if (m_fDestAlpha > MIN_CREATURE_ALPHA)
         {
             float fAlpha = (m_fDestAlpha - MIN_CREATURE_ALPHA) / fRadius * fDistance + MIN_CREATURE_ALPHA;

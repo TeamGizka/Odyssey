@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgameobject_visualeffects.cpp
 //
-//  The visual effects attached to a game object.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "../Math3D/math3d.h"
@@ -22,15 +22,15 @@
 #include "cengineanimation.h"
 #include "canimvisualeffect.h"
 
-// The effects of a class stand in the order of their bumped out alpha, this is none of them
+//
 #define HARDCODED_EFFECT_ANY        3
 //
 
-// The effects that may stand on an object more than once
+//
 #define VFX_REPEATED_FIRST          3
 #define VFX_REPEATED_SECOND         4
 
-// The columns of the pixel flare table
+//
 #define PIXELFLARE_COLUMN_COLOURX   1
 #define PIXELFLARE_COLUMN_COLOURY   2
 #define PIXELFLARE_COLUMN_COLOURZ   3
@@ -40,7 +40,7 @@
 
 #define DEGREES_TO_RADIANS          0.017453292f
 
-// The effect that keeps moving while the game is paused
+//
 
 // PC 0x004E3770
 CGameObject_VisualEffects::CGameObject_VisualEffects()

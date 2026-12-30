@@ -6,12 +6,12 @@
 class C2DA;
 class Vector;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRumbleMotorData
 //
-//  The magnitude of one motor of the controller over time: sample points
-//  that are interpolated between (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 class CRumbleMotorData
 {
@@ -35,14 +35,14 @@ public:
     float* m_pMagnitudes;                   // +0
     float* m_pTimes;                        // +4
     int m_nNumSamplePoints;                 // +8
-    int m_nCurrentSample;                   // +12, where the last search ended
+    int m_nCurrentSample;                   // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRumblePattern
 //
-//  A row of rumble.2da or movierumble.2da: the two motors (48 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRumblePattern
 {
@@ -55,30 +55,30 @@ public:
 
     CRumbleMotorData m_cLeftMotor;          // +0
     CRumbleMotorData m_cRightMotor;         // +16
-    BOOL m_bLooping;                         // +32
+    BOOL m_bLooping;                        // +32
     CExoString m_sMovie;                    // +36
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CRumbleInstance
 //
-//  A rumble pattern playing (16 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CRumbleInstance
 {
 public:
-    int m_nPattern;                         // +0
-    float m_fTime;                          // +4
-    BOOL m_bJustStarted;                     // +8, the first update does not advance the time
-    BOOL m_bRealTime;                        // +12, advances with the real frame time
+    int m_nPattern;                          // +0
+    float m_fTime;                           // +4
+    BOOL m_bJustStarted;                     // +8
+    BOOL m_bRealTime;                        // +12
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CControllerRumble
 //
-//  Plays the rumble patterns on the controller (36 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CControllerRumble
 {
@@ -96,9 +96,9 @@ public:
 
     CExoArrayList<CRumblePattern> m_lPatterns;      // +0
     CExoArrayList<CRumbleInstance> m_lInstances;    // +12
-    BOOL m_bEnabled;                         // +24
-    BOOL m_bMovieRumble;                     // +28, the movie patterns play, the game ones stop
-    int m_nNumGamePatterns;                 // +32, the rows of rumble.2da; movierumble.2da follows
+    BOOL m_bEnabled;                                // +24
+    BOOL m_bMovieRumble;                            // +28
+    int m_nNumGamePatterns;                         // +32
 };
 
 #endif

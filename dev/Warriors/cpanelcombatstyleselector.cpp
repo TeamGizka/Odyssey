@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcombatstyleselector.cpp
 //
-//  The panel the player picks a combat style on.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -20,16 +20,16 @@
 #include "cwartlktable.h"
 #include "../Aurora/aurora.h"
 
-// How long a direction is held before the list of the styles opens.
+//
 #define STYLE_HOLD_TIME             0.5f
 
-// The pause between two changes of style.
+//
 #define STYLE_ACTION_DELAY          0.5f
 
-// How far the flash grows on each side of the icon.
+//
 #define STYLE_FLASH_BORDER          16
 
-// The room between two icons of the bar.
+//
 #define STYLE_ICON_SPACING          30
 BOOL CPanelCombatStyleSelector1::m_showingCross;
 float fStyleSwitchDelay = 0.5f;

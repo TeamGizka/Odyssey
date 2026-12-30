@@ -1,9 +1,9 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelamulet2.cpp
 //
-//  The panels of the Dragon Amulet: the gems it holds and the player's
-//  statistics.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdlib.h>
@@ -51,12 +51,12 @@
 
 #define MAX_OF(a, b)                (((a) < (b)) ? (b) : (a))
 
-// INFERRED: an unread list of ten in the executable; the values are rows of gems.2da.
-// DEBT: the name and the meaning.
+//
+//
 static int g_pnAmuletGems[10] = { 3, 7, 66, 0, 0, 0, 0, 0, 0, 0 };
 
-// How strongly the amulet and its slots light up
-// The amulet itself, then its slots
+//
+//
 static float g_pfAmuletAlphas[AMULET_NUM_OPEN_SLOTS + 1] = { 0.23f, 0.23f, 0.25f, 0.25f, 0.28f, 0.28f, 0.28f, 0.28f };
 
 CExoArrayList<CGuiControl*> g_guiDeleteList;
@@ -588,8 +588,8 @@ CExoArrayList<CGuiControl*> g_guiDeleteList;
 //
 //
 
-// The user data of a gem in the list: over zero the slot of the amulet and
-// one, else the index in the player's collection with its sign turned.
+//
+//
 static int GetAmuletSlot(CGuiControl* pControl)
 {
     int nData = pControl->GetUserData();
@@ -1154,7 +1154,7 @@ CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, BOOL* pb
     }
 
 
-    // A gem of the list is always one of the two
+    //
     EXOASSERT(pGem);
     return pGem;
 }

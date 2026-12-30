@@ -1,7 +1,7 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cguiingameloop.cpp
-//  The in-game ring: the tabs of the pages and the page of the current tab.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <windows.h>
 #include <stdio.h>
@@ -26,22 +26,22 @@
 #include "cflashinggem.h"
 #include "../script/script.h"
 
-// The time one tab takes to scroll to the next, and the mark of a scroll
-// that has started
+//
+//
 #define INGAMELOOP_SCROLL_TIME      0.25f
 #define INGAMELOOP_SCROLL_STARTED   0.0001f
 
-// The mark of a scroll started by a trigger
+//
 #define INGAMELOOP_TRIGGER_SCROLL   0.125f
 
-// The text of the notice over a page the demo builds do not allow
+//
 #define INGAMELOOP_DISABLED_SAVE    11561
 #define INGAMELOOP_DISABLED_LOAD    11562
 #define INGAMELOOP_DISABLED_MAP     11563
 #define INGAMELOOP_DISABLED_STYLE   11564
 #define INGAMELOOP_DISABLED_AMULET  11567
 
-// The names of the tabs (the strrefs that tell the pages apart)
+//
 #define INGAMELOOP_TAB_MODULE_LOAD      0
 #define INGAMELOOP_TAB_LOAD             112
 #define INGAMELOOP_TAB_OPTIONS          116
@@ -54,7 +54,7 @@
 #define INGAMELOOP_TAB_MAP              6604
 #define INGAMELOOP_TAB_AMULET           7948
 
-// One tab of the ring: its name, its label and images, and its page
+//
 struct CInGameLoopTab
 {
     STRREF m_nStrRef;

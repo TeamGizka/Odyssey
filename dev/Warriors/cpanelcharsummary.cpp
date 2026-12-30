@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelcharsummary.cpp
 //
-//  The summary of the character before the game starts.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "exobase.h"
 #include "exo2da.h"
@@ -24,14 +24,14 @@
 #define STRREF_STARTING_STYLE_1     125770
 #define STRREF_STARTING_STYLE_2     125771
 
-// The room for the model above the panel.
+//
 #define MODELVIEW_TOP               -16
 
-// Health, focus and chi of an ability: ten points each, from ten on.
+//
 #define ABILITY_BASE                10
 #define ABILITY_POINTS              10.0f
 
-// The columns of players.2da.
+//
 #define PLAYERS_APPEARANCE          1
 #define PLAYERS_LOADING_SCREEN      18
 

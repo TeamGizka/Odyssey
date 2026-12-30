@@ -7,21 +7,21 @@
 
 class CManagerWarriors;
 
-///////////////////////////////////////////////////////////////////////////////
-//  cpanelstyleselectquick.h
 //
-//  The quick change list: the player picks the style to put in a style slot
-//  from a list of the styles they know, with the icons of the first four.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The icons shown beside the list, one for each of the first styles
+//
 #define QUICKCHANGE_NUM_ICONS       4
 
-///////////////////////////////////////////////////////////////////////////////
-//  CQuickChangeData
 //
-//  One style of the list (528 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CQuickChangeData
 {
@@ -37,17 +37,17 @@ public:
     CExoString m_sIcon;                     // +12
     int m_nStyle;                           // +24
     int m_nLevel;                           // +28
-    CGuiLabel m_lblIcon;                    // +32, not used by CPanelStyleSelectQuick2
+    CGuiLabel m_lblIcon;                    // +32
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleSelectQuick
 //
-//  The first quick change list: a row of seven icons that turns past the
-//  chosen style in the middle.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
-// The icons of the row and the place of the chosen one
+//
 #define QUICKSELECT_NUM_ICONS       7
 #define QUICKSELECT_CENTER          3
 
@@ -73,22 +73,22 @@ public:
 
     CGuiLabel m_lblStyleName;                           // +212
     CGuiLabel m_lblSelect;                              // +708
-    CGuiLabel m_lblArrows[2];                           // +1204, not used
+    CGuiLabel m_lblArrows[2];                           // +1204
     CGuiLabel m_lblStyles[QUICKSELECT_NUM_ICONS];       // +2196
     CGuiLabel m_lblBackground;                          // +5668
     CGuiLabel m_lblTitle;                               // +6164
     CGamePause m_cGamePause;                            // +6660
     CExoArrayList<CQuickChangeData*> m_lData;           // +6664
-    int m_nCenter;                                      // +6676, the style in the middle
-    int m_nSlot;                                        // +6680, the style slot being changed
-    CGuiExtent m_cOriginExtent;                         // +6684, the background when closed
-    CGuiExtent m_cBackgroundExtent;                     // +6700, the background when open
-    CGuiExtent m_cStyleExtents[QUICKSELECT_NUM_ICONS];  // +6716, the places of the row
+    int m_nCenter;                                      // +6676
+    int m_nSlot;                                        // +6680
+    CGuiExtent m_cOriginExtent;                         // +6684
+    CGuiExtent m_cBackgroundExtent;                     // +6700
+    CGuiExtent m_cStyleExtents[QUICKSELECT_NUM_ICONS];  // +6716
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelStyleSelectQuick2
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
 
 class CPanelStyleSelectQuick2 : public CGuiPanel
 {
@@ -117,9 +117,9 @@ public:
     CGuiButton m_btnCancel;                             // +6032
     CGamePause m_cGamePause;                            // +6740
     CExoArrayList<CQuickChangeData*> m_lData;           // +6744
-    int m_nSlot;                                        // +6756, the style slot being changed
-    BOOL m_bResync;                                      // +6760, ResyncIcons on the next Draw
-    BOOL m_bFaded;                                       // +6764, the style selector was faded in
+    int m_nSlot;                                        // +6756
+    BOOL m_bResync;                                     // +6760
+    BOOL m_bFaded;                                      // +6764
 };
 
 #endif

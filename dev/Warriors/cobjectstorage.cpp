@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cobjectstorage.cpp
 //
-//  The game objects of the campaign, one list per object type.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include <string.h>
 #include <stdlib.h>
@@ -33,7 +33,7 @@
 #define SELECTABLE_NEAR_RANGE       0.5f
 #define SELECTABLE_ANGLE_BIAS       0.017453292f
 
-// CResGFF::GetFileData found the file but could not read it
+//
 #define GFF_FILE_CORRUPT            3
 
 const unsigned char CObjectStorage::RC_SUCCESS = 0;
@@ -946,7 +946,7 @@ int CObjectStorageLists::GetAllInArc(const Vector& vPosition, const Vector& vDir
 
     Vector vNormal = vDirection;
     vNormal.Normalize();
-    Vector vArc;    // never filled in: the arc is always measured against the null vector
+    Vector vArc;
 
     for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
     {
@@ -1519,7 +1519,7 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     BOOL bNewArea = FALSE;
     if (sArea != "")
     {
-        // The state the area was left in, when it was visited before
+        //
         CExoString sFileName;
         sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
         sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF);
@@ -2500,7 +2500,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
     vFacing.Normalize();
     float fFacing = atan2f(vFacing.m_fY, vFacing.m_fX);
 
-    // Merge the two lists by distance and note the angle to each object
+    //
     COIdAngle aAngles[MAX_SELECTABLE_OBJECTS];
     int nTotal = 0;
     int nCreature = 0;
@@ -2586,7 +2586,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
     //
     //
     //
-    // The object closest to the facing is where the count starts
+    //
     float fBest = 10000000.0f;
     int nBest = 0;
     for (i = 0; nTotal > i; i++)

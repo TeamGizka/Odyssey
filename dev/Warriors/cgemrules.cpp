@@ -1,8 +1,8 @@
-///////////////////////////////////////////////////////////////////////////////
-//  cgemrules.cpp
 //
-//  The gem recipes, shared by every instance of the rules.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 #include "cgemrules.h"
 #include <stdlib.h>
@@ -19,7 +19,7 @@
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
 
-// How many gems of a recipe are the same (CGemRecipe::IsSimple)
+//
 #define GEM_RECIPE_TWO_SAME         2
 #define GEM_RECIPE_ALL_SAME         3
 const float GEM_RECIPE_COST_FACTOR = 0.5f;
@@ -486,7 +486,7 @@ CGemRecipe CGemRules::GetRecipeByIngredients(int* pnGems)
         }
     }
 
-    // No recipe of the table: gems of one kind make the next one
+    //
     cRecipe.m_nGem1 = pnGems[0];
     cRecipe.m_nGem2 = pnGems[1];
     cRecipe.m_nGem3 = pnGems[2];
@@ -503,7 +503,7 @@ CGemRecipe CGemRules::GetRecipeByIngredients(int* pnGems)
         return cRecipe;
     }
 
-    // Any other three make nothing, for half of their price
+    //
     cRecipe.m_nResult = 0;
     cRecipe.m_nCost = 0;
     for (int nGem = 0; nGem < GEM_RECIPE_NUM_GEMS; nGem++)

@@ -8,12 +8,12 @@ class CArea;
 class CPlayerCreature;
 class CAurGUIBitfield;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAreaMap
 //
-//  The map of the area: the whole screen with a list of its map notes, or a
-//  small copy in the corner that follows the player (4764 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 #define AREAMAP_MAX_POINTS      16
 #define AREAMAP_FOW_CELL_SIZE   24
@@ -50,27 +50,27 @@ public:
     void SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes);
     void SetAllFOWCell();
 
-    CGuiLabel m_lblMapImage;                // +212
-    CGuiListBox m_lbPoints;                 // +708
-    CGuiImage m_cArrow;                     // +2064
-    CGuiLabel* m_pToolTip;                  // +2216
+    CGuiLabel m_lblMapImage;                    // +212
+    CGuiListBox m_lbPoints;                     // +708
+    CGuiImage m_cArrow;                         // +2064
+    CGuiLabel* m_pToolTip;                      // +2216
     CGuiImage m_acPoints[AREAMAP_MAX_POINTS];   // +2220
-    CArea* m_pArea;                         // +4652
-    CPlayerCreature* m_pPlayer;             // +4656
+    CArea* m_pArea;                             // +4652
+    CPlayerCreature* m_pPlayer;                 // +4656
     unsigned int m_anFOWCells[AREAMAP_NUM_FOW_WORDS];   // +4660
-    float m_fScale;                         // +4744
-    BOOL m_bMiniMap;                         // +4748
-    int m_nNumPoints;                       // +4752
-    int m_nMapWidth;                        // +4756
-    int m_nMapHeight;                       // +4760
+    float m_fScale;                             // +4744
+    BOOL m_bMiniMap;                            // +4748
+    int m_nNumPoints;                           // +4752
+    int m_nMapWidth;                            // +4756
+    int m_nMapHeight;                           // +4760
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CMiniMapNote
 //
-//  What a map note of the mini map keeps: its place on the map as a fraction
-//  of the map's size, its name and the object it stands for (32 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
 
 struct CMiniMapNote
 {
@@ -86,11 +86,11 @@ struct CMiniMapNote
     CObjectId m_oidObject;                  // +28
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPanelAreaMiniMap
 //
-//  The mini map of the area in the corner of the game screen (2760 bytes).
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
 
 class CPanelAreaMiniMap : public CGuiPanel
 {
@@ -132,7 +132,7 @@ public:
     CGuiLabel m_lblNorth;                   // +1700
     CGuiLabel m_lblMapNote;                 // +2196
     CExoArrayList<CGuiLabel> m_lMapNotes;   // +2692
-    BOOL m_bFlipped;                         // +2704, the map is turned 180 degrees
+    BOOL m_bFlipped;                        // +2704
     CAurGUIBitfield* m_pFogOfWar;           // +2708
     CGuiExtent m_cMapExtent;                // +2712
     float m_fFogOfWarAlpha;                 // +2728
@@ -140,8 +140,8 @@ public:
     int m_nWorldTop;                        // +2736
     float m_fScale;                         // +2740
     int m_nZoom;                            // +2744
-    BOOL m_bMoving;                          // +2748
-    BOOL m_bFollowPlayer;                    // +2752
+    BOOL m_bMoving;                         // +2748
+    BOOL m_bFollowPlayer;                   // +2752
     int m_nNumWaypointNotes;                // +2756
 };
 

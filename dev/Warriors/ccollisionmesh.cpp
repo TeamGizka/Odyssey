@@ -1,10 +1,10 @@
-///////////////////////////////////////////////////////////////////////////////
-//  ccollisionmesh.cpp
 //
-//  The walk meshes of rooms, doors and placeables: transforms between the
-//  mesh and the world, the materials of the faces, and the tests a moving
-//  sphere makes against them.
-///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
 
 #include <math.h>
 #include <stdlib.h>
@@ -220,7 +220,7 @@ int CCollisionMesh::LoadDefaultMesh()
     return 1;
 }
 
-// The folded twin of SaveBinaryMesh above
+// PC 0x0041FE70
 int CCollisionMesh::LoadMesh(int nType)
 {
     return 1;
@@ -350,7 +350,7 @@ float CCollisionMesh::DistTrianglePoint(Vector* pTriangle, const Vector& vNormal
     return (float)sqrt(fDistance * fDistance + fBest);
 }
 
-// Absolute value through the bits of the float
+//
 static float FastAbs(float fValue)
 {
     unsigned long nValue = *(unsigned long*)&fValue & 0x7FFFFFFF;
@@ -481,7 +481,7 @@ BOOL CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vN
                     if (fDistanceSquared < fRadiusSquared)
                     {
                         vCollision = (vEdge * fF) + vBase;
-                        // From the point on the edge to the sphere
+                        //
                         vOffset = vStart - vCollision;
                         float fDot = vOffset * vDirection;
                         if (fDot <= 0.0f)
