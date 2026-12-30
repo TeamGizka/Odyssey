@@ -5147,7 +5147,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
     //
     for (i = 0; i < lstParts.m_nCount; i++)
     {
-        Part* pPart = lstParts.m_pList[i];
+        Part* pPart = lstParts[i];
         for (int j = 0; j < pPart->m_lstChildren.m_nCount; j++)
         {
             Part* pChild = pPart->m_lstChildren[j];
@@ -5176,7 +5176,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 MakeInlinePartList(pChild, lstGobParts);
                 for (int k = 0; k < lstGobParts.m_nCount; k++)
                 {
-                    lstGobParts.m_pList[k]->m_pAurObject = pGob;
+                    lstGobParts[k]->m_pAurObject = pGob;
                 }
             }
             else
@@ -5281,7 +5281,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         }
         else
         {
-            delete lstParts.m_pList[nPart];
+            delete lstParts[nPart];
         }
     }
     if (!bHasWalkMesh)

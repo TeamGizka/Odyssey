@@ -128,7 +128,7 @@ int RFaceSplitTest(List<Vector>& vertices, const Plane& plane)
     for (int i = 0; i < vertices.m_nCount; i++)
     {
         nResult |=
-            vertices.m_pList[i] * plane.m_vNormal + plane.m_fDistance < 0.0f ? 1 : 2;
+            vertices[i] * plane.m_vNormal + plane.m_fDistance < 0.0f ? 1 : 2;
         if (nResult == 3)
         {
             break;

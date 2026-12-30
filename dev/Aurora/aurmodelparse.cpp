@@ -451,7 +451,7 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
     int nChildren = pNode->m_lChildren.m_nCount;
     for (int i = 0; i < nChildren; i++)
     {
-        MdlNode* pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
+        MdlNode* pFound = FindMdlNode(pNode->m_lChildren[i], sName);
         if (pFound != NULL)
         {
             return pFound;

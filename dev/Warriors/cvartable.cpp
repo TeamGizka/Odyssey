@@ -113,7 +113,7 @@ CObjectId CScriptVarTable::GetObjectA(OBJECT_ID oidObject, unsigned short nIndex
 
     if (pVar != NULL)
     {
-        oidValue.m_nId = pVar->m_oidValue;
+        oidValue = pVar->m_oidValue;
     }
 
     return oidValue;

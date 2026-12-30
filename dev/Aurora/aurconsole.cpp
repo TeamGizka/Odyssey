@@ -109,14 +109,14 @@ OpenResource* GetResource(void* pResource)
 
     if (pResource == NULL)
     {
-        return Resources.m_pList[Resources.GetSize() - 1];
+        return Resources[Resources.GetSize() - 1];
     }
 
     for (i = 0; i < Resources.GetSize(); i++)
     {
-        if (pResource == Resources.m_pList[i])
+        if (pResource == Resources[i])
         {
-            return Resources.m_pList[i];
+            return Resources[i];
         }
     }
 
@@ -139,7 +139,7 @@ void AurResRemove(void* pResource)
 {
     for (int nIndex = 0; nIndex < Resources.GetSize(); nIndex++)
     {
-        if (pResource == Resources.m_pList[nIndex])
+        if (pResource == Resources[nIndex])
         {
             Resources.DelIndex(nIndex);
             if (Resources.GetSize() == 0)
@@ -187,7 +187,7 @@ void AurResFree(void* pResource, int nSize)
 
 void AurResFree()
 {
-    AurResFree(Resources.m_pList[Resources.GetSize() - 1], 0);
+    AurResFree(Resources[Resources.GetSize() - 1], 0);
 }
 
 // PC 0x006139D0
@@ -250,7 +250,7 @@ static char* getnextline_res(void* pResource)
 // PC 0x00613A90
 char* GetDataFromFile(int nBytes)
 {
-    OpenResource* pOpenResource = Resources.m_pList[Resources.GetSize() - 1];
+    OpenResource* pOpenResource = Resources[Resources.GetSize() - 1];
 
     if (pOpenResource->m_pBuffer == NULL)
     {
@@ -265,7 +265,7 @@ char* GetDataFromFile(int nBytes)
 static char* GetDataFromResource(int nBytes)
 {
     OpenResource* pOpenResource =
-        Resources.m_pList[Resources.GetSize() - 1];
+        Resources[Resources.GetSize() - 1];
     char* pData = pOpenResource->m_pData;
     int i = 0;
 
@@ -301,7 +301,7 @@ char* AurResGetNextLine()
         return NULL;
     }
 
-    if (Resources.m_pList[Resources.GetSize() - 1]->m_pFile != NULL)
+    if (Resources[Resources.GetSize() - 1]->m_pFile != NULL)
     {
         return getnextline_file(NULL);
     }
@@ -333,7 +333,7 @@ void* AurResGetData(int nBytes)
         return NULL;
     }
 
-    if (Resources.m_pList[Resources.GetSize() - 1]->m_pFile != NULL)
+    if (Resources[Resources.GetSize() - 1]->m_pFile != NULL)
     {
         return GetDataFromFile(nBytes);
     }

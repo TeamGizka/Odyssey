@@ -5070,44 +5070,6 @@ void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sM
     m_pStuntModelManager->AddStuntModel(oidTarget, sModel, sAnimation, m_pConversationObject, bLoopingAnimation, bMoveToOrigin, bPauseConversation, fTargetScale);
 }
 
-// PC 0x00424A80
-unsigned __int64 CCampaign::GetPlayedTime()
-{
-    return m_nTimePlayed - m_nStartTime + g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-}
-
-// PC 0x00424AB0
-void CCampaign::GetFormattedPlayedTime(unsigned long* pHours, unsigned long* pMinutes, unsigned long* pSeconds)
-{
-    unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
-    unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
-    unsigned int nMinutes = nSeconds % CWorldTimer::SECONDS_IN_HOUR / CWorldTimer::SECONDS_IN_MINUTE;
-    nSeconds = nSeconds % CWorldTimer::SECONDS_IN_HOUR % CWorldTimer::SECONDS_IN_MINUTE;
-    if (pHours)
-    {
-        *pHours = nHours;
-    }
-    if (pMinutes)
-    {
-        *pMinutes = nMinutes;
-    }
-    if (pSeconds)
-    {
-        *pSeconds = nSeconds;
-    }
-}
-
-// PC 0x00424B30
-BOOL CCampaign::SaveGameExists(const wchar_t* sName)
-{
-    CExoString sFileName;
-    char sMultiByteName[128];
-    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, sizeof(sMultiByteName), NULL, NULL)] = 0;
-    sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
-    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
-    return cFile.FileOpened();
-}
-
 // PC 0x0059F580
 void CCampaign::GetSavedGameImage(BOOL bFullScreen, BOOL bNow)
 {
@@ -5145,6 +5107,44 @@ void CCampaign::GetSavedGameImage(BOOL bFullScreen, BOOL bNow)
     }
     pSurface->Release();
 #endif
+}
+
+// PC 0x00424A80
+unsigned __int64 CCampaign::GetPlayedTime()
+{
+    return m_nTimePlayed - m_nStartTime + g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+}
+
+// PC 0x00424AB0
+void CCampaign::GetFormattedPlayedTime(unsigned long* pHours, unsigned long* pMinutes, unsigned long* pSeconds)
+{
+    unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
+    unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
+    unsigned int nMinutes = nSeconds % CWorldTimer::SECONDS_IN_HOUR / CWorldTimer::SECONDS_IN_MINUTE;
+    nSeconds = nSeconds % CWorldTimer::SECONDS_IN_HOUR % CWorldTimer::SECONDS_IN_MINUTE;
+    if (pHours)
+    {
+        *pHours = nHours;
+    }
+    if (pMinutes)
+    {
+        *pMinutes = nMinutes;
+    }
+    if (pSeconds)
+    {
+        *pSeconds = nSeconds;
+    }
+}
+
+// PC 0x00424B30
+BOOL CCampaign::SaveGameExists(const wchar_t* sName)
+{
+    CExoString sFileName;
+    char sMultiByteName[128];
+    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, sizeof(sMultiByteName), NULL, NULL)] = 0;
+    sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
+    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
+    return cFile.FileOpened();
 }
 
 // PC 0x0042B750

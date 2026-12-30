@@ -177,10 +177,10 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     m_nLength = strlen(szString);
     while (i != 0)
     {
-        pPostedString = posts.m_pList[--i];
-        PostedString* pOther = posts.m_pList[i];
+        pPostedString = posts[--i];
+        PostedString* pOther = posts[i];
         if ((pOther->m_nColumn <= m_nColumn &&
-             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >= m_nColumn) ||
+             posts[i]->m_nColumn + posts[i]->m_nLength >= m_nColumn) ||
             (m_nColumn <= pOther->m_nColumn &&
              m_nColumn + m_nLength >= pOther->m_nColumn))
         {
@@ -261,7 +261,7 @@ char* unpost(char* sArguments)
 
     while (i != 0)
     {
-        pPostedString = posts.m_pList[--i];
+        pPostedString = posts[--i];
         if (pPostedString != NULL)
         {
             delete pPostedString;
@@ -332,7 +332,7 @@ void AurRenderStrings()
         int i = posts.GetSize();
         while (i != 0)
         {
-            posts.m_pList[--i]->Post();
+            posts[--i]->Post();
         }
         CFCStringBase::RestoreRenderStates(D3DRender::cm_lpd3dDevice);
         countreset();

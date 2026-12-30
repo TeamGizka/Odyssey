@@ -498,7 +498,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nId = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, CObjectId::INVALID_ID);
     if (nId != CObjectId::INVALID_ID)
     {
-        m_oidSelf.m_nId = nId;
+        m_oidSelf = nId;
     }
 
     CGameObject_Positional* pPositional = GetCGameObject_Positional();

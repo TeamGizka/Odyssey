@@ -69,7 +69,7 @@ CAurBehavior::~CAurBehavior()
     nCount = m_lstDependencies.GetSize();
     for (i = 0; i < nCount; i++)
     {
-        pDependency = m_lstDependencies.m_pList[i];
+        pDependency = m_lstDependencies[i];
         delete pDependency;
     }
     m_lstDependencies.SetSize(0);
@@ -93,9 +93,9 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
     int nCount = m_lstDependencies.GetSize();
     for (nIndex = 0; nIndex < nCount; ++nIndex)
     {
-        if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
+        if (m_lstDependencies[nIndex]->m_pObject == pObject)
         {
-            delete m_lstDependencies.m_pList[nIndex];
+            delete m_lstDependencies[nIndex];
             m_lstDependencies.DelIndex(nIndex);
             break;
         }
@@ -111,14 +111,14 @@ int CAurBehavior::Control(float fTimeStep)
     SafePointer<CAurObject> pObject(m_pObject);
     for (int i = m_lstDependencies.GetSize() - 1; i >= 0; i--)
     {
-        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
+        Gob* pDependent = (Gob*)m_lstDependencies[i]->m_pObject;
         if (pDependent)
         {
             pDependent->Animate(fTimeStep);
         }
         else
         {
-            delete m_lstDependencies.m_pList[i];
+            delete m_lstDependencies[i];
             m_lstDependencies.DelIndex(i);
         }
     }

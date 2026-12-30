@@ -1317,7 +1317,7 @@ void PartEmitter::RenderStandard()
             m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
             for (i = 0; i < m_lstActive.m_nCount; i++)
             {
-                RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+                RenderParticle& particle = m_lstRenderParticles[i];
                 particle.m_pEmitter = this;
                 memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
             }
@@ -1479,7 +1479,7 @@ void PartEmitter::RenderLinked()
         m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
-            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+            RenderParticle& particle = m_lstRenderParticles[i];
             particle.m_pEmitter = this;
             memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
         }
@@ -1601,7 +1601,7 @@ void PartEmitter::RenderMotionBlurred()
         m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount - 1; i++)
         {
-            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+            RenderParticle& particle = m_lstRenderParticles[i];
             particle.m_pEmitter = this;
             memcpy(particle.m_aVertices, &pBuffer[4 * i], sizeof(particle.m_aVertices));
         }

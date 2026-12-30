@@ -60,7 +60,7 @@ template <class T> static void Copy(TightList<T>& lstTo, const List<T>& lstFrom)
     lstTo.SetSize(lstFrom.m_nCount);
     for (int i = 0; i < lstFrom.m_nCount; i++)
     {
-        lstTo.m_pList[i] = lstFrom.m_pList[i];
+        lstTo[i] = lstFrom[i];
     }
 }
 
