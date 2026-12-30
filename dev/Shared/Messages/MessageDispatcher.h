@@ -34,6 +34,7 @@ public:
     Private::MessageHandler* FindHandler(MessageType* a_pReceiverType, MessageType* a_pMessageType);
     bool Dispatch(MessageReceiver* a_pReceiver, const Message& a_Message);
     void AddHandler(MessageType* a_pReceiverType, MessageType* a_pMessageType, Private::MessageHandler* a_pHandler);
+    void RemoveQueuedMessages(MessageReceiver* a_pReceiver);
 
     template <class T, class M, bool (T::*F)(const M&)>
     void RegisterHandler()
