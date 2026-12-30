@@ -95,7 +95,8 @@ public:
     unsigned int  m_nAttackTarget;
     unsigned char m_aCombatData[4];
     ThreatTable   m_ThreatTable;
-    unsigned char m_aCombatState[68];
+    unsigned char m_aCombatState[64];
+    int           m_nWeaponStyle;
     int           m_nAimLoopDuration;
     int           m_nAttackDuration;
 };
@@ -272,6 +273,8 @@ public:
     void OnAddedToParty();
     void ClearTactics();
     void ResetInventory();
+    int GetWeaponStyle() const;
+    void GetEquippedWeaponIds(unsigned int& a_oidMainHand, unsigned int& a_oidOffHand);
     void CreateTactics();
     void SetInventory(Inventory* a_pInventory);
     void CreateController();
@@ -340,6 +343,7 @@ public:
     virtual void SetEffectsVisible(bool bVisible);
     void UpdateMovementEnabled(bool a_bEnabled);
     void SetMovementEnabled(bool a_bEnabled);
+    void SetAnimatePosition();
     void StopMovement();
     void RefreshMovementEnabled();
     void AdjustMovementEnabled(bool a_bEnable);
@@ -364,6 +368,8 @@ public:
     CCCreatureStats* GetPlayerStats();
     bool IsHumanoid() const;
     void PushPreConversationAppearance();
+    void AddInteractCommand(unsigned int a_oidTarget, bool a_bInitiator, bool a_bSkipReposition);
+    void InteractWithObject(unsigned int a_oidTarget, bool a_bInitiator, int a_nInteractionId, int a_nPose, int a_nLoops, bool a_bPlayExit, bool a_bSkipReposition);
     BOOL GetRangeWeaponEquipped() const;
     void ClearMotion();
     static bool IsHumanoidAppearance(int a_nAppearanceType);
@@ -504,7 +510,12 @@ public:
     Floaty*       m_pSelectionFloaty;
     unsigned char m_aFloatyState[4];
     Floaty*       m_pFloaty;
-    unsigned char m_aCreatureData[40];
+    unsigned char m_aCreatureData[4];
+    int           m_nInteractionId;
+    int           m_nInteractionPose;
+    int           m_nInteractionLoops;
+    bool          m_bInteractionPlayExit;
+    unsigned char m_aCreatureDataTail[23];
     float         m_fHeartbeatInterval;
     float         m_fHeartbeatTimer;
     unsigned char m_aHeartbeatState[20];

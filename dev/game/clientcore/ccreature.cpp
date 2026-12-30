@@ -487,6 +487,14 @@ int CCCreature::GetGroundSoundVariant() const
     return m_nGroundMaterial >> 4;
 }
 
+// PC 0x006A0DF0
+void CCCreature::SetAnimatePosition()
+{
+    m_pAnimBase->m_bMoving = true;
+    SetMovementEnabled(false);
+    m_bAnimatePosition = true;
+}
+
 // PC 0x006A0E10
 void CCCreature::OnAnimatedMoveEnd()
 {
@@ -642,11 +650,24 @@ BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const
     return FALSE;
 }
 
+// PC 0x006A29A0
+void CCCreature::ResetInventory()
+{
+    m_attrInventory.Set(new Inventory(GetId(), 9, 12));
+}
+
 // PC 0x006A2A20
 void CCCreature::StopMovement()
 {
     GetPath()->Clear();
     m_MovementController.SetMovementMode(MOVEMENT_MODE_NONE);
+}
+
+// PC 0x006A2B40
+void CCCreature::GetEquippedWeaponIds(unsigned int& a_oidMainHand, unsigned int& a_oidOffHand)
+{
+    a_oidMainHand = m_attrEquipment.GetValue()->GetItemIdInSlot(INVENTORY_SLOT_MAIN);
+    a_oidOffHand = m_attrEquipment.GetValue()->GetItemIdInSlot(INVENTORY_SLOT_OFFHAND);
 }
 
 // PC 0x006A2CC0
@@ -746,6 +767,28 @@ BOOL CCCreature::IsImmortal() const
     return m_bImmortal != FALSE || bDeathBlow;
 }
 
+// PC 0x006A3920
+void CCCreature::AddInteractCommand(unsigned int a_oidTarget, bool a_bInitiator, bool a_bSkipReposition)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    if (pCommandHandler != NULL)
+    {
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, a_oidTarget);
+        pParameters->SetInteger(0, m_nInteractionId);
+        pParameters->SetInteger(1, m_nInteractionPose);
+        pParameters->SetInteger(2, m_nInteractionLoops);
+        pParameters->SetBool(2, a_bInitiator);
+        pParameters->SetBool(4, m_bInteractionPlayExit);
+        pParameters->SetBool(1, a_bSkipReposition);
+        CSAICommand* pCommand = pCommandHandler->NewCommand();
+        pCommand->SetCommandId(COMMAND_TYPE_INTERACT);
+        pCommand->m_pParameters = pParameters;
+        AddCommand(pCommand, TRUE, ADD_BEHAVIOR_DEFAULT);
+    }
+}
+
 // PC 0x006A3A30
 BOOL CCCreature::CanBleed() const
 {
@@ -764,6 +807,16 @@ int CCCreature::GetDecayBehaviour() const
     int nDecayBehaviour = 0;
     pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_DECAY_BEHAVIOUR, nDecayBehaviour);
     return nDecayBehaviour;
+}
+
+// PC 0x006A3C30
+int CCCreature::GetWeaponStyle() const
+{
+    if (m_pCombatController != NULL)
+    {
+        return m_pCombatController->m_nWeaponStyle;
+    }
+    return 0;
 }
 
 // PC 0x006A3CD0
@@ -919,6 +972,19 @@ void CCCreature::SwitchWeaponSet(int a_nWeaponSet)
     {
         pEquipment->SetActiveWeaponSet(a_nWeaponSet);
         SetAnimationRoom();
+    }
+}
+
+// PC 0x006A9390
+void CCCreature::InteractWithObject(unsigned int a_oidTarget, bool a_bInitiator, int a_nInteractionId, int a_nPose, int a_nLoops, bool a_bPlayExit, bool a_bSkipReposition)
+{
+    m_nInteractionId = a_nInteractionId;
+    m_nInteractionPose = a_nPose;
+    m_nInteractionLoops = a_nLoops;
+    m_bInteractionPlayExit = a_bPlayExit;
+    if (GetCurrentCommandType() != COMMAND_TYPE_INTERACT)
+    {
+        AddInteractCommand(a_oidTarget, a_bInitiator, a_bSkipReposition);
     }
 }
 

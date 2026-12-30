@@ -44,6 +44,12 @@ enum
 
 extern unsigned int g_nInventoryFlags;
 
+enum
+{
+    INVENTORY_SLOT_MAIN = 0,
+    INVENTORY_SLOT_OFFHAND = 1
+};
+
 class ScopedInventoryFlags
 {
 public:
@@ -192,6 +198,30 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
 };
 
+class SlotItemLocation : public ItemLocation
+{
+public:
+    SlotItemLocation(unsigned int a_nOwnerId, int a_nSlotCount);
+    virtual ~SlotItemLocation();
+    virtual bool IsSlotBased() const;
+    virtual bool IsSamePosition(const ItemPosition& a_First, const ItemPosition& a_Second) const;
+    virtual CCItem* GetItemAt(unsigned int a_nIndex) const;
+    virtual void InsertItem(CCItem* a_pItem, const ItemPosition& a_Position);
+    virtual void EraseItem(CCItem* a_pItem);
+    virtual unsigned int CountItems() const;
+    virtual bool ContainsItem(CCItem* a_pItem) const;
+    virtual CCItem* GetItemAtPosition(const ItemPosition& a_Position) const;
+    virtual ItemPosition GetItemPosition(CCItem* a_pItem) const;
+    virtual ItemPosition GetAddPosition(CCItem* a_pItem) const;
+    virtual ItemIteratorImpl* CreateIterator() const;
+
+    CCItem* GetItemInSlot(int a_nSlot) const;
+    unsigned int GetItemIdInSlot(int a_nSlot) const;
+
+    unsigned char m_aSlotItems[20];
+    int           m_nSlotCount;
+};
+
 class Backpack : public ListItemLocation, public DirtyFlaggable
 {
 public:
@@ -208,9 +238,12 @@ public:
     unsigned int GetActiveWeaponSet() const;
     unsigned int GetWeaponSetCount() const;
     void SetActiveWeaponSet(unsigned int a_nWeaponSet);
+    unsigned int GetItemIdInSlot(int a_nSlot) const { return m_Slots.GetItemIdInSlot(a_nSlot); }
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrActiveWeaponSet;
-    unsigned char m_aEquipmentState[56];
+    unsigned char m_aEquipmentState[4];
+    SlotItemLocation m_Slots;
+    unsigned char m_aWeaponSets[20];
 };
 
 class Inventory : public ItemLocation
