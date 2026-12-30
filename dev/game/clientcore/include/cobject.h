@@ -137,8 +137,8 @@ public:
     virtual CCObject* AsObject() { return this; }
     virtual SEffectsHolder* AsEffectsHolder() { return this; }
     virtual void SaveDataToGFF(MutableGFFStructInstance& gff);
-    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
+    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
     virtual void GetDebugString(ECBase::ECString& sDebug);
 
     virtual Math::Vector3f GetPosition(int nSpace) const;

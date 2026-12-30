@@ -58,16 +58,21 @@ public:
     unsigned char m_aStatsTail[8];
 };
 
-class CreatureAppearance
+class CAppearance
 {
 public:
-    unsigned char m_aAppearanceData[80];
+    CAppearance();
+    virtual ~CAppearance();
+    CAppearance& operator=(const CAppearance& a_Other);
+
+    unsigned char m_aAppearanceData[76];
     unsigned char m_nBodyType;
     unsigned char m_aAppearanceInfo[3];
     int           m_nRacialType;
     unsigned short m_nAppearanceType;
     unsigned char m_aAppearanceFlags[6];
     float         m_fPersonalSpace;
+    unsigned char m_aAppearanceDetail[396];
 };
 
 class CreatureController
@@ -358,6 +363,7 @@ public:
     void ReleaseSelectionFloaty();
     CCCreatureStats* GetPlayerStats();
     bool IsHumanoid() const;
+    void PushPreConversationAppearance();
     BOOL GetRangeWeaponEquipped() const;
     void ClearMotion();
     static bool IsHumanoidAppearance(int a_nAppearanceType);
@@ -443,9 +449,9 @@ public:
     CCPortrait*   m_pPortrait;
     unsigned int  m_nLinkedPlaceableId;
     unsigned char m_aLinkData[28];
-    CreatureAppearance* m_pAppearance;
+    CAppearance*  m_pAppearance;
     bool          m_bApplyAppearance;
-    unsigned char m_aAppearanceState[7];
+    CAppearance*  m_pPreConversationAppearance;
     void*         m_pPendingAppearance;
     unsigned char m_aAppearanceData[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;

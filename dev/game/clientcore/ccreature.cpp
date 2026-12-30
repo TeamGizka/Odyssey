@@ -4,6 +4,8 @@
 #include "cparty.h"
 #include "m2da.h"
 #include "rules.h"
+#include "resgff.h"
+#include "../Shared/Logging.h"
 #include "coptions.h"
 #include "netlayer.h"
 #include "cportrait.h"
@@ -241,7 +243,7 @@ bool CCCreature::IsHumanoidAppearance(int a_nAppearanceType)
     ECBase::ECString sModelTree;
     if (g_pRules != NULL && g_pRules->Get2DAString(TWODA_APPEARANCE, a_nAppearanceType, TWODA_COLUMN_COMBAT_MODEL_TREE, sModelTree))
     {
-        if (sModelTree.Find(ECBase::ECString("combat_humanoid")) != -1)
+        if (sModelTree.Find("combat_humanoid") != -1)
         {
             bHumanoid = true;
         }
@@ -288,6 +290,18 @@ void CCCreature::SetPlotDestination(bool a_bPlotDestination)
         m_bPlotDestination = a_bPlotDestination;
         UpdatePlotIcon();
     }
+}
+
+// PC 0x0069F3A0
+void CCCreature::PushPreConversationAppearance()
+{
+    if (m_pPreConversationAppearance != NULL)
+    {
+        delete m_pPreConversationAppearance;
+        m_pPreConversationAppearance = NULL;
+    }
+    m_pPreConversationAppearance = new CAppearance();
+    *m_pPreConversationAppearance = *m_pAppearance;
 }
 
 // PC 0x0069F440
@@ -588,6 +602,29 @@ void CCCreature::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1
     {
         CCObject::HandleEvent(nEvent, pSource, pData, nParam1, nParam2);
     }
+}
+
+// PC 0x006A27B0
+int CCCreature::LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag)
+{
+    CExoGFF* pGFF = new CExoGFF(a_resTemplate, RESTYPE_UTC);
+    if (!pGFF->m_bLoaded)
+    {
+        delete pGFF;
+        ECBase::ECString sTemplate(a_resTemplate.GetResRefStr());
+        EC_LOG(EC::LogType_Error, L"Creature template %ls doesn't exist.", sTemplate.CStr());
+        return FALSE;
+    }
+    CResStruct cTopLevelStruct;
+    pGFF->GetTopLevelStruct(&cTopLevelStruct);
+    ReadDataFromGFF(pGFF, &cTopLevelStruct, a_bLoadInventory ? 9 : 1);
+    m_sTemplateResRef = a_resTemplate.GetResRefStr();
+    if (a_pTag != NULL && a_pTag->GetLength() != 0)
+    {
+        SetTag(*a_pTag);
+    }
+    delete pGFF;
+    return TRUE;
 }
 
 // PC 0x006A2900

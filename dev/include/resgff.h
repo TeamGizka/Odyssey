@@ -178,4 +178,15 @@ public:
     BOOL           m_bReplaceExistingFields;
 };
 
+#define RESTYPE_UTC 2027
+
+class CExoGFF : public CResGFF
+{
+public:
+    CExoGFF(const CResRef& cResRef, unsigned short nResType);
+    virtual ~CExoGFF();
+
+    unsigned char m_aSourceData[36];
+};
+
 #endif // RESGFF_H

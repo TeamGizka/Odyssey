@@ -76,8 +76,8 @@ public:
     virtual Store* AsStore() { return 0; }
     virtual void SaveDataToGFF(MutableGFFStructInstance& gff);
     static void DeclareGFFFields(GFFStructDefinitionEntry& a_Definition, MutableGFF& a_GFF);
-    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion) { return true; }
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
+    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion) { return true; }
     virtual void GetDebugString(ECBase::ECString& sDebug);
     virtual void OnChanged() {}
     virtual void OnDestroyed() {}
