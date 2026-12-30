@@ -418,3 +418,69 @@ CSAISubActionQueue::~CSAISubActionQueue()
         m_pCurrentCommand = NULL;
     }
 }
+
+// PC 0x00746D60
+BOOL CSCommandHandler::ClearMoveToPointCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL && m_nClearResult != COMMAND_SUCCESSFUL)
+    {
+        pCreature->StopMovement();
+    }
+    bool bDeactivatePending = pObject->m_bDeactivatePending;
+    BOOL bResult = ClearGenericCommand(pCommand, pObject);
+    if (bDeactivatePending)
+    {
+        pObject->SetActive(false);
+    }
+    return bResult;
+}
+
+// PC 0x00746DC0
+BOOL CSCommandHandler::ClearMoveToMultiplePointsCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    return ClearMoveToPointCommand(pCommand, pObject);
+}
+
+// PC 0x00746DD0
+BOOL CSCommandHandler::ClearMoveToObjectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL && m_nClearResult != COMMAND_SUCCESSFUL)
+    {
+        pCreature->StopMovement();
+    }
+    return ClearGenericCommand(pCommand, pObject);
+}
+
+// PC 0x00746E70
+BOOL CSCommandHandler::ClearEquipItemCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    return ClearGenericCommand(pCommand, pObject);
+}
+
+// PC 0x007472E0
+BOOL CSCommandHandler::ClearInteractCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL && pCommand != NULL)
+    {
+        CCCreature* pCreature = pObject->AsCreature();
+        if (pCreature != NULL)
+        {
+            pCreature->SetMovementEnabled(true);
+            pCreature->ClearAnimatePosition();
+        }
+    }
+    return ClearGenericCommand(pCommand, pObject);
+}
+
+// PC 0x00747330
+BOOL CSCommandHandler::ClearFlyCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    CCCreature* pCreature = pObject->AsCreature();
+    if (pCreature != NULL)
+    {
+        pCreature->OnAnimatedMoveEnd();
+    }
+    return ClearGenericCommand(pCommand, pObject);
+}

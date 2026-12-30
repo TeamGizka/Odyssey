@@ -181,6 +181,13 @@ public:
     BOOL ExecutePlaySoundCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ExecuteEffectCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ExecuteFlyCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearGenericCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearMoveToPointCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearMoveToMultiplePointsCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearMoveToObjectCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearEquipItemCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearInteractCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearFlyCommand(CSAICommand* pCommand, CCObject* pObject);
 
     ECBase::ECRecycler<CSAICommand> m_Commands;
     unsigned short                  m_nNextCommandId;

@@ -331,6 +331,7 @@ public:
     virtual void SetEffectsVisible(bool bVisible);
     void UpdateMovementEnabled(bool a_bEnabled);
     void SetMovementEnabled(bool a_bEnabled);
+    void StopMovement();
     void RefreshMovementEnabled();
     void AdjustMovementEnabled(bool a_bEnable);
     void OnAnimatedMoveEnd();
