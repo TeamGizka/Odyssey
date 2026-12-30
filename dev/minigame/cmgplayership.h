@@ -39,6 +39,8 @@ public:
     CMGPlayerShip();
     virtual ~CMGPlayerShip() {}
 
+    // PC 0x00681650
+    void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
     virtual void Update(float fDeltaTime);
     virtual bool IsInvulnerable() { return m_nState == MGOBJECT_STATE_INVULNERABLE || m_bInvisible; }
     virtual bool IsPlayerShip() { return true; }
@@ -59,8 +61,6 @@ public:
     int GetScorePoints() { return m_nScorePoints; }
     void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }
     int GetLives() { return m_nLives; }
-    // PC 0x00681650
-    void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
     void SetModelScale(float fScale);
     void Scroll(float fDistance);
     void SpiralDown(float fDeltaTime);

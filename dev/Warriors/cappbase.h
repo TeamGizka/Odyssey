@@ -6,10 +6,11 @@
 #include "exobase.h"
 #include "cobjectid.h"
 #include "fafinterp.h"
-#include "crebootinfo.h"
+#include "../minigame/cminigame.h"
 #include "xbinput.h"
 #include "../Math3D/math3d.h"
 class CCampaign;
+class CRebootInfo;
 class CAIMaster;
 class CCombat;
 class CCombatLog;
@@ -231,6 +232,8 @@ public:
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };
+
+#include "crebootinfo.h"
 
 extern CAppBase* g_pAppBase;
 extern int E3;
