@@ -252,6 +252,7 @@ public:
 
     ~TightList();
 
+    void DelIndex(int nIndex);
     void allocate(int nCount);
     void SetSize(int nCount);
 
@@ -260,7 +261,6 @@ public:
     void Add(const T& item);
     void AddUnique(const T& item);
     void Remove(const T& item);
-    void DelIndex(int nIndex);
 
     int IndexOf(const T& item) const
     {
