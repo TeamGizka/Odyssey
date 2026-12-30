@@ -1286,7 +1286,7 @@ void CGameObject_AI::SetLockOrientationToObject(OBJECT_ID oidTarget)
         if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f))
         {
             Vector vDirection = pTarget->GetPosition() - m_pParent->GetPosition();
-            vDirection.m_fZ = 0.0f;
+            vDirection.z = 0.0f;
             vDirection = normalize(vDirection);
             m_pParent->AsCCreature()->SetOrientation(vDirection, FALSE, FALSE, 15.0f);
         }
@@ -1448,7 +1448,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
             bRun = TRUE;
         }
         AddActionToFront(ACTION_GIVEITEM, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_STRING, &sItem, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
-        AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+        AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
         AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
         m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, bRun, fRange, 0, -1);
     }
@@ -1486,7 +1486,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
                 BOOL bRun = TRUE;
                 BOOL bFacePoint = TRUE;
                 AddActionToFront(ACTION_INTERACTOBJECT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject);
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.x, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.y, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.z, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
                 AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
                 pCreature->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, bRun, fRange, 0, -1);
             }
@@ -1540,7 +1540,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
             else
             {
                 BOOL bFacePoint = TRUE;
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
             pCreature->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, TRUE, fRange, 0, -1);
             return ACTION_COMPLETE;
@@ -1698,7 +1698,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
             else
             {
                 BOOL bFacePoint = TRUE;
-                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
             }
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidObject, TRUE, fRange, 0, -1);
             return ACTION_COMPLETE;
@@ -2565,9 +2565,9 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     else if (pNode->GetNumParams() == 4 && pNode->m_pParameter[1] != NULL && pNode->m_pParameter[2] != NULL && pNode->m_pParameter[3] != NULL)
     {
         Vector vPosition;
-        memcpy(&vPosition.m_fX, &pNode->m_pParameter[1], sizeof(float));
-        memcpy(&vPosition.m_fY, &pNode->m_pParameter[2], sizeof(float));
-        memcpy(&vPosition.m_fZ, &pNode->m_pParameter[3], sizeof(float));
+        memcpy(&vPosition.x, &pNode->m_pParameter[1], sizeof(float));
+        memcpy(&vPosition.y, &pNode->m_pParameter[2], sizeof(float));
+        memcpy(&vPosition.z, &pNode->m_pParameter[3], sizeof(float));
         g_pExoSound->Play3DOneShotCue(sSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
     }
     else

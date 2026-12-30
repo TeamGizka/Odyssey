@@ -24,9 +24,9 @@ BOOL CForcedAction::SaveForcedAction(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldWORD(pStruct, m_nGroupId, "GroupId", 0);
     pRes->WriteFieldDWORD(pStruct, m_oidTargetArea, "Target_Area", 0);
     pRes->WriteFieldDWORD(pStruct, m_oidTargetObject, "Target_Object", 0);
-    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fX, "Target_LocX", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fY, "Target_LocY", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.m_fZ, "Target_LocZ", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.x, "Target_LocX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.y, "Target_LocY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vTargetLocation.z, "Target_LocZ", 0.0f);
     return TRUE;
 }
 
@@ -67,8 +67,8 @@ BOOL CForcedAction::LoadForcedAction(CResGFF* pRes, CResStruct* pStruct)
     m_nGroupId = pRes->ReadFieldWORD(pStruct, "GroupId", bSuccess);
     m_oidTargetArea = pRes->ReadFieldDWORD(pStruct, "Target_Area", bSuccess);
     m_oidTargetObject = pRes->ReadFieldDWORD(pStruct, "Target_Object", bSuccess);
-    m_vTargetLocation.m_fX = pRes->ReadFieldFLOAT(pStruct, "Target_LocX", bSuccess);
-    m_vTargetLocation.m_fY = pRes->ReadFieldFLOAT(pStruct, "Target_LocY", bSuccess);
-    m_vTargetLocation.m_fZ = pRes->ReadFieldFLOAT(pStruct, "Target_LocZ", bSuccess);
+    m_vTargetLocation.x = pRes->ReadFieldFLOAT(pStruct, "Target_LocX", bSuccess);
+    m_vTargetLocation.y = pRes->ReadFieldFLOAT(pStruct, "Target_LocY", bSuccess);
+    m_vTargetLocation.z = pRes->ReadFieldFLOAT(pStruct, "Target_LocZ", bSuccess);
     return TRUE;
 }

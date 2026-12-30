@@ -594,10 +594,10 @@ Vector CAnimateVector::GetTheVector()
         vValue = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogColor();
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.x, vValue.y);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.x, &vValue.y, &vValue.z, &fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         vValue = AurGetGlobalWind();
@@ -638,17 +638,17 @@ void CAnimateVector::SetTheVector(Vector& vValue)
         g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogColor(vValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanClip(vValue.x, vValue.y);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.m_fX, &vCurrent.m_fY, &vCurrent.m_fZ, &fMaxScale);
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vValue.m_fX, vValue.m_fY, vValue.m_fZ, fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.x, &vCurrent.y, &vCurrent.z, &fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vValue.x, vValue.y, vValue.z, fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         AurSetGlobalWind(vValue);
         break;
     case ENGINEANIMATION_TYPE_WIND_VARIATION:
-        AurSetGlobalWindVariation(vValue.m_fX, vValue.m_fY);
+        AurSetGlobalWindVariation(vValue.x, vValue.y);
         break;
     default:
         EXOWARNING(FALSE, "Possible invalid Float Identifier in CAnimateVector!");
@@ -720,9 +720,9 @@ Vector CAnimateVector::DoInterpolation()
         EXOWARNING(m_nBlendType <= ENGINEANIMATION_BLEND_SINE, "Invalid Blendtype in DoInterpolation()");
         break;
     }
-    vValue.m_fX += (GetEndValue().m_fX - GetStartValue().m_fX) * fRatio;
-    vValue.m_fY += (GetEndValue().m_fY - GetStartValue().m_fY) * fRatio;
-    vValue.m_fZ += (GetEndValue().m_fZ - GetStartValue().m_fZ) * fRatio;
+    vValue.x += (GetEndValue().x - GetStartValue().x) * fRatio;
+    vValue.y += (GetEndValue().y - GetStartValue().y) * fRatio;
+    vValue.z += (GetEndValue().z - GetStartValue().z) * fRatio;
     m_vCurrentValue = vValue;
     SetTheVector(m_vCurrentValue);
     return m_vCurrentValue;
@@ -750,7 +750,7 @@ char* AnimateVector(char* sArguments)
         g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFog(TRUE);
     }
 
-    int nCount = sscanf(sArguments, "%d %f %f %f %f %d", &nType, &vNewValue.m_fX, &vNewValue.m_fY, &vNewValue.m_fZ, &fTime, &nBlendType);
+    int nCount = sscanf(sArguments, "%d %f %f %f %f %d", &nType, &vNewValue.x, &vNewValue.y, &vNewValue.z, &fTime, &nBlendType);
     if (nCount != 5 && nCount != 6)
     {
         return "Usage: AnimateVector <whichone> <x> <y> <z> <time> [blendtype]";

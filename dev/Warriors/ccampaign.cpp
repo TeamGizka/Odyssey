@@ -2149,7 +2149,7 @@ void CCampaign::UpdateCamera()
                 Vector vPosition(0.0f, 0.0f, 0.0f);
                 Quaternion qOrientation;
                 m_pAnimatedCameraHook->GetWorld(vPosition, qOrientation);
-                m_pCamera->SetViewAngle(vPosition.m_fZ);
+                m_pCamera->SetViewAngle(vPosition.z);
             }
             if (m_pAnimatedCamera)
             {
@@ -4480,15 +4480,15 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
             Vector vCamera = vSnap + pCenterCreature->m_cPositional.GetPosition();
             if (m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
             {
-                vCamera.m_fZ = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
+                vCamera.z = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
             }
             else if (g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vCamera, FALSE, FALSE) == -9.0f)
             {
-                vCamera.m_fZ = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition.m_fZ + 1.3f;
+                vCamera.z = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition.z + 1.3f;
             }
             else
             {
-                vCamera.m_fZ = m_pCamera->GetPosition().m_fZ;
+                vCamera.z = m_pCamera->GetPosition().z;
             }
             CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
             Vector vDirection = pPlayerCreature->m_cPositional.GetPosition() - vCamera;
@@ -5662,10 +5662,10 @@ Vector CCampaign::GetCurrentFXVectorValue(int nIndex)
         vValue = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogColor();
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.x, vValue.y);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.x, &vValue.y, &vValue.z, &fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         vValue = AurGetGlobalWind();

@@ -532,7 +532,7 @@ float CCreatureAppearance::GetHeadHeightOffset()
             Vector vPosition(0.0f, 0.0f, 0.0f);
             Quaternion qOrientation;
             pModel->GetPartLocalPosition("CAMERAHOOK", &vPosition, &qOrientation);
-            return vPosition.m_fZ;
+            return vPosition.z;
         }
         return GetHeight();
     }
@@ -550,11 +550,11 @@ float CCreatureAppearance::GetHeight()
         if (pModel)
         {
             pModel->GetPartPosition("HeadBone", &vPosition, &qOrientation);
-            if (vPosition.m_fZ == 0.0f)
+            if (vPosition.z == 0.0f)
             {
                 return DEFAULT_CREATURE_HEIGHT;
             }
-            return vPosition.m_fZ - m_pAnimBase->GetPosition().m_fZ;
+            return vPosition.z - m_pAnimBase->GetPosition().z;
         }
     }
     return 0.0f;

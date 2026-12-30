@@ -622,10 +622,10 @@ void CSoundSource::UpdatePosition(Vector vPosition)
     if (g_pExoSound->IsAudioStarted())
     {
         m_vPosition = vPosition;
-        m_vPosition.m_fZ += 0.5f;
+        m_vPosition.z += 0.5f;
         if (m_pVoice != NULL && m_pSoundCue != NULL && m_pSoundCue->m_pCue != NULL && m_pSoundCue->m_pCue->m_nNotification != SOUND_INVALID)
         {
-            SOUNDAPI_Set3DParam(m_pSoundCue->m_pCue->m_nNotification, SOUND_PARAM_3D_POSITION, m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, 0);
+            SOUNDAPI_Set3DParam(m_pSoundCue->m_pCue->m_nNotification, SOUND_PARAM_3D_POSITION, m_vPosition.x, m_vPosition.y, m_vPosition.z, 0);
         }
     }
 }
@@ -734,7 +734,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         {
                             pSoundSource = this;
                             Vector vPosition = m_vPosition;
-                            SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                            SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.x, vPosition.z, vPosition.y);
                         }
                         CSoundBank* pBank = pCue->m_pSoundBank;
                         if (!pBank->PlayCue(pSoundSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
@@ -816,7 +816,7 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
                     if (m_pVoice->GetSoundSource() == NULL)
                     {
                         Vector vPosition = m_vPosition;
-                        SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                        SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.x, vPosition.z, vPosition.y);
                     }
                     pSoundBank->PlayOneShotCue(m_pVoice->GetSoundSource(), pCueBank->m_nCue, nVariation, bSlowMode, nResult);
                 }
@@ -1075,7 +1075,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pSoundCue)
                 if (m_pVoice->GetSoundSource() == NULL)
                 {
                     Vector vPosition = m_vPosition;
-                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.x, vPosition.z, vPosition.y);
                 }
                 if (pSoundCue->m_pSoundBank == NULL)
                 {

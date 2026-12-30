@@ -271,7 +271,7 @@ BOOL CAnimBase::SetPosition(Vector vPosition, BOOL bHeightCheck)
     {
         return FALSE;
     }
-    m_pModel->SetPosition(Vector(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ));
+    m_pModel->SetPosition(Vector(vPosition.x, vPosition.y, vPosition.z));
     return TRUE;
 }
 

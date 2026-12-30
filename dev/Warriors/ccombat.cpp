@@ -641,8 +641,8 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                     }
                     Vector vStart = pPlayer->m_cPositional.GetPosition();
                     Vector vEnd = pObject->GetPosition();
-                    vStart.m_fZ += pPlayer->GetAppearance()->GetHeight();
-                    vEnd.m_fZ += pPlayer->GetAppearance()->GetHeight();
+                    vStart.z += pPlayer->GetAppearance()->GetHeight();
+                    vEnd.z += pPlayer->GetAppearance()->GetHeight();
                     if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->GetId(), TRUE) != TRUE &&
                         cHitInfo.m_oidBlocker != oidParticipant.GetId())
                     {
@@ -810,9 +810,9 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
 int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, BOOL bWideRange)
 {
     const Vector& vPosition = ppTargets[nCurrent]->m_vPosition;
-    double dX = vPosition.m_fX - vCenter.m_fX;
-    double dY = vPosition.m_fY - vCenter.m_fY;
-    double dZ = vPosition.m_fZ - vCenter.m_fZ;
+    double dX = vPosition.x - vCenter.x;
+    double dY = vPosition.y - vCenter.y;
+    double dZ = vPosition.z - vCenter.z;
     float fCurrentAngle = atan2(dY, dX);
     if (fCurrentAngle < 0.0f)
     {
@@ -844,12 +844,12 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
         {
             continue;
         }
-        float fAngle = atan2(vTarget.m_fY, vTarget.m_fX);
+        float fAngle = atan2(vTarget.y, vTarget.x);
         if (fAngle < 0.0f)
         {
             fAngle += TWO_PI;
         }
-        float fDistance = vTarget.m_fX * vTarget.m_fX + vTarget.m_fY * vTarget.m_fY;
+        float fDistance = vTarget.x * vTarget.x + vTarget.y * vTarget.y;
         float fDelta = fAngle - fCurrentAngle;
         while (fDelta < 0.0f)
         {
@@ -865,23 +865,23 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             }
             else if (fDistance == fCurrentDistance)
             {
-                if (vTarget.m_fZ > fCurrentZ)
+                if (vTarget.z > fCurrentZ)
                 {
                     bBehind = TRUE;
                 }
-                else if (vTarget.m_fZ == fCurrentZ)
+                else if (vTarget.z == fCurrentZ)
                 {
-                    if (vTarget.m_fX > fCurrentX)
+                    if (vTarget.x > fCurrentX)
                     {
                         bBehind = TRUE;
                     }
-                    else if (vTarget.m_fX == fCurrentX)
+                    else if (vTarget.x == fCurrentX)
                     {
-                        if (vTarget.m_fY > fCurrentY)
+                        if (vTarget.y > fCurrentY)
                         {
                             bBehind = TRUE;
                         }
-                        else if (vTarget.m_fY == fCurrentY && ppTargets[i] > ppTargets[nCurrent])
+                        else if (vTarget.y == fCurrentY && ppTargets[i] > ppTargets[nCurrent])
                         {
                             bBehind = TRUE;
                         }
@@ -1053,23 +1053,23 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                     }
                     else if (fDistance == fBestDistance)
                     {
-                        if (vTarget.m_fZ < fBestZ)
+                        if (vTarget.z < fBestZ)
                         {
                             bNearer = TRUE;
                         }
-                        else if (vTarget.m_fZ == fBestZ)
+                        else if (vTarget.z == fBestZ)
                         {
-                            if (vTarget.m_fX < fBestX)
+                            if (vTarget.x < fBestX)
                             {
                                 bNearer = TRUE;
                             }
-                            else if (vTarget.m_fX == fBestX)
+                            else if (vTarget.x == fBestX)
                             {
-                                if (vTarget.m_fY < fBestY)
+                                if (vTarget.y < fBestY)
                                 {
                                     bNearer = TRUE;
                                 }
-                                else if (vTarget.m_fY == fBestY && ppTargets[i] < ppTargets[nBest])
+                                else if (vTarget.y == fBestY && ppTargets[i] < ppTargets[nBest])
                                 {
                                     bNearer = TRUE;
                                 }
@@ -1085,9 +1085,9 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             fBestAngle = fAngle;
             fBestDelta = fDelta;
             fBestDistance = fDistance;
-            fBestZ = vTarget.m_fZ;
-            fBestX = vTarget.m_fX;
-            fBestY = vTarget.m_fY;
+            fBestZ = vTarget.z;
+            fBestX = vTarget.x;
+            fBestY = vTarget.y;
             bBestBehind = bBehind;
         }
     }

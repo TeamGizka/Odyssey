@@ -421,7 +421,7 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
                 {
                     goto Error;
                 }
-                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pRoomPositions[i].m_fX, &m_pRoomPositions[i].m_fY, &m_pRoomPositions[i].m_fZ);
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pRoomPositions[i].x, &m_pRoomPositions[i].y, &m_pRoomPositions[i].z);
                 if (nFields != 4)
                 {
                     goto Error;
@@ -450,7 +450,7 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
                 {
                     goto Error;
                 }
-                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pTrackPositions[i].m_fX, &m_pTrackPositions[i].m_fY, &m_pTrackPositions[i].m_fZ);
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pTrackPositions[i].x, &m_pTrackPositions[i].y, &m_pTrackPositions[i].z);
                 if (nFields != 4)
                 {
                     goto Error;
@@ -479,7 +479,7 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
                 {
                     goto Error;
                 }
-                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pObstaclePositions[i].m_fX, &m_pObstaclePositions[i].m_fY, &m_pObstaclePositions[i].m_fZ);
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pObstaclePositions[i].x, &m_pObstaclePositions[i].y, &m_pObstaclePositions[i].z);
                 if (nFields != 4)
                 {
                     goto Error;
@@ -509,7 +509,7 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
                 {
                     goto Error;
                 }
-                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pAPLPositions[i].m_fX, &m_pAPLPositions[i].m_fY, &m_pAPLPositions[i].m_fZ);
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pAPLPositions[i].x, &m_pAPLPositions[i].y, &m_pAPLPositions[i].z);
                 if (nFields != 4)
                 {
                     goto Error;

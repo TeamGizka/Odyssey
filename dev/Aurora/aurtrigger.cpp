@@ -62,16 +62,16 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
         if (bHitCheck == FALSE)
         {
             Vector vStart = pVertices[i];
-            vStart.m_fZ = TRIGGER_PROJECT_TOP;
+            vStart.z = TRIGGER_PROJECT_TOP;
             Vector vEnd = vStart;
-            vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
+            vEnd.z = TRIGGER_PROJECT_BOTTOM;
             hitInfo.ClearOutput();
             Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
             int bHit = pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo);
             if (bHit ||
                 pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], &hitInfo))
             {
-                pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
+                pVertices[i].z += TRIGGER_PROJECT_OFFSET;
             }
         }
         pTrigger->m_lstVertices.Add(pVertices[i]);
@@ -132,9 +132,9 @@ PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
 
 void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
 {
-    m_fHighlightColorRed = vColor.m_fX;
-    m_fHighlightColorGreen = vColor.m_fY;
-    m_fHighlightColorBlue = vColor.m_fZ;
+    m_fHighlightColorRed = vColor.x;
+    m_fHighlightColorGreen = vColor.y;
+    m_fHighlightColorBlue = vColor.z;
     m_fHighlightAlpha = fAlpha;
 }
 
@@ -228,10 +228,10 @@ void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse
         for (int i = 0; i < m_lstVertices.m_nCount; i++)
         {
             Vector vVertex = m_lstVertices[i];
-            vVertex.m_fZ += m_fHighlightOffset;
+            vVertex.z += m_fHighlightOffset;
             m_lstHighlightTop.Add(vVertex);
             m_lstHighlightBottom.Add(vVertex);
-            vVertex.m_fZ -= 2.0f * m_fHighlightOffset;
+            vVertex.z -= 2.0f * m_fHighlightOffset;
             m_lstHighlightTop.Add(vVertex);
         }
 
@@ -258,10 +258,10 @@ void PartTrigger::Decompose(List<int> lstIndices)
         int nLeftmost = -1;
         for (int i = 0; i < lstIndices.m_nCount; i++)
         {
-            if (fLeftmost > m_lstVertices[lstIndices[i]].m_fX)
+            if (fLeftmost > m_lstVertices[lstIndices[i]].x)
             {
                 nLeftmost = i;
-                fLeftmost = m_lstVertices[lstIndices[i]].m_fX;
+                fLeftmost = m_lstVertices[lstIndices[i]].x;
             }
         }
 
@@ -276,7 +276,7 @@ void PartTrigger::Decompose(List<int> lstIndices)
         lstTriangle.Add(m_lstVertices[nLast]);
         for (int i = 0; i < lstTriangle.m_nCount; i++)
         {
-            lstTriangle[i].m_fZ = 0.0f;
+            lstTriangle[i].z = 0.0f;
         }
 
         float fInside = TRIGGER_DECOMPOSE_LIMIT;
@@ -288,14 +288,14 @@ void PartTrigger::Decompose(List<int> lstIndices)
             {
                 Vector vStart = m_lstVertices[nVertex];
                 Vector vEnd = m_lstVertices[nVertex];
-                vStart.m_fZ = TRIGGER_PROJECT_TOP;
-                vEnd.m_fZ = TRIGGER_DECOMPOSE_BOTTOM;
+                vStart.z = TRIGGER_PROJECT_TOP;
+                vEnd.z = TRIGGER_DECOMPOSE_BOTTOM;
                 Vector vNormal(0.0f, 0.0f, 0.0f);
                 int nHit = polyhit(lstTriangle.m_pList, 3, vStart, vEnd, &vEnd, &vNormal);
-                if (nHit && vStart.m_fX < fInside)
+                if (nHit && vStart.x < fInside)
                 {
                     nInside = i;
-                    fInside = vStart.m_fX;
+                    fInside = vStart.x;
                 }
             }
         }

@@ -38,13 +38,13 @@ BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
     Vector vPosition;
 
     m_oidArea = pRes->ReadFieldDWORD(pStruct, "Area", bSuccess);
-    vOrientation.m_fX = pRes->ReadFieldFLOAT(pStruct, "OrientationX", bSuccess);
-    vOrientation.m_fY = pRes->ReadFieldFLOAT(pStruct, "OrientationY", bSuccess);
-    vOrientation.m_fZ = pRes->ReadFieldFLOAT(pStruct, "OrientationZ", bSuccess);
+    vOrientation.x = pRes->ReadFieldFLOAT(pStruct, "OrientationX", bSuccess);
+    vOrientation.y = pRes->ReadFieldFLOAT(pStruct, "OrientationY", bSuccess);
+    vOrientation.z = pRes->ReadFieldFLOAT(pStruct, "OrientationZ", bSuccess);
     m_vOrientation = vOrientation;
-    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess);
-    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess);
-    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess);
+    vPosition.x = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess);
+    vPosition.y = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess);
+    vPosition.z = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess);
     m_vPosition = vPosition;
     return TRUE;
 }
@@ -53,12 +53,12 @@ BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
 BOOL CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldDWORD(pStruct, m_oidArea, "Area", 0);
-    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fX, "OrientationX", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fY, "OrientationY", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fZ, "OrientationZ", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fX, "PositionX", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fY, "PositionY", 0.0f);
-    pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fZ, "PositionZ", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.x, "OrientationX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.y, "OrientationY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vOrientation.z, "OrientationZ", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.x, "PositionX", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.y, "PositionY", 0.0f);
+    pRes->WriteFieldFLOAT(pStruct, m_vPosition.z, "PositionZ", 0.0f);
     return TRUE;
 }
 //

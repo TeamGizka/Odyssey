@@ -369,7 +369,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
     {
         bool bPlayer = m_pCreature == g_pAppBase->GetCampaign()->GetPlayerCreature();
         CCreature* pCreature = m_pCreature;
-        float fSpeed = magnitude(Vector(vVelocity.m_fX, vVelocity.m_fY, 0.0f));
+        float fSpeed = magnitude(Vector(vVelocity.x, vVelocity.y, 0.0f));
         if (fSpeed <= 0.0f)
         {
             const Vector& vCurrentOrientation = m_pCreature->m_cPositional.GetOrientation();
@@ -391,7 +391,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 }
                 else
                 {
-                    nAnimation = cross(m_pCreature->m_cPositional.GetOrientation(), vOrientation).m_fZ < 0.0f ? ANIMATION_TURN_RIGHT : ANIMATION_TURN_LEFT;
+                    nAnimation = cross(m_pCreature->m_cPositional.GetOrientation(), vOrientation).z < 0.0f ? ANIMATION_TURN_RIGHT : ANIMATION_TURN_LEFT;
                 }
                 if (!m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_RIGHT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_LEFT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_TURN))
                 {
@@ -416,9 +416,9 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             {
                 if (pCreature->GetCombatState() && pCreature->GetMainCombatTarget() != CObjectId::INVALID_ID)
                 {
-                    if (!(fabs(m_vInputDirection.m_fX) >= INPUT_DEAD_ZONE || nDirection == COMBAT_DIRECTION_LEFT || nDirection == COMBAT_DIRECTION_RIGHT || nDirection == COMBAT_DIRECTION_FORWARD_LEFT || nDirection == COMBAT_DIRECTION_FORWARD_RIGHT))
+                    if (!(fabs(m_vInputDirection.x) >= INPUT_DEAD_ZONE || nDirection == COMBAT_DIRECTION_LEFT || nDirection == COMBAT_DIRECTION_RIGHT || nDirection == COMBAT_DIRECTION_FORWARD_LEFT || nDirection == COMBAT_DIRECTION_FORWARD_RIGHT))
                     {
-                        if (m_vInputDirection.m_fY > 0.0f)
+                        if (m_vInputDirection.y > 0.0f)
                         {
                             nDirection = COMBAT_DIRECTION_FORWARD;
                         }
@@ -428,7 +428,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                         }
                     }
                 }
-                else if (!(fabs(m_vInputDirection.m_fX) >= INPUT_DEAD_ZONE))
+                else if (!(fabs(m_vInputDirection.x) >= INPUT_DEAD_ZONE))
                 {
                     if (!pCreature->GetCombatState())
                     {
@@ -451,7 +451,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 }
                 else
                 {
-                    if (fabs(m_vInputDirection.m_fY) >= 0.1f)
+                    if (fabs(m_vInputDirection.y) >= 0.1f)
                     {
                         nDirection = COMBAT_DIRECTION_FORWARD;
                     }
@@ -579,7 +579,7 @@ BOOL CMoveDataCreature::UseTurnAnim()
             {
                 nAnimation = ANIMATION_RUN_START_TURN;
             }
-            else if (cross(GetOrientation(), GetDesiredOrientation()).m_fZ < 0.0f)
+            else if (cross(GetOrientation(), GetDesiredOrientation()).z < 0.0f)
             {
                 nAnimation = ANIMATION_TURN_RIGHT;
             }

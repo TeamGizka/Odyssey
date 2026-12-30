@@ -17,14 +17,14 @@ class CMoveDataCreature;
 #define MOVE_FLAG_ALL               0x1F
 inline void SetVector(Vector& vResult, const float& fX, const float& fY, const float& fZ)
 {
-    vResult.m_fX = fX;
-    vResult.m_fY = fY;
-    vResult.m_fZ = fZ;
+    vResult.x = fX;
+    vResult.y = fY;
+    vResult.z = fZ;
 }
 //
 inline void SetVectorZ(Vector& vResult, float fZ)
 {
-    vResult.m_fZ = fZ;
+    vResult.z = fZ;
 }
 
 //

@@ -59,21 +59,21 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
     Vector vDifference = vAwayFrom - vStart;
     float fOriginalDistance = magnitude(vDifference);
-    vDifference.m_fZ = 0.0f;
+    vDifference.z = 0.0f;
     Vector vDirection = normalize(vDifference);
     float fBestScore = 0.0f;
     Vector vBest = vStart;
     for (int nDirection = 0; nDirection < AWAY_DIRECTION_COUNT; nDirection++)
     {
         float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
-        Vector vRotated((float)(cos(fAngle) * vDirection.m_fX + sin(fAngle) * vDirection.m_fY), (float)(cos(fAngle) * vDirection.m_fY - sin(fAngle) * vDirection.m_fX), 0.0f);
+        Vector vRotated((float)(cos(fAngle) * vDirection.x + sin(fAngle) * vDirection.y), (float)(cos(fAngle) * vDirection.y - sin(fAngle) * vDirection.x), 0.0f);
 
         Vector vCandidate = vStart + fRange * vRotated;
 
         if (magnitude(vAwayFrom - vCandidate) < fRange)
             vCandidate = vCandidate + fRange * vRotated;
 
-        int nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
+        int nCell = pGrid->GetCellAtPoint(vCandidate.x, vCandidate.y, FALSE);
         if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
             TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) != DIRECT_LINE_CLEAR)
         {
@@ -87,7 +87,7 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
                     break;
                 }
                 vCandidate = vStart + (fRange * vRotated) * fFraction;
-                nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
+                nCell = pGrid->GetCellAtPoint(vCandidate.x, vCandidate.y, FALSE);
                 if (nCell != -1 && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED)
                 {
                     if (TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) == DIRECT_LINE_CLEAR)
@@ -160,20 +160,20 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
         if (bDrivable)
         {
             if (pRoom->GetWalkMesh()->TriangleIsDrivable(cRoomHit.m_nHitFace))
-                fHeight = cRoomHit.m_vHitPosition.m_fZ;
+                fHeight = cRoomHit.m_vHitPosition.z;
         }
         else if (bWalkable)
         {
             if (pRoom->GetWalkMesh()->TriangleIsWalkable(cRoomHit.m_nHitFace))
-                fHeight = cRoomHit.m_vHitPosition.m_fZ;
+                fHeight = cRoomHit.m_vHitPosition.z;
         }
         else
         {
-            fHeight = cRoomHit.m_vHitPosition.m_fZ;
+            fHeight = cRoomHit.m_vHitPosition.z;
         }
 
-        Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
-        Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
+        Vector vTop(vPosition.x, vPosition.y, vPosition.z + AREA_ROOM_PROBE_HEIGHT);
+        Vector vBottom(vPosition.x, vPosition.y, vPosition.z - AREA_ROOM_PROBE_HEIGHT);
         CWalkHitInfo cHitInfo;
         cHitInfo.m_bIgnoreHeight = FALSE;
         if (bWalkable)
@@ -182,8 +182,8 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
             cHitInfo.m_nCheckType = bDrivable ? WALKMESH_CHECK_DRIVABLE : WALKMESH_CHECK_ALL;
         if (!NoPlaceablesOnLine(vTop, vBottom, AREA_HEIGHT_PROBE_WIDTH, &cHitInfo, FALSE))
         {
-            if (cHitInfo.m_vHitPosition.m_fZ > fHeight)
-                fHeight = cHitInfo.m_vHitPosition.m_fZ;
+            if (cHitInfo.m_vHitPosition.z > fHeight)
+                fHeight = cHitInfo.m_vHitPosition.z;
         }
     }
     return fHeight;
@@ -194,11 +194,11 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
 {
     float fRadius = pPathInfo->m_pCreature->GetPersonalSpace();
     Vector vStart = vPosition;
-    float fMinHeight = vPosition.m_fZ - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
+    float fMinHeight = vPosition.z - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
     Vector vEnd = vPosition;
     float fArriveDistance = pPathInfo->m_fArriveDistance;
     float fMaxHeight = fArriveDistance + fMinHeight + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-    if (vPosition.m_fZ <= AREA_HEIGHT_INVALID)
+    if (vPosition.z <= AREA_HEIGHT_INVALID)
         return FALSE;
     if (pRoom == NULL)
     {
@@ -242,7 +242,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
     if (pGrid)
     {
-        int nCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
+        int nCell = pGrid->GetCellAtPoint(vPosition.x, vPosition.y, FALSE);
         if (nCell == -1)
             return FALSE;
         unsigned char nCost = pGrid->m_pCosts[nCell];
@@ -263,7 +263,7 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
     CRoom* pRoom = GetRoom(vCandidate, NULL);
     if (pRoom)
     {
-        vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate);
+        vCandidate.z = pRoom->ComputeHeight(vCandidate);
         if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
         {
             *pvSafe = vCandidate;
@@ -271,8 +271,8 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
         }
     }
 
-    Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
-    Vector vSide(vForward.m_fY, -vForward.GetX(), 0.0f);
+    Vector vForward = normalize(Vector(vDirection.x, vDirection.y, 0.0f));
+    Vector vSide(vForward.y, -vForward.GetX(), 0.0f);
     for (float fDistance = fStep; fDistance < fRadius; fDistance += fStep)
     {
         int nSteps = (int)((fDistance + AREA_SAFE_DIRECTION_STEP_ALLOWANCE) / fStep);
@@ -282,7 +282,7 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
             pRoom = GetRoom(vCandidate, NULL);
             if (pRoom)
             {
-                vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate);
+                vCandidate.z = pRoom->ComputeHeight(vCandidate);
                 if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                 {
                     *pvSafe = vCandidate;
@@ -304,7 +304,7 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
     CRoom* pRoom = GetRoom(vTest, &cHitInfo);
     if (pRoom)
     {
-        vTest.m_fZ = cHitInfo.m_vHitPosition.m_fZ;
+        vTest.z = cHitInfo.m_vHitPosition.z;
         if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
         {
             *pvSafe = vTest;
@@ -314,23 +314,23 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
 
     for (float fDistance = AREA_SAFE_LOCATION_INITIAL_RADIUS; fDistance < fRadius; fDistance += fStep)
     {
-        float fMinX = vPosition.m_fX - fDistance;
-        float fMaxX = vPosition.m_fX + fDistance;
-        float fMinY = vPosition.m_fY - fDistance;
-        float fMaxY = vPosition.m_fY + fDistance;
+        float fMinX = vPosition.x - fDistance;
+        float fMaxX = vPosition.x + fDistance;
+        float fMinY = vPosition.y - fDistance;
+        float fMaxY = vPosition.y + fDistance;
         float fX;
         float fY;
         for (fX = fMinX; fX <= fMaxX; fX += fStep)
         {
             for (fY = fMinY; fY <= fMaxY; fY += fMaxY - fMinY)
             {
-                vTest.m_fX = fX;
-                vTest.m_fY = fY;
-                vTest.m_fZ = 0.0f;
+                vTest.x = fX;
+                vTest.y = fY;
+                vTest.z = 0.0f;
                 pRoom = GetRoom(vTest, NULL);
                 if (pRoom)
                 {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest);
+                    vTest.z = pRoom->ComputeHeight(vTest);
                     if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                     {
                         *pvSafe = vTest;
@@ -343,13 +343,13 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
         {
             for (fY = fMinY + fStep; fY <= fMaxY - fStep; fY += fStep)
             {
-                vTest.m_fX = fX;
-                vTest.m_fY = fY;
-                vTest.m_fZ = 0.0f;
+                vTest.x = fX;
+                vTest.y = fY;
+                vTest.z = 0.0f;
                 pRoom = GetRoom(vTest, NULL);
                 if (pRoom)
                 {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest);
+                    vTest.z = pRoom->ComputeHeight(vTest);
                     if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                     {
                         *pvSafe = vTest;
@@ -455,7 +455,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
     Vector vOffset;
     Vector vPosition;
     Vector vDirection = vEnd - vStart;
-    vDirection.m_fZ = 0.0f;
+    vDirection.z = 0.0f;
     float fNearest = AREA_LINE_NO_ROOT;
     CCreature* pNearest = NULL;
     Vector vFrom = vStart;
@@ -482,10 +482,10 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         float fSpace = pOther->GetPersonalSpace();
         vPosition = pOther->m_cPositional.GetPosition();
         vOffset = vFrom - vPosition;
-        vOffset.m_fZ = 0.0f;
+        vOffset.z = 0.0f;
         fA = vDirection * vDirection;
         fB = 2.0f * (vDirection * vOffset);
-        fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
+        fC = vOffset.x * vOffset.x + vOffset.y * vOffset.y - (fSpace + fRadius) * (fSpace + fRadius);
         if (fC <= 0.0f)
         {
             if (!pHitInfo && !pBlocker)
@@ -520,10 +520,10 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
             float fSpace = pPlayer->GetPersonalSpace();
             vPosition = pPlayer->m_cPositional.GetPosition();
             vOffset = vFrom - vPosition;
-            vOffset.m_fZ = 0.0f;
+            vOffset.z = 0.0f;
             fA = vDirection * vDirection;
             fB = 2.0f * (vDirection * vOffset);
-            fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
+            fC = vOffset.x * vOffset.x + vOffset.y * vOffset.y - (fSpace + fRadius) * (fSpace + fRadius);
             if (fC <= 0.0f)
             {
                 if (!pHitInfo && !pBlocker)
@@ -552,7 +552,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         {
             vPosition = pNearest->m_cPositional.GetPosition();
             vOffset = vFrom - vPosition;
-            vOffset.m_fZ = 0.0f;
+            vOffset.z = 0.0f;
             float fLength = magnitude(vOffset);
             vOffset /= fLength;
             fNearest *= fLength;
@@ -573,10 +573,10 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
     BOOL bClear = TRUE;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = pCampaign->GetActiveAreaIndex();
-    float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
-    float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
-    float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
-    float fMaxY = max(vStart.m_fY, vEnd.m_fY) + AREA_LINE_BOX_MARGIN;
+    float fMinX = min(vStart.x, vEnd.x) - AREA_LINE_BOX_MARGIN;
+    float fMaxX = max(vStart.x, vEnd.x) + AREA_LINE_BOX_MARGIN;
+    float fMinY = min(vStart.y, vEnd.y) - AREA_LINE_BOX_MARGIN;
+    float fMaxY = max(vStart.y, vEnd.y) + AREA_LINE_BOX_MARGIN;
     Vector vHit;
     Vector vNormal;
     unsigned int nTriggers = pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER);
@@ -612,10 +612,10 @@ BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectI
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bIntersect = FALSE;
     unsigned long nArea = pCampaign->GetActiveAreaIndex();
-    float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
-    float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
-    float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
-    float fMaxY = max(vStart.m_fY, vEnd.m_fY) + AREA_LINE_BOX_MARGIN;
+    float fMinX = min(vStart.x, vEnd.x) - AREA_LINE_BOX_MARGIN;
+    float fMaxX = max(vStart.x, vEnd.x) + AREA_LINE_BOX_MARGIN;
+    float fMinY = min(vStart.y, vEnd.y) - AREA_LINE_BOX_MARGIN;
+    float fMaxY = max(vStart.y, vEnd.y) + AREA_LINE_BOX_MARGIN;
     for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
     {
         CTrigger* pTrigger = (CTrigger*)pCampaign->GetTotalGameObject(nArea, OBJECT_TYPE_TRIGGER, i);
@@ -712,8 +712,8 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         pEndRoom = pRoom;
         cEndHit = cStartHit;
     }
-    fMinHeight = min(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) - AREA_LINE_ROOM_MARGIN;
-    fMaxHeight = max(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) + fHeight + AREA_LINE_ROOM_MARGIN;
+    fMinHeight = min(cStartHit.m_vHitPosition.z, cEndHit.m_vHitPosition.z) - AREA_LINE_ROOM_MARGIN;
+    fMaxHeight = max(cStartHit.m_vHitPosition.z, cEndHit.m_vHitPosition.z) + fHeight + AREA_LINE_ROOM_MARGIN;
     int nResult = DIRECT_LINE_CLEAR;
     int nRoom = 0;
     while (nResult == DIRECT_LINE_CLEAR)
@@ -845,8 +845,8 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
                                 cHitInfo.m_nCheckType = pHitInfo->m_nCheckType;
                                 cHitInfo.m_bIgnoreHeight = pHitInfo->m_bIgnoreHeight;
                             }
-                            fMinHeight = min(vStart.m_fZ, vEnd.m_fZ) - fWidth - AREA_LINE_HEIGHT_MARGIN;
-                            fMaxHeight = max(vStart.m_fZ, vEnd.m_fZ) + fWidth + AREA_LINE_HEIGHT_MARGIN;
+                            fMinHeight = min(vStart.z, vEnd.z) - fWidth - AREA_LINE_HEIGHT_MARGIN;
+                            fMaxHeight = max(vStart.z, vEnd.z) + fWidth + AREA_LINE_HEIGHT_MARGIN;
                             if (!pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fWidth, &cHitInfo))
                             {
                                 bClear = FALSE;
@@ -882,8 +882,8 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
 // PC 0x0040F550
 CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint)
 {
-    Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
-    Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
+    Vector vTop(vPosition.x, vPosition.y, vPosition.z + AREA_ROOM_PROBE_HEIGHT);
+    Vector vBottom(vPosition.x, vPosition.y, vPosition.z - AREA_ROOM_PROBE_HEIGHT);
     CRoomSurfaceMeshHitInfo cHitInfo;
     cHitInfo.ClearAll();
     cHitInfo.m_nMaterialMask = 0;
@@ -892,8 +892,8 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
         pHitInfo = &cHitInfo;
     for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
-        if (m_pRooms[nRoom].m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fX &&
-                m_pRooms[nRoom].m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fY &&
+        if (m_pRooms[nRoom].m_vBoundingBoxMin.x <= vPosition.x && vPosition.x <= m_pRooms[nRoom].m_vBoundingBoxMax.x &&
+                m_pRooms[nRoom].m_vBoundingBoxMin.y <= vPosition.y && vPosition.y <= m_pRooms[nRoom].m_vBoundingBoxMax.y &&
                 &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pHitInfo))
         {
             pFound = &m_pRooms[nRoom];

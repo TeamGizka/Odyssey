@@ -832,10 +832,10 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
             cHitInfo.m_nType = CHitInfo::HIT_STATIC;
             Vector vStart;
             vStart = pModel->GetPosition();
-            vStart.m_fZ += GROUND_CHECK_HEIGHT;
+            vStart.z += GROUND_CHECK_HEIGHT;
             Vector vEnd;
             vEnd = pModel->GetPosition();
-            vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
+            vEnd.z -= GROUND_CHECK_HEIGHT;
             if (pModel->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
             {
                 Quaternion qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal);
@@ -862,9 +862,9 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
         Vector vHit(0.0f, 0.0f, 0.0f);
         cHitInfo.m_nType = CHitInfo::HIT_STATIC;
         Vector vStart = vPosition;
-        vStart.m_fZ += GROUND_CHECK_HEIGHT;
+        vStart.z += GROUND_CHECK_HEIGHT;
         Vector vEnd = vPosition;
-        vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
+        vEnd.z -= GROUND_CHECK_HEIGHT;
         if (pScene->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
             pEffect->m_pModel->SetOrientation(RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal));
     }
@@ -886,9 +886,9 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
         Vector vHit(0.0f, 0.0f, 0.0f);
         cHitInfo.m_nType = CHitInfo::HIT_STATIC;
         Vector vStart = vPosition;
-        vStart.m_fZ += GROUND_CHECK_HEIGHT;
+        vStart.z += GROUND_CHECK_HEIGHT;
         Vector vEnd = vPosition;
-        vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
+        vEnd.z -= GROUND_CHECK_HEIGHT;
         if (pScene->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
             qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal) * qOrientation;
     }
@@ -919,7 +919,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(CResRef& cResRef, int nMaterial, Ve
     }
     pEffect->m_pModel->AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
     pEffect->m_pModel->SetPosition(vPosition);
-    if (vOrientation.m_fX != 0.0f || vOrientation.m_fY != 0.0f)
+    if (vOrientation.x != 0.0f || vOrientation.y != 0.0f)
     {
         Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), Yaw(vOrientation) * DEG_TO_RAD);
         pEffect->m_pModel->SetOrientation(qOrientation);

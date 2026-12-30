@@ -258,12 +258,12 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                         {
                             int nPacked = pnSource[j];
                             Vector4 vNormal;
-                            vNormal.m_fX = ((float)((nPacked << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
-                            vNormal.m_fY = ((float)((nPacked << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
-                            vNormal.m_fZ = ((float)(nPacked >> 22)) * VERT_NORMAL_Z_SCALE;
-                            pnDest[j * 4 + 0] = (short)(vNormal.m_fX * 32767.0f);
-                            pnDest[j * 4 + 1] = (short)(vNormal.m_fY * 32767.0f);
-                            pnDest[j * 4 + 2] = (short)(vNormal.m_fZ * 32767.0f);
+                            vNormal.x = ((float)((nPacked << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                            vNormal.y = ((float)((nPacked << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                            vNormal.z = ((float)(nPacked >> 22)) * VERT_NORMAL_Z_SCALE;
+                            pnDest[j * 4 + 0] = (short)(vNormal.x * 32767.0f);
+                            pnDest[j * 4 + 1] = (short)(vNormal.y * 32767.0f);
+                            pnDest[j * 4 + 2] = (short)(vNormal.z * 32767.0f);
                             pnDest[j * 4 + 3] = 0;
                         }
                     }

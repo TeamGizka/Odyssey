@@ -835,7 +835,7 @@ void AurDirectX::LocalDXBox::Render(IDirect3DDevice9* pDevice, const Vector& vCo
     Dx9State::SetStreamSource(0, m_pVertexBuffer, 0, sizeof(Vector));
     D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF]->Enable();
     D3DRender::SetUpMatrixConstantsForShaders();
-    D3DRender::cm_VertexProgramManager.SetFFDiffuseColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fAlpha);
+    D3DRender::cm_VertexProgramManager.SetFFDiffuseColor(vColor.x, vColor.y, vColor.z, fAlpha);
     pDevice->SetPixelShader(NULL);
     HRESULT hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, LOCAL_BOX_VERTICES / 3);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
@@ -2129,10 +2129,10 @@ void D3DRender::DrawSphereBound(float fRadius, const Vector& vCenter, const Vect
 {
     DWORD nOldCullMode = Dx9State::RenderStates[D3DRS_CULLMODE];
     Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-    AurDirectX::LocalDXSphere sphere(cm_lpd3dDevice, D3DCOLOR_XRGB((int)(vColor.m_fX * 255.0f), (int)(vColor.m_fY * 255.0f), (int)(vColor.m_fZ * 255.0f)));
+    AurDirectX::LocalDXSphere sphere(cm_lpd3dDevice, D3DCOLOR_XRGB((int)(vColor.x * 255.0f), (int)(vColor.y * 255.0f), (int)(vColor.z * 255.0f)));
     PushCurrentMatrix();
     LoadMatrixIdentity();
-    Translate(vCenter.m_fX, vCenter.m_fY, vCenter.m_fZ);
+    Translate(vCenter.x, vCenter.y, vCenter.z);
     float fSize = fRadius * fScale;
     Scale(fSize, fSize, fSize);
     cm_lpd3dDevice->SetTexture(0, NULL);
@@ -2388,7 +2388,7 @@ void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Qua
             RenderSystem::Log("  DrawPlaceHolder()\n");
         Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
         cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-        cm_VertexProgramManager.SetFFDiffuseColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f);
+        cm_VertexProgramManager.SetFFDiffuseColor(vColor.x, vColor.y, vColor.z, 1.0f);
         HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nVertices / 3);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
 
@@ -2418,8 +2418,8 @@ void D3DRender::DrawAxisAlignedFrame(const Vector& vMinimum, const Vector& vMaxi
     cm_nD3DCurrentTID[0] = 0;
     SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     PushCurrentMatrix();
-    Translate(vMinimum.m_fX, vMinimum.m_fY, vMinimum.m_fZ);
-    Scale(vMaximum.m_fX - vMinimum.m_fX, vMaximum.m_fY - vMinimum.m_fY, vMaximum.m_fZ - vMinimum.m_fZ);
+    Translate(vMinimum.x, vMinimum.y, vMinimum.z);
+    Scale(vMaximum.x - vMinimum.x, vMaximum.y - vMinimum.y, vMaximum.z - vMinimum.z);
     box.Render(cm_lpd3dDevice, vColor, 1.0f);
     PopCurrentMatrix();
 }
@@ -2470,7 +2470,7 @@ void D3DRender::DrawHex(float fRadius, const Vector& vCenter, const Vector& vCol
     pvcFan = (RenderVertexVC*)LockPool(nFanToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < HEX_FAN_VERTICES; i++)
     {
-        pvcFan[i].color = 0xFF000000 | ((DWORD)(vColor.m_fX * 255.0f) << 16) | ((DWORD)(vColor.m_fY * 255.0f) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        pvcFan[i].color = 0xFF000000 | ((DWORD)(vColor.x * 255.0f) << 16) | ((DWORD)(vColor.y * 255.0f) << 8) | (DWORD)(vColor.z * 255.0f);
     }
     cm_lpd3dDevice->SetPixelShader(NULL);
     UnlockPool(nFanToken);
@@ -2478,7 +2478,7 @@ void D3DRender::DrawHex(float fRadius, const Vector& vCenter, const Vector& vCol
     SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     PushCurrentMatrix();
     LoadMatrixIdentity();
-    Translate(vCenter.m_fX, vCenter.m_fY, vCenter.m_fZ);
+    Translate(vCenter.x, vCenter.y, vCenter.z);
     Rotate(fAngle, 0.0f, 0.0f, 1.0f);
     Scale(fRadius, fRadius, fRadius);
     RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nFanToken, HEX_FAN_VERTICES);
@@ -2532,28 +2532,28 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
             int nSides = lstCircle.GetSize() - 1;
             for (int j = 0; j < nSides; j++)
             {
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)i / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
-                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].m_fX;
-                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].m_fY;
+                pvcCylinderRenderVerts[nVertex].position[0] = lstCircle[j + 1].x;
+                pvcCylinderRenderVerts[nVertex].position[1] = lstCircle[j + 1].y;
                 pvcCylinderRenderVerts[nVertex].position[2] = (float)(i + 1) / (float)CYLINDER_PARTS;
                 nVertex++;
             }
@@ -2577,14 +2577,14 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < CYLINDER_VERTICES; i++)
     {
-        int nColor = 0xFF000000 | ((int)(vColor.m_fX * 255.0f) << 16) | ((int)(vColor.m_fY * 255.0f) << 8) | (int)(vColor.m_fZ * 255.0f);
+        int nColor = 0xFF000000 | ((int)(vColor.x * 255.0f) << 16) | ((int)(vColor.y * 255.0f) << 8) | (int)(vColor.z * 255.0f);
         pvcCylinderRenderVerts[i].color = nColor;
     }
     UnlockPool(nCylinderVertexToken);
 
     PushCurrentMatrix();
     LoadMatrixIdentity();
-    Translate(vStart.m_fX, vStart.m_fY, vStart.m_fZ);
+    Translate(vStart.x, vStart.y, vStart.z);
     Vector vDirection = vEnd - vStart;
     vDirection = normalize(vDirection);
     Vector vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
@@ -2593,9 +2593,9 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     {
         //
         float fAngle = acos(fCosine);
-        Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
+        Rotate(fAngle, vAxis.x, vAxis.y, vAxis.z);
         Vector vSeam = Quaternion(vAxis, fAngle) * xaxis;
-        float fSeam = atan2(vSeam.m_fY, vSeam.m_fX);
+        float fSeam = atan2(vSeam.y, vSeam.x);
         Rotate(fSeam, 0.0f, 0.0f, 1.0f);
     }
     Scale(fRadius, fRadius, magnitude(vEnd - vStart));
@@ -2627,145 +2627,145 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
                 Vector vAbove((float)j / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
                 Vector vOpposite((float)(j + 1) / (float)SPHERE_PARTS - 0.5f, (float)(i + 1) / (float)SPHERE_PARTS - 0.5f, 0.0f);
                 Vector vPoint = vCorner;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vAbove;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vNext;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vAbove;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vNext;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vOpposite;
-                vPoint.m_fZ = 0.5f;
+                vPoint.z = 0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vCorner;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vAbove;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vNext;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vAbove;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vNext;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
                 vPoint = vOpposite;
-                vPoint.m_fZ = -0.5f;
+                vPoint.z = -0.5f;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vCorner.m_fY;
-                vPoint.m_fZ = vCorner.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vCorner.y;
+                vPoint.z = vCorner.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vAbove.y;
+                vPoint.z = vAbove.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vNext.y;
+                vPoint.z = vNext.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vAbove.y;
+                vPoint.z = vAbove.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vNext.y;
+                vPoint.z = vNext.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = 0.5f;
-                vPoint.m_fY = vOpposite.m_fY;
-                vPoint.m_fZ = vOpposite.m_fX;
+                vPoint.x = 0.5f;
+                vPoint.y = vOpposite.y;
+                vPoint.z = vOpposite.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vCorner.m_fY;
-                vPoint.m_fZ = vCorner.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vCorner.y;
+                vPoint.z = vCorner.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vAbove.y;
+                vPoint.z = vAbove.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vNext.y;
+                vPoint.z = vNext.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vAbove.m_fY;
-                vPoint.m_fZ = vAbove.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vAbove.y;
+                vPoint.z = vAbove.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vNext.m_fY;
-                vPoint.m_fZ = vNext.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vNext.y;
+                vPoint.z = vNext.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = -0.5f;
-                vPoint.m_fY = vOpposite.m_fY;
-                vPoint.m_fZ = vOpposite.m_fX;
+                vPoint.x = -0.5f;
+                vPoint.y = vOpposite.y;
+                vPoint.z = vOpposite.x;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vCorner.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vCorner.m_fY;
+                vPoint.x = vCorner.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vCorner.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
+                vPoint.x = vAbove.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vAbove.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vNext.m_fY;
+                vPoint.x = vNext.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vNext.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
+                vPoint.x = vAbove.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vAbove.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vNext.m_fY;
+                vPoint.x = vNext.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vNext.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vOpposite.m_fX;
-                vPoint.m_fY = 0.5f;
-                vPoint.m_fZ = vOpposite.m_fY;
+                vPoint.x = vOpposite.x;
+                vPoint.y = 0.5f;
+                vPoint.z = vOpposite.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vCorner.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vCorner.m_fY;
+                vPoint.x = vCorner.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vCorner.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
+                vPoint.x = vAbove.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vAbove.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vNext.m_fY;
+                vPoint.x = vNext.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vNext.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vAbove.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vAbove.m_fY;
+                vPoint.x = vAbove.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vAbove.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vNext.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vNext.m_fY;
+                vPoint.x = vNext.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vNext.y;
                 lstVertices.Add(vPoint);
-                vPoint.m_fX = vOpposite.m_fX;
-                vPoint.m_fY = -0.5f;
-                vPoint.m_fZ = vOpposite.m_fY;
+                vPoint.x = vOpposite.x;
+                vPoint.y = -0.5f;
+                vPoint.z = vOpposite.y;
                 lstVertices.Add(vPoint);
             }
         }
         for (i = 0; i < lstVertices.GetSize(); i++)
         {
             lstVertices[i] = normalize(lstVertices[i]);
-            pvcSphereRenderVerts[i].position[0] = lstVertices[i].m_fX;
-            pvcSphereRenderVerts[i].position[1] = lstVertices[i].m_fY;
-            pvcSphereRenderVerts[i].position[2] = lstVertices[i].m_fZ;
+            pvcSphereRenderVerts[i].position[0] = lstVertices[i].x;
+            pvcSphereRenderVerts[i].position[1] = lstVertices[i].y;
+            pvcSphereRenderVerts[i].position[2] = lstVertices[i].z;
         }
         UnlockPool(nSphereVertexToken);
         bCreated = TRUE;
@@ -2786,13 +2786,13 @@ void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& v
     pvcSphereRenderVerts = (RenderVertexVC*)LockPool(nSphereVertexToken, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < SPHERE_VERTICES; i++)
     {
-        pvcSphereRenderVerts[i].color = 0xFF000000 | ((int)(vColor.m_fX * 255.0f) << 16) | ((int)(vColor.m_fY * 255.0f) << 8) | (int)(vColor.m_fZ * 255.0f);
+        pvcSphereRenderVerts[i].color = 0xFF000000 | ((int)(vColor.x * 255.0f) << 16) | ((int)(vColor.y * 255.0f) << 8) | (int)(vColor.z * 255.0f);
     }
     UnlockPool(nSphereVertexToken);
 
     PushCurrentMatrix();
     LoadMatrixIdentity();
-    Translate(vCenter.m_fX, vCenter.m_fY, vCenter.m_fZ);
+    Translate(vCenter.x, vCenter.y, vCenter.z);
     Scale(fRadius, fRadius, fRadius);
     RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLES, nSphereVertexToken, SPHERE_VERTICES);
     PopCurrentMatrix();
@@ -5725,9 +5725,9 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
         pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.GetSize(); i++)
         {
-            pVertices[i].position[0] = lstVertices[i].m_fX;
-            pVertices[i].position[1] = lstVertices[i].m_fY;
-            pVertices[i].position[2] = lstVertices[i].m_fZ;
+            pVertices[i].position[0] = lstVertices[i].x;
+            pVertices[i].position[1] = lstVertices[i].y;
+            pVertices[i].position[2] = lstVertices[i].z;
             pVertices[i].color = nColor;
         }
         manRef->UnlockPool(vertexToken);
@@ -5745,14 +5745,14 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
         pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < lstVertices.GetSize(); i++)
         {
-            pVertices[i].position[0] = lstVertices[i].m_fX;
-            pVertices[i].position[1] = lstVertices[i].m_fY;
-            pVertices[i].position[2] = lstVertices[i].m_fZ;
+            pVertices[i].position[0] = lstVertices[i].x;
+            pVertices[i].position[1] = lstVertices[i].y;
+            pVertices[i].position[2] = lstVertices[i].z;
             pVertices[i].color = nColor;
         }
-        pVertices[lstVertices.GetSize()].position[0] = lstVertices[0].m_fX;
-        pVertices[lstVertices.GetSize()].position[1] = lstVertices[0].m_fY;
-        pVertices[lstVertices.GetSize()].position[2] = lstVertices[0].m_fZ;
+        pVertices[lstVertices.GetSize()].position[0] = lstVertices[0].x;
+        pVertices[lstVertices.GetSize()].position[1] = lstVertices[0].y;
+        pVertices[lstVertices.GetSize()].position[2] = lstVertices[0].z;
         pVertices[lstVertices.GetSize()].color = nColor;
         manRef->UnlockPool(vertexToken);
     }
@@ -7881,14 +7881,14 @@ void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOri
         float fMatrix[16];
         MakeMatrix4x4(fMatrix, vOrigin, -qOrientation);
         MultMatrix(fMatrix);
-        Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+        Translate(-vPosition.x, -vPosition.y, -vPosition.z);
     }
     else
     {
         Vector vAxis = qOrientation.axis();
         float fAngle = -qOrientation.angle();
-        Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
-        Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+        Rotate(fAngle, vAxis.x, vAxis.y, vAxis.z);
+        Translate(-vPosition.x, -vPosition.y, -vPosition.z);
     }
 }
 
@@ -12240,10 +12240,10 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
 
     float afLuminance[4] = { 0.3086f, 0.6094f, 0.0820f, 0.0f };
-    float afSaturation0[4] = { m_vSaturation0Multiplier.m_fX, m_vSaturation0Multiplier.m_fY,
-                               m_vSaturation0Multiplier.m_fZ, m_fSaturation0 };
-    float afSaturation1[4] = { m_vSaturation1Multiplier.m_fX, m_vSaturation1Multiplier.m_fY,
-                               m_vSaturation1Multiplier.m_fZ, m_fSaturation1 };
+    float afSaturation0[4] = { m_vSaturation0Multiplier.x, m_vSaturation0Multiplier.y,
+                               m_vSaturation0Multiplier.z, m_fSaturation0 };
+    float afSaturation1[4] = { m_vSaturation1Multiplier.x, m_vSaturation1Multiplier.y,
+                               m_vSaturation1Multiplier.z, m_fSaturation1 };
     float afDesaturation[4];
     afDesaturation[0] = afDesaturation[1] = 0.0f;
     afDesaturation[2] = 1.0f - m_fSaturation0;
@@ -12321,7 +12321,7 @@ void CalculateDepthofFieldFunction(float fNear, float fFar, float* pfHighStart, 
 // Dead code: not in the PC executable
 void D3DRender::CalculateCanonicalZ(float* pZ, const Vector& vPosition, const float* pView, const float* pProjection)
 {
-    D3DXVECTOR4 vPoint(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 1.0f);
+    D3DXVECTOR4 vPoint(vPosition.x, vPosition.y, vPosition.z, 1.0f);
     D3DXVec4Transform(&vPoint, &vPoint, (const D3DXMATRIX*)pView);
     D3DXVec4Transform(&vPoint, &vPoint, (const D3DXMATRIX*)pProjection);
     *pZ = vPoint.z / vPoint.w;
@@ -12511,7 +12511,7 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
 {
     SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
     Vector vRatio;
-    vRatio.m_fZ = vRatio.m_fY = vRatio.m_fX = D3DRender::m_fAccumulationRatio;
+    vRatio.z = vRatio.y = vRatio.x = D3DRender::m_fAccumulationRatio;
     cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX3]->Enable();
     cm_lpd3dDevice->SetTexture(0, pAccumulation);
     cm_nD3DCurrentTID[0] = 0;
@@ -13383,8 +13383,8 @@ void D3DRender::DrawXFontSurface(IDirect3DSurface9* pSurface, int nSourceX, int 
     float fRight = (float)(nX + nWidth) / (float)nViewportWidth;
     float fTop = 1.0f - (float)nY / (float)nViewportHeight;
     float fBottom = 1.0f - (float)(nY + nHeight) / (float)nViewportHeight;
-    float fCenterX = vCenter.m_fX / (float)nViewportWidth;
-    float fCenterY = vCenter.m_fY / (float)nViewportHeight;
+    float fCenterX = vCenter.x / (float)nViewportWidth;
+    float fCenterY = vCenter.y / (float)nViewportHeight;
     fLeft = (fLeft - fCenterX) * fScale + fCenterX;
     fRight = (fRight - fCenterX) * fScale + fCenterX;
     fTop = (fTop - fCenterY) * fScale + fCenterY;
@@ -13574,9 +13574,9 @@ void D3DRender::SetFogModef(Aurora::AuroraEnableEnums nMode, float fValue)
 void D3DRender::SetFogModev(Aurora::AuroraEnableEnums nMode, const Vector& vValue)
 {
     cm_lpd3dDevice->SetRenderState(enableTranslationTable[nMode],
-                                   D3DCOLOR_ARGB(0, (int)(vValue.m_fX * 255.0f),
-                                                 (int)(vValue.m_fY * 255.0f),
-                                                 (int)(vValue.m_fZ * 255.0f)));
+                                   D3DCOLOR_ARGB(0, (int)(vValue.x * 255.0f),
+                                                 (int)(vValue.y * 255.0f),
+                                                 (int)(vValue.z * 255.0f)));
 }
 // PC 0x005C9DA0
 void D3DRender::SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,

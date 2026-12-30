@@ -281,9 +281,9 @@ BSPNode* BSPFitBox(BSPNode* pNode, const Vector& vMinimum,
         return pNode;
     }
 
-    Vector vInverseNormal(-pNode->m_Plane.m_vNormal.m_fX,
-                          -pNode->m_Plane.m_vNormal.m_fY,
-                          -pNode->m_Plane.m_vNormal.m_fZ);
+    Vector vInverseNormal(-pNode->m_Plane.m_vNormal.x,
+                          -pNode->m_Plane.m_vNormal.y,
+                          -pNode->m_Plane.m_vNormal.z);
     Plane inverse(vInverseNormal, -pNode->m_Plane.m_fDistance);
 
     if (BoxAbovePlane(vMinimum, vMaximum, inverse) >= -0.02f)

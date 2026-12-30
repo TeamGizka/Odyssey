@@ -141,8 +141,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             bDrivable = FALSE;
             break;
         }
-        vStart.m_fZ = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
-        if (vStart.m_fZ == HEIGHT_NOT_FOUND)
+        vStart.z = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
+        if (vStart.z == HEIGHT_NOT_FOUND)
         {
             CWalkHitInfo cSafeHitInfo;
             cSafeHitInfo.m_nCheckType = cMoveData.GetNonBlockingMaterialMask();
@@ -174,8 +174,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             nResult = cMoveData.GetArea()->TestDirectLine(vStart, vEnd, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE);
             if (nResult == 1)
             {
-                vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
-                if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+                vEnd.z = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
+                if (vEnd.z == HEIGHT_NOT_FOUND)
                 {
                     //
                     //
@@ -191,7 +191,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                     }
                     else
                     {
-                        vEnd.m_fZ = vStart.m_fZ;
+                        vEnd.z = vStart.z;
                     }
                 }
                 bReached = TRUE;
@@ -207,9 +207,9 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             Vector vMoved = vEnd;
             Vector vHit = cHitInfo.m_vHitPosition;
             vNormal = cHitInfo.m_vNormal;
-            vNormal.m_fZ = 0.0f;
-            vMoved.m_fZ = 0.0f;
-            vHit.m_fZ = 0.0f;
+            vNormal.z = 0.0f;
+            vMoved.z = 0.0f;
+            vHit.z = 0.0f;
             vNormal.FastNormalize();
             Vector vProjected;
             vProjected = vMoved - vNormal * ((vMoved - vHit) * vNormal);
@@ -223,7 +223,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             if (bStartBlocked)
             {
                 Vector vNewStart = vHit + vNormal * (cMoveData.GetPersonalSpace() + WALL_CLEARANCE);
-                vNewStart.m_fZ = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
+                vNewStart.z = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
                 vStart = vNewStart;
             }
             float fOffset = cMoveData.GetPersonalSpace();
@@ -232,10 +232,10 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
                 fOffset = 0.0f;
             }
             vEnd = vProjected + vNormal * (fOffset + WALL_CLEARANCE);
-            vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
-            if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+            vEnd.z = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
+            if (vEnd.z == HEIGHT_NOT_FOUND)
             {
-                vEnd.m_fZ = vStart.m_fZ;
+                vEnd.z = vStart.z;
             }
             if (pCreature)
             {
@@ -359,8 +359,8 @@ Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDes
     }
     else
     {
-        float fY = vDesired.m_fY;
-        if (fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
+        float fY = vDesired.y;
+        if (fY * vCurrent.x - vCurrent.y * vDesired.x < 0.0f)
         {
             fDegrees = -fDegrees;
         }
@@ -409,19 +409,19 @@ BOOL CMovementSystem::MoveExplore(CMoveData& cMoveData)
             vFacing = cCreatureData.GetDesiredOrientation();
             float fYaw = Yaw(vFacing);
             float fPitch = Pitch(vFacing);
-            if (fabs(cCreatureData.m_vInputDirection.m_fY) >= MOVE_INPUT_DEAD_ZONE)
+            if (fabs(cCreatureData.m_vInputDirection.y) >= MOVE_INPUT_DEAD_ZONE)
             {
                 float fCosine = cCreatureData.m_vInputDirection * yaxis;
                 float fAngle = (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
-                if (cCreatureData.m_vInputDirection.m_fX >= MOVE_INPUT_DEAD_ZONE)
+                if (cCreatureData.m_vInputDirection.x >= MOVE_INPUT_DEAD_ZONE)
                 {
                     fYaw -= fAngle * RAD_TO_DEG;
                 }
-                else if (cCreatureData.m_vInputDirection.m_fX <= -MOVE_INPUT_DEAD_ZONE)
+                else if (cCreatureData.m_vInputDirection.x <= -MOVE_INPUT_DEAD_ZONE)
                 {
                     fYaw += fAngle * RAD_TO_DEG;
                 }
-                else if (cCreatureData.m_vInputDirection.m_fY != 0.0f && cCreatureData.m_pCreature->AsCPlayerCreature()->m_nCombatState)
+                else if (cCreatureData.m_vInputDirection.y != 0.0f && cCreatureData.m_pCreature->AsCPlayerCreature()->m_nCombatState)
                 {
                     fYaw += fAngle * RAD_TO_DEG;
                 }

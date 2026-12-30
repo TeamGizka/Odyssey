@@ -2897,7 +2897,7 @@ void CGuiScene::Draw(float fElapsed)
     if (m_pActiveRoom != NULL)
     {
         Vector vFocus = m_pCamera->GetPosition();
-        vFocus.m_fZ = m_pActiveRoom->ComputeHeight(vFocus);
+        vFocus.z = m_pActiveRoom->ComputeHeight(vFocus);
         if (m_pActiveRoom->GetAuroraRoom()->RoomGobCount() > 0)
         {
             CAurObject* pRoomModel = m_pActiveRoom->GetAuroraRoom()->GetRoomGob(0);
@@ -3315,7 +3315,7 @@ void CGuiScene::PointCameraAtPosition(Vector vPosition, float fHeight,
     {
         m_pCamera->SetPosition(*pCameraPosition);
     }
-    vPosition.m_fZ += fHeight;
+    vPosition.z += fHeight;
     Vector vDirection = m_pCamera->GetPosition() - vPosition;
     vDirection.Normalize();
     float fYaw = Yaw(vDirection) + 180.0f;

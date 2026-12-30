@@ -224,8 +224,8 @@ BOOL CArtPlaceableMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
     {
         return m_pMeshes[m_nActiveMesh].GetMeshBoundingBox(vMin, vMax);
     }
-    vMin.m_fX = vMin.m_fY = vMin.m_fZ = 0.0f;
-    vMax.m_fX = vMax.m_fY = vMax.m_fZ = 0.0f;
+    vMin.x = vMin.y = vMin.z = 0.0f;
+    vMax.x = vMax.y = vMax.z = 0.0f;
     return FALSE;
 }
 
@@ -236,8 +236,8 @@ BOOL CArtPlaceableMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
     {
         return m_pMeshes[m_nActiveMesh].GetMeshBoundingBoxLocal(vMin, vMax);
     }
-    vMin.m_fX = vMin.m_fY = vMin.m_fZ = 0.0f;
-    vMax.m_fX = vMax.m_fY = vMax.m_fZ = 0.0f;
+    vMin.x = vMin.y = vMin.z = 0.0f;
+    vMax.x = vMax.y = vMax.z = 0.0f;
     return FALSE;
 }
 
@@ -372,9 +372,9 @@ void CStateMesh::GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ)
     if (m_pVertices && nVertex < m_nVertexCount)
     {
         Vector vVertex = LocalToWorld(m_pVertices[nVertex]);
-        *pfX = vVertex.m_fX;
-        *pfY = vVertex.m_fY;
-        *pfZ = vVertex.m_fZ;
+        *pfX = vVertex.x;
+        *pfY = vVertex.y;
+        *pfZ = vVertex.z;
     }
 }
 
@@ -1145,29 +1145,29 @@ BOOL CStateMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
         }
         else
         {
-            if (vVertex.m_fX > vMax.m_fX)
+            if (vVertex.x > vMax.x)
             {
-                vMax.m_fX = vVertex.m_fX;
+                vMax.x = vVertex.x;
             }
-            if (vVertex.m_fX < vMin.m_fX)
+            if (vVertex.x < vMin.x)
             {
-                vMin.m_fX = vVertex.m_fX;
+                vMin.x = vVertex.x;
             }
-            if (vVertex.m_fY > vMax.m_fY)
+            if (vVertex.y > vMax.y)
             {
-                vMax.m_fY = vVertex.m_fY;
+                vMax.y = vVertex.y;
             }
-            if (vVertex.m_fY < vMin.m_fY)
+            if (vVertex.y < vMin.y)
             {
-                vMin.m_fY = vVertex.m_fY;
+                vMin.y = vVertex.y;
             }
-            if (vVertex.m_fZ > vMax.m_fZ)
+            if (vVertex.z > vMax.z)
             {
-                vMax.m_fZ = vVertex.m_fZ;
+                vMax.z = vVertex.z;
             }
-            if (vVertex.m_fZ < vMin.m_fZ)
+            if (vVertex.z < vMin.z)
             {
-                vMin.m_fZ = vVertex.m_fZ;
+                vMin.z = vVertex.z;
             }
         }
     }
@@ -1188,9 +1188,9 @@ BOOL CStateMesh::GetMeshLocalCenter(Vector& vCenter)
     }
     else
     {
-        vCenter.m_fX = 0.0f;
-        vCenter.m_fY = 0.0f;
-        vCenter.m_fZ = 0.0f;
+        vCenter.x = 0.0f;
+        vCenter.y = 0.0f;
+        vCenter.z = 0.0f;
     }
     return bResult;
 }

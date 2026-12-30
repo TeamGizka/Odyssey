@@ -92,9 +92,9 @@ BOOL CCollisionMesh::GetMeshLocalCenter(Vector& vCenter)
         vCenter = (m_pAurRoom->m_vMinimum + m_pAurRoom->m_vMaximum) * 0.5f;
         return TRUE;
     }
-    vCenter.m_fX = 0.0f;
-    vCenter.m_fY = 0.0f;
-    vCenter.m_fZ = 0.0f;
+    vCenter.x = 0.0f;
+    vCenter.y = 0.0f;
+    vCenter.z = 0.0f;
     return FALSE;
 }
 
@@ -139,42 +139,42 @@ BOOL CCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vTh
         }
         else
         {
-            if (vVertex.m_fX > vMax.m_fX)
+            if (vVertex.x > vMax.x)
             {
-                vMax.m_fX = vVertex.m_fX;
+                vMax.x = vVertex.x;
             }
-            if (vVertex.m_fX < vMin.m_fX)
+            if (vVertex.x < vMin.x)
             {
-                vMin.m_fX = vVertex.m_fX;
+                vMin.x = vVertex.x;
             }
-            if (vVertex.m_fY > vMax.m_fY)
+            if (vVertex.y > vMax.y)
             {
-                vMax.m_fY = vVertex.m_fY;
+                vMax.y = vVertex.y;
             }
-            if (vVertex.m_fY < vMin.m_fY)
+            if (vVertex.y < vMin.y)
             {
-                vMin.m_fY = vVertex.m_fY;
+                vMin.y = vVertex.y;
             }
-            if (vVertex.m_fZ > vMax.m_fZ)
+            if (vVertex.z > vMax.z)
             {
-                vMax.m_fZ = vVertex.m_fZ;
+                vMax.z = vVertex.z;
             }
-            if (vVertex.m_fZ < vMin.m_fZ)
+            if (vVertex.z < vMin.z)
             {
-                vMin.m_fZ = vVertex.m_fZ;
+                vMin.z = vVertex.z;
             }
         }
     }
     vFirst = vMin;
-    vFirst.m_fY = vMax.m_fY;
-    vFirst.m_fZ = vMin.m_fZ;
+    vFirst.y = vMax.y;
+    vFirst.z = vMin.z;
     vSecond = vMin;
-    vSecond.m_fZ = vMin.m_fZ;
+    vSecond.z = vMin.z;
     vThird = vMax;
-    vThird.m_fY = vMin.m_fY;
-    vThird.m_fZ = vMin.m_fZ;
+    vThird.y = vMin.y;
+    vThird.z = vMin.z;
     vFourth = vMax;
-    vFourth.m_fZ = vMin.m_fZ;
+    vFourth.z = vMin.z;
     vFirst = LocalToWorld(vFirst);
     vSecond = LocalToWorld(vSecond);
     vThird = LocalToWorld(vThird);
@@ -198,9 +198,9 @@ void CCollisionMesh::GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSec
 void CCollisionMesh::GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ)
 {
     Vector vVertex = LocalToWorld(*GetWalkMesh()->GetVertex(nVertex));
-    *pfX = vVertex.m_fX;
-    *pfY = vVertex.m_fY;
-    *pfZ = vVertex.m_fZ;
+    *pfX = vVertex.x;
+    *pfY = vVertex.y;
+    *pfZ = vVertex.z;
 }
 
 // PC 0x0042FF60
@@ -527,27 +527,27 @@ BOOL CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vN
 // PC 0x004301F0
 BOOL CCollisionMesh::TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
 {
-    if (pTriangle[0].m_fZ > vMax.m_fZ && pTriangle[1].m_fZ > vMax.m_fZ && pTriangle[2].m_fZ > vMax.m_fZ)
+    if (pTriangle[0].z > vMax.z && pTriangle[1].z > vMax.z && pTriangle[2].z > vMax.z)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fZ < vMin.m_fZ && pTriangle[1].m_fZ < vMin.m_fZ && pTriangle[2].m_fZ < vMin.m_fZ)
+    if (pTriangle[0].z < vMin.z && pTriangle[1].z < vMin.z && pTriangle[2].z < vMin.z)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
+    if (pTriangle[0].x > vMax.x && pTriangle[1].x > vMax.x && pTriangle[2].x > vMax.x)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
+    if (pTriangle[0].x < vMin.x && pTriangle[1].x < vMin.x && pTriangle[2].x < vMin.x)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
+    if (pTriangle[0].y > vMax.y && pTriangle[1].y > vMax.y && pTriangle[2].y > vMax.y)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
+    if (pTriangle[0].y < vMin.y && pTriangle[1].y < vMin.y && pTriangle[2].y < vMin.y)
     {
         return FALSE;
     }
@@ -557,19 +557,19 @@ BOOL CCollisionMesh::TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, c
 // PC 0x00430300
 BOOL CCollisionMesh::TriangleInAxisRect(Vector* pTriangle, const Vector& vMin, const Vector& vMax)
 {
-    if (pTriangle[0].m_fX > vMax.m_fX && pTriangle[1].m_fX > vMax.m_fX && pTriangle[2].m_fX > vMax.m_fX)
+    if (pTriangle[0].x > vMax.x && pTriangle[1].x > vMax.x && pTriangle[2].x > vMax.x)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fX < vMin.m_fX && pTriangle[1].m_fX < vMin.m_fX && pTriangle[2].m_fX < vMin.m_fX)
+    if (pTriangle[0].x < vMin.x && pTriangle[1].x < vMin.x && pTriangle[2].x < vMin.x)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fY > vMax.m_fY && pTriangle[1].m_fY > vMax.m_fY && pTriangle[2].m_fY > vMax.m_fY)
+    if (pTriangle[0].y > vMax.y && pTriangle[1].y > vMax.y && pTriangle[2].y > vMax.y)
     {
         return FALSE;
     }
-    if (pTriangle[0].m_fY < vMin.m_fY && pTriangle[1].m_fY < vMin.m_fY && pTriangle[2].m_fY < vMin.m_fY)
+    if (pTriangle[0].y < vMin.y && pTriangle[1].y < vMin.y && pTriangle[2].y < vMin.y)
     {
         return FALSE;
     }
@@ -729,8 +729,8 @@ BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, co
 
     if (pHitInfo && pHitInfo->m_bIgnoreHeight)
     {
-        vLocalEnd.m_fZ = vLocalStart.m_fZ;
-        vDirection.m_fZ = 0.0f;
+        vLocalEnd.z = vLocalStart.z;
+        vDirection.z = 0.0f;
     }
 
     float fLength = fastmag(vDirection);
@@ -837,9 +837,9 @@ BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, co
         GetVertexLocal(nVertex3, &avTriangle[2]);
         if (pHitInfo && pHitInfo->m_bIgnoreHeight)
         {
-            avTriangle[0].m_fZ = avTriangle[1].m_fZ = avTriangle[2].m_fZ = vLocalStart.m_fZ;
-            vNormal.m_fX = vNormal.m_fY = 0.0f;
-            vNormal.m_fZ = 1.0f;
+            avTriangle[0].z = avTriangle[1].z = avTriangle[2].z = vLocalStart.z;
+            vNormal.x = vNormal.y = 0.0f;
+            vNormal.z = 1.0f;
             if (!TriangleInAxisRect(avTriangle, vMin, vMax))
             {
                 continue;
@@ -913,7 +913,7 @@ BOOL CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd
 
     if (pHitInfo && pHitInfo->m_bIgnoreHeight)
     {
-        vDirection.m_fZ = 0.0f;
+        vDirection.z = 0.0f;
     }
 
     float fLength = fastmag(vDirection);
@@ -995,11 +995,11 @@ BOOL CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd
         GetVertexLocal(nVertex3, &avTriangle[2]);
         if (pHitInfo && pHitInfo->m_bIgnoreHeight)
         {
-            vLocalEnd.m_fZ = 0.0f;
-            vLocalStart.m_fZ = 0.0f;
-            avTriangle[0].m_fZ = avTriangle[1].m_fZ = avTriangle[2].m_fZ = 0.0f;
-            vNormal.m_fX = vNormal.m_fY = 0.0f;
-            vNormal.m_fZ = 1.0f;
+            vLocalEnd.z = 0.0f;
+            vLocalStart.z = 0.0f;
+            avTriangle[0].z = avTriangle[1].z = avTriangle[2].z = 0.0f;
+            vNormal.x = vNormal.y = 0.0f;
+            vNormal.z = 1.0f;
         }
         else
         {
@@ -1058,7 +1058,7 @@ BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, fl
     Vector vDirection;
     if (pHitInfo && pHitInfo->m_bIgnoreHeight)
     {
-        vMove.m_fZ = 0.0f;
+        vMove.z = 0.0f;
     }
     vDirection = fastnormalize(vMove);
     Vector vUp(0.0f, 0.0f, 1.0f);
@@ -1073,12 +1073,12 @@ BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, fl
 
     Vector vMin;
     Vector vMax;
-    vMax.m_fX = __max(avCorner[0].m_fX, __max(avCorner[1].m_fX, __max(avCorner[2].m_fX, avCorner[3].m_fX))) + fRadius;
-    vMax.m_fY = __max(avCorner[0].m_fY, __max(avCorner[1].m_fY, __max(avCorner[2].m_fY, avCorner[3].m_fY))) + fRadius;
-    vMax.m_fZ = fTop + 0.05f;
-    vMin.m_fX = __min(avCorner[0].m_fX, __min(avCorner[1].m_fX, __min(avCorner[2].m_fX, avCorner[3].m_fX))) - fRadius;
-    vMin.m_fY = __min(avCorner[0].m_fY, __min(avCorner[1].m_fY, __min(avCorner[2].m_fY, avCorner[3].m_fY))) - fRadius;
-    vMin.m_fZ = fBottom - 0.05f;
+    vMax.x = __max(avCorner[0].x, __max(avCorner[1].x, __max(avCorner[2].x, avCorner[3].x))) + fRadius;
+    vMax.y = __max(avCorner[0].y, __max(avCorner[1].y, __max(avCorner[2].y, avCorner[3].y))) + fRadius;
+    vMax.z = fTop + 0.05f;
+    vMin.x = __min(avCorner[0].x, __min(avCorner[1].x, __min(avCorner[2].x, avCorner[3].x))) - fRadius;
+    vMin.y = __min(avCorner[0].y, __min(avCorner[1].y, __min(avCorner[2].y, avCorner[3].y))) - fRadius;
+    vMin.z = fBottom - 0.05f;
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
@@ -1138,9 +1138,9 @@ float CCollisionMesh::ZWorldToZLocal(float fZ)
     PartAABB* pWalkMesh = GetWalkMesh();
     if (pWalkMesh)
     {
-        return fZ - pWalkMesh->m_vPosition.m_fZ;
+        return fZ - pWalkMesh->m_vPosition.z;
     }
-    return fZ - m_vWorldPosition.m_fZ - m_vPosition.m_fZ;
+    return fZ - m_vWorldPosition.z - m_vPosition.z;
 }
 
 // PC 0x00430BE0
@@ -1170,9 +1170,9 @@ float CCollisionMesh::ZLocalToZWorld(float fZ)
     PartAABB* pWalkMesh = GetWalkMesh();
     if (pWalkMesh)
     {
-        return fZ + pWalkMesh->m_vPosition.m_fZ;
+        return fZ + pWalkMesh->m_vPosition.z;
     }
-    return m_vWorldPosition.m_fZ + (fZ + m_vPosition.m_fZ);
+    return m_vWorldPosition.z + (fZ + m_vPosition.z);
 }
 
 // PC 0x00430EC0

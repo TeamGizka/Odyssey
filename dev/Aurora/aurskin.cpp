@@ -457,8 +457,8 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
             nVertex * pNode->m_nVertexStride + pNode->m_nNormalOffset);
         coord = *pPosition;
         normal = *pNormal;
-        newcoord.m_fX = newcoord.m_fY = newcoord.m_fZ = 0.0f;
-        newnormal.m_fX = newnormal.m_fY = newnormal.m_fZ = 0.0f;
+        newcoord.x = newcoord.y = newcoord.z = 0.0f;
+        newnormal.x = newnormal.y = newnormal.z = 0.0f;
         for (int k = 0; k < 4; k++)
         {
             float* pWeights = (float*)(pVertices + pNode->m_nVertexOffset +
@@ -473,12 +473,12 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
                 newnormal += fWeight * (rbones[nBone] * normal);
             }
         }
-        pCoords[nVertex].m_fX = newcoord.m_fX;
-        pCoords[nVertex].m_fY = newcoord.m_fY;
-        pCoords[nVertex].m_fZ = newcoord.m_fZ;
-        pNormals[nVertex].m_fX = newnormal.m_fX;
-        pNormals[nVertex].m_fY = newnormal.m_fY;
-        pNormals[nVertex].m_fZ = newnormal.m_fZ;
+        pCoords[nVertex].x = newcoord.x;
+        pCoords[nVertex].y = newcoord.y;
+        pCoords[nVertex].z = newcoord.z;
+        pNormals[nVertex].x = newnormal.x;
+        pNormals[nVertex].y = newnormal.y;
+        pNormals[nVertex].z = newnormal.z;
     }
     D3DRender::UnlockPool(pNode->GetIndexPool());
     D3DRender::UnlockPool(vertexToken);
@@ -662,9 +662,9 @@ void RenderSkinnedVP(PartSkin* pPart)
                 const Quaternion& qLocal = qBone * qRefInv;
                 mBone = (qRotation * qLocal).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.x, mBone.m_vSecond.x, mBone.m_vThird.x, vBone.x));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.y, mBone.m_vSecond.y, mBone.m_vThird.y, vBone.y));
+                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.z, mBone.m_vSecond.z, mBone.m_vThird.z, vBone.z));
             }
         }
     }

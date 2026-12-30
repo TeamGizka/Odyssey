@@ -223,9 +223,9 @@ bool Camera::SetupRenderTransforms()
     {
         m_lstViewVolume[nPlane].m_vNormal = m_qOrientation * m_lstViewVolume[nPlane].m_vNormal;
         m_lstViewVolume[nPlane].m_fDistance = m_lstViewVolume[nPlane].m_fDistance -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fZ * vPosition.m_fZ -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fY * vPosition.m_fY -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fX * vPosition.m_fX;
+                                              m_lstViewVolume[nPlane].m_vNormal.z * vPosition.z -
+                                              m_lstViewVolume[nPlane].m_vNormal.y * vPosition.y -
+                                              m_lstViewVolume[nPlane].m_vNormal.x * vPosition.x;
     }
 
     m_bViewVolumeSet = true;
@@ -355,7 +355,7 @@ int Camera::HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo)
                      (nY + 0.5f) / aViewport[3] * m_fViewPlaneScale,
                      -m_fNearClip);
         Vector vFar = vNear;
-        vFar.m_fZ -= m_fFarClip;
+        vFar.z -= m_fFarClip;
         return m_pScene->HitCheck(vNear + m_vPosition, vFar + m_vPosition,
                                   pHit, pInfo);
     }
@@ -417,8 +417,8 @@ Vector Camera::MapToScreen(Vector vPoint, bool bNormalize)
             Vector(0.0f, 0.0f, 1.0f), 1.0f, Vector(), vPoint);
         float fTan = tan(m_fViewAngle * 0.5f * DEG_TO_RAD);
         float fHalfHeight = aViewport[3] * 0.5f;
-        float fX = (fHalfHeight / fTan) * vScreen.m_fX + aViewport[2] * 0.5f + aViewport[0];
-        float fY = (fHalfHeight / fTan) * vScreen.m_fY + aViewport[1] + fHalfHeight;
+        float fX = (fHalfHeight / fTan) * vScreen.x + aViewport[2] * 0.5f + aViewport[0];
+        float fY = (fHalfHeight / fTan) * vScreen.y + aViewport[1] + fHalfHeight;
         if (bNormalize)
         {
             fX /= aViewport[2];
@@ -522,8 +522,8 @@ Vector Camera::SetPosition(Vector vPosition)
 // PC 0x005DFF40
 Quaternion Camera::SetOrientation(Quaternion qOrientation)
 {
-    if (IsNan(qOrientation.m_fX) || IsNan(qOrientation.m_fY) ||
-        IsNan(qOrientation.m_fZ) || IsNan(qOrientation.m_fW))
+    if (IsNan(qOrientation.x) || IsNan(qOrientation.y) ||
+        IsNan(qOrientation.z) || IsNan(qOrientation.w))
     {
         qOrientation = Quaternion(zaxis, 0.0f);
     }
@@ -568,11 +568,11 @@ float Camera::HitCheckViewVolumeNearest(const Vector& vStart,
             while (nOther < 6)
             {
                 if (nOther != nPlane &&
-                    vHit.m_fY * m_lstViewVolume[nOther].m_vNormal.m_fY +
-                            vHit.m_fZ *
-                                m_lstViewVolume[nOther].m_vNormal.m_fZ +
-                            vHit.m_fX *
-                                m_lstViewVolume[nOther].m_vNormal.m_fX +
+                    vHit.y * m_lstViewVolume[nOther].m_vNormal.y +
+                            vHit.z *
+                                m_lstViewVolume[nOther].m_vNormal.z +
+                            vHit.x *
+                                m_lstViewVolume[nOther].m_vNormal.x +
                             m_lstViewVolume[nOther].m_fDistance >
                         0.0f)
                 {
@@ -583,9 +583,9 @@ float Camera::HitCheckViewVolumeNearest(const Vector& vStart,
                 {
                     vHit -= m_vPosition;
                     Plane* pFarPlane = &m_lstViewVolume[1];
-                    float fDistance = vHit.m_fY * pFarPlane->m_vNormal.m_fY +
-                                      vHit.m_fZ * pFarPlane->m_vNormal.m_fZ +
-                                      vHit.m_fX * pFarPlane->m_vNormal.m_fX;
+                    float fDistance = vHit.y * pFarPlane->m_vNormal.y +
+                                      vHit.z * pFarPlane->m_vNormal.z +
+                                      vHit.x * pFarPlane->m_vNormal.x;
                     if (fDistance < fNearest && fDistance > 0.0f)
                     {
                         fNearest = fDistance;

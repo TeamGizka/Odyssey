@@ -209,8 +209,8 @@ Vector CMGMosquitoShip::GetReticlePosition()
     int nWeapon = m_cWeaponStyle.GetWeapon(m_nAirLevel, MGWEAPONSTYLE_GROUND);
     Vector vPosition = GetPosition();
 
-    vPosition.m_fY += g_pMiniGame->m_cObjManager.GetWeaponParams()[nWeapon].m_fAcceleration;
-    vPosition.m_fZ -= 1.0f;
+    vPosition.y += g_pMiniGame->m_cObjManager.GetWeaponParams()[nWeapon].m_fAcceleration;
+    vPosition.z -= 1.0f;
 
     return vPosition;
 }

@@ -165,9 +165,9 @@ MaxFace_PostProcess& MaxFace_PostProcess::operator=(const MaxFace_PostProcess& o
 void MaxFace_PostProcess::SetTexIndices(int nChannel, const Vector& vIndices)
 {
     int anIndices[3];
-    anIndices[0] = (int)vIndices.m_fX;
-    anIndices[1] = (int)vIndices.m_fY;
-    anIndices[2] = (int)vIndices.m_fZ;
+    anIndices[0] = (int)vIndices.x;
+    anIndices[1] = (int)vIndices.y;
+    anIndices[2] = (int)vIndices.z;
     SetTexIndices(nChannel, anIndices);
 }
 
@@ -1923,9 +1923,9 @@ void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
     Vector vVertex;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
-        vVertex.m_fX = pNode->m_pVertexPositions[i].m_fX;
-        vVertex.m_fY = pNode->m_pVertexPositions[i].m_fY;
-        vVertex.m_fZ = pNode->m_pVertexPositions[i].m_fZ;
+        vVertex.x = pNode->m_pVertexPositions[i].x;
+        vVertex.y = pNode->m_pVertexPositions[i].y;
+        vVertex.z = pNode->m_pVertexPositions[i].z;
         vVertex = qOrientation * vVertex + vPosition;
         m_pPositions[i] = vVertex;
         m_pNormals[i] = Vector(0.0f, 0.0f, 1.0f);
@@ -2002,7 +2002,7 @@ void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
         {
             Vector& vIndices = m_lTexIndices1[i];
             MaxFace_PostProcess& face = m_lFaces[i];
-            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            int anIndices[3] = { (int)vIndices.x, (int)vIndices.y, (int)vIndices.z };
             face.SetTexIndices(1, anIndices);
         }
         SetHasTexIndices(1);
@@ -2013,7 +2013,7 @@ void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
         {
             Vector& vIndices = m_lTexIndices2[i];
             MaxFace_PostProcess& face = m_lFaces[i];
-            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            int anIndices[3] = { (int)vIndices.x, (int)vIndices.y, (int)vIndices.z };
             face.SetTexIndices(2, anIndices);
         }
         SetHasTexIndices(2);
@@ -2024,7 +2024,7 @@ void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
         {
             Vector& vIndices = m_lTexIndices3[i];
             MaxFace_PostProcess& face = m_lFaces[i];
-            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            int anIndices[3] = { (int)vIndices.x, (int)vIndices.y, (int)vIndices.z };
             face.SetTexIndices(3, anIndices);
         }
         SetHasTexIndices(3);
@@ -2552,70 +2552,70 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
         _mm_prefetch((char*)&pPart->m_pParent->m_vPosition, _MM_HINT_T0);
         if (!pPart->m_pMdlNode->AsMdlNodeGob())
         {
-            fW = pPart->m_qOrientation.m_fW;
-            fX = pPart->m_qOrientation.m_fX;
-            fY = pPart->m_qOrientation.m_fY;
-            fZ = pPart->m_qOrientation.m_fZ;
-            fScaledX = pPart->m_fScale * vPosition.m_fX;
-            fScaledY = pPart->m_fScale * vPosition.m_fY;
-            fScaledZ = pPart->m_fScale * vPosition.m_fZ;
-            fOffsetX = pPart->m_vPosition.m_fX;
-            fOffsetY = pPart->m_vPosition.m_fY;
-            fOffsetZ = pPart->m_vPosition.m_fZ;
+            fW = pPart->m_qOrientation.w;
+            fX = pPart->m_qOrientation.x;
+            fY = pPart->m_qOrientation.y;
+            fZ = pPart->m_qOrientation.z;
+            fScaledX = pPart->m_fScale * vPosition.x;
+            fScaledY = pPart->m_fScale * vPosition.y;
+            fScaledZ = pPart->m_fScale * vPosition.z;
+            fOffsetX = pPart->m_vPosition.x;
+            fOffsetY = pPart->m_vPosition.y;
+            fOffsetZ = pPart->m_vPosition.z;
             if (fW == 1.0f || fW == -1.0f)
             {
-                vPosition.m_fX = fOffsetX + fScaledX;
-                vPosition.m_fY = fOffsetY + fScaledY;
-                vPosition.m_fZ = fOffsetZ + fScaledZ;
+                vPosition.x = fOffsetX + fScaledX;
+                vPosition.y = fOffsetY + fScaledY;
+                vPosition.z = fOffsetZ + fScaledZ;
             }
             else
             {
-                vPosition.m_fX = fOffsetX + fScaledX + 2.0f * ((fW * fY + fX * fZ) * fScaledZ - (fY * fY + fZ * fZ) * fScaledX + (fX * fY - fW * fZ) * fScaledY);
-                vPosition.m_fY = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
-                vPosition.m_fZ = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
+                vPosition.x = fOffsetX + fScaledX + 2.0f * ((fW * fY + fX * fZ) * fScaledZ - (fY * fY + fZ * fZ) * fScaledX + (fX * fY - fW * fZ) * fScaledY);
+                vPosition.y = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
+                vPosition.z = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
             }
-            fOW = qOrientation.m_fW;
-            fOX = qOrientation.m_fX;
-            fOY = qOrientation.m_fY;
-            fOZ = qOrientation.m_fZ;
-            qOrientation.m_fW = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
-            qOrientation.m_fX = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
-            qOrientation.m_fY = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
-            qOrientation.m_fZ = fW * fOZ + fX * fOY - fY * fOX + fZ * fOW;
+            fOW = qOrientation.w;
+            fOX = qOrientation.x;
+            fOY = qOrientation.y;
+            fOZ = qOrientation.z;
+            qOrientation.w = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
+            qOrientation.x = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
+            qOrientation.y = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
+            qOrientation.z = fW * fOZ + fX * fOY - fY * fOX + fZ * fOW;
         }
         pPart = pPart->m_pParent;
     } while (pPart != NULL);
 
-    fW = pGob->m_qOrientation.m_fW;
-    fX = pGob->m_qOrientation.m_fX;
-    fY = pGob->m_qOrientation.m_fY;
-    fZ = pGob->m_qOrientation.m_fZ;
-    fScaledX = pGob->m_fScale * vPosition.m_fX;
-    fScaledY = pGob->m_fScale * vPosition.m_fY;
-    fScaledZ = pGob->m_fScale * vPosition.m_fZ;
-    fOffsetX = pGob->m_vPosition.m_fX;
-    fOffsetY = pGob->m_vPosition.m_fY;
-    fOffsetZ = pGob->m_vPosition.m_fZ;
+    fW = pGob->m_qOrientation.w;
+    fX = pGob->m_qOrientation.x;
+    fY = pGob->m_qOrientation.y;
+    fZ = pGob->m_qOrientation.z;
+    fScaledX = pGob->m_fScale * vPosition.x;
+    fScaledY = pGob->m_fScale * vPosition.y;
+    fScaledZ = pGob->m_fScale * vPosition.z;
+    fOffsetX = pGob->m_vPosition.x;
+    fOffsetY = pGob->m_vPosition.y;
+    fOffsetZ = pGob->m_vPosition.z;
     if (fW == 1.0f || fW == -1.0f)
     {
-        vPosition.m_fX = fOffsetX + fScaledX;
-        vPosition.m_fY = fOffsetY + fScaledY;
-        vPosition.m_fZ = fOffsetZ + fScaledZ;
+        vPosition.x = fOffsetX + fScaledX;
+        vPosition.y = fOffsetY + fScaledY;
+        vPosition.z = fOffsetZ + fScaledZ;
     }
     else
     {
-        vPosition.m_fX = fOffsetX + fScaledX + 2.0f * ((fW * fY + fX * fZ) * fScaledZ - (fY * fY + fZ * fZ) * fScaledX + (fX * fY - fW * fZ) * fScaledY);
-        vPosition.m_fY = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
-        vPosition.m_fZ = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
+        vPosition.x = fOffsetX + fScaledX + 2.0f * ((fW * fY + fX * fZ) * fScaledZ - (fY * fY + fZ * fZ) * fScaledX + (fX * fY - fW * fZ) * fScaledY);
+        vPosition.y = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
+        vPosition.z = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
     }
-    fOW = qOrientation.m_fW;
-    fOX = qOrientation.m_fX;
-    fOY = qOrientation.m_fY;
-    fOZ = qOrientation.m_fZ;
-    qOrientation.m_fW = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
-    qOrientation.m_fX = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
-    qOrientation.m_fY = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
-    qOrientation.m_fZ = fW * fOZ + fX * fOY - fY * fOX + fZ * fOW;
+    fOW = qOrientation.w;
+    fOX = qOrientation.x;
+    fOY = qOrientation.y;
+    fOZ = qOrientation.z;
+    qOrientation.w = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
+    qOrientation.x = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
+    qOrientation.y = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
+    qOrientation.z = fW * fOZ + fX * fOY - fY * fOX + fZ * fOW;
 }
 // PC 0x0059E670
 void Part::GetLocal(Vector& vPosition, Quaternion& qOrientation)
@@ -3650,9 +3650,9 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
                 int nVertex = pNode->m_lFaces[i].m_anVertexIndices[j];
                 Vector vVertex;
                 Vector* pVertex = (Vector*)(pVertices + pNode->m_nVertexOffset + pNode->m_nVertexStride * nVertex);
-                vVertex.m_fX = pVertex->m_fX;
-                vVertex.m_fY = pVertex->m_fY;
-                vVertex.m_fZ = pVertex->m_fZ;
+                vVertex.x = pVertex->x;
+                vVertex.y = pVertex->y;
+                vVertex.z = pVertex->z;
                 vVertex = vVertex * fLocalScale;
                 vVertex = vPosition + qOrientation * vVertex;
                 vVertex = -pPart->m_pAurObject->m_qOrientation * (vVertex - pPart->m_pAurObject->m_vPosition);
@@ -3841,17 +3841,17 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
             break;
         }
         Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[0]);
-        vTriangle[0].m_fX = fScale * vVertex0.m_fX;
-        vTriangle[0].m_fY = fScale * vVertex0.m_fY;
-        vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
+        vTriangle[0].x = fScale * vVertex0.x;
+        vTriangle[0].y = fScale * vVertex0.y;
+        vTriangle[0].z = fScale * vVertex0.z;
         Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[1]);
-        vTriangle[1].m_fX = fScale * vVertex1.m_fX;
-        vTriangle[1].m_fY = fScale * vVertex1.m_fY;
-        vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
+        vTriangle[1].x = fScale * vVertex1.x;
+        vTriangle[1].y = fScale * vVertex1.y;
+        vTriangle[1].z = fScale * vVertex1.z;
         Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[2]);
-        vTriangle[2].m_fX = fScale * vVertex2.m_fX;
-        vTriangle[2].m_fY = fScale * vVertex2.m_fY;
-        vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
+        vTriangle[2].x = fScale * vVertex2.x;
+        vTriangle[2].y = fScale * vVertex2.y;
+        vTriangle[2].z = fScale * vVertex2.z;
         vNormal = NormalOf(vTriangle[0], vTriangle[1], vTriangle[2]);
         float fDistance = -(vNormal * vTriangle[0]);
         int nResult = polyhit(vTriangle, 3, vNormal, fDistance, vStart, vEnd, &vEnd);
@@ -3915,32 +3915,32 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             if (fScale == 1.0f)
             {
                 Vector& vVertex0 = *(Vector*)(pVertices + face.m_anVertexIndices[0] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[0].m_fX = vVertex0.m_fX;
-                vTriangle[0].m_fY = vVertex0.m_fY;
-                vTriangle[0].m_fZ = vVertex0.m_fZ;
+                vTriangle[0].x = vVertex0.x;
+                vTriangle[0].y = vVertex0.y;
+                vTriangle[0].z = vVertex0.z;
                 Vector& vVertex1 = *(Vector*)(pVertices + face.m_anVertexIndices[1] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[1].m_fX = vVertex1.m_fX;
-                vTriangle[1].m_fY = vVertex1.m_fY;
-                vTriangle[1].m_fZ = vVertex1.m_fZ;
+                vTriangle[1].x = vVertex1.x;
+                vTriangle[1].y = vVertex1.y;
+                vTriangle[1].z = vVertex1.z;
                 Vector& vVertex2 = *(Vector*)(pVertices + face.m_anVertexIndices[2] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[2].m_fX = vVertex2.m_fX;
-                vTriangle[2].m_fY = vVertex2.m_fY;
-                vTriangle[2].m_fZ = vVertex2.m_fZ;
+                vTriangle[2].x = vVertex2.x;
+                vTriangle[2].y = vVertex2.y;
+                vTriangle[2].z = vVertex2.z;
             }
             else
             {
                 Vector& vVertex0 = *(Vector*)(pVertices + face.m_anVertexIndices[0] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[0].m_fX = fScale * vVertex0.m_fX;
-                vTriangle[0].m_fY = fScale * vVertex0.m_fY;
-                vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
+                vTriangle[0].x = fScale * vVertex0.x;
+                vTriangle[0].y = fScale * vVertex0.y;
+                vTriangle[0].z = fScale * vVertex0.z;
                 Vector& vVertex1 = *(Vector*)(pVertices + face.m_anVertexIndices[1] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[1].m_fX = fScale * vVertex1.m_fX;
-                vTriangle[1].m_fY = fScale * vVertex1.m_fY;
-                vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
+                vTriangle[1].x = fScale * vVertex1.x;
+                vTriangle[1].y = fScale * vVertex1.y;
+                vTriangle[1].z = fScale * vVertex1.z;
                 Vector& vVertex2 = *(Vector*)(pVertices + face.m_anVertexIndices[2] * aabb_mesh->m_nVertexStride + aabb_mesh->m_nVertexOffset);
-                vTriangle[2].m_fX = fScale * vVertex2.m_fX;
-                vTriangle[2].m_fY = fScale * vVertex2.m_fY;
-                vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
+                vTriangle[2].x = fScale * vVertex2.x;
+                vTriangle[2].y = fScale * vVertex2.y;
+                vTriangle[2].z = fScale * vVertex2.z;
             }
             D3DRender::UnlockPool(aabb_mesh->m_pModel->AsModel()->m_nVertexPool);
             if (polyhit(vTriangle, 3, face.m_vNormal, face.m_fDistance, vStart, vEnd, &vEnd))
@@ -4055,9 +4055,9 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
     aabb_direction_heuristic = 0;
     aabb_mesh = m_pMdlNode->AsMdlNodeAABB();
     aabb_hitinfo = pInfo;
-    aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
-    aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
-    aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
+    aabb_direction_heuristic |= (1 << (vStart.x < vEnd.x ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
+    aabb_direction_heuristic |= (1 << (vStart.y < vEnd.y ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
+    aabb_direction_heuristic |= (1 << (vStart.z < vEnd.z ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
     int nHit = HitCheckAABBnode(m_pMdlNode->AsMdlNodeAABB()->m_pAABBTree, vStart, vEnd, fScale);
     if (nHit && pHit)
     {
@@ -4071,9 +4071,9 @@ void PartAABB::GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, f
 {
     aabb_direction_heuristic = 0;
     aabb_mesh = m_pMdlNode->AsMdlNodeAABB();
-    aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
-    aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
-    aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
+    aabb_direction_heuristic |= (1 << (vStart.x < vEnd.x ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
+    aabb_direction_heuristic |= (1 << (vStart.y < vEnd.y ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
+    aabb_direction_heuristic |= (1 << (vStart.z < vEnd.z ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
     Vector vDirection = fastnormalize(vEnd - vStart);
     aabb_mesh->GetTrianglesInCapsule(aabb_mesh->m_pAABBTree, vStart, vEnd, vDirection, fRadius, lstTriangles);
 }
@@ -4085,39 +4085,39 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
     fScale *= m_fScale;
     static Vector vTemp;
     float fXX, fYY, fZZ, fXY, fXZ, fWX, fYZ, fWY, fWZ;
-    float fStartX = vStart.m_fX - fScale * m_vPosition.m_fX;
-    float fStartY = vStart.m_fY - fScale * m_vPosition.m_fY;
-    float fStartZ = vStart.m_fZ - fScale * m_vPosition.m_fZ;
-    float fEndX = vEnd.m_fX - fScale * m_vPosition.m_fX;
-    float fEndY = vEnd.m_fY - fScale * m_vPosition.m_fY;
-    float fEndZ = vEnd.m_fZ - fScale * m_vPosition.m_fZ;
+    float fStartX = vStart.x - fScale * m_vPosition.x;
+    float fStartY = vStart.y - fScale * m_vPosition.y;
+    float fStartZ = vStart.z - fScale * m_vPosition.z;
+    float fEndX = vEnd.x - fScale * m_vPosition.x;
+    float fEndY = vEnd.y - fScale * m_vPosition.y;
+    float fEndZ = vEnd.z - fScale * m_vPosition.z;
     const Quaternion& qOrientation = m_qOrientation;
-    if (qOrientation.m_fW != 1.0f && qOrientation.m_fW != -1.0f)
+    if (qOrientation.w != 1.0f && qOrientation.w != -1.0f)
     {
-        fXX = qOrientation.m_fX * qOrientation.m_fX;
-        fYY = qOrientation.m_fY * qOrientation.m_fY;
-        fZZ = qOrientation.m_fZ * qOrientation.m_fZ;
-        fXY = qOrientation.m_fX * qOrientation.m_fY;
-        fXZ = qOrientation.m_fX * qOrientation.m_fZ;
-        fWX = qOrientation.m_fW * qOrientation.m_fX;
-        fYZ = qOrientation.m_fY * qOrientation.m_fZ;
-        fWY = qOrientation.m_fW * qOrientation.m_fY;
-        fWZ = qOrientation.m_fW * qOrientation.m_fZ;
-        vStart.m_fX = fStartX + 2.0f * ((fXZ - fWY) * fStartZ - (fZZ + fYY) * fStartX + (fWZ + fXY) * fStartY);
-        vEnd.m_fX = fEndX + 2.0f * ((fXZ - fWY) * fEndZ - (fZZ + fYY) * fEndX + (fWZ + fXY) * fEndY);
-        vStart.m_fY = fStartY + 2.0f * ((fXY - fWZ) * fStartX - (fZZ + fXX) * fStartY + (fYZ + fWX) * fStartZ);
-        vEnd.m_fY = fEndY + 2.0f * ((fXY - fWZ) * fEndX - (fZZ + fXX) * fEndY + (fYZ + fWX) * fEndZ);
-        vStart.m_fZ = fStartZ + 2.0f * ((fWY + fXZ) * fStartX + (fYZ - fWX) * fStartY - (fYY + fXX) * fStartZ);
-        vEnd.m_fZ = fEndZ + 2.0f * ((fWY + fXZ) * fEndX + (fYZ - fWX) * fEndY - (fYY + fXX) * fEndZ);
+        fXX = qOrientation.x * qOrientation.x;
+        fYY = qOrientation.y * qOrientation.y;
+        fZZ = qOrientation.z * qOrientation.z;
+        fXY = qOrientation.x * qOrientation.y;
+        fXZ = qOrientation.x * qOrientation.z;
+        fWX = qOrientation.w * qOrientation.x;
+        fYZ = qOrientation.y * qOrientation.z;
+        fWY = qOrientation.w * qOrientation.y;
+        fWZ = qOrientation.w * qOrientation.z;
+        vStart.x = fStartX + 2.0f * ((fXZ - fWY) * fStartZ - (fZZ + fYY) * fStartX + (fWZ + fXY) * fStartY);
+        vEnd.x = fEndX + 2.0f * ((fXZ - fWY) * fEndZ - (fZZ + fYY) * fEndX + (fWZ + fXY) * fEndY);
+        vStart.y = fStartY + 2.0f * ((fXY - fWZ) * fStartX - (fZZ + fXX) * fStartY + (fYZ + fWX) * fStartZ);
+        vEnd.y = fEndY + 2.0f * ((fXY - fWZ) * fEndX - (fZZ + fXX) * fEndY + (fYZ + fWX) * fEndZ);
+        vStart.z = fStartZ + 2.0f * ((fWY + fXZ) * fStartX + (fYZ - fWX) * fStartY - (fYY + fXX) * fStartZ);
+        vEnd.z = fEndZ + 2.0f * ((fWY + fXZ) * fEndX + (fYZ - fWX) * fEndY - (fYY + fXX) * fEndZ);
     }
     else
     {
-        vStart.m_fX = fStartX;
-        vStart.m_fY = fStartY;
-        vStart.m_fZ = fStartZ;
-        vEnd.m_fX = fEndX;
-        vEnd.m_fY = fEndY;
-        vEnd.m_fZ = fEndZ;
+        vStart.x = fStartX;
+        vStart.y = fStartY;
+        vStart.z = fStartZ;
+        vEnd.x = fEndX;
+        vEnd.y = fEndY;
+        vEnd.z = fEndZ;
     }
 
     int nHit = HitCheckGeom(vStart, vEnd, &vEnd, pInfo, fScale);
@@ -4177,27 +4177,27 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
 
     if (pHitPart)
     {
-        if (qOrientation.m_fW != 1.0f && qOrientation.m_fW != -1.0f)
+        if (qOrientation.w != 1.0f && qOrientation.w != -1.0f)
         {
-            vTemp.m_fX = 2.0f * ((fXY - fWZ) * vEnd.m_fY - (fZZ + fYY) * vEnd.m_fX + (fWY + fXZ) * vEnd.m_fZ) + fScale * m_vPosition.m_fX + vEnd.m_fX;
-            vTemp.m_fY = 2.0f * ((fWZ + fXY) * vEnd.m_fX - (fZZ + fXX) * vEnd.m_fY + (fYZ - fWX) * vEnd.m_fZ) + fScale * m_vPosition.m_fY + vEnd.m_fY;
-            vTemp.m_fZ = 2.0f * ((fYZ + fWX) * vEnd.m_fY + (fXZ - fWY) * vEnd.m_fX - (fYY + fXX) * vEnd.m_fZ) + fScale * m_vPosition.m_fZ + vEnd.m_fZ;
+            vTemp.x = 2.0f * ((fXY - fWZ) * vEnd.y - (fZZ + fYY) * vEnd.x + (fWY + fXZ) * vEnd.z) + fScale * m_vPosition.x + vEnd.x;
+            vTemp.y = 2.0f * ((fWZ + fXY) * vEnd.x - (fZZ + fXX) * vEnd.y + (fYZ - fWX) * vEnd.z) + fScale * m_vPosition.y + vEnd.y;
+            vTemp.z = 2.0f * ((fYZ + fWX) * vEnd.y + (fXZ - fWY) * vEnd.x - (fYY + fXX) * vEnd.z) + fScale * m_vPosition.z + vEnd.z;
             if (pInfo)
             {
-                float fNormalX = pInfo->m_vOutputNormal.m_fX;
-                float fNormalY = pInfo->m_vOutputNormal.m_fY;
-                float fNormalZ = pInfo->m_vOutputNormal.m_fZ;
-                pInfo->m_vOutputNormal.m_fX = fNormalX + 2.0f * ((fXY - fWZ) * fNormalY - (fZZ + fYY) * fNormalX + (fWY + fXZ) * fNormalZ);
-                pInfo->m_vOutputNormal.m_fY = fNormalY + 2.0f * ((fWZ + fXY) * fNormalX - (fZZ + fXX) * fNormalY + (fYZ - fWX) * fNormalZ);
-                pInfo->m_vOutputNormal.m_fZ = fNormalZ + 2.0f * ((fYZ + fWX) * fNormalY + (fXZ - fWY) * fNormalX - (fYY + fXX) * fNormalZ);
+                float fNormalX = pInfo->m_vOutputNormal.x;
+                float fNormalY = pInfo->m_vOutputNormal.y;
+                float fNormalZ = pInfo->m_vOutputNormal.z;
+                pInfo->m_vOutputNormal.x = fNormalX + 2.0f * ((fXY - fWZ) * fNormalY - (fZZ + fYY) * fNormalX + (fWY + fXZ) * fNormalZ);
+                pInfo->m_vOutputNormal.y = fNormalY + 2.0f * ((fWZ + fXY) * fNormalX - (fZZ + fXX) * fNormalY + (fYZ - fWX) * fNormalZ);
+                pInfo->m_vOutputNormal.z = fNormalZ + 2.0f * ((fYZ + fWX) * fNormalY + (fXZ - fWY) * fNormalX - (fYY + fXX) * fNormalZ);
                 pInfo->m_vOutputPosition = vTemp;
             }
         }
         else
         {
-            vTemp.m_fX = fScale * m_vPosition.m_fX + vEnd.m_fX;
-            vTemp.m_fY = fScale * m_vPosition.m_fY + vEnd.m_fY;
-            vTemp.m_fZ = fScale * m_vPosition.m_fZ + vEnd.m_fZ;
+            vTemp.x = fScale * m_vPosition.x + vEnd.x;
+            vTemp.y = fScale * m_vPosition.y + vEnd.y;
+            vTemp.z = fScale * m_vPosition.z + vEnd.z;
             if (pInfo)
             {
                 pInfo->m_vOutputPosition = vTemp;
@@ -4361,11 +4361,11 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                     {
                     case PART_BOUNDS_BOX:
                     {
-                        float fX = vPartMaximum.m_fX - vPartMinimum.m_fX;
-                        float fY = vPartMaximum.m_fY - vPartMinimum.m_fY;
-                        float fZ = vPartMaximum.m_fZ - vPartMinimum.m_fZ;
+                        float fX = vPartMaximum.x - vPartMinimum.x;
+                        float fY = vPartMaximum.y - vPartMinimum.y;
+                        float fZ = vPartMaximum.z - vPartMinimum.z;
                         Vector vSize(fX, fY, fZ);
-                        float fSizeSquared = vSize.m_fX * vSize.m_fX + vSize.m_fZ * vSize.m_fZ + vSize.m_fY * vSize.m_fY;
+                        float fSizeSquared = vSize.x * vSize.x + vSize.z * vSize.z + vSize.y * vSize.y;
                         if (fSizeSquared > LOOSE_BOX_MIN_SIZE_SQUARED)
                         {
                             GetRotatedAABB(matrix, vPartMinimum, vPartMaximum, vLocalMinimum, vLocalMaximum);
@@ -4433,7 +4433,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
             }
         } while (nParts != 0);
 
-        if (vMaximum.m_fX < vMinimum.m_fX)
+        if (vMaximum.x < vMinimum.x)
         {
             vMinimum = m_vPosition;
             vMaximum = vMinimum;
@@ -4446,8 +4446,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         ClearObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX);
         delete pAllocated;
     }
-    vMinimum = Vector(m_vLooseBoundingBoxMinimum.m_fX + m_vPosition.m_fX, m_vLooseBoundingBoxMinimum.m_fY + m_vPosition.m_fY, m_vLooseBoundingBoxMinimum.m_fZ + m_vPosition.m_fZ);
-    vMaximum = Vector(m_vLooseBoundingBoxMaximum.m_fX + m_vPosition.m_fX, m_vLooseBoundingBoxMaximum.m_fY + m_vPosition.m_fY, m_vLooseBoundingBoxMaximum.m_fZ + m_vPosition.m_fZ);
+    vMinimum = Vector(m_vLooseBoundingBoxMinimum.x + m_vPosition.x, m_vLooseBoundingBoxMinimum.y + m_vPosition.y, m_vLooseBoundingBoxMinimum.z + m_vPosition.z);
+    vMaximum = Vector(m_vLooseBoundingBoxMaximum.x + m_vPosition.x, m_vLooseBoundingBoxMaximum.y + m_vPosition.y, m_vLooseBoundingBoxMaximum.z + m_vPosition.z);
 }
 
 // PC 0x005A04B0
@@ -6244,7 +6244,7 @@ char* setbboxongob(char* sArguments)
     int bOn = 0;
     Vector vColor(0.0f, 0.0f, 0.0f);
 
-    int nArguments = sscanf(sArguments, "%s %d %f %f %f", sName, &bOn, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ);
+    int nArguments = sscanf(sArguments, "%s %d %f %f %f", sName, &bOn, &vColor.x, &vColor.y, &vColor.z);
     if (nArguments != 2 && nArguments != 5)
     {
         return "USAGE: setbboxongob <gobname> <1/0 (on/off)> <color>";
@@ -6514,7 +6514,7 @@ char* DB_LocalGravity(char* sArguments)
 
     sPart[0] = 0;
     sGob[0] = 0;
-    int nArguments = sscanf(sArguments, "%s %s %f %f %f", sGob, sPart, &vGravity.m_fX, &vGravity.m_fY, &vGravity.m_fZ);
+    int nArguments = sscanf(sArguments, "%s %s %f %f %f", sGob, sPart, &vGravity.x, &vGravity.y, &vGravity.z);
     Gob* pGob = FindGob(sGob);
     if (pGob == NULL)
     {
@@ -6531,7 +6531,7 @@ char* DB_LocalGravity(char* sArguments)
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity = vGravity;
     }
     vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity;
-    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Local Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Local Gravity is: (%f, %f, %f)", vGravity.x, vGravity.y, vGravity.z);
     return g_sConsoleBuffer;
 }
 
@@ -6548,7 +6548,7 @@ char* DB_GlobalGravity(char* sArguments)
 
     sPart[0] = 0;
     sGob[0] = 0;
-    int nArguments = sscanf(sArguments, "%s %s %f %f %f", sGob, sPart, &vGravity.m_fX, &vGravity.m_fY, &vGravity.m_fZ);
+    int nArguments = sscanf(sArguments, "%s %s %f %f %f", sGob, sPart, &vGravity.x, &vGravity.y, &vGravity.z);
     Gob* pGob = FindGob(sGob);
     if (pGob == NULL)
     {
@@ -6565,7 +6565,7 @@ char* DB_GlobalGravity(char* sArguments)
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity = vGravity;
     }
     vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity;
-    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Global Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Global Gravity is: (%f, %f, %f)", vGravity.x, vGravity.y, vGravity.z);
     return g_sConsoleBuffer;
 }
 
@@ -6927,14 +6927,14 @@ void Gob::CalculateDistance(Camera* pCamera)
     vOffset = -qCamera * vOffset;
     vMinimum += vOffset;
     vMaximum += vOffset;
-    if ((vMinimum.m_fZ < 0.0f && vMaximum.m_fZ > 0.0f) || (vMinimum.m_fZ > 0.0f && vMaximum.m_fZ < 0.0f))
+    if ((vMinimum.z < 0.0f && vMaximum.z > 0.0f) || (vMinimum.z > 0.0f && vMaximum.z < 0.0f))
     {
         m_fDistance = 0.0f;
     }
     else
     {
-        float fNear = (float)fabs(vMinimum.m_fZ);
-        float fFar = (float)fabs(vMaximum.m_fZ);
+        float fNear = (float)fabs(vMinimum.z);
+        float fFar = (float)fabs(vMaximum.z);
         m_fDistance = fNear < fFar ? fNear : fFar;
     }
     if (m_pBehavior && m_pBehavior->AsBehaviorAttach())

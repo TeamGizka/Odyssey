@@ -885,9 +885,9 @@ bool CMiniGame::IsSaturated()
 // PC 0x00681990
 void CMiniGame::GetSaturation(Vector& vColor, float& fSaturation)
 {
-    vColor.m_fX = 1.0f;
-    vColor.m_fY = 1.0f;
-    vColor.m_fZ = 1.0f;
+    vColor.x = 1.0f;
+    vColor.y = 1.0f;
+    vColor.z = 1.0f;
 
     if (m_bFrozen)
     {
@@ -959,19 +959,19 @@ void CMiniGame::Update()
 
     Vector vCamera = m_vCameraPosition;
 
-    vCamera.m_fY += fDeltaTime * m_fScrollSpeed;
+    vCamera.y += fDeltaTime * m_fScrollSpeed;
 
-    if (vCamera.m_fZ < m_fTargetCameraHeight - 0.2)
+    if (vCamera.z < m_fTargetCameraHeight - 0.2)
     {
-        vCamera.m_fZ += (m_fTargetCameraHeight - vCamera.m_fZ) * fDeltaTime;
+        vCamera.z += (m_fTargetCameraHeight - vCamera.z) * fDeltaTime;
     }
-    else if (vCamera.m_fZ > m_fTargetCameraHeight + 0.2)
+    else if (vCamera.z > m_fTargetCameraHeight + 0.2)
     {
-        vCamera.m_fZ -= (vCamera.m_fZ - m_fTargetCameraHeight) * fDeltaTime;
+        vCamera.z -= (vCamera.z - m_fTargetCameraHeight) * fDeltaTime;
     }
     else
     {
-        vCamera.m_fZ = m_fTargetCameraHeight;
+        vCamera.z = m_fTargetCameraHeight;
     }
 
     if (m_fShakeTime > 0.0f)
@@ -984,13 +984,13 @@ void CMiniGame::Update()
     }
     else
     {
-        m_vShakeOffset.m_fX = m_vShakeOffset.m_fY = m_vShakeOffset.m_fZ = 0.0f;
+        m_vShakeOffset.x = m_vShakeOffset.y = m_vShakeOffset.z = 0.0f;
     }
 
     m_vCameraPosition = vCamera;
     m_pCamera->SetPosition(vCamera + m_vShakeOffset);
 
-    float fHeight = m_pPlayerShips->GetPosition().m_fZ;
+    float fHeight = m_pPlayerShips->GetPosition().z;
     float fNewHeight;
     bool bMoved = true;
 
@@ -1014,14 +1014,14 @@ void CMiniGame::Update()
         {
             Vector vPosition = m_pPlayerShips[i].GetPosition();
 
-            vPosition.m_fZ = fNewHeight;
+            vPosition.z = fNewHeight;
             m_pPlayerShips[i].SetPosition(vPosition);
         }
     }
 
     if (m_pCameraTracker != NULL)
     {
-        m_pCameraTracker->SetPosition(Vector(vCamera.m_fX, vCamera.m_fY, vCamera.m_fZ - 30.0f));
+        m_pCameraTracker->SetPosition(Vector(vCamera.x, vCamera.y, vCamera.z - 30.0f));
     }
 
     if (m_fScrollSpeed < m_fTargetScrollSpeed - 1.0f)
@@ -1304,7 +1304,7 @@ void CMiniGame::SetCameraAngle(float fAngle)
 {
     m_fCameraAngle = fAngle;
     m_vCameraOrientation = Vector(0.0f, fAngle, 0.0f);
-    m_pCamera->SetOrientation(YawPitchRoll(m_vCameraOrientation.m_fX, m_vCameraOrientation.m_fY, m_vCameraOrientation.m_fZ));
+    m_pCamera->SetOrientation(YawPitchRoll(m_vCameraOrientation.x, m_vCameraOrientation.y, m_vCameraOrientation.z));
 }
 
 // PC 0x00681B20
@@ -1646,7 +1646,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         {
             Vector vPosition = m_pPlayerShips[i - 1].GetPosition();
 
-            vPosition.m_fX += MG_SECOND_SHIP_DISTANCE;
+            vPosition.x += MG_SECOND_SHIP_DISTANCE;
             m_pPlayerShips[i].SetPosition(vPosition);
         }
     }
@@ -1656,13 +1656,13 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     m_fCameraAngle = fCameraAngle;
     SetCameraAngle(fCameraAngle);
     SetCameraPosition(pGFF->ReadFieldVector(&cLevel, "CameraPosition", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
-    m_fTargetCameraHeight = GetCameraPosition().m_fZ;
+    m_fTargetCameraHeight = GetCameraPosition().z;
     m_vCameraPosition = GetCameraPosition();
 
     SetClipDist(pGFF->ReadFieldFLOAT(&cLevel, "NearClip", bSuccess, 0.1f), pGFF->ReadFieldFLOAT(&cLevel, "FarClip", bSuccess, 100.0f));
     vStart = pGFF->ReadFieldVector(&cLevel, "PlayerStartPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    m_fPlaneHeight = vStart.m_fZ;
-    m_fTargetPlaneHeight = vStart.m_fZ;
+    m_fPlaneHeight = vStart.z;
+    m_fTargetPlaneHeight = vStart.z;
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
     m_fScrollSpeed = pGFF->ReadFieldFLOAT(&cLevel, "ScrollSpeed", bSuccess, 1.0f);
@@ -1823,42 +1823,42 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_LEFT);
 
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
+    fZ = plane.m_vNormal.z * vPosition.z;
+    fY = plane.m_vNormal.y * vPosition.y;
 
-    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    if ((plane.m_vNormal.x * vPosition.x + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
+        vPosition.x = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.x);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
 
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fY = plane.m_vNormal.m_fY * vPosition.m_fY;
+    fZ = plane.m_vNormal.z * vPosition.z;
+    fY = plane.m_vNormal.y * vPosition.y;
 
-    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    if ((plane.m_vNormal.x * vPosition.x + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
+        vPosition.x = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.x);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_TOP);
 
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
+    fZ = plane.m_vNormal.z * vPosition.z;
+    fX = plane.m_vNormal.x * vPosition.x;
 
-    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    if ((fX + plane.m_vNormal.y * vPosition.y + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
+        vPosition.y = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.y);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-    fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
-    fX = plane.m_vNormal.m_fX * vPosition.m_fX;
+    fZ = plane.m_vNormal.z * vPosition.z;
+    fX = plane.m_vNormal.x * vPosition.x;
 
-    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
+    if ((fX + plane.m_vNormal.y * vPosition.y + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
+        vPosition.y = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.y);
     }
 }
 
@@ -1883,8 +1883,8 @@ float CMiniGame::ComputeHeight(Vector vPosition, bool bWalkable)
 {
     CRoom* pRoom = NULL;
     CRoomSurfaceMeshHitInfo cHitInfo;
-    Vector vStart(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
-    Vector vEnd(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
+    Vector vStart(vPosition.x, vPosition.y, vPosition.z + 1000.0f);
+    Vector vEnd(vPosition.x, vPosition.y, vPosition.z - 1000.0f);
 
     for (int i = 0; i < m_nNumRooms; i++)
     {

@@ -345,16 +345,16 @@ void CMGEnemy::FirePrimary()
                 Vector vHook;
                 m_lstPrimWeapHooks[nHook]->GetWorld(vHook, qHook);
                 vDirection = qHook.ydir();
-                vDirection.m_fZ = 0.0f;
+                vDirection.z = 0.0f;
                 if (pProjectile->m_fSpeed != 0.0f)
                 {
-                    vDirection.m_fY += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
+                    vDirection.y += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
                 }
             }
             else
             {
                 float fTime = (fClosest / pProjectile->m_fSpeed);
-                vTarget.m_fY += (fTime * g_pMiniGame->m_fScrollSpeed);
+                vTarget.y += (fTime * g_pMiniGame->m_fScrollSpeed);
                 vDirection = vTarget - vPosition;
                 float fDistance = magnitude(vDirection);
                 if (fDistance >= 0.000001f)
@@ -369,7 +369,7 @@ void CMGEnemy::FirePrimary()
 
             CAurObject* pModel = pProjectile->m_pModel;
             pProjectile->m_vVelocity = vDirection;
-            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * atan2(vDirection.m_fX, vDirection.m_fY), asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
+            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * atan2(vDirection.x, vDirection.y), asin(vDirection.z) * RAD_TO_DEG, 0.0f));
             pProjectile->SetOwner(this, (Part*)m_lstPrimWeapHooks[nHook]);
             pProjectile->m_nTeam = MG_TEAM_ENEMY;
         }
@@ -420,13 +420,13 @@ void CMGEnemy::FireSecondary()
                 vDirection = qHook.ydir();
                 if (pWeapon->m_nType == MG_WEAPONTYPE_STRAIGHTROCKET)
                 {
-                    vDirection.m_fY += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
+                    vDirection.y += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
                 }
             }
             else
             {
                 float fTime = (fClosest / pProjectile->m_fSpeed);
-                vTarget.m_fY += (fTime * g_pMiniGame->m_fScrollSpeed);
+                vTarget.y += (fTime * g_pMiniGame->m_fScrollSpeed);
                 Vector vDirection = vTarget - vPosition;
                 float fDistance = magnitude(vDirection);
                 if (fDistance >= 0.000001f)
@@ -443,8 +443,8 @@ void CMGEnemy::FireSecondary()
             pProjectile->m_vVelocity = vDirection;
             if (pModel != NULL)
             {
-                float fYaw = (vDirection.m_fY < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.m_fX, vDirection.m_fY) * RAD_TO_DEG;
-                pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
+                float fYaw = (vDirection.y < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.x, vDirection.y) * RAD_TO_DEG;
+                pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.z) * RAD_TO_DEG, 0.0f));
             }
             pProjectile->SetOwner(this);
             pProjectile->m_nTeam = MG_TEAM_ENEMY;
@@ -510,12 +510,12 @@ bool CMGEnemy::TakeDamage(int nDamage)
 // PC 0x0068A740
 float CMGEnemy::GetAzimuth(Vector& vDirection)
 {
-    float fAngle = asin(vDirection.m_fY);
-    if (vDirection.m_fX < 0.0f)
+    float fAngle = asin(vDirection.y);
+    if (vDirection.x < 0.0f)
     {
         return (PI - fAngle) * RAD_TO_DEG;
     }
-    if (vDirection.m_fY < 0.0f)
+    if (vDirection.y < 0.0f)
     {
         fAngle += TWO_PI;
     }
@@ -568,9 +568,9 @@ void CMGKamikaze::Update(float fDeltaTime)
     if (m_pTarget != NULL && m_pTarget->m_bInvisible)
     {
         m_nPhase = MGKAMIKAZE_PHASE_SEARCH;
-        vDirection.m_fX = 0.0f;
-        vDirection.m_fY = -1.0f;
-        vDirection.m_fZ = 0.0f;
+        vDirection.x = 0.0f;
+        vDirection.y = -1.0f;
+        vDirection.z = 0.0f;
     }
 
     switch (m_nPhase)
@@ -624,25 +624,25 @@ void CMGKamikaze::Update(float fDeltaTime)
         break;
 
     case MGKAMIKAZE_PHASE_LEAVE:
-        vDirection.m_fX = 0.0f;
-        vDirection.m_fY = -1.0f;
-        vDirection.m_fZ = 0.0f;
+        vDirection.x = 0.0f;
+        vDirection.y = -1.0f;
+        vDirection.z = 0.0f;
         break;
     }
 
-    vDirection.m_fZ = 0.0f;
+    vDirection.z = 0.0f;
     vDirection.Normalize();
 
     float fTurn = m_fTurnRate * fDeltaTime;
     float fCosine = __min(1.0f, __max(-1.0f, m_vVelocity * vDirection));
     if (fabs(acos(fCosine)) > fTurn)
     {
-        if (cross(m_vVelocity, vDirection).m_fZ < 0.0f)
+        if (cross(m_vVelocity, vDirection).z < 0.0f)
         {
             fTurn = -fTurn;
         }
         m_vVelocity = Quaternion(zaxis, fTurn) * m_vVelocity;
-        m_vVelocity.m_fZ = 0.0f;
+        m_vVelocity.z = 0.0f;
         m_vVelocity.Normalize();
     }
     else
@@ -650,11 +650,11 @@ void CMGKamikaze::Update(float fDeltaTime)
         m_vVelocity = vDirection;
     }
 
-    m_fRoll = (m_vVelocity.m_fY < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.m_fX / m_vVelocity.m_fY) * RAD_TO_DEG;
+    m_fRoll = (m_vVelocity.y < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.x / m_vVelocity.y) * RAD_TO_DEG;
     m_pModel->SetOrientation(YawPitchRoll(m_fRoll, 0.0f, 0.0f));
 
     Vector vCourse = m_vVelocity;
-    vCourse.m_fY += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
+    vCourse.y += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
     m_pModel->SetPosition(m_pModel->GetPosition() + vCourse * m_fSpeed * fDeltaTime);
 }
 
@@ -676,7 +676,7 @@ void CMGGroundEnemy::Update(float fDeltaTime)
     {
         CMGPlayerShip* pPlayerShip = g_pMiniGame->m_pPlayerShips;
         Vector vDirection = pPlayerShip->GetPosition() - m_pModel->GetPosition();
-        vDirection.m_fZ = 0.0f;
+        vDirection.z = 0.0f;
         vDirection.Normalize();
 
         float fYaw = GetAzimuth(vDirection) - 90.0f;
@@ -838,7 +838,7 @@ void CMGWaypointEnemy::DoneWaypoints()
     m_pfTimes[0] = 0.0f;
     m_pfTimes[1] = 0.0f;
 
-    Vector vLast(m_pvWaypoints[1].m_fX, m_pvWaypoints[1].m_fY, 0.0f);
+    Vector vLast(m_pvWaypoints[1].x, m_pvWaypoints[1].y, 0.0f);
     for (int nWaypoint = 2; nWaypoint < m_nNumWaypoints - 1; nWaypoint++)
     {
         float fLength = 0.0f;
@@ -849,8 +849,8 @@ void CMGWaypointEnemy::DoneWaypoints()
             float fTime = nStep * (1.0f / MGWAYPOINT_CURVE_STEPS);
             for (int nPoint = -2; nPoint <= 1; nPoint++)
             {
-                fX += m_pvWaypoints[nWaypoint + nPoint].m_fX * Basis(nPoint, fTime);
-                fY += m_pvWaypoints[nWaypoint + nPoint].m_fY * Basis(nPoint, fTime);
+                fX += m_pvWaypoints[nWaypoint + nPoint].x * Basis(nPoint, fTime);
+                fY += m_pvWaypoints[nWaypoint + nPoint].y * Basis(nPoint, fTime);
             }
             fLength += magnitude(vLast - Vector(fX, fY, 0.0f));
             vLast = Vector(fX, fY, 0.0f);
@@ -875,23 +875,23 @@ void CMGWaypointEnemy::Update(float fDeltaTime)
     if (GetI(m_fTime) == m_nNumWaypoints - 2)
     {
         Vector vCourse = m_vVelocity;
-        vCourse.m_fY += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
-        if (vCourse.m_fY == 0.0f)
+        vCourse.y += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
+        if (vCourse.y == 0.0f)
         {
-            vCourse.m_fY = -0.00001f;
+            vCourse.y = -0.00001f;
         }
         m_pModel->SetPosition(m_pModel->GetPosition() + vCourse * m_fSpeed * fDeltaTime);
     }
     else
     {
         Vector vLast = m_pModel->GetPosition();
-        vLast.m_fY += g_pMiniGame->m_fScrollSpeed * fDeltaTime;
+        vLast.y += g_pMiniGame->m_fScrollSpeed * fDeltaTime;
         m_pModel->SetPosition(GetCurvePoint(m_fTime));
         Vector vPosition = m_pModel->GetPosition();
         m_vVelocity = vPosition - vLast;
         m_vVelocity = normalize(m_vVelocity);
 
-        float fYaw = (m_vVelocity.m_fY < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.m_fX / m_vVelocity.m_fY) * RAD_TO_DEG;
+        float fYaw = (m_vVelocity.y < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.x / m_vVelocity.y) * RAD_TO_DEG;
         if (m_pParams->m_nOrientation != MGENEMY_ORIENTATION_NONE)
         {
             m_fTargetRoll = (fYaw - m_fYaw) * -10.0f;
@@ -925,11 +925,11 @@ Vector CMGWaypointEnemy::GetCurvePoint(float fTime)
     float fSegmentTime = (fTime - m_pfTimes[nWaypoint - 1]) / (m_pfTimes[nWaypoint] - m_pfTimes[nWaypoint - 1]);
     for (int nPoint = -2; nPoint <= 1; nPoint++)
     {
-        vPoint.m_fX += m_pvWaypoints[nWaypoint + nPoint].m_fX * Basis(nPoint, fSegmentTime);
-        vPoint.m_fY += m_pvWaypoints[nWaypoint + nPoint].m_fY * Basis(nPoint, fSegmentTime);
+        vPoint.x += m_pvWaypoints[nWaypoint + nPoint].x * Basis(nPoint, fSegmentTime);
+        vPoint.y += m_pvWaypoints[nWaypoint + nPoint].y * Basis(nPoint, fSegmentTime);
     }
-    vPoint.m_fY += m_fScroll;
-    vPoint.m_fZ = g_pMiniGame->m_fPlaneHeight;
+    vPoint.y += m_fScroll;
+    vPoint.z = g_pMiniGame->m_fPlaneHeight;
     return vPoint;
 }
 
@@ -1016,15 +1016,15 @@ void CMGEndBoss::Update(float fDeltaTime)
         float fYaw = m_pParams->m_nOrientation == MGENEMY_ORIENTATION_REVERSED ? 180.0f : 0.0f;
 
         Vector vCourse = m_vVelocity;
-        vCourse.m_fY += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
+        vCourse.y += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
         m_pModel->SetPosition(m_pModel->GetPosition() + vCourse * m_fSpeed * fDeltaTime);
         if (m_pParams->m_nOrientation == MGENEMY_ORIENTATION_COURSE)
         {
-            fYaw += (m_vVelocity.m_fY < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.m_fX / m_vVelocity.m_fY) * RAD_TO_DEG + 180.0f;
+            fYaw += (m_vVelocity.y < 0.0f ? 180.0f : 0.0f) - atan(m_vVelocity.x / m_vVelocity.y) * RAD_TO_DEG + 180.0f;
         }
         m_pModel->SetOrientation(YawPitchRoll(fYaw, 0.0f, 0.0f));
 
-        m_vTarget.m_fY += g_pMiniGame->m_fScrollSpeed * fDeltaTime;
+        m_vTarget.y += g_pMiniGame->m_fScrollSpeed * fDeltaTime;
         float fDistance = magnitude(m_vTarget - m_pModel->GetPosition());
         if (fDistance > m_fClosestDistance)
         {
@@ -1156,8 +1156,8 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
         Vector vOffset;
-        vOffset.m_fY = -m_apBalls[nBall]->m_fDistance;
-        vOffset.m_fZ = 0.0f;
+        vOffset.y = -m_apBalls[nBall]->m_fDistance;
+        vOffset.z = 0.0f;
         Quaternion qAngle(Vector(0.0f, 0.0f, 1.0f), (nBall * m_fBallSpacing + m_fBallAngle) * DEG_TO_RAD);
         m_apBalls[nBall]->SetPosition(GetPosition() + qAngle * vOffset);
     }
@@ -1359,16 +1359,16 @@ void CMGSpiritBossBall::FirePrimary()
             m_lstPrimWeapHooks[nHook]->GetWorld(vHook, qHook);
             Vector vDirection;
             vDirection = qHook.ydir();
-            vDirection.m_fZ = 0.0f;
+            vDirection.z = 0.0f;
             if (pProjectile->m_fSpeed != 0.0f)
             {
-                vDirection.m_fY += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
+                vDirection.y += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
             }
 
             CAurObject* pModel = pProjectile->m_pModel;
             pProjectile->m_vVelocity = vDirection;
-            float fYaw = atan2(vDirection.m_fX, vDirection.m_fY);
-            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
+            float fYaw = atan2(vDirection.x, vDirection.y);
+            pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * fYaw, asin(vDirection.z) * RAD_TO_DEG, 0.0f));
             pProjectile->SetOwner(this, (Part*)m_lstPrimWeapHooks[nHook]);
             pProjectile->m_nTeam = MG_TEAM_ENEMY;
             pProjectile->m_fRadius = 113.0f;
@@ -1388,14 +1388,14 @@ void CMGSpiritBossBall::FireSecondary()
             Vector vDirection;
             Quaternion qHook = ((Part*)m_lstSecWeapHooks[nHook])->m_qOrientation * m_pModel->GetOrientation();
             vDirection = qHook.ydir();
-            vDirection.m_fY += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
+            vDirection.y += g_pMiniGame->m_fScrollSpeed / pProjectile->m_fSpeed;
 
             CAurObject* pModel = pProjectile->m_pModel;
             pProjectile->m_vVelocity = vDirection;
             if (pModel != NULL)
             {
-                float fYaw = (vDirection.m_fY < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.m_fX, vDirection.m_fY) * RAD_TO_DEG;
-                pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
+                float fYaw = (vDirection.y < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.x, vDirection.y) * RAD_TO_DEG;
+                pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.z) * RAD_TO_DEG, 0.0f));
             }
             pProjectile->SetOwner(this);
             pProjectile->m_nTeam = MG_TEAM_ENEMY;

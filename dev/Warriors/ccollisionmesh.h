@@ -119,12 +119,12 @@ public:
     // PC 0x00403190
     virtual void InvalidateBoundingBox()
     {
-        m_vBoundingBoxMax.m_fX = 0.0f;
-        m_vBoundingBoxMax.m_fY = 0.0f;
-        m_vBoundingBoxMax.m_fZ = 0.0f;
-        m_vBoundingBoxMin.m_fX = 0.0f;
-        m_vBoundingBoxMin.m_fY = 0.0f;
-        m_vBoundingBoxMin.m_fZ = 0.0f;
+        m_vBoundingBoxMax.x = 0.0f;
+        m_vBoundingBoxMax.y = 0.0f;
+        m_vBoundingBoxMax.z = 0.0f;
+        m_vBoundingBoxMin.x = 0.0f;
+        m_vBoundingBoxMin.y = 0.0f;
+        m_vBoundingBoxMin.z = 0.0f;
     }
     // PC 0x004314D0
     virtual int GetNumTriangles()

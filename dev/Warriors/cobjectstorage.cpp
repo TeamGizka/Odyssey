@@ -832,9 +832,9 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
         {
             vTarget = pObject->GetPosition();
         }
-        float fZ = vPosition.m_fZ - vTarget.m_fZ;
-        float fY = vPosition.m_fY - vTarget.m_fY;
-        float fX = vPosition.m_fX - vTarget.m_fX;
+        float fZ = vPosition.z - vTarget.z;
+        float fY = vPosition.y - vTarget.y;
+        float fX = vPosition.x - vTarget.x;
         float fDistance = fZ * fZ;
         fDistance += fX * fX;
         fDistance += fY * fY;
@@ -912,14 +912,14 @@ int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CO
         float fDistance;
         if (bFlat)
         {
-            fDistance = (vPosition.m_fX - pObject->GetPosition().m_fX) * (vPosition.m_fX - pObject->GetPosition().m_fX) +
-                        (vPosition.m_fY - pObject->GetPosition().m_fY) * (vPosition.m_fY - pObject->GetPosition().m_fY);
+            fDistance = (vPosition.x - pObject->GetPosition().x) * (vPosition.x - pObject->GetPosition().x) +
+                        (vPosition.y - pObject->GetPosition().y) * (vPosition.y - pObject->GetPosition().y);
         }
         else
         {
-            fDistance = (vPosition.m_fX - pObject->GetPosition().m_fX) * (vPosition.m_fX - pObject->GetPosition().m_fX) +
-                        (vPosition.m_fY - pObject->GetPosition().m_fY) * (vPosition.m_fY - pObject->GetPosition().m_fY) +
-                        (vPosition.m_fZ - pObject->GetPosition().m_fZ) * (vPosition.m_fZ - pObject->GetPosition().m_fZ);
+            fDistance = (vPosition.x - pObject->GetPosition().x) * (vPosition.x - pObject->GetPosition().x) +
+                        (vPosition.y - pObject->GetPosition().y) * (vPosition.y - pObject->GetPosition().y) +
+                        (vPosition.z - pObject->GetPosition().z) * (vPosition.z - pObject->GetPosition().z);
         }
 
         if (fDistance < fRangeSquared)
@@ -962,9 +962,9 @@ int CObjectStorageLists::GetAllInArc(const Vector& vPosition, const Vector& vDir
         }
 
         Vector vObject = pObject->GetPosition();
-        float fDistance = (vPosition.m_fX - vObject.m_fX) * (vPosition.m_fX - vObject.m_fX) +
-                          (vPosition.m_fY - vObject.m_fY) * (vPosition.m_fY - vObject.m_fY) +
-                          (vPosition.m_fZ - vObject.m_fZ) * (vPosition.m_fZ - vObject.m_fZ);
+        float fDistance = (vPosition.x - vObject.x) * (vPosition.x - vObject.x) +
+                          (vPosition.y - vObject.y) * (vPosition.y - vObject.y) +
+                          (vPosition.z - vObject.z) * (vPosition.z - vObject.z);
 
         if (fDistance < fRangeSquared)
         {
@@ -2438,7 +2438,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
     int nCreatures = 0;
     int nPlaceables = 0;
     Vector vCenter = vPosition;
-    vCenter.m_fZ += fHeight;
+    vCenter.z += fHeight;
     float aCreatureDistances[MAX_SELECTABLE_OBJECTS + 1];
     float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
     CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
@@ -2454,7 +2454,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
             if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !pObject->GetBit(GAMEOBJECT_BIT_UNSELECTABLE) && ((CCreature*)pObject)->GetCombatState() == 0)
             {
                 vObject = pObject->AsCCreature()->GetPosition();
-                vObject.m_fZ += fHeight;
+                vObject.z += fHeight;
                 vTemp = vObject - vCenter;
                 aCreatures[nCreatures] = oid;
                 aCreatureDistances[nCreatures] = vTemp * vTemp;
@@ -2496,9 +2496,9 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
     aPlaceableDistances[nPlaceables] = FLT_MAX;
 
     Vector vFacing = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetOrientation();
-    vFacing.m_fZ = 0.0f;
+    vFacing.z = 0.0f;
     vFacing.Normalize();
-    float fFacing = atan2f(vFacing.m_fY, vFacing.m_fX);
+    float fFacing = atan2f(vFacing.y, vFacing.x);
 
     //
     COIdAngle aAngles[MAX_SELECTABLE_OBJECTS];
@@ -2546,7 +2546,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
         }
         Vector vDelta;
         vDelta = vTemp - vCenter;
-        aAngles[nTotal].m_fAngle = fFacing - atan2f(vDelta.m_fY, vDelta.m_fX);
+        aAngles[nTotal].m_fAngle = fFacing - atan2f(vDelta.y, vDelta.x);
         aAngles[nTotal].m_fDistance = sqrtf(fDistance);
         nTotal++;
     }
@@ -2634,7 +2634,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
                 cHitInfo.m_bIgnoreHeight = FALSE;
                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
                 vObject = pObject->AsCCreature()->GetPosition();
-                vObject.m_fZ += fHeight;
+                vObject.z += fHeight;
                 bClear = pArea->TestDirectLine(vCenter, vObject,
                     0.1f, 2.0f,
                     &cHitInfo, oidExclude, TRUE) == TRUE;

@@ -2954,7 +2954,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance((*ppCue)->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.x, vPosition.y, vPosition.z, 0);
             }
             else
             {
@@ -3422,7 +3422,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance((*ppCue)->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam((*ppCue)->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.x, vPosition.y, vPosition.z, 0);
             }
             else
             {
@@ -4424,7 +4424,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.x, vPosition.y, vPosition.z, 0);
             }
             else
             {
@@ -5264,7 +5264,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
             {
                 Vector vPosition = pSource->m_vPosition;
                 SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_3D_POSITION, vPosition.x, vPosition.y, vPosition.z, 0);
             }
             else
             {

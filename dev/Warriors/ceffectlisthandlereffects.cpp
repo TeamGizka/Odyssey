@@ -3035,9 +3035,9 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
                 cFloaty.m_nID = nUniqueID;
             }
             Vector vColor(0.0f, 0.0f, 0.0f);
-            pTable->GetFLOATEntry(nRow, "ColorR", &vColor.m_fX);
-            pTable->GetFLOATEntry(nRow, "ColorG", &vColor.m_fY);
-            pTable->GetFLOATEntry(nRow, "ColorB", &vColor.m_fZ);
+            pTable->GetFLOATEntry(nRow, "ColorR", &vColor.x);
+            pTable->GetFLOATEntry(nRow, "ColorG", &vColor.y);
+            pTable->GetFLOATEntry(nRow, "ColorB", &vColor.z);
             cFloaty.m_vColor = vColor;
             BOOL bFanX = FALSE;
             pTable->GetINTEntry(nRow, "Fan", &bFanX);

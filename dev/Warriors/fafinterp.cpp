@@ -39,7 +39,7 @@ void FadeFogFar(float fFar, CAurScene* pScene)
 void FadeFogColor(Vector vColor, CAurScene* pScene)
 {
     pScene->SetFogColor(vColor);
-    SetClearColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f);
+    SetClearColor(vColor.x, vColor.y, vColor.z, 1.0f);
 }
 
 // Dead code: not in the PC executable
@@ -59,8 +59,8 @@ void FadePixelFlareColor(Vector vColor, CAurScene* pScene)
 {
     Vector vOldColor;
     float fCutoff;
-    D3DRender::GetPixelFlareThreshhold(&vOldColor.m_fX, &vOldColor.m_fY, &vOldColor.m_fZ, &fCutoff);
-    D3DRender::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
+    D3DRender::GetPixelFlareThreshhold(&vOldColor.x, &vOldColor.y, &vOldColor.z, &fCutoff);
+    D3DRender::SetPixelFlareThreshhold(vColor.x, vColor.y, vColor.z, fCutoff);
 }
 
 // PC 0x00474490
@@ -68,8 +68,8 @@ void FadePixelFlareCutoff(float fCutoff, CAurScene* pScene)
 {
     Vector vColor;
     float fOldCutoff;
-    D3DRender::GetPixelFlareThreshhold(&vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fOldCutoff);
-    D3DRender::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
+    D3DRender::GetPixelFlareThreshhold(&vColor.x, &vColor.y, &vColor.z, &fOldCutoff);
+    D3DRender::SetPixelFlareThreshhold(vColor.x, vColor.y, vColor.z, fCutoff);
 }
 
 // PC 0x004744E0

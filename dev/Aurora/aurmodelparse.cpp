@@ -119,20 +119,20 @@ void Parse(char* sText, tmpCollider& collider)
 
 void Parse(char* sText, MdlNodeCloth::tmpHardConstraint& constraint)
 {
-    sscanf(sText, "%d %f %f %f %s", &constraint.m_nVertex, &constraint.m_vPosition.m_fX,
-           &constraint.m_vPosition.m_fY, &constraint.m_vPosition.m_fZ, constraint.m_sPart);
+    sscanf(sText, "%d %f %f %f %s", &constraint.m_nVertex, &constraint.m_vPosition.x,
+           &constraint.m_vPosition.y, &constraint.m_vPosition.z, constraint.m_sPart);
 }
 
 // PC 0x005B6650
 int Parse(char* sText, Vector& vVector)
 {
-    return sscanf(sText, "%f %f %f", &vVector.m_fX, &vVector.m_fY,
-                  &vVector.m_fZ);
+    return sscanf(sText, "%f %f %f", &vVector.x, &vVector.y,
+                  &vVector.z);
 }
 
 void Parse(char* sText, Plane& plane)
 {
-    sscanf(sText, "%f %f %f %f", &plane.m_vNormal.m_fX, &plane.m_vNormal.m_fY, &plane.m_vNormal.m_fZ,
+    sscanf(sText, "%f %f %f %f", &plane.m_vNormal.x, &plane.m_vNormal.y, &plane.m_vNormal.z,
            &plane.m_fDistance);
     float fMagnitude = magnitude(plane.m_vNormal);
     plane.m_fDistance /= fMagnitude;
@@ -247,9 +247,9 @@ void Parse(char* sText, Quaternion& qOrientation)
     float fAngle;
     Vector vAxis;
 
-    sscanf(sText, "%f %f %f %f", &vAxis.m_fX, &vAxis.m_fY, &vAxis.m_fZ,
+    sscanf(sText, "%f %f %f %f", &vAxis.x, &vAxis.y, &vAxis.z,
            &fAngle);
-    if (vAxis.m_fX == 0.0f && vAxis.m_fY == 0.0f && vAxis.m_fZ == 0.0f)
+    if (vAxis.x == 0.0f && vAxis.y == 0.0f && vAxis.z == 0.0f)
     {
         qOrientation = Quaternion();
     }
@@ -287,14 +287,14 @@ void Parse(char* sText, AurGenericKey& key)
     for (int i = nFirst; i < nValues; i += 4)
     {
         static Vector v;
-        v.m_fX = key.m_afValues[i - 1];
-        v.m_fY = key.m_afValues[i];
-        v.m_fZ = key.m_afValues[i + 1];
+        v.x = key.m_afValues[i - 1];
+        v.y = key.m_afValues[i];
+        v.z = key.m_afValues[i + 1];
         Quaternion q(v, key.m_afValues[i + 2]);
-        key.m_afValues[i - 1] = q.m_fX;
-        key.m_afValues[i] = q.m_fY;
-        key.m_afValues[i + 1] = q.m_fZ;
-        key.m_afValues[i + 2] = q.m_fW;
+        key.m_afValues[i - 1] = q.x;
+        key.m_afValues[i] = q.y;
+        key.m_afValues[i + 1] = q.z;
+        key.m_afValues[i + 2] = q.w;
     }
 }
 
@@ -364,8 +364,8 @@ void Parse(char* sText, AABB*& pAABB)
     int nFaceIndex;
     int nSplitMask;
     int nFields = sscanf(sText, "%f %f %f %f %f %f %d %d",
-                         &vMinimum.m_fX, &vMinimum.m_fY, &vMinimum.m_fZ,
-                         &vMaximum.m_fX, &vMaximum.m_fY, &vMaximum.m_fZ,
+                         &vMinimum.x, &vMinimum.y, &vMinimum.z,
+                         &vMaximum.x, &vMaximum.y, &vMaximum.z,
                          &nFaceIndex, &nSplitMask);
     pAABB = new AABB;
     pAABB->m_nFaceIndex = nFaceIndex;
@@ -393,15 +393,15 @@ void Parse(char* sText, AABB*& pAABB)
             Vector vRight = pAABB->m_pRightChild->m_vMinimum +
                             pAABB->m_pRightChild->m_vMaximum;
             Vector vDelta = vRight - vLeft;
-            if (AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fY) &&
-                AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fZ))
-                pAABB->m_nSplitMask = 1 << (vDelta.m_fX > 0.0f ?
+            if (AbsoluteValue(vDelta.x) > AbsoluteValue(vDelta.y) &&
+                AbsoluteValue(vDelta.x) > AbsoluteValue(vDelta.z))
+                pAABB->m_nSplitMask = 1 << (vDelta.x > 0.0f ?
                     AABB::POSITIVE_X : AABB::NEGATIVE_X);
-            else if (AbsoluteValue(vDelta.m_fY) > AbsoluteValue(vDelta.m_fZ))
-                pAABB->m_nSplitMask = 1 << (vDelta.m_fY > 0.0f ?
+            else if (AbsoluteValue(vDelta.y) > AbsoluteValue(vDelta.z))
+                pAABB->m_nSplitMask = 1 << (vDelta.y > 0.0f ?
                     AABB::POSITIVE_Y : AABB::NEGATIVE_Y);
             else
-                pAABB->m_nSplitMask = 1 << (vDelta.m_fZ > 0.0f ?
+                pAABB->m_nSplitMask = 1 << (vDelta.z > 0.0f ?
                     AABB::POSITIVE_Z : AABB::NEGATIVE_Z);
         }
         else
@@ -477,20 +477,20 @@ void CompressQuaternionKey32Bit(List<AurGenericKey>& keys)
     {
         AurGenericKey key;
         key.m_fTime = keys[i].m_fTime;
-        q.m_fX = keys[i].m_afValues[0];
-        q.m_fY = keys[i].m_afValues[1];
-        q.m_fZ = keys[i].m_afValues[2];
-        q.m_fW = keys[i].m_afValues[3];
+        q.x = keys[i].m_afValues[0];
+        q.y = keys[i].m_afValues[1];
+        q.z = keys[i].m_afValues[2];
+        q.w = keys[i].m_afValues[3];
         key.m_nValues = AurGenericKey::COMPRESSED_QUATERNION_FIELD_COUNT;
-        if (q.m_fW < 0.0f)
+        if (q.w < 0.0f)
             q = q * -1.0f;
 
         float fX = max(0.0f, min((float)AurGenericKey::QUATERNION_XY_MAX,
-                               (q.m_fX + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
+                               (q.x + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
         float fY = max(0.0f, min((float)AurGenericKey::QUATERNION_XY_MAX,
-                               (q.m_fY + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
+                               (q.y + 1.0f) * AurGenericKey::QUATERNION_XY_MAX * 0.5f));
         float fZ = max(0.0f, min((float)AurGenericKey::QUATERNION_Z_MAX,
-                               (q.m_fZ + 1.0f) * AurGenericKey::QUATERNION_Z_MAX * 0.5f));
+                               (q.z + 1.0f) * AurGenericKey::QUATERNION_Z_MAX * 0.5f));
         int nX;
         int nY;
         int nZ;
@@ -508,21 +508,21 @@ Quaternion UncompressQuaternion32Bit(float fPacked)
 {
     unsigned int nPacked = *(unsigned int*)&fPacked;
     Quaternion q;
-    q.m_fX = (float)(int)(nPacked & AurGenericKey::QUATERNION_XY_MASK) * (1.0f / AurGenericKey::QUATERNION_XY_SCALE) - 1.0f;
-    q.m_fY = (float)(int)((nPacked >> AurGenericKey::QUATERNION_XY_BITS) & AurGenericKey::QUATERNION_XY_MASK) * (1.0f / AurGenericKey::QUATERNION_XY_SCALE) - 1.0f;
-    q.m_fZ = (float)(int)(nPacked >> (2 * AurGenericKey::QUATERNION_XY_BITS)) * (1.0f / AurGenericKey::QUATERNION_Z_SCALE) - 1.0f;
-    float fMagnitude = q.m_fZ * q.m_fZ + q.m_fY * q.m_fY + q.m_fX * q.m_fX;
+    q.x = (float)(int)(nPacked & AurGenericKey::QUATERNION_XY_MASK) * (1.0f / AurGenericKey::QUATERNION_XY_SCALE) - 1.0f;
+    q.y = (float)(int)((nPacked >> AurGenericKey::QUATERNION_XY_BITS) & AurGenericKey::QUATERNION_XY_MASK) * (1.0f / AurGenericKey::QUATERNION_XY_SCALE) - 1.0f;
+    q.z = (float)(int)(nPacked >> (2 * AurGenericKey::QUATERNION_XY_BITS)) * (1.0f / AurGenericKey::QUATERNION_Z_SCALE) - 1.0f;
+    float fMagnitude = q.z * q.z + q.y * q.y + q.x * q.x;
     if (fMagnitude <= 1.0f)
     {
-        q.m_fW = sqrtf(1.0f - fMagnitude);
+        q.w = sqrtf(1.0f - fMagnitude);
     }
     else
     {
-        q.m_fW = 0.0f;
+        q.w = 0.0f;
         float fScale = 1.0f / sqrtf(fMagnitude);
-        q.m_fX *= fScale;
-        q.m_fY *= fScale;
-        q.m_fZ *= fScale;
+        q.x *= fScale;
+        q.y *= fScale;
+        q.z *= fScale;
     }
     return q;
 }
@@ -535,20 +535,20 @@ void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
     {
         AurGenericKey key;
         key.m_fTime = keys[i].m_fTime;
-        q.m_fX = keys[i].m_afValues[0];
-        q.m_fY = keys[i].m_afValues[1];
-        q.m_fZ = keys[i].m_afValues[2];
-        q.m_fW = keys[i].m_afValues[3];
+        q.x = keys[i].m_afValues[0];
+        q.y = keys[i].m_afValues[1];
+        q.z = keys[i].m_afValues[2];
+        q.w = keys[i].m_afValues[3];
         key.m_nValues = AurGenericKey::COMPRESSED_QUATERNION_64_FIELD_COUNT;
-        if (q.m_fW < 0.0f)
+        if (q.w < 0.0f)
             q = q * -1.0f;
 
         float fX = max(0.0f, min((float)AurGenericKey::QUATERNION64_XY_MAX,
-                               (q.m_fX + 1.0f) * AurGenericKey::QUATERNION64_XY_SCALE));
+                               (q.x + 1.0f) * AurGenericKey::QUATERNION64_XY_SCALE));
         float fY = max(0.0f, min((float)AurGenericKey::QUATERNION64_XY_MAX,
-                               (q.m_fY + 1.0f) * AurGenericKey::QUATERNION64_XY_SCALE));
+                               (q.y + 1.0f) * AurGenericKey::QUATERNION64_XY_SCALE));
         float fZ = max(0.0f, min((float)AurGenericKey::QUATERNION64_Z_MAX,
-                               (q.m_fZ + 1.0f) * AurGenericKey::QUATERNION64_Z_SCALE));
+                               (q.z + 1.0f) * AurGenericKey::QUATERNION64_Z_SCALE));
         int nX;
         int nY;
         int nZ;
@@ -568,21 +568,21 @@ Quaternion UncompressQuaternion64Bit(float fPackedHigh, float fPackedLow)
     unsigned int nHigh = *(unsigned int*)&fPackedHigh;
     unsigned int nLow = *(unsigned int*)&fPackedLow;
     Quaternion q;
-    q.m_fX = (float)(int)(nLow & AurGenericKey::QUATERNION64_XY_MASK) * (1.0f / AurGenericKey::QUATERNION64_XY_SCALE) - 1.0f;
-    q.m_fY = (float)(int)((nLow >> AurGenericKey::QUATERNION64_XY_BITS) | ((nHigh & AurGenericKey::QUATERNION64_Y_HIGH_MASK) << (32 - AurGenericKey::QUATERNION64_XY_BITS))) * (1.0f / AurGenericKey::QUATERNION64_XY_SCALE) - 1.0f;
-    q.m_fZ = (float)(int)(nHigh >> (2 * AurGenericKey::QUATERNION64_XY_BITS - 32)) * (1.0f / AurGenericKey::QUATERNION64_Z_SCALE) - 1.0f;
-    float fMagnitude = q.m_fZ * q.m_fZ + q.m_fY * q.m_fY + q.m_fX * q.m_fX;
+    q.x = (float)(int)(nLow & AurGenericKey::QUATERNION64_XY_MASK) * (1.0f / AurGenericKey::QUATERNION64_XY_SCALE) - 1.0f;
+    q.y = (float)(int)((nLow >> AurGenericKey::QUATERNION64_XY_BITS) | ((nHigh & AurGenericKey::QUATERNION64_Y_HIGH_MASK) << (32 - AurGenericKey::QUATERNION64_XY_BITS))) * (1.0f / AurGenericKey::QUATERNION64_XY_SCALE) - 1.0f;
+    q.z = (float)(int)(nHigh >> (2 * AurGenericKey::QUATERNION64_XY_BITS - 32)) * (1.0f / AurGenericKey::QUATERNION64_Z_SCALE) - 1.0f;
+    float fMagnitude = q.z * q.z + q.y * q.y + q.x * q.x;
     if (fMagnitude <= 1.0f)
     {
-        q.m_fW = sqrtf(1.0f - fMagnitude);
+        q.w = sqrtf(1.0f - fMagnitude);
     }
     else
     {
-        q.m_fW = 0.0f;
+        q.w = 0.0f;
         float fScale = 1.0f / sqrtf(fMagnitude);
-        q.m_fX *= fScale;
-        q.m_fY *= fScale;
-        q.m_fZ *= fScale;
+        q.x *= fScale;
+        q.y *= fScale;
+        q.z *= fScale;
     }
     return q;
 }
@@ -625,10 +625,10 @@ void AddGenericControllerSingle(char* sName, char* sText,
     if (key.m_nValues == AurGenericKey::SINGLE_AXIS_ANGLE_FIELD_COUNT)
     {
         Quaternion q(Vector(key.m_fTime, key.m_afValues[0], key.m_afValues[1]), key.m_afValues[2]);
-        key.m_fTime = q.m_fX;
-        key.m_afValues[0] = q.m_fY;
-        key.m_afValues[1] = q.m_fZ;
-        key.m_afValues[2] = q.m_fW;
+        key.m_fTime = q.x;
+        key.m_afValues[0] = q.y;
+        key.m_afValues[1] = q.z;
+        key.m_afValues[2] = q.w;
     }
 
     float* pFields = (float*)&key;
@@ -1580,8 +1580,8 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
             Vector vDirection(m_fUVDirectionX, m_fUVDirectionY, 0.0f);
             if (stricmp("uvdirection", firstword(sField)) == 0)
                 Parse(sField + 11, vDirection);
-            m_fUVDirectionX = vDirection.m_fX;
-            m_fUVDirectionY = vDirection.m_fY;
+            m_fUVDirectionX = vDirection.x;
+            m_fUVDirectionY = vDirection.y;
         }
         if (stricmp("tverts1", firstword(sField)) == 0)
             Parse<Vector>(sField + 7, lstTextureCoordinates1);
@@ -1635,8 +1635,8 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                     for (int i = 0; i < lstTextureCoordinates1.m_nCount; ++i)
                     {
                         lstTextureCoordinates1[i] = (float)lstOffsets[i * 4] * lstTextureCoordinates1[i];
-                        lstTextureCoordinates1[i].m_fX += lstOffsets[i * 4 + 1];
-                        lstTextureCoordinates1[i].m_fY += lstOffsets[i * 4 + 2];
+                        lstTextureCoordinates1[i].x += lstOffsets[i * 4 + 1];
+                        lstTextureCoordinates1[i].y += lstOffsets[i * 4 + 2];
                         lstTextureCoordinates1[i] /= (float)lstOffsets[i * 4 + 3];
                     }
                 }

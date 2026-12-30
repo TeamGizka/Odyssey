@@ -1146,7 +1146,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
         //
     }
     m_fTurnAngle = fSpeed;
-    vOrient.m_fZ = 0.0f;
+    vOrient.z = 0.0f;
     vOrient.Normalize();
     m_vDesiredOrientation = vOrient;
     if (!GetStatus(STATUS_EVASION))
@@ -1156,7 +1156,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
     if (!bInstant && GetAppearance())
     {
         Vector vCurrent = m_cPositional.GetOrientation();
-        vCurrent.m_fZ = 0.0f;
+        vCurrent.z = 0.0f;
         vCurrent.Normalize();
         float fDot = vCurrent * vOrient;
         float fAngle = min(1.0f, max(-1.0f, fDot));
@@ -1173,7 +1173,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
         }
         else
         {
-            if (nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f)
+            if (nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).z < 0.0f)
             {
                 fAngle = -fAngle;
             }
@@ -1182,7 +1182,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
                 fAngle = -fAngle;
             }
             m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
-            m_vTargetOrientation.m_fZ = 0.0f;
+            m_vTargetOrientation.z = 0.0f;
             m_vTargetOrientation.Normalize();
             if (fAngle < 0.0f)
             {
@@ -1282,7 +1282,7 @@ void CCreature::UpdateOrientation()
         !GetStatus(STATUS_POISON_HELPLESS) && !GetIsStunnedOrKnockedDown())
     {
         Vector vCurrent = m_cPositional.GetOrientation();
-        vCurrent.m_fZ = 0.0f;
+        vCurrent.z = 0.0f;
         vCurrent.Normalize();
         if (vCurrent * m_vDesiredOrientation > ORIENTATION_REACHED_COSINE)
         {
@@ -1309,8 +1309,8 @@ void CCreature::UpdateOrientation()
         fAngle = (float)acos(fAngle) * RAD_TO_DEG;
         EXOASSERT(fAngle >= 0.0f);
         if (fAngle < 90.0f &&
-            ((cross(vCurrent, m_vDesiredOrientation).m_fZ > 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).m_fZ < 0.0f) ||
-             (cross(vCurrent, m_vDesiredOrientation).m_fZ < 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).m_fZ > 0.0f)))
+            ((cross(vCurrent, m_vDesiredOrientation).z > 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).z < 0.0f) ||
+             (cross(vCurrent, m_vDesiredOrientation).z < 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).z > 0.0f)))
         {
             m_vTargetOrientation = m_vDesiredOrientation;
             m_fTurnAngle = 90.0f;
@@ -1400,7 +1400,7 @@ void CCreature::UpdateOrientation()
                     fAngle = -fAngle;
                 }
                 m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
-                m_vTargetOrientation.m_fZ = 0.0f;
+                m_vTargetOrientation.z = 0.0f;
                 m_vTargetOrientation.Normalize();
                 if (bReoriented && AsCPlayerCreature() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && AsCPlayerCreature()->m_nCombatState)
                 {
@@ -2267,9 +2267,9 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     m_fIlluminationDuration = pRes->ReadFieldFLOAT(&cOther, "IlluminationDuration", bSuccess);
     if (m_fIlluminationDuration > 0.0f)
     {
-        m_vIlluminationColor.m_fX = pRes->ReadFieldFLOAT(&cOther, "IlluminationR", bSuccess);
-        m_vIlluminationColor.m_fY = pRes->ReadFieldFLOAT(&cOther, "IlluminationG", bSuccess);
-        m_vIlluminationColor.m_fZ = pRes->ReadFieldFLOAT(&cOther, "IlluminationB", bSuccess);
+        m_vIlluminationColor.x = pRes->ReadFieldFLOAT(&cOther, "IlluminationR", bSuccess);
+        m_vIlluminationColor.y = pRes->ReadFieldFLOAT(&cOther, "IlluminationG", bSuccess);
+        m_vIlluminationColor.z = pRes->ReadFieldFLOAT(&cOther, "IlluminationB", bSuccess);
     }
     else
     {
@@ -3230,9 +3230,9 @@ BOOL CCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     if (m_fIlluminationDuration > 0.0f)
     {
         pRes->WriteFieldFLOAT(&cOther, m_fIlluminationDuration, "IlluminationDuration", 0.0f);
-        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.m_fX, "IlluminationR", 0.0f);
-        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.m_fY, "IlluminationG", 0.0f);
-        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.m_fZ, "IlluminationB", 0.0f);
+        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.x, "IlluminationR", 0.0f);
+        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.y, "IlluminationG", 0.0f);
+        pRes->WriteFieldFLOAT(&cOther, m_vIlluminationColor.z, "IlluminationB", 0.0f);
     }
     pRes->WriteFieldINT(&cOther, GetCombatAI()->m_nAttackPattern, "AttackPattern", 0);
     if (m_fSizeScale != 1.0f)
@@ -3480,7 +3480,7 @@ void CCreature::HandleLandingEvent()
                 float fWaterHeight = pRoom->GetWalkMesh()->GetWaterPlaneHeight(nTriangle);
                 if (fWaterHeight != -1.0f)
                 {
-                    vPosition.m_fZ = fWaterHeight + 0.01f;
+                    vPosition.z = fWaterHeight + 0.01f;
                 }
                 CCrustEffect::CreateFireAndForget(cFootstep, vPosition, EFFECT_LOD_ALWAYS, LANDING_EFFECT_DURATION, Vector(0.0f, 0.0f, 0.0f));
             }
@@ -3566,7 +3566,7 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
     float fWater = pRoom->GetWalkMesh()->GetWaterPlaneHeight(nTriangle);
     if (fWater != -1.0f)
     {
-        vPosition.m_fZ = fWater + 0.01f;
+        vPosition.z = fWater + 0.01f;
     }
     CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.GetOrientation());
 }
@@ -3624,7 +3624,7 @@ void CCreature::AnimateGob()
                 CWalkHitInfo cHitInfo;
                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
                 GetArea()->ComputeSafeLocation(vPosition, SAFE_LOCATION_RANGE, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, FALSE, TRUE, FALSE);
-                if (vSafe.m_fX != vPosition.m_fX || vSafe.m_fY != vPosition.m_fY)
+                if (vSafe.x != vPosition.x || vSafe.y != vPosition.y)
                 {
                     SetPosition(vSafe);
                 }
@@ -3643,11 +3643,11 @@ void CCreature::AnimateGob()
     {
         const Vector& vOrientation = m_cPositional.GetOrientation();
         Vector vDifference = m_pAnimBase->GetOrientation() - vOrientation;
-        if (fabs(vDifference.m_fX) > 0.01 || fabs(vDifference.m_fY) > 0.01)
+        if (fabs(vDifference.x) > 0.01 || fabs(vDifference.y) > 0.01)
         {
             m_cPositional.SetOrientation(normalize(m_pAnimBase->GetOrientation()));
-            if (!((cross(vOrientation, m_vDesiredOrientation).m_fZ > 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).m_fZ < 0.0f) ||
-                  (cross(vOrientation, m_vDesiredOrientation).m_fZ < 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).m_fZ > 0.0f)))
+            if (!((cross(vOrientation, m_vDesiredOrientation).z > 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).z < 0.0f) ||
+                  (cross(vOrientation, m_vDesiredOrientation).z < 0.0f && cross(m_vTargetOrientation, m_vDesiredOrientation).z > 0.0f)))
             {
                 m_vTargetOrientation = m_cPositional.GetOrientation();
             }
@@ -6412,7 +6412,7 @@ int CCreature::WalkUpdateLocation()
     }
     float fStep = fFrameTime * m_fTimeFactor * fSpeed;
     vAhead = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPosition();
-    unsigned long nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
+    unsigned long nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, TRUE);
     unsigned char nPlayerCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
     unsigned char nCost;
     CPathNode* pNode = m_cPathInfo.m_pPath->m_pHead;
@@ -6423,27 +6423,27 @@ int CCreature::WalkUpdateLocation()
         float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vCenter, FALSE, FALSE);
         if (fHeight == HEIGHT_INVALID)
         {
-            if (m_cPositional.GetPosition().m_fZ != HEIGHT_INVALID)
+            if (m_cPositional.GetPosition().z != HEIGHT_INVALID)
             {
-                fHeight = m_cPositional.GetPosition().m_fZ;
+                fHeight = m_cPositional.GetPosition().z;
             }
             else
             {
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                fHeight = pPlayer->GetPosition().m_fZ;
+                fHeight = pPlayer->GetPosition().z;
             }
         }
-        vCenter.m_fZ = fHeight;
+        vCenter.z = fHeight;
         vDirection = normalize(vCenter - m_cPositional.GetPosition());
         vNewPosition = m_cPositional.GetPosition() + vDirection * fStep;
-        vDirection.m_fZ = 0.0f;
-        nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.m_fX, vNewPosition.m_fY, TRUE);
+        vDirection.z = 0.0f;
+        nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.x, vNewPosition.y, TRUE);
         CGrid* pCostGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
         nCost = pCostGrid->m_pCosts[nCell];
         if (CheckHexGrid() && (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED))
         {
             vAhead = vNewPosition + vDirection * pCostGrid->m_fCellSize;
-            nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
+            nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, TRUE);
             nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
         }
         if (CheckHexGrid() && nPlayerCost != PATH_COST_INVALID && nPlayerCost != PATH_COST_BLOCKED &&
@@ -6465,8 +6465,8 @@ int CCreature::WalkUpdateLocation()
             }
             if (bTurned)
             {
-                BOOL bCellReached = pGrid->CellContainsPoint(pNode->m_nCell, m_cPositional.GetPosition().m_fX, m_cPositional.GetPosition().m_fY);
-                BOOL bStaysInCell = pGrid->CellContainsPoint(pNode->m_nCell, vNewPosition.m_fX, vNewPosition.m_fY);
+                BOOL bCellReached = pGrid->CellContainsPoint(pNode->m_nCell, m_cPositional.GetPosition().x, m_cPositional.GetPosition().y);
+                BOOL bStaysInCell = pGrid->CellContainsPoint(pNode->m_nCell, vNewPosition.x, vNewPosition.y);
                 if (bCellReached && !bStaysInCell)
                 {
                     vNewPosition = pGrid->GetCenterOfCell(pNode->m_nCell);
@@ -6517,14 +6517,14 @@ int CCreature::WalkUpdateLocation()
         {
             vDirection = normalize(vToDestination);
             vNewPosition = m_cPositional.GetPosition() + vDirection * (magnitude(vToDestination) > fStep ? fStep : magnitude(vToDestination));
-            vDirection.m_fZ = 0.0f;
-            nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.m_fX, vNewPosition.m_fY, TRUE);
+            vDirection.z = 0.0f;
+            nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.x, vNewPosition.y, TRUE);
             CGrid* pCostGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
             nCost = pCostGrid->m_pCosts[nCell];
             if (CheckHexGrid() && (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED))
             {
                 vAhead = vNewPosition + vDirection * pCostGrid->m_fCellSize;
-                nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
+                nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, TRUE);
                 nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
             }
             if (CheckHexGrid() && nPlayerCost != PATH_COST_INVALID && nPlayerCost != PATH_COST_BLOCKED &&
@@ -6650,12 +6650,12 @@ BOOL CCreature::GetIsInUseRange(OBJECT_ID oidObject, float fRange, BOOL bIgnoreT
             Vector vStart = m_cPositional.GetPosition();
             Vector vHit;
             Vector vEnd = vUsePosition;
-            vStart.m_fZ += 1.0f;
-            vEnd.m_fZ += 1.0f;
+            vStart.z += 1.0f;
+            vEnd.z += 1.0f;
             if (bNoLineOfSight || pObject->GetArea()->ClearLineOfSight(vStart, vEnd, &vHit))
             {
-                vEnd.m_fZ = 0.0f;
-                vStart.m_fZ = 0.0f;
+                vEnd.z = 0.0f;
+                vStart.z = 0.0f;
                 Vector vDelta = vEnd - vStart;
                 fRange += fUseRange;
                 fRange *= fRange;
@@ -7464,9 +7464,9 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pForcedAction)
         pNode->m_nActionId = ACTION_JUMPTOPOINT;
         pNode->m_nGroupActionId = pForcedAction->m_nGroupId;
         oidTarget = pForcedAction->m_oidTargetArea;
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fX);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fY);
-        GetCGameObject_AI()->AddActionNodeParameter(pNode, 2, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->m_fZ);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->x);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 1, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->y);
+        GetCGameObject_AI()->AddActionNodeParameter(pNode, 2, ACTION_PARAMETER_TYPE_FLOAT, &(&pForcedAction->GetTargetLocation())->z);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 3, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 4, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint);
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 5, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout);
@@ -8932,7 +8932,7 @@ BOOL CCreature::ResolveTextureReplace(int nTexture)
             {
                 bReplaced = pAnimBase->GetModel(CANIMBASE_CREATURE_HEAD)->SetLocalMaterial(sTexture.CStr());
             }
-            if (bReplaced && pTextures->GetFLOATEntry(nTexture, "R", &vColor.m_fX) && pTextures->GetFLOATEntry(nTexture, "G", &vColor.m_fY) && pTextures->GetFLOATEntry(nTexture, "B", &vColor.m_fZ))
+            if (bReplaced && pTextures->GetFLOATEntry(nTexture, "R", &vColor.x) && pTextures->GetFLOATEntry(nTexture, "G", &vColor.y) && pTextures->GetFLOATEntry(nTexture, "B", &vColor.z))
             {
                 IlluminationSet(vColor, TEXTURE_REPLACE_DURATION);
             }
@@ -9133,8 +9133,8 @@ BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, BOOL bHalfRange)
     Vector vToTarget = pTarget->GetCGameObject_Positional()->GetPosition() - m_cPositional.GetPosition();
     Vector vFacing = m_cPositional.GetOrientation();
 
-    vToTarget.m_fZ = 0.0f;
-    vFacing.m_fZ = 0.0f;
+    vToTarget.z = 0.0f;
+    vFacing.z = 0.0f;
     vToTarget.FastNormalize();
     vFacing.FastNormalize();
 
@@ -11739,7 +11739,7 @@ void CCreature::HealFocusToFull()
 
 static void NormalizeDirection(Vector& vDirection)
 {
-    if (vDirection.m_fX != 0.0f && vDirection.m_fY != 0.0f)
+    if (vDirection.x != 0.0f && vDirection.y != 0.0f)
     {
         vDirection.Normalize();
     }
@@ -13564,16 +13564,16 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
     SetStatus(STATUS_REORIENTING, FALSE);
     NormalizeDirection(vDirection);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    vPlayer = Vector(-pPlayer->m_cPositional.m_vOrientation.m_fX, -pPlayer->m_cPositional.m_vOrientation.m_fY, -pPlayer->m_cPositional.m_vOrientation.m_fZ);
-    vPlayer.m_fZ = 0.0f;
-    if (vPlayer.m_fX != 0.0f && vPlayer.m_fY != 0.0f)
+    vPlayer = Vector(-pPlayer->m_cPositional.m_vOrientation.x, -pPlayer->m_cPositional.m_vOrientation.y, -pPlayer->m_cPositional.m_vOrientation.z);
+    vPlayer.z = 0.0f;
+    if (vPlayer.x != 0.0f && vPlayer.y != 0.0f)
     {
         vPlayer.Normalize();
     }
     Quaternion qTurn = YawPitchRoll(Yaw(vPlayer), 0.0f, 0.0f);
     vEvade = qTurn * vDirection;
     vEvade.Normalize();
-    vFacing.m_fZ = 0.0f;
+    vFacing.z = 0.0f;
     vFacing.Normalize();
     fDot = vEvade * vFacing;
     if (fDot > 1.0f)
@@ -13620,9 +13620,9 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
         }
         SetStatus(STATUS_EVASION, FALSE);
         SetStatus(STATUS_EVASION, TRUE, 0);
-        vFacing.m_fX = m_cPositional.m_vOrientation.m_fY * -1.0f;
-        vFacing.m_fY = m_cPositional.m_vOrientation.m_fX;
-        vFacing.m_fZ = 0.0f;
+        vFacing.x = m_cPositional.m_vOrientation.y * -1.0f;
+        vFacing.y = m_cPositional.m_vOrientation.x;
+        vFacing.z = 0.0f;
         vFacing.Normalize();
         fDot = vEvade * vFacing;
         if (fDot > 1.0f)
@@ -15466,7 +15466,7 @@ int CCreature::DetermineRelativePlacement(const CObjectId& oidObject)
         {
             return 2;
         }
-        Vector vLeft(-m_cPositional.GetOrientation().m_fY, m_cPositional.GetOrientation().m_fX, 0.0f);
+        Vector vLeft(-m_cPositional.GetOrientation().y, m_cPositional.GetOrientation().x, 0.0f);
         vLeft.Normalize();
         fDot = min(1.0f, max(-1.0f, vDirection * vLeft));
         if (fDot >= 0.0f && fDot < 0.7071067811865)
@@ -15991,9 +15991,9 @@ void CCreature::IlluminationSet(Vector vColor, float fDuration)
     if (fDuration <= 0.0f)
     {
         m_fIlluminationDuration = 0.0f;
-        vColor.m_fX = 0.0f;
-        vColor.m_fY = 0.0f;
-        vColor.m_fZ = 0.0f;
+        vColor.x = 0.0f;
+        vColor.y = 0.0f;
+        vColor.z = 0.0f;
     }
     else
     {
@@ -16155,7 +16155,7 @@ void CCreature::ControlCreatureAlpha()
     Vector vCamera = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
     Vector vPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
     Vector vTop = m_cPositional.GetPosition();
-    vTop.m_fZ += m_pAppearance->GetHeight();
+    vTop.z += m_pAppearance->GetHeight();
     float fDistance = DistSegSeg(vCamera, vPlayer, m_cPositional.GetPosition(), vTop, NULL, NULL);
     float fRadius = GetPersonalSpace();
     fRadius *= GetPersonalSpace();
@@ -16389,7 +16389,7 @@ char* SetCreatureIllumination(char* sArguments)
     OBJECT_ID oidCreature;
     Vector vColor(0.0f, 0.0f, 0.0f);
     float fTime;
-    if (sscanf(sArguments, "%d (%f,%f,%f) %f", &oidCreature, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fTime) != 5)
+    if (sscanf(sArguments, "%d (%f,%f,%f) %f", &oidCreature, &vColor.x, &vColor.y, &vColor.z, &fTime) != 5)
     {
         strcpy(sResult, "SetCreatureIllumination : invalid arguments\n");
         return sResult;

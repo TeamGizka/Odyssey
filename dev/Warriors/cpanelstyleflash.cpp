@@ -33,7 +33,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
     BOOL bVisible = FALSE;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     Vector vPosition = pPlayer->m_cPositional.GetPosition();
-    vPosition.m_fZ += pPlayer->GetAppearance()->GetHeight();
+    vPosition.z += pPlayer->GetAppearance()->GetHeight();
 
     Vector vLook = g_pAppBase->GetCampaign()->GetCamera()->GetLookDir();
     Vector vDirection = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
@@ -63,11 +63,11 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
     if (bVisible)
     {
         vPosition = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
-        vPosition.m_fX *= GUI_SCREEN_WIDTH;
-        vPosition.m_fY *= GUI_SCREEN_HEIGHT;
+        vPosition.x *= GUI_SCREEN_WIDTH;
+        vPosition.y *= GUI_SCREEN_HEIGHT;
         CGuiExtent cTarget;
-        cTarget.m_nLeft = (int)(vPosition.m_fX - STYLE_FLASH_SIZE / 2);
-        cTarget.m_nTop = (int)(vPosition.m_fY - STYLE_FLASH_SIZE / 2);
+        cTarget.m_nLeft = (int)(vPosition.x - STYLE_FLASH_SIZE / 2);
+        cTarget.m_nTop = (int)(vPosition.y - STYLE_FLASH_SIZE / 2);
         cTarget.m_nWidth = STYLE_FLASH_SIZE;
         cTarget.m_nHeight = STYLE_FLASH_SIZE;
         m_cEventScheduler.AddEventMove(cExtent, cTarget, STYLE_FLASH_MOVE_TIME, 0.0f, GUI_EVENT_TYPE_REPLACE);

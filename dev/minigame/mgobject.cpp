@@ -389,13 +389,13 @@ Vector& CMGObject::GetWeaponHook(CMGWeaponId eWeaponId, int nHook)
         break;
     default:
         EXOWARNING(FALSE, "CMGObject::GetWeaponHook(): Unknown weapon id");
-        rv.m_fX = rv.m_fY = rv.m_fZ = 0.0f;
+        rv.x = rv.y = rv.z = 0.0f;
         return rv;
     }
 
     if (pHook == NULL)
     {
-        rv.m_fX = rv.m_fY = rv.m_fZ = 0.0f;
+        rv.x = rv.y = rv.z = 0.0f;
         return rv;
     }
 

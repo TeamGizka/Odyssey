@@ -133,6 +133,6 @@ char* SpawnPowerUp(char* szArguments)
     g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nPowerUp);
     pPowerUp->Init(nPowerUp, vPosition, vOrientation);
     pPowerUp->Activate();
-    sprintf(szResult, "Spawning PowerUp at (%.2f, %.2f, %.2f", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+    sprintf(szResult, "Spawning PowerUp at (%.2f, %.2f, %.2f", vPosition.x, vPosition.y, vPosition.z);
     return szResult;
 }

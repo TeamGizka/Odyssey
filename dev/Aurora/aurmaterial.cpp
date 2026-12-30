@@ -395,8 +395,8 @@ void CBaseMaterial::Write(FILE* pFile)
     fprintf(pFile, "    TerrainCoordMultiplier  %f\n", m_fTerrainCoordMultiplier);
     fprintf(pFile, "    Falloff %f\n", m_fFalloff);
     fprintf(pFile, "    WaterAlpha %f\n", m_fWaterAlpha);
-    fprintf(pFile, "    Diffuse %f %f %f\n", m_vDecalMultiplier.m_fX, m_vDecalMultiplier.m_fY, m_vDecalMultiplier.m_fZ);
-    fprintf(pFile, "    Ambient %f %f %f\n", m_vAmbient.m_fX, m_vAmbient.m_fY, m_vAmbient.m_fZ);
+    fprintf(pFile, "    Diffuse %f %f %f\n", m_vDecalMultiplier.x, m_vDecalMultiplier.y, m_vDecalMultiplier.z);
+    fprintf(pFile, "    Ambient %f %f %f\n", m_vAmbient.x, m_vAmbient.y, m_vAmbient.z);
     fprintf(pFile, "    BumpMapIsSpecular %d\n", m_bBumpMapIsSpecular);
     fprintf(pFile, "    DoubleSided %d\n", m_bDoublesided);
 
@@ -433,9 +433,9 @@ void CBaseMaterial::Write(char* sBuffer)
     strcat(sBuffer, sLine);
     safesprintf(sLine, sizeof(sLine), "WaterAlpha %f\n", m_fWaterAlpha);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, sizeof(sLine), "Diffuse %f %f %f\n", m_vDecalMultiplier.m_fX, m_vDecalMultiplier.m_fY, m_vDecalMultiplier.m_fZ);
+    safesprintf(sLine, sizeof(sLine), "Diffuse %f %f %f\n", m_vDecalMultiplier.x, m_vDecalMultiplier.y, m_vDecalMultiplier.z);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, sizeof(sLine), "Ambient %f %f %f\n", m_vAmbient.m_fX, m_vAmbient.m_fY, m_vAmbient.m_fZ);
+    safesprintf(sLine, sizeof(sLine), "Ambient %f %f %f\n", m_vAmbient.x, m_vAmbient.y, m_vAmbient.z);
     strcat(sBuffer, sLine);
     safesprintf(sLine, sizeof(sLine), "BumpMapIsSpecular %d\n", m_bBumpMapIsSpecular);
     strcat(sBuffer, sLine);

@@ -357,11 +357,11 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
             Vector vTarget2 = pTarget2->GetCGameObject_Positional()->GetPosition();
             if (pTarget->AsCCreature())
             {
-                vTarget.m_fZ += CREATURE_HEAD_HEIGHT;
+                vTarget.z += CREATURE_HEAD_HEIGHT;
             }
             if (pTarget2->AsCCreature())
             {
-                vTarget2.m_fZ += CREATURE_HEAD_HEIGHT;
+                vTarget2.z += CREATURE_HEAD_HEIGHT;
             }
             vPosition = normalize(vTarget2 - vTarget) * magnitude(vTarget2 - vTarget) * 0.5f + vTarget;
         }
@@ -369,15 +369,15 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
         {
             if (pTarget->AsCCreature())
             {
-                vPosition.m_fZ += CREATURE_HEAD_HEIGHT;
+                vPosition.z += CREATURE_HEAD_HEIGHT;
             }
             const Vector& vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
-            vPosition.m_fX = vTarget.m_fX;
-            vPosition.m_fY = vTarget.m_fY;
-            vPosition.m_fZ += vTarget.m_fZ;
+            vPosition.x = vTarget.x;
+            vPosition.y = vTarget.y;
+            vPosition.z += vTarget.z;
         }
     }
-    vPosition.m_fZ += fOffset;
+    vPosition.z += fOffset;
     return vPosition;
 }
 
@@ -906,12 +906,12 @@ Vector CCutsceneCamera::GetHeadPosition(CGameObject* pObject, BOOL bAnimated)
     if (pObject->IsActive() && pObject->AsCCreature() && pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation))
     {
         pObject->AsCCreature()->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation);
-        vPosition.m_fZ += 0.025f;
+        vPosition.z += 0.025f;
     }
     else if (pObject->GetCGameObject_Positional())
     {
         vPosition = pObject->GetCGameObject_Positional()->GetPosition();
-        vPosition.m_fZ += CREATURE_HEAD_HEIGHT;
+        vPosition.z += CREATURE_HEAD_HEIGHT;
     }
     return vPosition;
 }
@@ -923,12 +923,12 @@ Vector CCutsceneCamera::GetBodyPosition(CGameObject* pObject, BOOL bAnimated)
     if (pObject->IsActive() && pObject->AsCCreature())
     {
         vPosition = GetHeadPosition(pObject, bAnimated);
-        vPosition.m_fZ -= GetHeadRadius(pObject);
+        vPosition.z -= GetHeadRadius(pObject);
     }
     else if (&pObject->GetCGameObject_Positional()->GetPosition() != NULL)
     {
         vPosition = pObject->GetCGameObject_Positional()->GetPosition();
-        vPosition.m_fZ += GetHeadRadius(pObject);
+        vPosition.z += GetHeadRadius(pObject);
     }
     return vPosition;
 }
@@ -1298,8 +1298,8 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
         bNewConversation = TRUE;
     }
     SetPseudoRandomParametersAlternate(nShotType, nShotLength, nEmphasis, magnitude(pSpeaker->GetCGameObject_Positional()->GetPosition() - pListener->GetCGameObject_Positional()->GetPosition()),
-        fabs(pSpeaker->GetCGameObject_Positional()->GetPosition().m_fZ - pListener->GetCGameObject_Positional()->GetPosition().m_fZ), pSpeaker,
-        fabs(GetHeadPosition(pSpeaker, bAnimated).m_fZ - GetHeadPosition(pListener, bAnimated).m_fZ), bNewConversation, pListener);
+        fabs(pSpeaker->GetCGameObject_Positional()->GetPosition().z - pListener->GetCGameObject_Positional()->GetPosition().z), pSpeaker,
+        fabs(GetHeadPosition(pSpeaker, bAnimated).z - GetHeadPosition(pListener, bAnimated).z), bNewConversation, pListener);
     if (nShotType == DIALOGSHOT_SHOT_OVERTHESHOULDER)
     {
         bReactive = !bReactive;
@@ -1318,7 +1318,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     //
     Vector vSide;
     Vector vUp(0.0f, 0.0f, 0.0f);
-    Vector vAxis(vUp.m_fX, vUp.m_fY, 0.0f);
+    Vector vAxis(vUp.x, vUp.y, 0.0f);
     CGameObject* pLastSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
     CGameObject* pLastListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
     CGameObject* pAxisSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisSpeaker);
@@ -1465,7 +1465,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     float fY = (float)sin(fHalfAngle);
     float fX = (float)sin(fHalfAngle);
     float fZ = (float)sin(fHalfAngle);
-    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fX, vUp.m_fY * fY, vUp.m_fZ * fZ) * vOffset;
+    vOffset = Quaternion(cos(fHalfAngle), vUp.x * fX, vUp.y * fY, vUp.z * fZ) * vOffset;
     if (nShotType == DIALOGSHOT_SHOT_TWOSHOT)
     {
         if (nShotLength < DIALOGSHOT_LENGTH_MEDCLOSE)
@@ -1536,12 +1536,12 @@ BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarge
     Vector vHit;
     Vector vEye;
     vEye = pSpeaker->GetCGameObject_Positional()->GetPosition();
-    vEye.m_fZ += CUTSCENE_EYE_HEIGHT;
+    vEye.z += CUTSCENE_EYE_HEIGHT;
     BOOL bHit = CameraHitCheck(vCamera, vEye, vHit, pSpeaker, pListener, pSpeaker->GetId());
     if (!bHit && (nCheck == 1 || nCheck == 0))
     {
         vEye = pListener->GetCGameObject_Positional()->GetPosition();
-        vEye.m_fZ += CUTSCENE_EYE_HEIGHT;
+        vEye.z += CUTSCENE_EYE_HEIGHT;
         bHit = CameraHitCheck(vCamera, vEye, vHit, pSpeaker, pListener, pListener->GetId());
     }
     return !bHit;
@@ -1599,7 +1599,7 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
             fRoomDistance = FLT_MAX;
             for (int i = 0; ppRooms[i]; i++)
             {
-                if (!ppRooms[i]->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
+                if (!ppRooms[i]->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.z, vEnd.z) - 1.0f, max(vStart.z, vEnd.z) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
                 {
                     bRoomClear = FALSE;
                     float fDistance = fastmag(vStart - cHitInfo.m_vHitPosition);
@@ -1609,7 +1609,7 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
                         vRoomHit = cHitInfo.m_vHitPosition;
                     }
                 }
-                else if (!ppRooms[i]->NoNonWalkPolysOnRoom(vEnd, vStart, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
+                else if (!ppRooms[i]->NoNonWalkPolysOnRoom(vEnd, vStart, min(vStart.z, vEnd.z) - 1.0f, max(vStart.z, vEnd.z) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
                 {
                     bRoomClear = FALSE;
                     float fDistance = fastmag(vStart - cHitInfo.m_vHitPosition);
@@ -1657,8 +1657,8 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
 
 BOOL CCutsceneCamera::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo, CGameObject* pSpeaker, CGameObject* pListener)
 {
-    float fX = vPosition.m_fX;
-    float fY = vPosition.m_fY;
+    float fX = vPosition.x;
+    float fY = vPosition.y;
     Vector vDirection(0.0f, 0.0f, 0.0f);
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nIterator;
@@ -1670,9 +1670,9 @@ BOOL CCutsceneCamera::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInf
         {
             float fPersonalSpace = pCreature->GetPersonalSpace();
             float fRadius = fPersonalSpace + CUTSCENE_CAMERA_RADIUS;
-            vDirection.m_fX = fX - pCreature->m_cPositional.GetPosition().m_fX;
-            vDirection.m_fY = fY - pCreature->m_cPositional.GetPosition().m_fY;
-            vDirection.m_fZ = 0.0f;
+            vDirection.x = fX - pCreature->m_cPositional.GetPosition().x;
+            vDirection.y = fY - pCreature->m_cPositional.GetPosition().y;
+            vDirection.z = 0.0f;
             float fDistance = vDirection * vDirection;
             if (fDistance < fRadius * fRadius)
             {
@@ -2153,7 +2153,7 @@ char* cutscenecam_movetopoint(char* sArguments)
     Vector vPosition(0.0f, 0.0f, 0.0f);
     float fOffset = 0.0f;
     float fTime = 0.0f;
-    if (sscanf(sArguments, "%f %f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fOffset, &fTime) != 5)
+    if (sscanf(sArguments, "%f %f %f %f %f", &vPosition.x, &vPosition.y, &vPosition.z, &fOffset, &fTime) != 5)
     {
         return "Usage: cutscenecam_movetopoint posx posy posz offset time(sec) smooth";
     }
@@ -2181,7 +2181,7 @@ char* cutscenecam_orbitpoint(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
     float fSpeed = 0.0f;
-    if (sscanf(sArguments, "%f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fSpeed) != 4)
+    if (sscanf(sArguments, "%f %f %f %f", &vPosition.x, &vPosition.y, &vPosition.z, &fSpeed) != 4)
     {
         return "Usage: cutscenecam_orbitpoint posx posy posz speed(m/sec)";
     }
@@ -2207,7 +2207,7 @@ char* cutscenecam_targetpoint(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
     float fTime = 0.0f;
-    if (sscanf(sArguments, "%f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &fTime) != 4)
+    if (sscanf(sArguments, "%f %f %f %f", &vPosition.x, &vPosition.y, &vPosition.z, &fTime) != 4)
     {
         return "Usage: cutscenecam_targetpoint posx posy posz time(sec)";
     }
@@ -2235,7 +2235,7 @@ char* cutscenecam_orient(char* sArguments)
 {
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     float fTime = 0.0f;
-    if (sscanf(sArguments, "%f %f %f %f", &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ, &fTime) != 4)
+    if (sscanf(sArguments, "%f %f %f %f", &vOrientation.x, &vOrientation.y, &vOrientation.z, &fTime) != 4)
     {
         return "Usage: cutscenecam_movetopoint yaw pitch roll time(sec)";
     }
@@ -2591,7 +2591,7 @@ char* cutscenecam_propsetposition(char* sArguments)
 {
     char szTag[128];
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    if (sscanf(sArguments, "%s %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ) != 4)
+    if (sscanf(sArguments, "%s %f %f %f", szTag, &vPosition.x, &vPosition.y, &vPosition.z) != 4)
     {
         return "Usage: cutscenecam_propsetposition proptag posx posy posz";
     }
@@ -2605,7 +2605,7 @@ char* cutscenecam_propsetorientation(char* sArguments)
 {
     char szTag[128];
     Vector vOrientation(0.0f, 0.0f, 0.0f);
-    if (sscanf(sArguments, "%s %f %f %f", szTag, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ) != 4)
+    if (sscanf(sArguments, "%s %f %f %f", szTag, &vOrientation.x, &vOrientation.y, &vOrientation.z) != 4)
     {
         return "Usage: cutscenecam_propsetposition proptag orientx orienty orientz";
     }
@@ -2639,7 +2639,7 @@ char* setcamera(char* sArguments)
     float fFieldOfView;
     float fMicDistance;
     CObjectId oidCamera;
-    if (sscanf(sArguments, "%s %f %f %f %f %f %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ, &fFieldOfView, &fMicDistance) != 9)
+    if (sscanf(sArguments, "%s %f %f %f %f %f %f %f %f", szTag, &vPosition.x, &vPosition.y, &vPosition.z, &vOrientation.x, &vOrientation.y, &vOrientation.z, &fFieldOfView, &fMicDistance) != 9)
     {
         return "Usage: setcamera cameratag pos.x pos.y pos.z dir.x dir.y dir.z fov micdistance";
     }
@@ -2676,7 +2676,7 @@ char* setwaypoint(char* sArguments)
     char szTag[128];
     Vector vPosition(0.0f, 0.0f, 0.0f);
     Vector vOrientation(0.0f, 0.0f, 0.0f);
-    if (sscanf(sArguments, "%s %f %f %f %f %f %f", szTag, &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ, &vOrientation.m_fX, &vOrientation.m_fY, &vOrientation.m_fZ) != 7)
+    if (sscanf(sArguments, "%s %f %f %f %f %f %f", szTag, &vPosition.x, &vPosition.y, &vPosition.z, &vOrientation.x, &vOrientation.y, &vOrientation.z) != 7)
     {
         return "Usage: setwaypoint waypointtag pos.x pos.y pos.z dir.x dir.y dir.z";
     }

@@ -57,7 +57,7 @@ void CGameObject_SoundSource::UpdatePosition()
         Vector vPosition = m_pParent->GetPosition();
         if (!m_pParent->AsCSoundObject())
         {
-            vPosition.m_fZ += SOUNDSOURCE_HEIGHT_OFFSET;
+            vPosition.z += SOUNDSOURCE_HEIGHT_OFFSET;
         }
         CSoundSource::UpdatePosition(vPosition);
     }
@@ -370,7 +370,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
             {
                 Vector vPosition = m_vPosition;
                 pSoundSource = this;
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.x, vPosition.z, vPosition.y);
             }
 
             CSoundBank* pSoundBank = pCue->m_pSoundBank;
@@ -595,7 +595,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 {
                     pSoundSource = this;
                     Vector vPosition = m_vPosition;
-                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
+                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.x, vPosition.z, vPosition.y);
                 }
 
                 BOOL bSlowMode = g_pExoSound->GetSlowMode();

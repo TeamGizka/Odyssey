@@ -172,8 +172,8 @@ void LightManager::UpdateOncePerSceneLights(const Vector& vPosition, float fTime
     for (int j = 0; j < lstSceneAmbientLights.m_nCount; j++)
     {
         PartLight* pLight = lstSceneAmbientLights[j];
-        Vector vDiff(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
-                     pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f);
+        Vector vDiff(pLight->m_vWorldPosition.x - vPosition.x,
+                     pLight->m_vWorldPosition.y - vPosition.y, 0.0f);
         pLight->m_fPriorityValue = magnitude(vDiff) / pLight->m_fRadius;
     }
     PartLight* pSceneAmbientLight = 0;
@@ -252,8 +252,8 @@ inline void LightManager::SetupVolumeAffectingLights(const Vector& vPosition, fl
     for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstSceneLocalLights[i];
-        float fDistanceX = AbsoluteValue(pLight->m_vWorldPosition.m_fX - vPosition.m_fX);
-        float fDistanceY = AbsoluteValue(pLight->m_vWorldPosition.m_fY - vPosition.m_fY);
+        float fDistanceX = AbsoluteValue(pLight->m_vWorldPosition.x - vPosition.x);
+        float fDistanceY = AbsoluteValue(pLight->m_vWorldPosition.y - vPosition.y);
         if (fDistanceX - pLight->m_fRadius > fRadius + fRadius || fDistanceY - pLight->m_fRadius > fRadius + fRadius)
         {
             continue;
@@ -270,8 +270,8 @@ void LightManager::SortAndPrioritizeLights(const Vector& vPosition)
     for (i = 0; i < m_lstVolumeLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstVolumeLights[i];
-        Vector vOffset(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
-                       pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f);
+        Vector vOffset(pLight->m_vWorldPosition.x - vPosition.x,
+                       pLight->m_vWorldPosition.y - vPosition.y, 0.0f);
         pLight->m_fPriorityValue = magnitude(vOffset) / pLight->m_fRadius;
     }
     m_lstAmbientLights.m_nCount = 0;
@@ -356,7 +356,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         m_vAmbient = pNewLight->m_vColor * (1.0f - *pfAlpha);
         return;
     }
-    m_vAmbient.m_fX = m_vAmbient.m_fY = m_vAmbient.m_fZ = 0.0f;
+    m_vAmbient.x = m_vAmbient.y = m_vAmbient.z = 0.0f;
 }
 // PC 0x0064B960
 void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight* pNewLight,
@@ -660,7 +660,7 @@ PartLight* LightManager::DetermineRimLightForThisPosition(const Vector& vPositio
     for (int i = 0; i < m_lstIlluminationLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstIlluminationLights.m_pList[i];
-        if ((pLight->m_vRimLightColor.m_fX != 0.0f || pLight->m_vRimLightColor.m_fY != 0.0f || pLight->m_vRimLightColor.m_fZ != 0.0f) &&
+        if ((pLight->m_vRimLightColor.x != 0.0f || pLight->m_vRimLightColor.y != 0.0f || pLight->m_vRimLightColor.z != 0.0f) &&
             (pLight->m_nAffectType & 2) &&
             pLight->m_fPriorityValue < AUR_RIM_LIGHT_MAXIMUM_PRIORITY &&
             (pRimLight == NULL || rimlightcmp(&pLight, &pRimLight) > 0))
@@ -704,9 +704,9 @@ void LightManager::DebugPrintLightInfo(int nMaxLights, Vector vPosition)
         {
             sprintf(szColor, "Y");
         }
-        float fDistanceX = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fX - vPosition.m_fX);
-        float fDistanceY = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fY - vPosition.m_fY);
-        float fHeight = m_lstIlluminationLights[i]->m_vWorldPosition.m_fZ - (vPosition.m_fZ + AUR_DEBUG_LIGHT_HEIGHT);
+        float fDistanceX = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.x - vPosition.x);
+        float fDistanceY = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.y - vPosition.y);
+        float fHeight = m_lstIlluminationLights[i]->m_vWorldPosition.z - (vPosition.z + AUR_DEBUG_LIGHT_HEIGHT);
         MdlNode* pNode = m_lstIlluminationLights[i]->m_pMdlNode;
         char szLine[64];
         sprintf(szLine, "%s:%s  %d  %6.2f (%6.2f, %6.2f) %6.2f", szColor,
@@ -782,9 +782,9 @@ void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
             PartLight* pLight = m_lstRenderLights[i];
             if (pLight->m_bAmbientOnly)
             {
-                pColors[nColor].m_fX = 0.0f;
-                pColors[nColor].m_fY = 0.0f;
-                pColors[nColor].m_fZ = 0.0f;
+                pColors[nColor].x = 0.0f;
+                pColors[nColor].y = 0.0f;
+                pColors[nColor].z = 0.0f;
             }
             else
                 pColors[nColor] = pLight->m_vColor * m_lstRenderAlphas[i];
@@ -794,9 +794,9 @@ void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
     while (nColor < nLights)
     {
         Vector& vColor = pColors[nColor++];
-        vColor.m_fX = 0.0f;
-        vColor.m_fY = 0.0f;
-        vColor.m_fZ = 0.0f;
+        vColor.x = 0.0f;
+        vColor.y = 0.0f;
+        vColor.z = 0.0f;
     }
 }
 // PC 0x0064C360
@@ -807,13 +807,13 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     //
     Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
     Vector vCamera = CurrentCamera->Gob::m_vPosition;
-    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
-    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Y, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
-    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Z, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_X, mOrientation.m_vFirst.x, mOrientation.m_vSecond.x, mOrientation.m_vThird.x, vCamera.x);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Y, mOrientation.m_vFirst.y, mOrientation.m_vSecond.y, mOrientation.m_vThird.y, vCamera.y);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_Z, mOrientation.m_vFirst.z, mOrientation.m_vSecond.z, mOrientation.m_vThird.z, vCamera.z);
     D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_ZERO_ONE, 0.0f, 0.0f, 0.0f, 1.0f);
     D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_COLOR_SCALE, 1.0f, 1.0f, 1.0f, 0.0f);
     const Vector& vEye = CurrentCamera->Gob::m_vPosition;
-    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_POSITION, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
+    D3DRender::SetVertexShaderConstant(LIGHT_PROGRAM_CAMERA_POSITION, vEye.x, vEye.y, vEye.z, 1.0f);
     int nLight = 0;
     int nRegister = LIGHT_PROGRAM_FIRST_LIGHT;
     for (int i = 0; i < m_lstRenderLights.m_nCount && nLight < nLights; i++)
@@ -833,16 +833,16 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
                 Vector vPosition;
                 Camera* pCamera = CurrentCamera;
                 vPosition = -pCamera->Gob::m_qOrientation * (m_lstRenderLights[i]->m_vWorldPosition - CurrentCamera->Gob::m_vPosition);
-                D3DRender::SetVertexShaderConstant(nRegister, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0.0f);
+                D3DRender::SetVertexShaderConstant(nRegister, vPosition.x, vPosition.y, vPosition.z, 0.0f);
             }
             else
             {
-                D3DRender::SetVertexShaderConstant(nRegister, m_lstRenderLights[i]->m_vWorldPosition.m_fX, m_lstRenderLights[i]->m_vWorldPosition.m_fY, m_lstRenderLights[i]->m_vWorldPosition.m_fZ, 0.0f);
+                D3DRender::SetVertexShaderConstant(nRegister, m_lstRenderLights[i]->m_vWorldPosition.x, m_lstRenderLights[i]->m_vWorldPosition.y, m_lstRenderLights[i]->m_vWorldPosition.z, 0.0f);
             }
             nRegister--;
-            D3DRender::SetVertexShaderConstant(nRegister, vAmbient.m_fX, vAmbient.m_fY, vAmbient.m_fZ, 1.0f);
+            D3DRender::SetVertexShaderConstant(nRegister, vAmbient.x, vAmbient.y, vAmbient.z, 1.0f);
             nRegister--;
-            D3DRender::SetVertexShaderConstant(nRegister, vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, 1.0f);
+            D3DRender::SetVertexShaderConstant(nRegister, vDiffuse.x, vDiffuse.y, vDiffuse.z, 1.0f);
             nRegister--;
             D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 1.0f);
             float fRadius = m_lstRenderLights[i]->m_fRadius;
@@ -1005,8 +1005,8 @@ char* setheadlightproperties(char* sArguments)
     Vector vDiffuse(0.0f, 0.0f, 0.0f);
     Vector vAmbient(0.0f, 0.0f, 0.0f);
 
-    if (sscanf(sArguments, "%f %f %f %f %f %f", &vDiffuse.m_fX, &vDiffuse.m_fY, &vDiffuse.m_fZ,
-               &vAmbient.m_fX, &vAmbient.m_fY, &vAmbient.m_fZ) != 6)
+    if (sscanf(sArguments, "%f %f %f %f %f %f", &vDiffuse.x, &vDiffuse.y, &vDiffuse.z,
+               &vAmbient.x, &vAmbient.y, &vAmbient.z) != 6)
     {
         return "Usage: setheadlightproperties <diffuse rgb> <ambient rgb>";
     }
@@ -1037,8 +1037,8 @@ char* lightambientcolor(char* sArguments)
     {
         pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor = Vector(fRed, fGreen, fBlue);
     }
-    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fX,
-            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fY,
-            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.m_fZ);
+    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.x,
+            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.y,
+            pScene->m_pLightManager->m_pSceneAmbientLight->m_vColor.z);
     return g_sConsoleBuffer;
 }

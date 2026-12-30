@@ -28,8 +28,8 @@ static bool FloatsDiffer(float fFirst, float fSecond)
 // PC 0x005D7F70
 static bool VectorsDiffer(const Vector& vFirst, const Vector& vSecond)
 {
-    return FloatsDiffer(vFirst.m_fX, vSecond.m_fX) || FloatsDiffer(vFirst.m_fY, vSecond.m_fY) ||
-           FloatsDiffer(vFirst.m_fZ, vSecond.m_fZ);
+    return FloatsDiffer(vFirst.x, vSecond.x) || FloatsDiffer(vFirst.y, vSecond.y) ||
+           FloatsDiffer(vFirst.z, vSecond.z);
 }
 
 // PC 0x005D7FC0

@@ -208,9 +208,9 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     }
 
     Vector vColor;
-    p2DA->GetFLOATEntry(nType, "ColorR", &vColor.m_fX);
-    p2DA->GetFLOATEntry(nType, "ColorG", &vColor.m_fY);
-    p2DA->GetFLOATEntry(nType, "ColorB", &vColor.m_fZ);
+    p2DA->GetFLOATEntry(nType, "ColorR", &vColor.x);
+    p2DA->GetFLOATEntry(nType, "ColorG", &vColor.y);
+    p2DA->GetFLOATEntry(nType, "ColorB", &vColor.z);
     cText.m_vColor = vColor;
 
     BOOL bFan = FALSE;

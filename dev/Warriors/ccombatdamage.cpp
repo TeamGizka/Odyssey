@@ -218,7 +218,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                         }
                     }
                 }
-                m_pCreature->GetCGameObject_AI()->AddActionToFront(ACTION_PUSHBACKTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &m_fSpeed);
+                m_pCreature->GetCGameObject_AI()->AddActionToFront(ACTION_PUSHBACKTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.z, ACTION_PARAMETER_TYPE_DWORD, &m_fSpeed);
                 m_vEndPosition = Vector(0.0f, 0.0f, 0.0f);
                 m_pCreature->RemoveSlamVisualEffect();
             }
@@ -412,18 +412,18 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
             break;
         case KNOCKBACK_FORCE_LEFT:
             m_nDirection = KNOCKBACK_DIRECTION_LEFT;
-            m_vDirection.m_fY = vOrientation.m_fX;
-            m_vDirection.m_fX = -vOrientation.m_fY;
+            m_vDirection.y = vOrientation.x;
+            m_vDirection.x = -vOrientation.y;
             break;
         case KNOCKBACK_FORCE_RIGHT:
             m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
-            m_vDirection.m_fX = vOrientation.m_fY;
-            m_vDirection.m_fY = -vOrientation.m_fX;
+            m_vDirection.x = vOrientation.y;
+            m_vDirection.y = -vOrientation.x;
             break;
         default:
             break;
         }
-        m_vDirection.m_fZ = 0.0f;
+        m_vDirection.z = 0.0f;
         m_vDirection.Normalize();
     }
     else
@@ -438,7 +438,7 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
         {
             m_vDirection = -m_pCreature->m_cPositional.GetOrientation();
         }
-        m_vDirection.m_fZ = 0.0f;
+        m_vDirection.z = 0.0f;
         m_vDirection.Normalize();
         m_nDirection = GetTargetDirection(vOrientation, m_vDirection);
     }
@@ -457,13 +457,13 @@ void CKnockbackInfo::ResolveOrientation(int nDirection)
         break;
     case KNOCKBACK_DIRECTION_LEFT:
         m_nDirection = KNOCKBACK_DIRECTION_LEFT;
-        m_vDirection.m_fY = vOrientation.m_fX;
-        m_vDirection.m_fX = -vOrientation.m_fY;
+        m_vDirection.y = vOrientation.x;
+        m_vDirection.x = -vOrientation.y;
         break;
     case KNOCKBACK_DIRECTION_RIGHT:
         m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
-        m_vDirection.m_fX = vOrientation.m_fY;
-        m_vDirection.m_fY = -vOrientation.m_fX;
+        m_vDirection.x = vOrientation.y;
+        m_vDirection.y = -vOrientation.x;
         break;
     case KNOCKBACK_DIRECTION_BACK:
         m_nDirection = KNOCKBACK_DIRECTION_BACK;
@@ -474,7 +474,7 @@ void CKnockbackInfo::ResolveOrientation(int nDirection)
         m_vDirection = -vOrientation;
         break;
     }
-    m_vDirection.m_fZ = 0.0f;
+    m_vDirection.z = 0.0f;
     m_vDirection.Normalize();
 }
 
@@ -522,7 +522,7 @@ int CKnockbackInfo::GetTargetDirection(Vector vOrientation, Vector vDirection)
     {
         return KNOCKBACK_DIRECTION_BACK;
     }
-    if (vDirection.m_fY * vOrientation.m_fX - vDirection.m_fX * vOrientation.m_fY < 0.0f)
+    if (vDirection.y * vOrientation.x - vDirection.x * vOrientation.y < 0.0f)
     {
         return KNOCKBACK_DIRECTION_RIGHT;
     }
@@ -550,7 +550,7 @@ void CRingOutInfo::ControlRingOut()
         else
         {
             Vector vPosition = m_vPosition;
-            vPosition.m_fZ -= RINGOUT_FALL_STEP;
+            vPosition.z -= RINGOUT_FALL_STEP;
             m_pCreature->SetPosition(vPosition);
             m_vPosition = vPosition;
             m_fTime += RINGOUT_FALL_STEP;

@@ -124,9 +124,9 @@ const BOOL RenderHexGrid = FALSE;
 // PC 0x00475C90
 BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
 {
-    Vector vLine(vLineEnd.m_fX - vLineStart.m_fX, vLineEnd.m_fY - vLineStart.m_fY, 0.0f);
-    Vector vToPoint1(vPoint1.m_fX - vLineStart.m_fX, vPoint1.m_fY - vLineStart.m_fY, 0.0f);
-    Vector vToPoint2(vPoint2.m_fX - vLineStart.m_fX, vPoint2.m_fY - vLineStart.m_fY, 0.0f);
+    Vector vLine(vLineEnd.x - vLineStart.x, vLineEnd.y - vLineStart.y, 0.0f);
+    Vector vToPoint1(vPoint1.x - vLineStart.x, vPoint1.y - vLineStart.y, 0.0f);
+    Vector vToPoint2(vPoint2.x - vLineStart.x, vPoint2.y - vLineStart.y, 0.0f);
     Vector vCross1;
     vCross1 = cross(vLine, vToPoint1);
     Vector vCross2;
@@ -571,26 +571,26 @@ Vector CGrid::GetVertexOfCell(unsigned long nCell, int nVertex)
     switch (nVertex)
     {
     case 0:
-        vVertex.m_fY += m_fCellSize;
+        vVertex.y += m_fCellSize;
         break;
     case 1:
-        vVertex.m_fX += m_fHalfCellWidth;
-        vVertex.m_fY += m_fHalfCellSize;
+        vVertex.x += m_fHalfCellWidth;
+        vVertex.y += m_fHalfCellSize;
         break;
     case 2:
-        vVertex.m_fX += m_fHalfCellWidth;
-        vVertex.m_fY -= m_fHalfCellSize;
+        vVertex.x += m_fHalfCellWidth;
+        vVertex.y -= m_fHalfCellSize;
         break;
     case 3:
-        vVertex.m_fY -= m_fCellSize;
+        vVertex.y -= m_fCellSize;
         break;
     case 4:
-        vVertex.m_fX -= m_fHalfCellWidth;
-        vVertex.m_fY -= m_fHalfCellSize;
+        vVertex.x -= m_fHalfCellWidth;
+        vVertex.y -= m_fHalfCellSize;
         break;
     case 5:
-        vVertex.m_fX -= m_fHalfCellWidth;
-        vVertex.m_fY += m_fHalfCellSize;
+        vVertex.x -= m_fHalfCellWidth;
+        vVertex.y += m_fHalfCellSize;
         break;
     default:
         EXOASSERTMSG(nVertex < 6, "Bad Vertex in GetVertexOfCell");
@@ -618,26 +618,26 @@ Vector CGrid::GetVertexFromCenter(Vector vCenter, int nVertex)
     switch (nVertex)
     {
     case 0:
-        vCenter.m_fY += m_fCellSize;
+        vCenter.y += m_fCellSize;
         break;
     case 1:
-        vCenter.m_fX += m_fHalfCellWidth;
-        vCenter.m_fY += m_fHalfCellSize;
+        vCenter.x += m_fHalfCellWidth;
+        vCenter.y += m_fHalfCellSize;
         break;
     case 2:
-        vCenter.m_fX += m_fHalfCellWidth;
-        vCenter.m_fY -= m_fHalfCellSize;
+        vCenter.x += m_fHalfCellWidth;
+        vCenter.y -= m_fHalfCellSize;
         break;
     case 3:
-        vCenter.m_fY -= m_fCellSize;
+        vCenter.y -= m_fCellSize;
         break;
     case 4:
-        vCenter.m_fX -= m_fHalfCellWidth;
-        vCenter.m_fY -= m_fHalfCellSize;
+        vCenter.x -= m_fHalfCellWidth;
+        vCenter.y -= m_fHalfCellSize;
         break;
     case 5:
-        vCenter.m_fX -= m_fHalfCellWidth;
-        vCenter.m_fY += m_fHalfCellSize;
+        vCenter.x -= m_fHalfCellWidth;
+        vCenter.y += m_fHalfCellSize;
         break;
     default:
         EXOASSERTMSG(nVertex < 6, "Bad Vertex in GetVertexFromCenter");
@@ -657,14 +657,14 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
 
     Vector vCenter;
     vCenter = GetCenterOfCell(nCell);
-    if ((fX - vCenter.m_fX) * (fX - vCenter.m_fX) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
+    if ((fX - vCenter.x) * (fX - vCenter.x) + (fY - vCenter.y) * (fY - vCenter.y) > m_fCellSize)
     {
         return FALSE;
     }
 
-    vPoint.m_fX = fX;
-    vPoint.m_fY = fY;
-    vPoint.m_fZ = 0.0f;
+    vPoint.x = fX;
+    vPoint.y = fY;
+    vPoint.z = 0.0f;
     for (int nVertex = 0; nVertex < 6; nVertex++)
     {
         int nNextVertex = nVertex + 1;
@@ -1741,10 +1741,10 @@ CPathInfo::CPathInfo()
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
-    if (pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != GRID_CELL_INVALID)
+    if (pGrid->GetCellAtPoint(vDestination.x, vDestination.y, FALSE) != GRID_CELL_INVALID)
     {
         g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(this);
-        vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+        vDestination.z = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
         m_vDestination = vDestination;
     }
     else
@@ -1853,7 +1853,7 @@ BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell,
     pPathInfo->m_pOpenList->AddNode(pNode, FALSE);
     pPathInfo->m_bInitialised = TRUE;
 
-    vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+    vDestination.z = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
     pPathInfo->m_vDestination = vDestination;
     pPathInfo->m_oidIgnore = oidIgnore;
 
@@ -2107,13 +2107,13 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
     float fFraction = m_pGrid->m_fCellSize / fLength;
     float fStep = 0.0f;
     Vector vStep;
-    vStep.m_fX = fFraction * vEnd.m_fX + (1.0f - fFraction) * vStart.m_fX;
-    vStep.m_fY = fFraction * vEnd.m_fY + (1.0f - fFraction) * vStart.m_fY;
-    vStep.m_fX -= vStart.m_fX;
-    vStep.m_fY -= vStart.m_fY;
+    vStep.x = fFraction * vEnd.x + (1.0f - fFraction) * vStart.x;
+    vStep.y = fFraction * vEnd.y + (1.0f - fFraction) * vStart.y;
+    vStep.x -= vStart.x;
+    vStep.y -= vStart.y;
     while (fStep * fFraction <= 1.0)
     {
-        unsigned long nCell = m_pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
+        unsigned long nCell = m_pGrid->GetCellAtPoint(vPosition.x, vPosition.y, FALSE);
         if (nCell == GRID_CELL_INVALID)
         {
             return FALSE;
@@ -2124,8 +2124,8 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
         }
         unsigned char nCellCost = m_pGrid->m_pCosts[nCell];
         if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost) { return FALSE; }
-        vPosition.m_fX += vStep.m_fX;
-        vPosition.m_fY += vStep.m_fY;
+        vPosition.x += vStep.x;
+        vPosition.y += vStep.y;
         fStep += 1.0f;
     }
     return TRUE;
@@ -2789,7 +2789,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_DRIVE)
         {
-            unsigned long nCell = m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.GetPosition().m_fX, pPlayer->m_cPositional.GetPosition().m_fY, FALSE);
+            unsigned long nCell = m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.GetPosition().x, pPlayer->m_cPositional.GetPosition().y, FALSE);
             AddObjectToCosts(nCell, PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
         }
     }
@@ -2809,7 +2809,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                     pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
                     !pCreature->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
                 {
-                    unsigned long nCell = m_pGrid->GetCellAtPoint(pCreature->m_cPositional.GetPosition().m_fX, pCreature->m_cPositional.GetPosition().m_fY, FALSE);
+                    unsigned long nCell = m_pGrid->GetCellAtPoint(pCreature->m_cPositional.GetPosition().x, pCreature->m_cPositional.GetPosition().y, FALSE);
                     AddObjectToCosts(nCell, PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
                 }
             }

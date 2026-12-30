@@ -261,9 +261,9 @@ CRoom::CRoom()
     m_fFogFar = 500.0f;
     SetFogColour(255.0f, 255.0f, 255.0f);
 
-    m_vWindDirection.m_fX = 1.0f;
-    m_vWindDirection.m_fY = 0.0f;
-    m_vWindDirection.m_fZ = 0.0f;
+    m_vWindDirection.x = 1.0f;
+    m_vWindDirection.y = 0.0f;
+    m_vWindDirection.z = 0.0f;
 
     m_bOcean = FALSE;
     m_fOceanTiling = 1.0f;
@@ -303,15 +303,15 @@ CRoom::CRoom()
     m_pWalkMeshRoom = NULL;
     m_fPixelFlareThresholdAlpha = 2.0f;
     Vector& vPixelFlareThreshold = m_vPixelFlareThreshold;
-    vPixelFlareThreshold.m_fX = 0.92f;
-    vPixelFlareThreshold.m_fZ = 0.85f;
-    vPixelFlareThreshold.m_fY = 0.85f;
-    m_vBoundingBoxMin.m_fX = 1000000.0f;
-    m_vBoundingBoxMin.m_fY = 1000000.0f;
-    m_vBoundingBoxMin.m_fZ = 1000000.0f;
-    m_vBoundingBoxMax.m_fX = -1000000.0f;
-    m_vBoundingBoxMax.m_fY = -1000000.0f;
-    m_vBoundingBoxMax.m_fZ = -1000000.0f;
+    vPixelFlareThreshold.x = 0.92f;
+    vPixelFlareThreshold.z = 0.85f;
+    vPixelFlareThreshold.y = 0.85f;
+    m_vBoundingBoxMin.x = 1000000.0f;
+    m_vBoundingBoxMin.y = 1000000.0f;
+    m_vBoundingBoxMin.z = 1000000.0f;
+    m_vBoundingBoxMax.x = -1000000.0f;
+    m_vBoundingBoxMax.y = -1000000.0f;
+    m_vBoundingBoxMax.z = -1000000.0f;
 }
 
 // PC 0x00468560
@@ -733,7 +733,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
     {
         Vector vCurrentThreshold(0.0f, 0.0f, 0.0f);
         float fCurrentCutoff;
-        D3DRender::GetPixelFlareThreshhold(&vCurrentThreshold.m_fX, &vCurrentThreshold.m_fY, &vCurrentThreshold.m_fZ, &fCurrentCutoff);
+        D3DRender::GetPixelFlareThreshhold(&vCurrentThreshold.x, &vCurrentThreshold.y, &vCurrentThreshold.z, &fCurrentCutoff);
         CInterpNodeBase* pColorNode = new CInterpNode<Vector, CAurScene>(vCurrentThreshold, vPixelFlareThreshold, GetFadeTime(), FadePixelFlareColor, pScene, NULL);
         CInterpNodeBase* pCutoffNode = new CInterpNode<float, CAurScene>(fCurrentCutoff, fPixelFlareCutoff, GetFadeTime(), FadePixelFlareCutoff, pScene, NULL);
         g_pAppBase->m_cInterpManager.AddOrReplace(pColorNode);
@@ -741,7 +741,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
     }
     else
     {
-        D3DRender::SetPixelFlareThreshhold(vPixelFlareThreshold.m_fX, vPixelFlareThreshold.m_fY, vPixelFlareThreshold.m_fZ, fPixelFlareCutoff);
+        D3DRender::SetPixelFlareThreshhold(vPixelFlareThreshold.x, vPixelFlareThreshold.y, vPixelFlareThreshold.z, fPixelFlareCutoff);
     }
 
     if (m_bFog == TRUE)
@@ -762,7 +762,7 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
         {
             pScene->SetFogColor(vFogColour);
             pScene->SetFogRange(GetFogNear(), GetFogFar());
-            SetClearColor(vFogColour.m_fX, vFogColour.m_fY, vFogColour.m_fZ, 1.0f);
+            SetClearColor(vFogColour.x, vFogColour.y, vFogColour.z, 1.0f);
         }
     }
     else

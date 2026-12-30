@@ -1345,9 +1345,9 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
         qOrientation = pCamera->GetOrientation();
         Vector vFront;
         vFront = qOrientation.zdir();
-        vFront.m_fX *= -1.0f;
-        vFront.m_fY *= -1.0f;
-        vFront.m_fZ *= -1.0f;
+        vFront.x *= -1.0f;
+        vFront.y *= -1.0f;
+        vFront.z *= -1.0f;
         Vector vUp;
         vUp = qOrientation.ydir();
         SetListenerOrientation(vFront, -vUp);
@@ -1358,7 +1358,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
             Vector vListener(0.0f, 0.0f, 0.0f);
             Vector vPlayer = pPlayer->m_cPositional.GetPosition();
             vListener = pCamera->GetPosition();
-            vPlayer.m_fZ += LISTENER_HEIGHT;
+            vPlayer.z += LISTENER_HEIGHT;
             OBJECT_ID oidConversation = pPlayer->GetConversationOwner();
             bInConversation = oidConversation != OBJECT_INVALID;
             g_bInConversation = bInConversation;
@@ -1368,7 +1368,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
             }
             else
             {
-                vPlayer.m_fZ += LISTENER_HEIGHT;
+                vPlayer.z += LISTENER_HEIGHT;
                 vListener = (vListener - vPlayer) / 2.0f + vPlayer;
             }
             SetListenerPosition(vListener);
@@ -1914,15 +1914,15 @@ void CExoSound::SetListenerOrientation(Vector vFront, Vector vUp)
         _SOUND_VECTOR vSoundVelocity;
         _SOUND_VECTOR vSoundFront;
         _SOUND_VECTOR vSoundUp;
-        vSoundPosition.x = m_vListenerPosition.m_fX;
-        vSoundPosition.y = m_vListenerPosition.m_fY;
-        vSoundPosition.z = m_vListenerPosition.m_fZ;
-        vSoundFront.x = vFront.m_fX;
-        vSoundFront.y = vFront.m_fY;
-        vSoundFront.z = vFront.m_fZ;
-        vSoundUp.x = vUp.m_fX;
-        vSoundUp.y = vUp.m_fY;
-        vSoundUp.z = vUp.m_fZ;
+        vSoundPosition.x = m_vListenerPosition.x;
+        vSoundPosition.y = m_vListenerPosition.y;
+        vSoundPosition.z = m_vListenerPosition.z;
+        vSoundFront.x = vFront.x;
+        vSoundFront.y = vFront.y;
+        vSoundFront.z = vFront.z;
+        vSoundUp.x = vUp.x;
+        vSoundUp.y = vUp.y;
+        vSoundUp.z = vUp.z;
         vSoundVelocity.x = 0.0f;
         vSoundVelocity.y = 0.0f;
         vSoundVelocity.z = 0.0f;
@@ -1936,7 +1936,7 @@ void CExoSound::SetListenerPosition(Vector vPosition)
     if (m_bAudioStarted && !equal(m_vListenerPosition, vPosition))
     {
         m_vListenerPosition = vPosition;
-        SOUNDAPI_Set3DListenerPos(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+        SOUNDAPI_Set3DListenerPos(vPosition.x, vPosition.y, vPosition.z);
     }
 }
 

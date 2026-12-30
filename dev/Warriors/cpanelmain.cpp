@@ -1069,9 +1069,9 @@ void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
     float fAxisY;
     float fQuarter;
 
-    if (vDirection.m_fX >= 0.0f)
+    if (vDirection.x >= 0.0f)
     {
-        if (vDirection.m_fY >= 0.0f)
+        if (vDirection.y >= 0.0f)
         {
             fAxisX = 0.0f;
             fAxisY = 1.0f;
@@ -1084,7 +1084,7 @@ void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
             fQuarter = 90.0f;
         }
     }
-    else if (vDirection.m_fY >= 0.0f)
+    else if (vDirection.y >= 0.0f)
     {
         fAxisX = -1.0f;
         fAxisY = 0.0f;
@@ -1096,7 +1096,7 @@ void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
         fAxisY = -1.0f;
         fQuarter = 180.0f;
     }
-    float fAngle = (float)acos(fAxisX * vDirection.m_fX + fAxisY * vDirection.m_fY);
+    float fAngle = (float)acos(fAxisX * vDirection.x + fAxisY * vDirection.y);
     m_sOrientation.Format("%.2f", fAngle * 180.0f / 3.14159f + fQuarter);
     m_lblOrientation.GetText()->m_cParams.SetText(m_sOrientation);
 }
@@ -6825,7 +6825,7 @@ void CManagerWarriors::SaveGameScene()
         if (m_pSavedRoom != NULL)
         {
             Vector vFogColour = pScene->GetFogColor();
-            m_pSavedRoom->SetFogColour(vFogColour.m_fX, vFogColour.m_fY, vFogColour.m_fZ);
+            m_pSavedRoom->SetFogColour(vFogColour.x, vFogColour.y, vFogColour.z);
             float fNear;
             float fFar;
             pScene->GetFogRange(fNear, fFar);

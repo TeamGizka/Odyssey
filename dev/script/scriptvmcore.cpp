@@ -3342,15 +3342,15 @@ BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
     nResult = StackPopFloat(&fValue);
     if (nResult == TRUE)
     {
-        pvValue->m_fZ = fValue;
+        pvValue->z = fValue;
         nResult = StackPopFloat(&fValue);
         if (nResult == TRUE)
         {
-            pvValue->m_fY = fValue;
+            pvValue->y = fValue;
             nResult = StackPopFloat(&fValue);
             if (nResult == TRUE)
             {
-                pvValue->m_fX = fValue;
+                pvValue->x = fValue;
             }
         }
     }
@@ -3361,9 +3361,9 @@ BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
 // PC 0x00694A70
 BOOL CVirtualMachine::StackPushVector(Vector vValue)
 {
-    StackPushFloat(vValue.m_fX);
-    StackPushFloat(vValue.m_fY);
-    StackPushFloat(vValue.m_fZ);
+    StackPushFloat(vValue.x);
+    StackPushFloat(vValue.y);
+    StackPushFloat(vValue.z);
 
     return TRUE;
 }

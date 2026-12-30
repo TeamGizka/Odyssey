@@ -172,8 +172,8 @@ void RoomSceneManager::AddStaticPart(Part* pPart)
             const Vector& vMaximum = pTrigger->m_vMaximum;
             Vector vCenter;
             vCenter = (vMaximum + pTrigger->m_vMinimum) * 0.5f;
-            if (vCenter.m_fX >= pRoom->m_vMinimum.m_fX && vCenter.m_fY >= pRoom->m_vMinimum.m_fY &&
-                vCenter.m_fX <= pRoom->m_vMaximum.m_fX && vCenter.m_fY <= pRoom->m_vMaximum.m_fY)
+            if (vCenter.x >= pRoom->m_vMinimum.x && vCenter.y >= pRoom->m_vMinimum.y &&
+                vCenter.x <= pRoom->m_vMaximum.x && vCenter.y <= pRoom->m_vMaximum.y)
             {
                 pRoom->m_lstTriggers.Add(pTrigger);
             }
@@ -278,7 +278,7 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
         List<CAurRoom*> lstLocalRooms;
         nForceVGUpdate = 0;
         if (pRoom != NULL &&
-            (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
+            (pRoom->m_vMinimum.x >= pRoom->m_vMaximum.x || pRoom->m_vMinimum.y >= pRoom->m_vMaximum.y) &&
             (stricmp(pRoom->m_sName, "a300_08") == 0 || stricmp(pRoom->m_sName, "a412_27") == 0))
         {
             lstLocalRooms = *m_plstRooms;
@@ -619,8 +619,8 @@ bool RoomSceneManager::PartInLocalRoom(Part* pPart)
     for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
     {
         CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (pGob->m_vPosition.m_fX >= pRoom->m_vMinimum.m_fX && pGob->m_vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
-            pGob->m_vPosition.m_fX <= pRoom->m_vMaximum.m_fX && pGob->m_vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        if (pGob->m_vPosition.x >= pRoom->m_vMinimum.x && pGob->m_vPosition.y >= pRoom->m_vMinimum.y &&
+            pGob->m_vPosition.x <= pRoom->m_vMaximum.x && pGob->m_vPosition.y <= pRoom->m_vMaximum.y)
         {
             return true;
         }
@@ -642,8 +642,8 @@ bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
     for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
     {
         CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
-            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        if (vPosition.x >= pRoom->m_vMinimum.x && vPosition.y >= pRoom->m_vMinimum.y &&
+            vPosition.x <= pRoom->m_vMaximum.x && vPosition.y <= pRoom->m_vMaximum.y)
         {
             return true;
         }
@@ -689,8 +689,8 @@ bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
     for (int i = 0; i < m_lstLocalRooms.GetSize(); i++)
     {
         CAurRoom* pRoom = m_lstLocalRooms[i];
-        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
-            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        if (vPosition.x >= pRoom->m_vMinimum.x && vPosition.y >= pRoom->m_vMinimum.y &&
+            vPosition.x <= pRoom->m_vMaximum.x && vPosition.y <= pRoom->m_vMaximum.y)
         {
             return true;
         }

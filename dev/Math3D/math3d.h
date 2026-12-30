@@ -29,19 +29,19 @@ class Vector
 public:
     Vector()
     {
-        m_fX = 0.0f;
-        m_fY = 0.0f;
-        m_fZ = 0.0f;
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
     }
     Vector(float fX, float fY, float fZ)
-        : m_fX(fX),
-          m_fY(fY),
-          m_fZ(fZ)
+        : x(fX),
+          y(fY),
+          z(fZ)
     {
     }
     int IsZero() const
     {
-        return m_fX == 0.0f && m_fY == 0.0f && m_fZ == 0.0f;
+        return x == 0.0f && y == 0.0f && z == 0.0f;
     }
 
     Vector& operator+=(const Vector& other);
@@ -54,15 +54,15 @@ public:
 
     Vector operator-() const
     {
-        return Vector(-m_fX, -m_fY, -m_fZ);
+        return Vector(-x, -y, -z);
     }
 
 
-    float GetX() const { return m_fX; }
+    float GetX() const { return x; }
 
-    float m_fX;
-    float m_fY;
-    float m_fZ;
+    float x;
+    float y;
+    float z;
 };
 
 inline Vector operator/(const Vector& vector, float fScale)
@@ -70,8 +70,8 @@ inline Vector operator/(const Vector& vector, float fScale)
     if (fScale != 0.0f)
     {
         float fReciprocal = 1.0f / fScale;
-        return Vector(fReciprocal * vector.m_fX, fReciprocal * vector.m_fY,
-                      fReciprocal * vector.m_fZ);
+        return Vector(fReciprocal * vector.x, fReciprocal * vector.y,
+                      fReciprocal * vector.z);
     }
     return vector;
 }
@@ -105,50 +105,50 @@ public:
     // PC 0x00412310
     Quaternion()
     {
-        m_fX = m_fY = m_fZ = 0.0f;
-        m_fW = 1.0f;
+        x = y = z = 0.0f;
+        w = 1.0f;
     }
 
     Quaternion(Vector vAxis, float fAngle);
     void operator*=(float fScale);
     Vector xdir() const
     {
-        return Vector(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ),
-                      2.0f * (m_fX * m_fY + m_fW * m_fZ),
-                      2.0f * (m_fX * m_fZ - m_fW * m_fY));
+        return Vector(1.0f - 2.0f * (y * y + z * z),
+                      2.0f * (x * y + w * z),
+                      2.0f * (x * z - w * y));
     }
 
     Vector ydir() const
     {
-        return Vector(2.0f * (m_fX * m_fY - m_fW * m_fZ),
-                      1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ),
-                      2.0f * (m_fY * m_fZ + m_fX * m_fW));
+        return Vector(2.0f * (x * y - w * z),
+                      1.0f - 2.0f * (x * x + z * z),
+                      2.0f * (y * z + x * w));
     }
     Vector zdir() const
     {
-        return Vector(2.0f * (m_fX * m_fZ + m_fY * m_fW),
-                      2.0f * (m_fZ * m_fY - m_fW * m_fX),
-                      1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
+        return Vector(2.0f * (x * z + y * w),
+                      2.0f * (z * y - w * x),
+                      1.0f - 2.0f * (x * x + y * y));
     }
     Vector axis() const;
     float angle() const
     {
-        return (float)(2.0 * atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW));
+        return (float)(2.0 * atan2(sqrt(x * x + y * y + z * z), w));
     }
     Matrix getmatrix() const;
 
     Quaternion(float fW, float fX, float fY, float fZ)
-        : m_fW(fW),
-          m_fX(fX),
-          m_fY(fY),
-          m_fZ(fZ)
+        : w(fW),
+          x(fX),
+          y(fY),
+          z(fZ)
     {
     }
 
-    float m_fW;
-    float m_fX;
-    float m_fY;
-    float m_fZ;
+    float w;
+    float x;
+    float y;
+    float z;
 };
 
 
@@ -157,16 +157,16 @@ class Vector4
 public:
     Vector4()
     {
-        m_fX = 0.0f;
-        m_fY = 0.0f;
-        m_fZ = 0.0f;
-        m_fW = 1.0f;
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+        w = 1.0f;
     }
 
-    float m_fX;
-    float m_fY;
-    float m_fZ;
-    float m_fW;
+    float x;
+    float y;
+    float z;
+    float w;
 };
 
 class Plane
@@ -367,26 +367,26 @@ static inline void roundToInt(int& iResult, float fValue)
 // PC 0x00402CB0
 inline Vector operator+(const Vector& left, const Vector& right)
 {
-    return Vector(left.m_fX + right.m_fX, left.m_fY + right.m_fY,
-                  left.m_fZ + right.m_fZ);
+    return Vector(left.x + right.x, left.y + right.y,
+                  left.z + right.z);
 }
 // PC 0x00402CE0
 inline Vector operator-(const Vector& left, const Vector& right)
 {
-    return Vector(left.m_fX - right.m_fX, left.m_fY - right.m_fY,
-                  left.m_fZ - right.m_fZ);
+    return Vector(left.x - right.x, left.y - right.y,
+                  left.z - right.z);
 }
 // PC 0x00402D10
 inline Vector operator*(const Vector& vector, float fScale)
 {
-    return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
-                  fScale * vector.m_fZ);
+    return Vector(fScale * vector.x, fScale * vector.y,
+                  fScale * vector.z);
 }
 // PC 0x0040EB50
 inline Vector operator*(float fScale, const Vector& vector)
 {
-    return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
-                  fScale * vector.m_fZ);
+    return Vector(fScale * vector.x, fScale * vector.y,
+                  fScale * vector.z);
 }
 // PC 0x0040EB80
 inline int operator!=(const Vector& vFirst, const Vector& vSecond)
@@ -397,79 +397,79 @@ inline int operator!=(const Vector& vFirst, const Vector& vSecond)
 // PC 0x00402D40
 inline float operator*(const Vector& left, const Vector& right)
 {
-    return left.m_fX * right.m_fX + left.m_fY * right.m_fY +
-           left.m_fZ * right.m_fZ;
+    return left.x * right.x + left.y * right.y +
+           left.z * right.z;
 }
 __forceinline Vector& Vector::operator+=(const Vector& other)
 {
-    m_fX += other.m_fX;
-    m_fY += other.m_fY;
-    m_fZ += other.m_fZ;
+    x += other.x;
+    y += other.y;
+    z += other.z;
     return *this;
 }
 
 // PC 0x005C7720
 inline Vector Quaternion::axis() const
 {
-    Vector vAxis(m_fX, m_fY, m_fZ);
+    Vector vAxis(x, y, z);
     float dAngle = angle();
     if (AbsoluteValue(dAngle) < 1e-7)
     {
         return Vector(1.0f, 0.0f, 0.0f);
     }
     float fScale = (float)(1.0 / sin(dAngle * 0.5));
-    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
+    return Vector(vAxis.x * fScale, vAxis.y * fScale, vAxis.z * fScale);
 }
 
 inline Matrix Quaternion::getmatrix() const
 {
-    return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
-                  2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
-                  2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
+    return Matrix(1.0f - 2.0f * (y * y + z * z), 2.0f * (x * y + w * z), 2.0f * (x * z - w * y),
+                  2.0f * (x * y - w * z), 1.0f - 2.0f * (x * x + z * z), 2.0f * (y * z + w * x),
+                  2.0f * (x * z + w * y), 2.0f * (y * z - w * x), 1.0f - 2.0f * (x * x + y * y));
 }
 __forceinline Quaternion operator*(const Quaternion& left, const Quaternion& right)
 {
-    return Quaternion(left.m_fW * right.m_fW - left.m_fX * right.m_fX -
-                          left.m_fY * right.m_fY - left.m_fZ * right.m_fZ,
-                      left.m_fW * right.m_fX + left.m_fX * right.m_fW +
-                          left.m_fY * right.m_fZ - left.m_fZ * right.m_fY,
-                      left.m_fW * right.m_fY - left.m_fX * right.m_fZ +
-                          left.m_fY * right.m_fW + left.m_fZ * right.m_fX,
-                      left.m_fW * right.m_fZ + left.m_fX * right.m_fY -
-                          left.m_fY * right.m_fX + left.m_fZ * right.m_fW);
+    return Quaternion(left.w * right.w - left.x * right.x -
+                          left.y * right.y - left.z * right.z,
+                      left.w * right.x + left.x * right.w +
+                          left.y * right.z - left.z * right.y,
+                      left.w * right.y - left.x * right.z +
+                          left.y * right.w + left.z * right.x,
+                      left.w * right.z + left.x * right.y -
+                          left.y * right.x + left.z * right.w);
 }
 __forceinline Vector operator*(const Quaternion& quaternion, const Vector& vector)
 {
-    if (quaternion.m_fW == 1.0f || quaternion.m_fW == -1.0f)
+    if (quaternion.w == 1.0f || quaternion.w == -1.0f)
     {
         return vector;
     }
 
-    float fXX = quaternion.m_fX * quaternion.m_fX;
-    float fYY = quaternion.m_fY * quaternion.m_fY;
-    float fZZ = quaternion.m_fZ * quaternion.m_fZ;
-    float fXY = quaternion.m_fX * quaternion.m_fY;
-    float fXZ = quaternion.m_fX * quaternion.m_fZ;
-    float fWX = quaternion.m_fW * quaternion.m_fX;
-    float fYZ = quaternion.m_fY * quaternion.m_fZ;
-    float fWY = quaternion.m_fW * quaternion.m_fY;
-    float fWZ = quaternion.m_fW * quaternion.m_fZ;
+    float fXX = quaternion.x * quaternion.x;
+    float fYY = quaternion.y * quaternion.y;
+    float fZZ = quaternion.z * quaternion.z;
+    float fXY = quaternion.x * quaternion.y;
+    float fXZ = quaternion.x * quaternion.z;
+    float fWX = quaternion.w * quaternion.x;
+    float fYZ = quaternion.y * quaternion.z;
+    float fWY = quaternion.w * quaternion.y;
+    float fWZ = quaternion.w * quaternion.z;
 
-    return Vector(vector.m_fX + 2.0f * (-(fYY + fZZ) * vector.m_fX + (fXY - fWZ) * vector.m_fY + (fXZ + fWY) * vector.m_fZ),
-                  vector.m_fY + 2.0f * ((fXY + fWZ) * vector.m_fX + -(fXX + fZZ) * vector.m_fY + (fYZ - fWX) * vector.m_fZ),
-                  vector.m_fZ + 2.0f * ((fXZ - fWY) * vector.m_fX + (fYZ + fWX) * vector.m_fY + -(fXX + fYY) * vector.m_fZ));
+    return Vector(vector.x + 2.0f * (-(fYY + fZZ) * vector.x + (fXY - fWZ) * vector.y + (fXZ + fWY) * vector.z),
+                  vector.y + 2.0f * ((fXY + fWZ) * vector.x + -(fXX + fZZ) * vector.y + (fYZ - fWX) * vector.z),
+                  vector.z + 2.0f * ((fXZ - fWY) * vector.x + (fYZ + fWX) * vector.y + -(fXX + fYY) * vector.z));
 }
 // PC 0x0055BB00
 inline int operator!=(const Quaternion& left, const Quaternion& right)
 {
-    return left.m_fX != right.m_fX || left.m_fY != right.m_fY ||
-           left.m_fZ != right.m_fZ || left.m_fW != right.m_fW;
+    return left.x != right.x || left.y != right.y ||
+           left.z != right.z || left.w != right.w;
 }
 Quaternion operator+(const Quaternion& left, const Quaternion& right);
 inline float dot(const Quaternion& left, const Quaternion& right)
 {
-    return left.m_fW * right.m_fW + left.m_fX * right.m_fX +
-           left.m_fY * right.m_fY + left.m_fZ * right.m_fZ;
+    return left.w * right.w + left.x * right.x +
+           left.y * right.y + left.z * right.z;
 }
 inline Vector Interpolate(const Vector& vFirst, const Vector& vSecond, float fPosition)
 {

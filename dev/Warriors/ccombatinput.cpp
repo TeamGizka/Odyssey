@@ -306,7 +306,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.GetOrientation()), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
-                            pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY);
+                            pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.y);
                         }
                         else if (nControlTurned)
                         {
@@ -351,7 +351,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.GetOrientation()), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
-                            pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY);
+                            pPlayerCreature->DoEvasion(vEvade.x, vEvade.y);
                         }
                         else if (nControlTurned)
                         {

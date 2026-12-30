@@ -283,9 +283,9 @@ void MdlNode::ProcessSkinSeams()
         {
             Vector* pPosition = (Vector*)(pBuffer + lstNodes[nNode]->m_nPositionOffset + lstNodes[nNode]->m_nVertexOffset +
                                           nVertex * lstNodes[nNode]->m_nVertexStride);
-            vPosition.m_fX = pPosition->m_fX;
-            vPosition.m_fY = pPosition->m_fY;
-            vPosition.m_fZ = pPosition->m_fZ;
+            vPosition.x = pPosition->x;
+            vPosition.y = pPosition->y;
+            vPosition.z = pPosition->z;
             vPosition = lstPositions[nNode] + lstOrientations[nNode] * vPosition;
             lstNormals.SetSize(0);
             lstNormalNodes.SetSize(0);
@@ -295,9 +295,9 @@ void MdlNode::ProcessSkinSeams()
                                                       nVertex * lstNodes[nNode]->m_nVertexStride);
             lstNormals.Add(pNormal);
             lstNormalNodes.Add(nNode);
-            vLocalNormal.m_fX = pNormal->normal.m_fX;
-            vLocalNormal.m_fY = pNormal->normal.m_fY;
-            vLocalNormal.m_fZ = pNormal->normal.m_fZ;
+            vLocalNormal.x = pNormal->normal.x;
+            vLocalNormal.y = pNormal->normal.y;
+            vLocalNormal.z = pNormal->normal.z;
             vNormal = lstOrientations[nNode] * vLocalNormal;
 
             if (lstNodes.m_nCount > 1)
@@ -318,23 +318,23 @@ void MdlNode::ProcessSkinSeams()
                             Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
                                                                lstNodes[nOther]->m_nVertexOffset +
                                                                nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                            vOtherPosition.m_fX = pOtherPosition->m_fX;
-                            vOtherPosition.m_fY = pOtherPosition->m_fY;
-                            vOtherPosition.m_fZ = pOtherPosition->m_fZ;
+                            vOtherPosition.x = pOtherPosition->x;
+                            vOtherPosition.y = pOtherPosition->y;
+                            vOtherPosition.z = pOtherPosition->z;
                             vOtherPosition = lstPositions[nOther] + lstOrientations[nOther] * vOtherPosition;
                             vDifference = vOtherPosition - vPosition;
-                            if (AbsoluteValue(vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
-                                AbsoluteValue(vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
-                                AbsoluteValue(vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
+                            if (AbsoluteValue(vDifference.x) < MDL_SKIN_SEAM_TOLERANCE &&
+                                AbsoluteValue(vDifference.y) < MDL_SKIN_SEAM_TOLERANCE &&
+                                AbsoluteValue(vDifference.z) < MDL_SKIN_SEAM_TOLERANCE)
                             {
                                 RenderVertexN* pOtherNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
                                                                                lstNodes[nOther]->m_nVertexOffset +
                                                                                nOtherVertex * lstNodes[nOther]->m_nVertexStride);
                                 lstNormals.Add(pOtherNormal);
                                 lstNormalNodes.Add(nOther);
-                                vLocalNormal.m_fX = pOtherNormal->normal.m_fX;
-                                vLocalNormal.m_fY = pOtherNormal->normal.m_fY;
-                                vLocalNormal.m_fZ = pOtherNormal->normal.m_fZ;
+                                vLocalNormal.x = pOtherNormal->normal.x;
+                                vLocalNormal.y = pOtherNormal->normal.y;
+                                vLocalNormal.z = pOtherNormal->normal.z;
                                 vNormal += lstOrientations[nOther] * vLocalNormal;
                             }
                         }
@@ -381,9 +381,9 @@ void MdlNode::ProcessSkinSeams()
                     Quaternion& qNodeOrientation = lstOrientations[nNode];
                     vLocalNormal = -qNodeOrientation * vNormal;
                 }
-                lstNormals[i]->normal.m_fX = vLocalNormal.GetX();
-                lstNormals[i]->normal.m_fY = vLocalNormal.m_fY;
-                lstNormals[i]->normal.m_fZ = vLocalNormal.m_fZ;
+                lstNormals[i]->normal.x = vLocalNormal.GetX();
+                lstNormals[i]->normal.y = vLocalNormal.y;
+                lstNormals[i]->normal.z = vLocalNormal.z;
             }
             for (i = 0; i < lstAlphas.m_nCount; i++)
             {
@@ -607,21 +607,21 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         {
             Vector* pPosition = (Vector*)(pBuffer + lstNodes[nNode]->m_nVertexOffset + lstNodes[nNode]->m_nPositionOffset +
                                           nVertex * lstNodes[nNode]->m_nVertexStride);
-            vVertex.m_fX = pPosition->m_fX;
-            vVertex.m_fY = pPosition->m_fY;
-            vVertex.m_fZ = pPosition->m_fZ;
+            vVertex.x = pPosition->x;
+            vVertex.y = pPosition->y;
+            vVertex.z = pPosition->z;
             vVertex = lstOrientations[nNode] * vVertex + lstPositions[nNode];
             vDifference = vVertex - vTarget;
-            if (AbsoluteValue(vDifference.m_fX) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
-                AbsoluteValue(vDifference.m_fY) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
-                AbsoluteValue(vDifference.m_fZ) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
+            if (AbsoluteValue(vDifference.x) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
+                AbsoluteValue(vDifference.y) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
+                AbsoluteValue(vDifference.z) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
             {
                 RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
                                                           lstNodes[nNode]->m_nVertexOffset +
                                                           nVertex * lstNodes[nNode]->m_nVertexStride);
-                vLocalNormal.m_fX = pNormal->normal.m_fX;
-                vLocalNormal.m_fY = pNormal->normal.m_fY;
-                vLocalNormal.m_fZ = pNormal->normal.m_fZ;
+                vLocalNormal.x = pNormal->normal.x;
+                vLocalNormal.y = pNormal->normal.y;
+                vLocalNormal.z = pNormal->normal.z;
                 vNodeNormal += lstOrientations[nNode] * vLocalNormal;
                 nMatches++;
             }
@@ -674,13 +674,13 @@ static bool BoneNamesEqual(const char* sFirst, const char* sSecond)
 bool PostProcessedVertexPositionsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+    return Squared(vDelta.x) + Squared(vDelta.y) + Squared(vDelta.z) < 0.000001f;
 }
 
 bool PostProcessedColorsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+    return Squared(vDelta.x) + Squared(vDelta.y) + Squared(vDelta.z) < 0.000001f;
 }
 
 static int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
@@ -699,14 +699,14 @@ static int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
 bool PostProcessedTextureCoordinatesEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+    return Squared(vDelta.x) + Squared(vDelta.y) + Squared(vDelta.z) < 0.000001f;
 }
 
 // PC 0x0061D410
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
+    return Squared(vDelta.x) + Squared(vDelta.y) + Squared(vDelta.z) < 0.000001f;
 }
 
 // PC 0x0061D460
@@ -970,9 +970,9 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     lstPositions.SetSize(nPositions);
     for (i = 0; i < nPositions; i++)
     {
-        lstPositions[i].m_fX = 0.0f;
-        lstPositions[i].m_fY = 0.0f;
-        lstPositions[i].m_fZ = 0.0f;
+        lstPositions[i].x = 0.0f;
+        lstPositions[i].y = 0.0f;
+        lstPositions[i].z = 0.0f;
         lstCounts[i] = 0;
     }
     for (i = 0; i < lstMerged.m_nCount; i++)
@@ -993,9 +993,9 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
         lstColors.SetSize(nPositions);
         for (i = 0; i < nPositions; i++)
         {
-            lstColors[i].m_fX = 0.0f;
-            lstColors[i].m_fY = 0.0f;
-            lstColors[i].m_fZ = 0.0f;
+            lstColors[i].x = 0.0f;
+            lstColors[i].y = 0.0f;
+            lstColors[i].z = 0.0f;
         }
         for (i = 0; i < lstMerged.m_nCount; i++)
         {
@@ -1261,12 +1261,12 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
     for (i = 0; i < m_pPostProcess->m_lPositions.m_nCount; i++)
     {
         Vector& vPosition = lstPositions[i];
-        m_vMinimum.m_fX = m_vMinimum.m_fX < vPosition.m_fX ? m_vMinimum.m_fX : vPosition.m_fX;
-        m_vMinimum.m_fY = m_vMinimum.m_fY < vPosition.m_fY ? m_vMinimum.m_fY : vPosition.m_fY;
-        m_vMinimum.m_fZ = m_vMinimum.m_fZ < vPosition.m_fZ ? m_vMinimum.m_fZ : vPosition.m_fZ;
-        m_vBMax.m_fX = m_vBMax.m_fX > vPosition.m_fX ? m_vBMax.m_fX : vPosition.m_fX;
-        m_vBMax.m_fY = m_vBMax.m_fY > vPosition.m_fY ? m_vBMax.m_fY : vPosition.m_fY;
-        m_vBMax.m_fZ = m_vBMax.m_fZ > vPosition.m_fZ ? m_vBMax.m_fZ : vPosition.m_fZ;
+        m_vMinimum.x = m_vMinimum.x < vPosition.x ? m_vMinimum.x : vPosition.x;
+        m_vMinimum.y = m_vMinimum.y < vPosition.y ? m_vMinimum.y : vPosition.y;
+        m_vMinimum.z = m_vMinimum.z < vPosition.z ? m_vMinimum.z : vPosition.z;
+        m_vBMax.x = m_vBMax.x > vPosition.x ? m_vBMax.x : vPosition.x;
+        m_vBMax.y = m_vBMax.y > vPosition.y ? m_vBMax.y : vPosition.y;
+        m_vBMax.z = m_vBMax.z > vPosition.z ? m_vBMax.z : vPosition.z;
         vSum += vPosition;
     }
     m_vSphereCenter = vSum / (float)lstPositions.m_nCount;
@@ -1700,10 +1700,10 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
         Vector vTexCoord2 = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vTexture0;
         Vector vEdge1 = vPosition1 - vPosition0;
         Vector vEdge2 = vPosition2 - vPosition0;
-        float fS1 = vTexCoord1.m_fX - vTexCoord0.m_fX;
-        float fS2 = vTexCoord2.m_fX - vTexCoord0.m_fX;
-        float fT1 = vTexCoord1.m_fY - vTexCoord0.m_fY;
-        float fT2 = vTexCoord2.m_fY - vTexCoord0.m_fY;
+        float fS1 = vTexCoord1.x - vTexCoord0.x;
+        float fS2 = vTexCoord2.x - vTexCoord0.x;
+        float fT1 = vTexCoord1.y - vTexCoord0.y;
+        float fT2 = vTexCoord2.y - vTexCoord0.y;
         TriangleGradient(&vT, vEdge1, vEdge2, fS1, fS2);
         TriangleGradient(&vS, vEdge1, vEdge2, fT1, fT2);
         vTangent = normalize(vT);
@@ -1780,15 +1780,15 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
             matAverage.m_vThird.Normalize();
             matAverage = Transpose(matAverage);
             int nVertex = m_lFaces[nFace].m_anVertexIndices[nCorner];
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride) = matAverage.m_vFirst.m_fX;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 4) = matAverage.m_vSecond.m_fX;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 8) = matAverage.m_vThird.m_fX;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 12) = matAverage.m_vFirst.m_fY;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 16) = matAverage.m_vSecond.m_fY;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 20) = matAverage.m_vThird.m_fY;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 24) = matAverage.m_vFirst.m_fZ;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 28) = matAverage.m_vSecond.m_fZ;
-            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 32) = matAverage.m_vThird.m_fZ;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride) = matAverage.m_vFirst.x;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 4) = matAverage.m_vSecond.x;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 8) = matAverage.m_vThird.x;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 12) = matAverage.m_vFirst.y;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 16) = matAverage.m_vSecond.y;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 20) = matAverage.m_vThird.y;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 24) = matAverage.m_vFirst.z;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 28) = matAverage.m_vSecond.z;
+            *(float*)(pVertexData + m_TangentBases + m_nVertexOffset + nVertex * m_nVertexStride + 32) = matAverage.m_vThird.z;
         }
     }
     delete[] pFaceBases;
@@ -1854,9 +1854,9 @@ void MdlNodeTriMesh::ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea
     for (int i = 0; i < lFaces.m_nCount; i++)
     {
         Vector* pVertex0 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[0]);
-        Vector vVertex0(pVertex0->m_fX, pVertex0->m_fY, pVertex0->m_fZ);
+        Vector vVertex0(pVertex0->x, pVertex0->y, pVertex0->z);
         Vector* pVertex1 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[1]);
-        Vector vVertex1(pVertex1->m_fX, pVertex1->m_fY, pVertex1->m_fZ);
+        Vector vVertex1(pVertex1->x, pVertex1->y, pVertex1->z);
         Vector* pVertex2 = (Vector*)(pData + nOffset + m_nVertexStride * lFaces[i].m_anVertexIndices[2]);
         Vector vVertex2(*pVertex2);
         Vector vEdge1 = vVertex1 - vVertex0;
@@ -1943,8 +1943,8 @@ void MdlNodeAABB::CreateCPUData()
         if (pFirst->HasTexture(2))
         {
             RenderVertexT& cCoordinate = m_lTextureCoordinates[i];
-            cCoordinate.u = pVertex->m_vTexture1.m_fX;
-            cCoordinate.v = pVertex->m_vTexture1.m_fY;
+            cCoordinate.u = pVertex->m_vTexture1.x;
+            cCoordinate.v = pVertex->m_vTexture1.y;
         }
     }
 }
@@ -2056,7 +2056,7 @@ bool MdlNodeWeaponTrail::InternalVerifyValidTriMeshData()
         int nColor;
         for (nColor = 0; nColor < m_pPostProcess->m_lColors.m_nCount; nColor++)
         {
-            if ((int)(m_pPostProcess->m_lColors[nColor].m_fX * 255.0f + 0.5f) == nVertex)
+            if ((int)(m_pPostProcess->m_lColors[nColor].x * 255.0f + 0.5f) == nVertex)
             {
                 break;
             }
@@ -2105,15 +2105,15 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
         for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
         {
             int nAscii = 0;
-            while ((int)(m_pPostProcess->m_lColors[nAscii].m_fX * 255.0f + 0.5f) != nVertex)
+            while ((int)(m_pPostProcess->m_lColors[nAscii].x * 255.0f + 0.5f) != nVertex)
             {
                 nAscii++;
             }
-            m_pTextureCoordinates[2 * nVertex] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fX;
-            m_pTextureCoordinates[2 * nVertex + 1] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fY;
-            m_pVertexPositions[nVertex].m_fX = m_pPostProcess->m_lPositions[nAscii].m_fX;
-            m_pVertexPositions[nVertex].m_fY = m_pPostProcess->m_lPositions[nAscii].m_fY;
-            m_pVertexPositions[nVertex].m_fZ = m_pPostProcess->m_lPositions[nAscii].m_fZ;
+            m_pTextureCoordinates[2 * nVertex] = m_pPostProcess->m_lTextureCoordinates0[nAscii].x;
+            m_pTextureCoordinates[2 * nVertex + 1] = m_pPostProcess->m_lTextureCoordinates0[nAscii].y;
+            m_pVertexPositions[nVertex].x = m_pPostProcess->m_lPositions[nAscii].x;
+            m_pVertexPositions[nVertex].y = m_pPostProcess->m_lPositions[nAscii].y;
+            m_pVertexPositions[nVertex].z = m_pPostProcess->m_lPositions[nAscii].z;
         }
         for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
         {
@@ -2130,9 +2130,9 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
             int nSecond = nFirst + 1;
             int nThird = nFirst + 2;
             vNormal = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nThird], m_pVertexPositions[nSecond]);
-            m_pVertexNormals[nVertex].m_fX = vNormal.m_fX;
-            m_pVertexNormals[nVertex].m_fY = vNormal.m_fY;
-            m_pVertexNormals[nVertex].m_fZ = vNormal.m_fZ;
+            m_pVertexNormals[nVertex].x = vNormal.x;
+            m_pVertexNormals[nVertex].y = vNormal.y;
+            m_pVertexNormals[nVertex].z = vNormal.z;
         }
         m_nVertexStride = 0;
         RemoveTemporaryArraysDispatch();
@@ -2166,12 +2166,12 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         int i;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            float fX = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fX;
-            float fY = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fY;
-            float fZ = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->m_fZ;
-            vCenter.m_fX = fX;
-            vCenter.m_fY = fY;
-            vCenter.m_fZ = fZ;
+            float fX = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->x;
+            float fY = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->y;
+            float fZ = ((Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))->z;
+            vCenter.x = fX;
+            vCenter.y = fY;
+            vCenter.z = fZ;
         }
         vCenter = vCenter / (float)m_nVertexCount;
         float fClosest = 100000000.0f;
@@ -2179,7 +2179,7 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         for (i = 0; i < m_nVertexCount; i++)
         {
             Vector* pPosition = (Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-            Vector vPosition(pPosition->m_fX, pPosition->m_fY, pPosition->m_fZ);
+            Vector vPosition(pPosition->x, pPosition->y, pPosition->z);
             float fDistance = magnitude(vPosition - vCenter);
             if (fDistance < fClosest)
             {
@@ -2259,8 +2259,8 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
                 Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
                 float fRestLength = 0.001f;
                 sprintf(sBuffer, "Cloth node %s, fixed constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
-                        TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                        vSecond.m_fZ, constraint.m_fRestLength, fRestLength);
+                        TranslateNodeName(), vFirst.x, vFirst.y, vFirst.z, vSecond.x, vSecond.y,
+                        vSecond.z, constraint.m_fRestLength, fRestLength);
                 constraint.m_fRestLength = fRestLength;
             }
         }
@@ -2273,8 +2273,8 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
                 Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
                 float fRestLength = 0.001f;
                 sprintf(sBuffer, "Cloth node %s, movable constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
-                        TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                        vSecond.m_fZ, constraint.m_fRestLength, fRestLength);
+                        TranslateNodeName(), vFirst.x, vFirst.y, vFirst.z, vSecond.x, vSecond.y,
+                        vSecond.z, constraint.m_fRestLength, fRestLength);
                 constraint.m_fRestLength = fRestLength;
             }
         }

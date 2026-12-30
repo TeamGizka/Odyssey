@@ -170,8 +170,8 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
                                    CCollisionMesh** ppMesh, RequirementListCombinationType nCombination)
 {
     Vector vLocal = WorldToLocal(vPosition);
-    Vector vTop(vLocal.m_fX, vLocal.m_fY, 1000.0f);
-    Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
+    Vector vTop(vLocal.x, vLocal.y, 1000.0f);
+    Vector vBottom(vLocal.x, vLocal.y, -1000.0f);
     CRoomSurfaceMeshHitInfo hitInfo;
     if (bWalkable || bDrivable)
     {
@@ -241,11 +241,11 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
             if (pPlaceable->IsActive() && pPlaceable->GetSurfaceMesh() &&
                 pPlaceable->GetSurfaceMesh()->GetMeshBoundingBox(vMin, vMax))
             {
-                vMax.m_fZ += 1.0f;
-                vMin.m_fZ -= 1.0f;
-                if (vPosition.m_fX >= vMin.m_fX && vPosition.m_fX <= vMax.m_fX &&
-                    vPosition.m_fY >= vMin.m_fY && vPosition.m_fY <= vMax.m_fY &&
-                    vPosition.m_fZ >= vMin.m_fZ && vPosition.m_fZ <= vMax.m_fZ)
+                vMax.z += 1.0f;
+                vMin.z -= 1.0f;
+                if (vPosition.x >= vMin.x && vPosition.x <= vMax.x &&
+                    vPosition.y >= vMin.y && vPosition.y <= vMax.y &&
+                    vPosition.z >= vMin.z && vPosition.z <= vMax.z)
                 {
                     whi.m_nFace = -1;
                     vMin = pPlaceable->m_pPlaceableMesh->GetActiveMesh()->WorldToLocal(vMin);
@@ -256,7 +256,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
                     {
                         if (nFace != -1)
                         {
-                            if (whi.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
+                            if (whi.m_vHitPosition.z > hitInfo.m_vHitPosition.z &&
                                 pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(whi.m_nFace))
                             {
                                 *ppMesh = pPlaceable->GetSurfaceMesh()->GetActiveMesh();
@@ -297,8 +297,8 @@ int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 {
     Vector vLocal = WorldToLocal(vPosition);
     CRoomSurfaceMeshHitInfo hitInfo;
-    Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
-    Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
+    Vector vStart(vLocal.x, vLocal.y, 1000.0f);
+    Vector vEnd(vLocal.x, vLocal.y, -1000.0f);
 
     CheckAABBAll(vStart, vEnd, hitInfo);
     if (hitInfo.m_nHitFace == -1)
@@ -391,14 +391,14 @@ float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDr
     }
     else
     {
-        Vector vPoint(vPosition.m_fX, vPosition.m_fY, -9.0f);
+        Vector vPoint(vPosition.x, vPosition.y, -9.0f);
         return PlaneHeightAtPoint(GetTriangleNormal(nFace), GetTriangleDistance(nFace), vPoint);
     }
 }
 
 float CRoomSurfaceMesh::ComputeHeight(int nFace, Vector vPosition)
 {
-    Vector vPoint(vPosition.m_fX, vPosition.m_fY, -9.0f);
+    Vector vPoint(vPosition.x, vPosition.y, -9.0f);
     return PlaneHeightAtPoint(GetTriangleNormal(nFace), GetTriangleDistance(nFace), vPoint);
 }
 

@@ -190,15 +190,15 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, const Vector& vFirst, con
     if (nBlades > 0)
     {
         static float triangleCoords[9];
-        triangleCoords[0] = vFirst.m_fX;
-        triangleCoords[1] = vFirst.m_fY;
-        triangleCoords[2] = vFirst.m_fZ;
-        triangleCoords[3] = vSecond.m_fX;
-        triangleCoords[4] = vSecond.m_fY;
-        triangleCoords[5] = vSecond.m_fZ;
-        triangleCoords[6] = vThird.m_fX;
-        triangleCoords[7] = vThird.m_fY;
-        triangleCoords[8] = vThird.m_fZ;
+        triangleCoords[0] = vFirst.x;
+        triangleCoords[1] = vFirst.y;
+        triangleCoords[2] = vFirst.z;
+        triangleCoords[3] = vSecond.x;
+        triangleCoords[4] = vSecond.y;
+        triangleCoords[5] = vSecond.z;
+        triangleCoords[6] = vThird.x;
+        triangleCoords[7] = vThird.y;
+        triangleCoords[8] = vThird.z;
         m_lstTriangles.Add(CAurTriangleListElem(triangleCoords, &face, nBlades));
         m_nTriangles += nBlades;
         if (!(m_nFlags & HAS_BOUNDING_BOX))
@@ -336,15 +336,15 @@ void CAurTriangleBin::CreateArrays()
 
         int nClumpSize = info.m_nClumpSize;
         float fClumpRadius = info.m_fClumpRadius;
-        avTriangle[0].m_fX = m_lstTriangles[nTriangle].m_afVertices[0];
-        avTriangle[0].m_fY = m_lstTriangles[nTriangle].m_afVertices[1];
-        avTriangle[0].m_fZ = m_lstTriangles[nTriangle].m_afVertices[2];
-        avTriangle[1].m_fX = m_lstTriangles[nTriangle].m_afVertices[3];
-        avTriangle[1].m_fY = m_lstTriangles[nTriangle].m_afVertices[4];
-        avTriangle[1].m_fZ = m_lstTriangles[nTriangle].m_afVertices[5];
-        avTriangle[2].m_fX = m_lstTriangles[nTriangle].m_afVertices[6];
-        avTriangle[2].m_fY = m_lstTriangles[nTriangle].m_afVertices[7];
-        avTriangle[2].m_fZ = m_lstTriangles[nTriangle].m_afVertices[8];
+        avTriangle[0].x = m_lstTriangles[nTriangle].m_afVertices[0];
+        avTriangle[0].y = m_lstTriangles[nTriangle].m_afVertices[1];
+        avTriangle[0].z = m_lstTriangles[nTriangle].m_afVertices[2];
+        avTriangle[1].x = m_lstTriangles[nTriangle].m_afVertices[3];
+        avTriangle[1].y = m_lstTriangles[nTriangle].m_afVertices[4];
+        avTriangle[1].z = m_lstTriangles[nTriangle].m_afVertices[5];
+        avTriangle[2].x = m_lstTriangles[nTriangle].m_afVertices[6];
+        avTriangle[2].y = m_lstTriangles[nTriangle].m_afVertices[7];
+        avTriangle[2].z = m_lstTriangles[nTriangle].m_afVertices[8];
         if (bClumped)
         {
             vNormal = cross(avTriangle[1] - avTriangle[0], avTriangle[2] - avTriangle[0]);
@@ -353,7 +353,7 @@ void CAurTriangleBin::CreateArrays()
             vBitangent = cross(vNormal, vTangent);
         }
         int nSeed;
-        roundToInt(nSeed, avTriangle[0].m_fX + avTriangle[1].m_fY + avTriangle[2].m_fZ);
+        roundToInt(nSeed, avTriangle[0].x + avTriangle[1].y + avTriangle[2].z);
         srand(nSeed);
         float fQuadSize = g_GrassInfo[m_nGrassInfo].m_fQuadSize;
         const MaxFace* pFace = m_lstTriangles[nTriangle].m_pFace;
@@ -367,9 +367,9 @@ void CAurTriangleBin::CreateArrays()
             if (bNewClump)
             {
                 vBarycentric = Vector(RandomFloat(1.0f), RandomFloat(1.0f), RandomFloat(1.0f) + 0.000001f);
-                vBarycentric /= vBarycentric.m_fX + vBarycentric.m_fY + vBarycentric.m_fZ;
-                vPosition = avTriangle[0] * vBarycentric.m_fX + avTriangle[1] * vBarycentric.m_fY +
-                            avTriangle[2] * vBarycentric.m_fZ;
+                vBarycentric /= vBarycentric.x + vBarycentric.y + vBarycentric.z;
+                vPosition = avTriangle[0] * vBarycentric.x + avTriangle[1] * vBarycentric.y +
+                            avTriangle[2] * vBarycentric.z;
                 vClumpCenter = vPosition;
             }
             else
@@ -388,7 +388,7 @@ void CAurTriangleBin::CreateArrays()
                 Vector vLight0(pLightMap[pFace->m_anVertexIndices[0]].u, pLightMap[pFace->m_anVertexIndices[0]].v, 0.0f);
                 Vector vLight1(pLightMap[pFace->m_anVertexIndices[1]].u, pLightMap[pFace->m_anVertexIndices[1]].v, 0.0f);
                 Vector vLight2(pLightMap[pFace->m_anVertexIndices[2]].u, pLightMap[pFace->m_anVertexIndices[2]].v, 0.0f);
-                vLightMap = vLight0 * vBarycentric.m_fX + vLight1 * vBarycentric.m_fY + vLight2 * vBarycentric.m_fZ;
+                vLightMap = vLight0 * vBarycentric.x + vLight1 * vBarycentric.y + vLight2 * vBarycentric.z;
             }
             float fRandom = rand();
             fRandom = (float)(fRandom / 32768.0f);
@@ -414,8 +414,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -429,8 +429,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -444,8 +444,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -459,8 +459,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -474,8 +474,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -489,8 +489,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (GetFlags() & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
-                pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.x;
+                pCoordinates[3] = vLightMap.y;
             }
             else if (GetFlags() & FOUR_COMPONENTS)
             {
@@ -602,7 +602,7 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
         static Vector vPoint(0.0f, 0.0f, 0.0f);
         static Vector vMiddle(0.0f, 0.0f, 0.0f);
         vGlobalWind = pWindManager->m_vGlobalWind;
-        vGlobalWind.m_fZ = 0.0f;
+        vGlobalWind.z = 0.0f;
         float fWindMagnitude = magnitude(vGlobalWind);
         float fStiffness = g_GrassInfo[m_nGrassInfo].m_fQuadSize;
         float fWindScale = 1.0f;
@@ -613,39 +613,39 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
         for (int i = 0; i < m_nTriangles; i++)
         {
             int nVertex = i * 6;
-            float fBaseX = m_pVertices[nVertex + 0].m_fX;
-            float fBaseY = m_pVertices[nVertex + 0].m_fY;
-            vMiddle.m_fZ = m_pVertices[nVertex + 0].m_fZ;
-            float fSideX = m_pVertices[nVertex + 1].m_fX;
-            float fSideY = m_pVertices[nVertex + 1].m_fY;
-            vMiddle.m_fX = (fSideX + fBaseX) * 0.5f;
-            vMiddle.m_fY = (fSideY + fBaseY) * 0.5f;
+            float fBaseX = m_pVertices[nVertex + 0].x;
+            float fBaseY = m_pVertices[nVertex + 0].y;
+            vMiddle.z = m_pVertices[nVertex + 0].z;
+            float fSideX = m_pVertices[nVertex + 1].x;
+            float fSideY = m_pVertices[nVertex + 1].y;
+            vMiddle.x = (fSideX + fBaseX) * 0.5f;
+            vMiddle.y = (fSideY + fBaseY) * 0.5f;
             vWind = pWindManager->GetGlobalWindNoPoint(vMiddle, 1.0f, true);
             vWind *= fWindScale;
             vPoint = pWindManager->GetGlobalPointWind(vMiddle, fTimeStep);
-            float fTopX = m_pVertices[nVertex + 5].m_fX;
-            float fTopY = m_pVertices[nVertex + 5].m_fY;
+            float fTopX = m_pVertices[nVertex + 5].x;
+            float fTopY = m_pVertices[nVertex + 5].y;
             float fHeightSquared = magnitudesqr((m_pVertices[nVertex + 2] + m_pVertices[nVertex + 5]) / 2.0f - vMiddle);
             if (fHeightSquared < 1.0f)
             {
                 vWind *= fHeightSquared;
             }
-            vSpringDist.m_fX = fBaseX - fTopX;
-            vSpringDist.m_fY = fBaseY - fTopY;
-            vSpringDist.m_fZ = 0.0f;
+            vSpringDist.x = fBaseX - fTopX;
+            vSpringDist.y = fBaseY - fTopY;
+            vSpringDist.z = 0.0f;
             vForceDirection = vSpringDist;
             vForceDirection += vWind;
             vForceDirection += vPoint;
-            if (vForceDirection.m_fX != 0.0f || vForceDirection.m_fY != 0.0f || vForceDirection.m_fZ != 0.0f)
+            if (vForceDirection.x != 0.0f || vForceDirection.y != 0.0f || vForceDirection.z != 0.0f)
             {
-                fTopX += vForceDirection.m_fX * fStiffness * fTimeStep;
-                fTopY += vForceDirection.m_fY * fStiffness * fTimeStep;
-                m_pVertices[nVertex + 5].m_fX = fTopX;
-                m_pVertices[nVertex + 5].m_fY = fTopY;
-                m_pVertices[nVertex + 2].m_fX = fTopX - fBaseX + fSideX;
-                m_pVertices[nVertex + 2].m_fY = fTopY - fBaseY + fSideY;
-                m_pVertices[nVertex + 4].m_fX = m_pVertices[nVertex + 2].m_fX;
-                m_pVertices[nVertex + 4].m_fY = m_pVertices[nVertex + 2].m_fY;
+                fTopX += vForceDirection.x * fStiffness * fTimeStep;
+                fTopY += vForceDirection.y * fStiffness * fTimeStep;
+                m_pVertices[nVertex + 5].x = fTopX;
+                m_pVertices[nVertex + 5].y = fTopY;
+                m_pVertices[nVertex + 2].x = fTopX - fBaseX + fSideX;
+                m_pVertices[nVertex + 2].y = fTopY - fBaseY + fSideY;
+                m_pVertices[nVertex + 4].x = m_pVertices[nVertex + 2].x;
+                m_pVertices[nVertex + 4].y = m_pVertices[nVertex + 2].y;
             }
         }
         void* pVertices = D3DRender::LockPool(GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
@@ -703,8 +703,8 @@ char* grassambient(char* sArguments)
     {
         if (g_GrassInfo[i].m_bInUse)
         {
-            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vAmbient.m_fX,
-                    g_GrassInfo[i].m_vAmbient.m_fY, g_GrassInfo[i].m_vAmbient.m_fZ);
+            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vAmbient.x,
+                    g_GrassInfo[i].m_vAmbient.y, g_GrassInfo[i].m_vAmbient.z);
             break;
         }
     }
@@ -730,8 +730,8 @@ char* grassdiffuse(char* sArguments)
     {
         if (g_GrassInfo[i].m_bInUse)
         {
-            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vDiffuse.m_fX,
-                    g_GrassInfo[i].m_vDiffuse.m_fY, g_GrassInfo[i].m_vDiffuse.m_fZ);
+            sprintf(g_sConsoleBuffer, "%f %f %f", g_GrassInfo[i].m_vDiffuse.x,
+                    g_GrassInfo[i].m_vDiffuse.y, g_GrassInfo[i].m_vDiffuse.z);
             break;
         }
     }

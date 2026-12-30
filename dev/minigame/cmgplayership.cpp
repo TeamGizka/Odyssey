@@ -91,8 +91,8 @@ void CMGPlayerShip::HandleInputEvent(const CActionTrigger* pTrigger)
     float fMoveY = pTrigger[MGACTION_MOVE_Y].m_fValue;
     Vector vPosition = m_pModel->GetPosition();
 
-    vPosition.m_fX += fMoveX * m_fMoveSpeed * fFrameTime;
-    vPosition.m_fY += fMoveY * m_fMoveSpeed * fFrameTime;
+    vPosition.x += fMoveX * m_fMoveSpeed * fFrameTime;
+    vPosition.y += fMoveY * m_fMoveSpeed * fFrameTime;
     m_vLastPosition = m_pModel->GetPosition();
     m_pModel->SetPosition(vPosition);
     m_fTargetRoll = fMoveX * m_fMaxRoll;
@@ -187,7 +187,7 @@ void CMGPlayerShip::Scroll(float fDistance)
 {
     Vector vPosition = m_pModel->GetPosition();
 
-    vPosition.m_fY += fDistance;
+    vPosition.y += fDistance;
 
     if (m_nState != MGOBJECT_STATE_SPAWNING)
     {
@@ -222,7 +222,7 @@ void CMGPlayerShip::Update(float fDeltaTime)
             Vector vPosition = GetPosition();
 
             static float g_fZipForward = 1.0f;
-            vPosition.m_fY += g_fZipForward;
+            vPosition.y += g_fZipForward;
             SetPosition(vPosition);
             g_fZipForward *= 1.05f;
         }
@@ -310,7 +310,7 @@ void CMGPlayerShip::Update(float fDeltaTime)
         {
             Vector vPosition = GetPosition();
 
-            vPosition.m_fY += __max(fDeltaTime * MGSHIP_ENTER_SPEED, fDeltaTime * g_pMiniGame->m_fScrollSpeed * 4.0f);
+            vPosition.y += __max(fDeltaTime * MGSHIP_ENTER_SPEED, fDeltaTime * g_pMiniGame->m_fScrollSpeed * 4.0f);
             SetPosition(vPosition);
         }
         break;
@@ -552,7 +552,7 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
 
     if (m_fPitch < 90.0f)
     {
-        vPosition.m_fY += (1.0f - m_fPitch / 90.0f) * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
+        vPosition.y += (1.0f - m_fPitch / 90.0f) * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
 
         if (m_fPitch >= 80.0f)
         {
@@ -563,7 +563,7 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
     {
         float fFactor = (m_fPitch - 90.0f) / 90.0f;
 
-        vPosition.m_fY -= fFactor * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
+        vPosition.y -= fFactor * m_fMoveSpeed * fDeltaTime * MGSHIP_FALL_SPEED_FACTOR;
 
         if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
         {
@@ -572,7 +572,7 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
         }
     }
 
-    vPosition.m_fZ = m_fDeathTime * m_fDeathTime * 9.0f + g_pMiniGame->m_fPlaneHeight;
+    vPosition.z = m_fDeathTime * m_fDeathTime * 9.0f + g_pMiniGame->m_fPlaneHeight;
     m_pModel->SetPosition(vPosition);
 }
 

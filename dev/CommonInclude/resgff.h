@@ -293,8 +293,8 @@ public:
     BOOL WriteFieldQuaternion(CResStruct* pStructure, const Quaternion& qValue,
                               char* szLabel, const Quaternion& qDefault)
     {
-        if (qValue.m_fX == qDefault.m_fX && qValue.m_fY == qDefault.m_fY &&
-            qValue.m_fZ == qDefault.m_fZ && qValue.m_fW == qDefault.m_fW)
+        if (qValue.x == qDefault.x && qValue.y == qDefault.y &&
+            qValue.z == qDefault.z && qValue.w == qDefault.w)
             return TRUE;
         return WriteFieldQuaternion(pStructure, qValue, szLabel);
     }

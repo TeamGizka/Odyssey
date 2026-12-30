@@ -1254,7 +1254,7 @@ void CVirtualMachineCommands::GetEngineStructureWatchView(int nEngineStructure, 
         CExoString* pPositionName = new CExoString;
         CExoString* pPositionValue = new CExoString;
         pPositionName->Format("Position");
-        pPositionValue->Format("{%f,%f,%f}", pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
+        pPositionValue->Format("{%f,%f,%f}", pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
         ppNames[1] = pPositionName;
         ppValues[1] = pPositionValue;
     }
@@ -1592,10 +1592,10 @@ int CVirtualMachineCommands::ExecuteCommandActionJumpToPoint(int nCommandId, int
                 float fTimeout = 20.0f;
                 if (nCommandId == COMMAND_ACTION_JUMP_TO_LOCATION)
                 {
-                    pObject->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fY);
+                    pObject->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.x, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.y);
                     return 0;
                 }
-                pObject->AddActionToFront(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fY);
+                pObject->AddActionToFront(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &bWalkStraightLineToPoint, ACTION_PARAMETER_TYPE_FLOAT, &fTimeout, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.x, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.y);
             }
         }
     }
@@ -1679,7 +1679,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromLocation(int nComma
                         pObject->AsCCreature()->AddMoveToPointAction(ACTION_GROUP_NEW, vDestination, OBJECT_INVALID, nRunType, 0.0f, 0.0f, nMoveAnim, -1);
                     }
                     int nTimeout = 10;
-                    pObject->AddAction(ACTION_CHECKMOVEAWAYFROMLOCATION, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &nRunType, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &nTimeout, ACTION_PARAMETER_TYPE_INT, &nMoveAnim);
+                    pObject->AddAction(ACTION_CHECKMOVEAWAYFROMLOCATION, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &pLocation->m_vPosition.z, ACTION_PARAMETER_TYPE_INT, &nRunType, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &nTimeout, ACTION_PARAMETER_TYPE_INT, &nMoveAnim);
                 }
             }
         }
@@ -1846,7 +1846,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
         if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS &&
             pObject->AsCCreature() != NULL)
         {
-            EXOLOG("Script Command: MoveToPoint %s (%f,%f,%f)\n", pObject->GetTag().CStr(), pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
+            EXOLOG("Script Command: MoveToPoint %s (%f,%f,%f)\n", pObject->GetTag().CStr(), pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
             if (g_pAppBase->GetCampaign()->GetGameObject(pLocation->m_oidArea, &pArea) != CObjectStorage::RC_SUCCESS)
             {
                 pArea = pObject->GetArea();
@@ -2266,7 +2266,7 @@ int CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition(int nComman
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
         if (pObject != NULL && pObject->GetSoundSource() && pObject->GetAIActive())
         {
-            pObject->AddAction(ACTION_PLAYSOUND, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_STRING, &sSoundCue, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ);
+            pObject->AddAction(ACTION_PLAYSOUND, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_STRING, &sSoundCue, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z);
         }
     }
     return 0;
@@ -2297,7 +2297,7 @@ int CVirtualMachineCommands::ExecuteCommandActionRandomWalk(int nCommandId, int 
                     return 0;
                 }
                 OBJECT_ID oidArea = pArea->GetId().GetId();
-                pObject->AddAction(ACTION_RANDOMWALK, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
+                pObject->AddAction(ACTION_RANDOMWALK, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.x, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.y, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.z, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
             }
             EXOLOG("ActionRandomWalk successful.");
             return 0;
@@ -8633,9 +8633,9 @@ int CVirtualMachineCommands::ExecuteCommandGetFacing(int nCommandId, int nParame
     if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget, &pObject) == CObjectStorage::RC_SUCCESS && pObject != NULL && pObject->GetPositional())
     {
         vOrientation = pObject->GetOrientation();
-        vOrientation.m_fZ = 0.0f;
+        vOrientation.z = 0.0f;
         normalize(vOrientation);
-        fFacing = (float)atan2(vOrientation.m_fY, vOrientation.m_fX) * RAD_TO_DEG;
+        fFacing = (float)atan2(vOrientation.y, vOrientation.x) * RAD_TO_DEG;
         if (fFacing < 0.0f)
         {
             fFacing += 360.0f;
@@ -12610,12 +12610,12 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
         {
         case SHAPE_CONE:
         case SHAPE_SPELLCONE:
-            fMinX = (vTarget.m_fX < vOrigin.m_fX ? vTarget.m_fX : vOrigin.m_fX) - fSize;
-            fMaxX = (vTarget.m_fX > vOrigin.m_fX ? vTarget.m_fX : vOrigin.m_fX) + fSize;
+            fMinX = (vTarget.x < vOrigin.x ? vTarget.x : vOrigin.x) - fSize;
+            fMaxX = (vTarget.x > vOrigin.x ? vTarget.x : vOrigin.x) + fSize;
             break;
         default:
-            fMinX = vTarget.m_fX - fSize;
-            fMaxX = vTarget.m_fX + fSize;
+            fMinX = vTarget.x - fSize;
+            fMaxX = vTarget.x + fSize;
             break;
         }
         if (nShape == SHAPE_SPELLCYLINDER)
@@ -12629,25 +12629,25 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                 vDirection = Vector(0.0f, 1.0f, 0.0f);
             }
             vTarget = vOrigin + vDirection * fSize;
-            float fX = vDirection.m_fX;
-            vDirection.m_fX = -vDirection.m_fY;
-            vDirection.m_fY = fX;
+            float fX = vDirection.x;
+            vDirection.x = -vDirection.y;
+            vDirection.y = fX;
             vDirection = vDirection * SHAPE_CYLINDER_RADIUS;
             vCorners[0] = vOrigin + vDirection;
             vCorners[1] = vOrigin - vDirection;
             vCorners[2] = vTarget + vDirection;
             vCorners[3] = vTarget - vDirection;
-            fMinX = vCorners[0].m_fX;
-            fMaxX = vCorners[0].m_fX;
+            fMinX = vCorners[0].x;
+            fMaxX = vCorners[0].x;
             for (int nCorner = 1; nCorner < 4; nCorner++)
             {
-                if (vCorners[nCorner].m_fX < fMinX)
+                if (vCorners[nCorner].x < fMinX)
                 {
-                    fMinX = vCorners[nCorner].m_fX;
+                    fMinX = vCorners[nCorner].x;
                 }
-                if (vCorners[nCorner].m_fX > fMaxX)
+                if (vCorners[nCorner].x > fMaxX)
                 {
-                    fMaxX = vCorners[nCorner].m_fX;
+                    fMaxX = vCorners[nCorner].x;
                 }
             }
         }
@@ -12689,12 +12689,12 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                     }
                     break;
                 case SHAPE_CUBE:
-                    if (vTarget.m_fX + fSize >= vObject.m_fX &&
-                        vTarget.m_fX - fSize <= vObject.m_fX &&
-                        vTarget.m_fY + fSize >= vObject.m_fY &&
-                        vTarget.m_fY - fSize <= vObject.m_fY &&
-                        vTarget.m_fZ + fSize >= vObject.m_fZ &&
-                        vTarget.m_fZ - fSize <= vObject.m_fZ)
+                    if (vTarget.x + fSize >= vObject.x &&
+                        vTarget.x - fSize <= vObject.x &&
+                        vTarget.y + fSize >= vObject.y &&
+                        vTarget.y - fSize <= vObject.y &&
+                        vTarget.z + fSize >= vObject.z &&
+                        vTarget.z - fSize <= vObject.z)
                     {
                         bInShape = TRUE;
                     }
@@ -15331,7 +15331,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveClip(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     Vector vClip(0.0f, 0.0f, 0.0f);
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vClip.m_fX, vClip.m_fY);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vClip.x, vClip.y);
     if (!pVirtualMachine->StackPushVector(vClip))
     {
         return VM_ERROR_STACK_OVERFLOW;
@@ -16249,12 +16249,12 @@ int CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdColour(int nCom
     Vector vColour(0.0f, 0.0f, 0.0f);
     float fMaxScale;
 
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vColour.m_fX, &vColour.m_fY, &vColour.m_fZ, &fMaxScale);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vColour.x, &vColour.y, &vColour.z, &fMaxScale);
     if (!pVirtualMachine->StackPopVector(&vColour))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vColour.m_fX, vColour.m_fY, vColour.m_fZ, fMaxScale);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vColour.x, vColour.y, vColour.z, fMaxScale);
     return 0;
 }
 
@@ -16281,12 +16281,12 @@ int CVirtualMachineCommands::ExecuteCommandSetPixelFlareThresholdMaxScale(int nC
     Vector vColour(0.0f, 0.0f, 0.0f);
     float fMaxScale;
 
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vColour.m_fX, &vColour.m_fY, &vColour.m_fZ, &fMaxScale);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vColour.x, &vColour.y, &vColour.z, &fMaxScale);
     if (!pVirtualMachine->StackPopFloat(&fMaxScale))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vColour.m_fX, vColour.m_fY, vColour.m_fZ, fMaxScale);
+    g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vColour.x, vColour.y, vColour.z, fMaxScale);
     return 0;
 }
 
@@ -16413,15 +16413,15 @@ int CVirtualMachineCommands::ExecuteCommandAnimateFogColour(int nCommandId, int 
     float fTime;
     int nBlendType;
 
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fZ))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.z))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -16546,11 +16546,11 @@ int CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveClip(int nCommandId, 
     float fTime;
     int nBlendType;
 
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -16562,7 +16562,7 @@ int CVirtualMachineCommands::ExecuteCommandAnimateOceanWaveClip(int nCommandId, 
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    vNewValue.m_fZ = 0.0f;
+    vNewValue.z = 0.0f;
     CEngineAnimation* pAnimation = new CAnimateVector(ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP, vNewValue, fTime, nBlendType);
     pAnimation->AddToCurrentArea();
     return 0;
@@ -16807,15 +16807,15 @@ int CVirtualMachineCommands::ExecuteCommandAnimatePixelFlareThreshold(int nComma
     float fTime;
     int nBlendType;
 
-    if (!pVirtualMachine->StackPopFloat(&vThreshold.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vThreshold.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vThreshold.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vThreshold.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vThreshold.m_fZ))
+    if (!pVirtualMachine->StackPopFloat(&vThreshold.z))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -16903,10 +16903,10 @@ int CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults(int nComma
             pAnimation->AddToCurrentArea();
         }
 
-        vValue.m_fX = pRoom->GetOceanClipNear();
-        vValue.m_fY = pRoom->GetOceanClipFar();
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vCurrent.m_fX, vCurrent.m_fY);
-        if (vValue.m_fX != vCurrent.m_fX || vValue.m_fY != vCurrent.m_fY)
+        vValue.x = pRoom->GetOceanClipNear();
+        vValue.y = pRoom->GetOceanClipFar();
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vCurrent.x, vCurrent.y);
+        if (vValue.x != vCurrent.x || vValue.y != vCurrent.y)
         {
             CAnimateVector* pAnimation = new CAnimateVector(ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP, vValue, fTime, nBlendType);
             pAnimation->AddToCurrentArea();
@@ -17024,7 +17024,7 @@ int CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults(int nComma
 
         vValue = pRoom->m_vPixelFlareThreshold;
         fValue = pRoom->m_fPixelFlareThresholdAlpha;
-        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.m_fX, &vCurrent.m_fY, &vCurrent.m_fZ, &fCurrent1);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.x, &vCurrent.y, &vCurrent.z, &fCurrent1);
         if (!equal(vValue, vCurrent))
         {
             CAnimateVector* pAnimation = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vValue, fTime, nBlendType);
@@ -17047,7 +17047,7 @@ int CVirtualMachineCommands::ExecuteCommandAnimateRestoreRoomDefaults(int nComma
         fValue = pRoom->GetWindVariation();
         float fMaximumDeviation = pRoom->GetWindMaximumDeviation();
         vCurrent = AurGetGlobalWindVariation();
-        if (fValue != vCurrent.m_fX || fMaximumDeviation != vCurrent.m_fY)
+        if (fValue != vCurrent.x || fMaximumDeviation != vCurrent.y)
         {
             CAnimateVector* pAnimation = new CAnimateVector(ENGINEANIMATION_TYPE_WIND_VARIATION, vValue, fTime, nBlendType);
             pAnimation->AddToCurrentArea();
@@ -17083,15 +17083,15 @@ int CVirtualMachineCommands::ExecuteCommandAnimateWindDirection(int nCommandId, 
     float fTime;
     int nBlendType;
 
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fZ))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.z))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -17116,11 +17116,11 @@ int CVirtualMachineCommands::ExecuteCommandAnimateWindVariation(int nCommandId, 
     float fTime;
     int nBlendType;
 
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vNewValue.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vNewValue.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -18570,7 +18570,7 @@ int CVirtualMachineCommands::ExecuteCommandLocationAccess(int nCommandId, int nP
         break;
     case COMMAND_GET_FACING_FROM_LOCATION:
         {
-            float fFacing = (float)atan2(pLocation->m_vOrientation.m_fY, pLocation->m_vOrientation.m_fX) * RAD_TO_DEG;
+            float fFacing = (float)atan2(pLocation->m_vOrientation.y, pLocation->m_vOrientation.x) * RAD_TO_DEG;
             bSuccess = pVirtualMachine->StackPushFloat(fFacing);
         }
         break;
@@ -19536,13 +19536,13 @@ int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        EXOLOG("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        EXOLOG("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.x, vVector.y, vVector.z);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
     else
     {
-        EXOLOG("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        EXOLOG("%.3f, %.3f, %.3f\n", vVector.x, vVector.y, vVector.z);
         g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogString);
         g_pExoBase->GetExoDebug()->FlushLogFile();
     }
@@ -20048,7 +20048,7 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
             {
                 nDirection = pCreature->GetCombatAI()->FindTargetOrientation(vPosition, pCreature->m_cPositional.GetOrientation(), FALSE);
             }
-            Vector vDirection(vPosition.m_fX - vCreaturePosition.m_fX, vPosition.m_fY - vCreaturePosition.m_fY, 0.0f);
+            Vector vDirection(vPosition.x - vCreaturePosition.x, vPosition.y - vCreaturePosition.y, 0.0f);
             vDirection.Normalize();
             switch (nDirection)
             {
@@ -20065,13 +20065,13 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
                 vOrientation = cross(zaxis, vDirection);
                 break;
             }
-            vOrientation.m_fZ = 0.0f;
+            vOrientation.z = 0.0f;
             vOrientation.Normalize();
             pCreature->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
             pCreature->SetOrientationFar(vOrientation);
             pCreature->GetCombatAI()->m_bScriptedMove = TRUE;
-            vPosition.m_fZ = 0.0f;
-            fDistance = fastmag(Vector(vCreaturePosition.m_fX - vPosition.m_fX, vCreaturePosition.m_fY - vPosition.m_fY, 0.0f));
+            vPosition.z = 0.0f;
+            fDistance = fastmag(Vector(vCreaturePosition.x - vPosition.x, vCreaturePosition.y - vPosition.y, 0.0f));
         }
         else
         {
@@ -21359,15 +21359,15 @@ int CVirtualMachineCommands::ExecuteCommandSetAreaFogColor(int nCommandId, int n
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vColour.m_fX))
+    if (!pVirtualMachine->StackPopFloat(&vColour.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vColour.m_fY))
+    if (!pVirtualMachine->StackPopFloat(&vColour.y))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    if (!pVirtualMachine->StackPopFloat(&vColour.m_fZ))
+    if (!pVirtualMachine->StackPopFloat(&vColour.z))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -22122,9 +22122,9 @@ int CVirtualMachineCommands::ExecuteCommandSetFacing(int nCommandId, int nParame
     if (nCommandId == COMMAND_SET_FACING_POINT)
     {
         Vector vDirection = vTarget - pObject->GetPosition();
-        if (vDirection.m_fX != 0.0f || vDirection.m_fY != 0.0f)
+        if (vDirection.x != 0.0f || vDirection.y != 0.0f)
         {
-            vDirection.m_fZ = 0.0f;
+            vDirection.z = 0.0f;
             vOrientation = normalize(vDirection);
             bSetOrientation = true;
         }
@@ -25093,7 +25093,7 @@ int CVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nParameter
     Vector vVector;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
-    if (!pVirtualMachine->StackPopFloat(&vVector.m_fX) || !pVirtualMachine->StackPopFloat(&vVector.m_fY) || !pVirtualMachine->StackPopFloat(&vVector.m_fZ))
+    if (!pVirtualMachine->StackPopFloat(&vVector.x) || !pVirtualMachine->StackPopFloat(&vVector.y) || !pVirtualMachine->StackPopFloat(&vVector.z))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
@@ -25119,8 +25119,8 @@ int CVirtualMachineCommands::ExecuteCommandVectorConversions(int nCommandId, int
             return VM_ERROR_STACK_UNDERFLOW;
         }
         vVector = normalize(vVector);
-        fAngle = (float)acos(vVector.m_fX);
-        if (vVector.m_fY < 0.0f)
+        fAngle = (float)acos(vVector.x);
+        if (vVector.y < 0.0f)
         {
             fAngle = 360.0f - fAngle;
         }
@@ -25138,9 +25138,9 @@ int CVirtualMachineCommands::ExecuteCommandVectorConversions(int nCommandId, int
         {
             return VM_ERROR_STACK_UNDERFLOW;
         }
-        vVector.m_fX = (float)cos(fAngle * (float)DEGREES_TO_RADIANS);
-        vVector.m_fY = (float)sin(fAngle * (float)DEGREES_TO_RADIANS);
-        vVector.m_fZ = 0.0f;
+        vVector.x = (float)cos(fAngle * (float)DEGREES_TO_RADIANS);
+        vVector.y = (float)sin(fAngle * (float)DEGREES_TO_RADIANS);
+        vVector.z = 0.0f;
         if (!pVirtualMachine->StackPushVector(vVector))
         {
             return VM_ERROR_STACK_OVERFLOW;
@@ -25628,7 +25628,7 @@ int CVirtualMachineCommands::ExecuteCommandCutscenePropSetOrientation(int nComma
     }
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
-        Quaternion qOrientation = YawPitchRoll(vOrientation.m_fX, vOrientation.m_fY, vOrientation.m_fZ);
+        Quaternion qOrientation = YawPitchRoll(vOrientation.x, vOrientation.y, vOrientation.z);
         g_pAppBase->GetCampaign()->CutscenePropSetOrientation(sPropTag, qOrientation);
     }
     return 0;
@@ -25774,12 +25774,12 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight(int nCommandI
                 pObject->GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY)->GetPartPosition("camerahook", &vPosition, &qOrientation);
                 if (pObject->GetCGameObject_Positional() != NULL)
                 {
-                    vPosition.m_fZ -= pObject->GetCGameObject_Positional()->GetPosition().m_fZ;
+                    vPosition.z -= pObject->GetCGameObject_Positional()->GetPosition().z;
                 }
             }
         }
     }
-    if (!pVirtualMachine->StackPushFloat(vPosition.m_fZ))
+    if (!pVirtualMachine->StackPushFloat(vPosition.z))
     {
         return VM_ERROR_STACK_OVERFLOW;
     }

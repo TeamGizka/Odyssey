@@ -126,7 +126,7 @@ BOOL CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
                         while (i < nCount && pLine)
                         {
                             Vector* pVertex = &m_pMesh->m_pMeshes[nState].m_pVertices[i];
-                            if (sscanf(pLine, "%f %f %f", &pVertex->m_fX, &pVertex->m_fY, &pVertex->m_fZ) == 3)
+                            if (sscanf(pLine, "%f %f %f", &pVertex->x, &pVertex->y, &pVertex->z) == 3)
                             {
                                 pLine = GetLine(pLine + nLength, pEnd, nLength);
                                 i++;
@@ -269,7 +269,7 @@ const char* CArtPlaceableMeshParser::LoadWalkToPoints(const char* pLine, const c
                         if (pLine && strncmp(pLine, PWK_POSITION, PWK_POSITION_LENGTH) == 0)
                         {
 
-                            sscanf(pLine + PWK_POSITION_LENGTH, "%f %f %f", &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.m_fX, &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.m_fY, &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.m_fZ);
+                            sscanf(pLine + PWK_POSITION_LENGTH, "%f %f %f", &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.x, &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.y, &m_pMesh->m_pMeshes[nState].m_pWalkTos[i].m_vPosition.z);
                             pLine = GetLine(pLine + nLength, pEnd, nLength);
                             if (pLine && strncmp(pLine, PWK_ORIENTATION, PWK_ORIENTATION_LENGTH) == 0)
                             {

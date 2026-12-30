@@ -1190,11 +1190,11 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
                     else
                     {
                         Vector vSideways;
-                        vSideways.m_fY = fSideways;
+                        vSideways.y = fSideways;
                         vDirection = qTurn * -vSideways;
                     }
                     vDirection.Normalize();
-                    bEvaded = pCreature->DoEvasion(vDirection.GetX(), vDirection.m_fY, m_cMove.m_nInput);
+                    bEvaded = pCreature->DoEvasion(vDirection.GetX(), vDirection.y, m_cMove.m_nInput);
                 }
                 else if (pCreature->GetPlayerControl()->AsCPlayerControlCamRelative() && pCreature->GetPlayerControl()->AsCPlayerControlCamRelative()->m_bReversed)
                 {

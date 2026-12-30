@@ -690,9 +690,9 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             else
             {
                 vDirection = vOrientation;
-                vDirection.m_fZ = 0.0f;
+                vDirection.z = 0.0f;
             }
-            vOrientation.m_fZ = vDirection.m_fZ;
+            vOrientation.z = vDirection.z;
             float fDistance = FLT_MAX;
             if (pTarget)
             {
@@ -804,9 +804,9 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             else
             {
                 vDirection = vOrientation;
-                vDirection.m_fZ = 0.0f;
+                vDirection.z = 0.0f;
             }
-            vOrientation.m_fZ = vDirection.m_fZ;
+            vOrientation.z = vDirection.z;
             float fAngle = acos(vDirection * vOrientation);
             if (fAngle > BOLT_MAX_TARGET_ANGLE)
             {
@@ -868,9 +868,9 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
             else
             {
                 vDirection = vOrientation;
-                vDirection.m_fZ = 0.0f;
+                vDirection.z = 0.0f;
             }
-            vOrientation.m_fZ = vDirection.m_fZ;
+            vOrientation.z = vDirection.z;
             float fAngle = acos(vDirection * vOrientation);
             if (fAngle > BOLT_MAX_TARGET_ANGLE)
             {
@@ -949,13 +949,13 @@ BOOL CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectI
             if (pTarget)
             {
                 Vector vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
-                vTarget.m_fZ += TARGET_CHEST_HEIGHT;
+                vTarget.z += TARGET_CHEST_HEIGHT;
                 vDirection = normalize(vTarget - vPosition);
             }
             else
             {
                 vDirection = vOrientation;
-                vDirection.m_fZ = 0.0f;
+                vDirection.z = 0.0f;
             }
             pBehavior->m_vDirection = vDirection;
             pBehavior->m_fSpeed = fStartSpeed;
@@ -1595,7 +1595,7 @@ void CProjectileBehaviorHomingZot::UpdatePosition(Vector& vTarget, float fFrameT
 // PC 0x004F5800
 void CProjectileBehaviorHomingZot::UpdatePosition_Simple(Vector& vTarget)
 {
-    if (m_vDirection.m_fX == 0.0f && m_vDirection.m_fY == 0.0f && m_vDirection.m_fZ == 0.0f)
+    if (m_vDirection.x == 0.0f && m_vDirection.y == 0.0f && m_vDirection.z == 0.0f)
     {
         m_vDirection = fastnormalize(vTarget - m_vLinePosition);
     }

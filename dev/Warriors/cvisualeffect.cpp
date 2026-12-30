@@ -702,7 +702,7 @@ void CVisualEffect::StartVisualEffect()
                 else
                 {
                     Vector vDistance = GetPosition() - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
-                    if (vDistance.m_fX * vDistance.m_fX + vDistance.m_fY * vDistance.m_fY + vDistance.m_fZ * vDistance.m_fZ < pow(fRadius, 2))
+                    if (vDistance.x * vDistance.x + vDistance.y * vDistance.y + vDistance.z * vDistance.z < pow(fRadius, 2))
                     {
                         bRumble = TRUE;
                     }

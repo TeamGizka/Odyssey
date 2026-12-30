@@ -194,14 +194,14 @@ void LookAtAnimation::Control()
         Quaternion qRotation;
         qRotation = YawPitchRoll(fYaw, fPitch, 0.0f);
         qRotation = pNode->m_qOrientation * qRotation;
-        m_pStartOrientation[0] = qLocal.m_fX;
-        m_pStartOrientation[1] = qLocal.m_fY;
-        m_pStartOrientation[2] = qLocal.m_fZ;
-        m_pStartOrientation[3] = qLocal.m_fW;
-        m_pEndOrientation[0] = qRotation.m_fX;
-        m_pEndOrientation[1] = qRotation.m_fY;
-        m_pEndOrientation[2] = qRotation.m_fZ;
-        m_pEndOrientation[3] = qRotation.m_fW;
+        m_pStartOrientation[0] = qLocal.x;
+        m_pStartOrientation[1] = qLocal.y;
+        m_pStartOrientation[2] = qLocal.z;
+        m_pStartOrientation[3] = qLocal.w;
+        m_pEndOrientation[0] = qRotation.x;
+        m_pEndOrientation[1] = qRotation.y;
+        m_pEndOrientation[2] = qRotation.z;
+        m_pEndOrientation[3] = qRotation.w;
         m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
         m_pOutOfOrderRun->m_fTime = 0.0f;
         m_pOutOfOrderRun->m_fBlendWeight = 1.0f;
@@ -211,14 +211,14 @@ void LookAtAnimation::Control()
     {
         m_bRestoringOrientation = true;
         Quaternion& qLocal = m_pHeadPart->m_qOrientation;
-        m_pStartOrientation[0] = qLocal.m_fX;
-        m_pStartOrientation[1] = qLocal.m_fY;
-        m_pStartOrientation[2] = qLocal.m_fZ;
-        m_pStartOrientation[3] = qLocal.m_fW;
-        m_pEndOrientation[0] = qLocal.m_fX;
-        m_pEndOrientation[1] = qLocal.m_fY;
-        m_pEndOrientation[2] = qLocal.m_fZ;
-        m_pEndOrientation[3] = qLocal.m_fW;
+        m_pStartOrientation[0] = qLocal.x;
+        m_pStartOrientation[1] = qLocal.y;
+        m_pStartOrientation[2] = qLocal.z;
+        m_pStartOrientation[3] = qLocal.w;
+        m_pEndOrientation[0] = qLocal.x;
+        m_pEndOrientation[1] = qLocal.y;
+        m_pEndOrientation[2] = qLocal.z;
+        m_pEndOrientation[3] = qLocal.w;
         m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
         m_pOutOfOrderRun->m_fTime = 0.0f;
         m_pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
@@ -1229,17 +1229,17 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
     if (nKey == 0)
     {
         nIndex = m_nColumnIndex;
-        vValue.m_fX = pNode->m_lControllerData[nIndex++];
-        vValue.m_fY = pNode->m_lControllerData[nIndex++];
-        vValue.m_fZ = pNode->m_lControllerData[nIndex];
+        vValue.x = pNode->m_lControllerData[nIndex++];
+        vValue.y = pNode->m_lControllerData[nIndex++];
+        vValue.z = pNode->m_lControllerData[nIndex];
         vValue = vValue * fScale;
     }
     else if (nKey == m_nRows)
     {
         nIndex = m_nColumnIndex + nValues * (nKey - 1);
-        vValue.m_fX = pNode->m_lControllerData[nIndex++];
-        vValue.m_fY = pNode->m_lControllerData[nIndex++];
-        vValue.m_fZ = pNode->m_lControllerData[nIndex];
+        vValue.x = pNode->m_lControllerData[nIndex++];
+        vValue.y = pNode->m_lControllerData[nIndex++];
+        vValue.z = pNode->m_lControllerData[nIndex];
         vValue = vValue * fScale;
     }
     else
@@ -1248,32 +1248,32 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
         if (bBezier)
         {
             nIndex += m_nColumnIndex;
-            valuea.m_fX = pNode->m_lControllerData[nIndex];
-            valuea.m_fY = pNode->m_lControllerData[nIndex + 1];
-            valuea.m_fZ = pNode->m_lControllerData[nIndex + 2];
-            valueb.m_fX = pNode->m_lControllerData[nIndex + 9];
-            valueb.m_fY = pNode->m_lControllerData[nIndex + 10];
-            valueb.m_fZ = pNode->m_lControllerData[nIndex + 11];
+            valuea.x = pNode->m_lControllerData[nIndex];
+            valuea.y = pNode->m_lControllerData[nIndex + 1];
+            valuea.z = pNode->m_lControllerData[nIndex + 2];
+            valueb.x = pNode->m_lControllerData[nIndex + 9];
+            valueb.y = pNode->m_lControllerData[nIndex + 10];
+            valueb.z = pNode->m_lControllerData[nIndex + 11];
 
             Vector vTangentB;
             Vector vTangentA;
-            vTangentA.m_fX = pNode->m_lControllerData[nIndex + 6];
-            vTangentA.m_fY = pNode->m_lControllerData[nIndex + 7];
-            vTangentA.m_fZ = pNode->m_lControllerData[nIndex + 8];
-            vTangentB.m_fX = pNode->m_lControllerData[nIndex + 12];
-            vTangentB.m_fY = pNode->m_lControllerData[nIndex + 13];
-            vTangentB.m_fZ = pNode->m_lControllerData[nIndex + 14];
+            vTangentA.x = pNode->m_lControllerData[nIndex + 6];
+            vTangentA.y = pNode->m_lControllerData[nIndex + 7];
+            vTangentA.z = pNode->m_lControllerData[nIndex + 8];
+            vTangentB.x = pNode->m_lControllerData[nIndex + 12];
+            vTangentB.y = pNode->m_lControllerData[nIndex + 13];
+            vTangentB.z = pNode->m_lControllerData[nIndex + 14];
             vValue = InterpolateBezier(valuea, valueb, valuea + vTangentA, valueb + vTangentB, fAlpha) * fScale;
         }
         else
         {
             nIndex += m_nColumnIndex;
-            valuea.m_fX = pNode->m_lControllerData[nIndex++];
-            valuea.m_fY = pNode->m_lControllerData[nIndex++];
-            valuea.m_fZ = pNode->m_lControllerData[nIndex++];
-            valueb.m_fX = pNode->m_lControllerData[nIndex++];
-            valueb.m_fY = pNode->m_lControllerData[nIndex++];
-            valueb.m_fZ = pNode->m_lControllerData[nIndex];
+            valuea.x = pNode->m_lControllerData[nIndex++];
+            valuea.y = pNode->m_lControllerData[nIndex++];
+            valuea.z = pNode->m_lControllerData[nIndex++];
+            valueb.x = pNode->m_lControllerData[nIndex++];
+            valueb.y = pNode->m_lControllerData[nIndex++];
+            valueb.z = pNode->m_lControllerData[nIndex];
             vValue = Interpolate(valuea, valueb, fAlpha) * fScale;
         }
     }
@@ -1294,21 +1294,21 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     TightList<float>& lData = pNode->m_lControllerData;
     int nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vRest;
-    vRest.m_fX = lData[nIndex++];
-    vRest.m_fY = lData[nIndex++];
-    vRest.m_fZ = lData[nIndex];
+    vRest.x = lData[nIndex++];
+    vRest.y = lData[nIndex++];
+    vRest.z = lData[nIndex];
     GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vFrame;
-    vFrame.m_fX = lData[nIndex++];
-    vFrame.m_fY = lData[nIndex++];
-    vFrame.m_fZ = lData[nIndex];
+    vFrame.x = lData[nIndex++];
+    vFrame.y = lData[nIndex++];
+    vFrame.z = lData[nIndex];
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + m_nColumnIndex + 2 * nKey;
     Vector vBlendFrame;
-    vBlendFrame.m_fX = lData[nIndex++];
-    vBlendFrame.m_fY = lData[nIndex++];
-    vBlendFrame.m_fZ = lData[nIndex];
+    vBlendFrame.x = lData[nIndex++];
+    vBlendFrame.y = lData[nIndex++];
+    vBlendFrame.z = lData[nIndex];
     nCount /= 2;
     for (int nWeight = 0; nWeight < nCount; ++nWeight)
     {
@@ -1316,9 +1316,9 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
         GetKeyIndexAndAlpha(pnWeights[2 * nWeight] / 255.0f, pNode, nKey, fAlpha);
         nIndex = nKey + m_nColumnIndex + 2 * nKey;
         Vector vKey;
-        vKey.m_fX = lData[nIndex++];
-        vKey.m_fY = lData[nIndex++];
-        vKey.m_fZ = lData[nIndex];
+        vKey.x = lData[nIndex++];
+        vKey.y = lData[nIndex++];
+        vKey.z = lData[nIndex];
         vOffset += (vKey - vRest) * fWeight;
     }
     if (fBlend < 1.0f)
@@ -1357,10 +1357,10 @@ void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* 
     else if (nType == VALUE_TYPE_QUATERNION)
     {
         int nLocation = m_nColumnIndex + 4 * nIndex * nValues;
-        qValue.m_fX = pData[nLocation++];
-        qValue.m_fY = pData[nLocation++];
-        qValue.m_fZ = pData[nLocation++];
-        qValue.m_fW = pData[nLocation];
+        qValue.x = pData[nLocation++];
+        qValue.y = pData[nLocation++];
+        qValue.z = pData[nLocation++];
+        qValue.w = pData[nLocation];
     }
 }
 
@@ -1379,10 +1379,10 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
         int nIndex = m_nColumnIndex + 4 * nKey * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
-            lstQuaternions[nQuaternion].m_fX = lData[nIndex++];
-            lstQuaternions[nQuaternion].m_fY = lData[nIndex++];
-            lstQuaternions[nQuaternion].m_fZ = lData[nIndex++];
-            lstQuaternions[nQuaternion].m_fW = lData[nIndex++];
+            lstQuaternions[nQuaternion].x = lData[nIndex++];
+            lstQuaternions[nQuaternion].y = lData[nIndex++];
+            lstQuaternions[nQuaternion].z = lData[nIndex++];
+            lstQuaternions[nQuaternion].w = lData[nIndex++];
         }
     }
     else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION)
@@ -1685,9 +1685,9 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         {
             GetKeyIndexAndAlpha(pNode->m_nVisemeIndex / 24.0f, pNode, nKey, a);
             int nIndex = m_nColumnIndex + 3 * nKey;
-            vValue.m_fX = lData[nIndex];
-            vValue.m_fY = lData[nIndex + 1];
-            vValue.m_fZ = lData[nIndex + 2];
+            vValue.x = lData[nIndex];
+            vValue.y = lData[nIndex + 1];
+            vValue.z = lData[nIndex + 2];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 vValue += *(Vector*)((char*)pPart->m_pMdlNode + m_nNumKeys);
@@ -1699,13 +1699,13 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
                 fWeight = Interpolate(fWeight0, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, a);
-            vFrameValue.m_fX = lData[m_nColumnIndex + 3 * nKey];
-            vFrameValue.m_fY = lData[m_nColumnIndex + 3 * nKey + 1];
-            vFrameValue.m_fZ = lData[m_nColumnIndex + 3 * nKey + 2];
+            vFrameValue.x = lData[m_nColumnIndex + 3 * nKey];
+            vFrameValue.y = lData[m_nColumnIndex + 3 * nKey + 1];
+            vFrameValue.z = lData[m_nColumnIndex + 3 * nKey + 2];
             GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, a);
-            vResult.m_fX = lData[m_nColumnIndex + 3 * nKey];
-            vResult.m_fY = lData[m_nColumnIndex + 3 * nKey + 1];
-            vResult.m_fZ = lData[m_nColumnIndex + 3 * nKey + 2];
+            vResult.x = lData[m_nColumnIndex + 3 * nKey];
+            vResult.y = lData[m_nColumnIndex + 3 * nKey + 1];
+            vResult.z = lData[m_nColumnIndex + 3 * nKey + 2];
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 pBaseValue = (Vector*)((char*)pPart->m_pMdlNode + m_nNumKeys);
@@ -2548,12 +2548,12 @@ void PartCloth::DoCollisions()
             for (j = 0; j < pNode->m_nVertexCount; ++j)
             {
                 Vector& vPosition = m_pPositions[j];
-                bool bOutside = vPosition.m_fX < vMinimum.m_fX;
-                bOutside |= vPosition.m_fX > vMaximum.m_fX;
-                bOutside |= vPosition.m_fY < vMinimum.m_fY;
-                bOutside |= vPosition.m_fY > vMaximum.m_fY;
-                bOutside |= vPosition.m_fZ < vMinimum.m_fZ;
-                bOutside |= vPosition.m_fZ > vMaximum.m_fZ;
+                bool bOutside = vPosition.x < vMinimum.x;
+                bOutside |= vPosition.x > vMaximum.x;
+                bOutside |= vPosition.y < vMinimum.y;
+                bOutside |= vPosition.y > vMaximum.y;
+                bOutside |= vPosition.z < vMinimum.z;
+                bOutside |= vPosition.z > vMaximum.z;
                 if (!bOutside && pCollision->CollidePoint(vPosition, vPushOut))
                 {
                     vPosition = vPushOut;
@@ -2611,29 +2611,29 @@ void PartCloth::CalculateBounds()
     for (int nIndex = 1; nIndex < lVertices.GetSize(); ++nIndex)
     {
         Vector& vPosition = m_pPositions[lVertices[nIndex]];
-        if (vPosition.m_fX < m_vMinimum.m_fX)
+        if (vPosition.x < m_vMinimum.x)
         {
-            m_vMinimum.m_fX = vPosition.m_fX;
+            m_vMinimum.x = vPosition.x;
         }
-        else if (vPosition.m_fX > m_vMaximum.m_fX)
+        else if (vPosition.x > m_vMaximum.x)
         {
-            m_vMaximum.m_fX = vPosition.m_fX;
+            m_vMaximum.x = vPosition.x;
         }
-        if (vPosition.m_fY < m_vMinimum.m_fY)
+        if (vPosition.y < m_vMinimum.y)
         {
-            m_vMinimum.m_fY = vPosition.m_fY;
+            m_vMinimum.y = vPosition.y;
         }
-        else if (vPosition.m_fY > m_vMaximum.m_fY)
+        else if (vPosition.y > m_vMaximum.y)
         {
-            m_vMaximum.m_fY = vPosition.m_fY;
+            m_vMaximum.y = vPosition.y;
         }
-        if (vPosition.m_fZ < m_vMinimum.m_fZ)
+        if (vPosition.z < m_vMinimum.z)
         {
-            m_vMinimum.m_fZ = vPosition.m_fZ;
+            m_vMinimum.z = vPosition.z;
         }
-        else if (vPosition.m_fZ > m_vMaximum.m_fZ)
+        else if (vPosition.z > m_vMaximum.z)
         {
-            m_vMaximum.m_fZ = vPosition.m_fZ;
+            m_vMaximum.z = vPosition.z;
         }
     }
 }
@@ -2769,9 +2769,9 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     if (bCollide)
     {
         Vector& vTotalForce = vForce;
-        vTotalForce.m_fX = 0.0f;
-        vTotalForce.m_fY = 0.0f;
-        vTotalForce.m_fZ = 0.0f;
+        vTotalForce.x = 0.0f;
+        vTotalForce.y = 0.0f;
+        vTotalForce.z = 0.0f;
     }
 
     Vector vTangent(0.0f, 0.0f, 0.0f);
@@ -2946,7 +2946,7 @@ void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrien
         return;
     }
     Vector vAxis = pNode->m_vLocalGravity;
-    if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
+    if (vAxis.x != 0.0f || vAxis.y != 0.0f || vAxis.z != 0.0f)
     {
         vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
         vAxis.Normalize();
@@ -3069,9 +3069,9 @@ bool DCTestLozengeCollide(float fAngle, float* pfOffsets, float fOffset, float* 
         int nNext = (i + 1) & 3;
         if (afDistances[i] >= 0.0f && afDistances[nNext] >= 0.0f)
         {
-            float fDeltaX = (fAngleCos * vCosAxis.m_fX + fAngleSin * vSinAxis.m_fX) * fLength + (vPosition.m_fX - pvCorners[nNext].m_fX);
-            float fDeltaY = (fAngleSin * vSinAxis.m_fY + fAngleCos * vCosAxis.m_fY) * fLength + (vPosition.m_fY - pvCorners[nNext].m_fY);
-            float fDeltaZ = (fAngleSin * vSinAxis.m_fZ + fAngleCos * vCosAxis.m_fZ) * fLength + (vPosition.m_fZ - pvCorners[nNext].m_fZ);
+            float fDeltaX = (fAngleCos * vCosAxis.x + fAngleSin * vSinAxis.x) * fLength + (vPosition.x - pvCorners[nNext].x);
+            float fDeltaY = (fAngleSin * vSinAxis.y + fAngleCos * vCosAxis.y) * fLength + (vPosition.y - pvCorners[nNext].y);
+            float fDeltaZ = (fAngleSin * vSinAxis.z + fAngleCos * vCosAxis.z) * fLength + (vPosition.z - pvCorners[nNext].z);
             if (fDeltaZ * fDeltaZ + fDeltaY * fDeltaY + fDeltaX * fDeltaX >= fRadiusSq)
             {
                 return false;

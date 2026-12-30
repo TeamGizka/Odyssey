@@ -230,9 +230,9 @@ CArtPlaceable::CArtPlaceable()
     m_bInUseRange = FALSE;
     m_nGlowDirection = 1;
     Vector& vGlowColor = m_vGlowColor;
-    vGlowColor.m_fX = 0.0f;
-    vGlowColor.m_fY = 0.0f;
-    vGlowColor.m_fZ = 0.0f;
+    vGlowColor.x = 0.0f;
+    vGlowColor.y = 0.0f;
+    vGlowColor.z = 0.0f;
     m_pBackupPatch = NULL;
     m_bAutoUsePending = FALSE;
     m_lsAreaTransition.SetString("");
@@ -1394,7 +1394,7 @@ int CArtPlaceable::Use(char* sUse, OBJECT_ID oidUser, bool bForce)
                     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                     Vector vStart = pPlayer->m_cPositional.GetPosition();
                     Vector vEnd = vStart;
-                    vEnd.m_fZ += 0.01f;
+                    vEnd.z += 0.01f;
                     cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_WALKABLE;
                     cHitInfo.m_bIgnoreHeight = TRUE;
                     if (!pMesh->NoNonWalkPolys(vStart, vEnd, -1000.0f, 1000.0f, pPlayer->GetPersonalSpace() * 2.0f, &cHitInfo))
@@ -1533,26 +1533,26 @@ void CArtPlaceable::Update()
     if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0
         && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
     {
-        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX += m_nGlowDirection * fColorInc;
+        m_vGlowColor.y = m_vGlowColor.z = m_vGlowColor.x += m_nGlowDirection * fColorInc;
         m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
-        if (m_vGlowColor.m_fX >= fColorShiftMax)
+        if (m_vGlowColor.x >= fColorShiftMax)
             m_nGlowDirection = -1;
-        else if (m_vGlowColor.m_fX <= fColorShiftMin)
+        else if (m_vGlowColor.x <= fColorShiftMin)
             m_nGlowDirection = 1;
     }
-    else if (m_vGlowColor.m_fX > 0.0f)
+    else if (m_vGlowColor.x > 0.0f)
     {
         Vector& vGlowColor = m_vGlowColor;
-        vGlowColor.m_fY = vGlowColor.m_fZ = vGlowColor.m_fX -= fColorInc;
-        if (m_vGlowColor.m_fX >= 0.0f)
+        vGlowColor.y = vGlowColor.z = vGlowColor.x -= fColorInc;
+        if (m_vGlowColor.x >= 0.0f)
         {
             m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
         }
         else
         {
-            vGlowColor.m_fX = 0.0f;
-            vGlowColor.m_fY = 0.0f;
-            vGlowColor.m_fZ = 0.0f;
+            vGlowColor.x = 0.0f;
+            vGlowColor.y = 0.0f;
+            vGlowColor.z = 0.0f;
             m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
             m_nGlowDirection = 1;
         }

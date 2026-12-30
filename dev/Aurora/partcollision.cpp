@@ -262,35 +262,35 @@ Vector PartCollisionCapsule::GetCenter() const
 // PC 0x005E2120
 void PartCollisionCapsule::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const
 {
-    if (m_vCenter.m_fX <= m_vEnd2.m_fX)
+    if (m_vCenter.x <= m_vEnd2.x)
     {
-        vMinimum.m_fX = m_vCenter.m_fX - fRadius;
-        vMaximum.m_fX = fRadius + m_vEnd2.m_fX;
+        vMinimum.x = m_vCenter.x - fRadius;
+        vMaximum.x = fRadius + m_vEnd2.x;
     }
     else
     {
-        vMinimum.m_fX = m_vEnd2.m_fX - fRadius;
-        vMaximum.m_fX = fRadius + m_vCenter.m_fX;
+        vMinimum.x = m_vEnd2.x - fRadius;
+        vMaximum.x = fRadius + m_vCenter.x;
     }
-    if (m_vCenter.m_fY <= m_vEnd2.m_fY)
+    if (m_vCenter.y <= m_vEnd2.y)
     {
-        vMinimum.m_fY = m_vCenter.m_fY - fRadius;
-        vMaximum.m_fY = fRadius + m_vEnd2.m_fY;
-    }
-    else
-    {
-        vMinimum.m_fY = m_vEnd2.m_fY - fRadius;
-        vMaximum.m_fY = fRadius + m_vCenter.m_fY;
-    }
-    if (m_vCenter.m_fZ <= m_vEnd2.m_fZ)
-    {
-        vMinimum.m_fZ = m_vCenter.m_fZ - fRadius;
-        vMaximum.m_fZ = fRadius + m_vEnd2.m_fZ;
+        vMinimum.y = m_vCenter.y - fRadius;
+        vMaximum.y = fRadius + m_vEnd2.y;
     }
     else
     {
-        vMinimum.m_fZ = m_vEnd2.m_fZ - fRadius;
-        vMaximum.m_fZ = fRadius + m_vCenter.m_fZ;
+        vMinimum.y = m_vEnd2.y - fRadius;
+        vMaximum.y = fRadius + m_vCenter.y;
+    }
+    if (m_vCenter.z <= m_vEnd2.z)
+    {
+        vMinimum.z = m_vCenter.z - fRadius;
+        vMaximum.z = fRadius + m_vEnd2.z;
+    }
+    else
+    {
+        vMinimum.z = m_vEnd2.z - fRadius;
+        vMaximum.z = fRadius + m_vCenter.z;
     }
 }
 // PC 0x005E21D0
@@ -479,25 +479,25 @@ void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, f
     float fMaxX;
     float fMaxY;
     float fMaxZ;
-    fMinX = fMaxX = vVertex.m_fX;
-    fMinY = fMaxY = vVertex.m_fY;
-    fMinZ = fMaxZ = vVertex.m_fZ;
+    fMinX = fMaxX = vVertex.x;
+    fMinY = fMaxY = vVertex.y;
+    fMinZ = fMaxZ = vVertex.z;
     for (int i = 1; i < 4; i++)
     {
         vVertex = m_Parallelogram.GetVertex(i);
-        fMinX = min(fMinX, vVertex.m_fX);
-        fMaxX = max(fMaxX, vVertex.m_fX);
-        fMinY = min(fMinY, vVertex.m_fY);
-        fMaxY = max(fMaxY, vVertex.m_fY);
-        fMinZ = min(fMinZ, vVertex.m_fZ);
-        fMaxZ = max(fMaxZ, vVertex.m_fZ);
+        fMinX = min(fMinX, vVertex.x);
+        fMaxX = max(fMaxX, vVertex.x);
+        fMinY = min(fMinY, vVertex.y);
+        fMaxY = max(fMaxY, vVertex.y);
+        fMinZ = min(fMinZ, vVertex.z);
+        fMaxZ = max(fMaxZ, vVertex.z);
     }
-    vMinimum.m_fX = fMinX - fRadius;
-    vMinimum.m_fY = fMinY - fRadius;
-    vMinimum.m_fZ = fMinZ - fRadius;
-    vMaximum.m_fX = fMaxX + fRadius;
-    vMaximum.m_fY = fMaxY + fRadius;
-    vMaximum.m_fZ = fMaxZ + fRadius;
+    vMinimum.x = fMinX - fRadius;
+    vMinimum.y = fMinY - fRadius;
+    vMinimum.z = fMinZ - fRadius;
+    vMaximum.x = fMaxX + fRadius;
+    vMaximum.y = fMaxY + fRadius;
+    vMaximum.z = fMaxZ + fRadius;
 }
 
 // PC 0x005E4100

@@ -296,7 +296,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
             Quaternion qOrientation = m_pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(CANIMBASE_CREATURE_BODY)->GetOrientation();
             vPosition = pWalkToPoint->GetWorldPosition(m_pObject->GetPosition(), qOrientation);
             Vector vDirection = m_pObject->GetCGameObject_Positional()->GetPosition() - vPosition;
-            vDirection.m_fZ = 0.0f;
+            vDirection.z = 0.0f;
             vDirection.Normalize();
             vPosition = vPosition + vDirection * 0.5f;
         }
@@ -347,36 +347,36 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
             cHitInfo.m_bIgnoreCharacters = TRUE;
             if (pScene->HitCheck(g_pAppBase->GetCampaign()->GetCamera()->GetPosition(), vPosition, NULL, &cHitInfo))
             {
-                vScreen.m_fX = (float)(2 * g_nScreenWidth);
+                vScreen.x = (float)(2 * g_nScreenWidth);
                 bInView = FALSE;
             }
         }
         if (bInView)
         {
             vScreen = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
-            vScreen.m_fX *= GUI_SCREEN_WIDTH;
-            vScreen.m_fY *= GUI_SCREEN_HEIGHT;
-            vScreen.m_fX += (int)m_fFanX;
+            vScreen.x *= GUI_SCREEN_WIDTH;
+            vScreen.y *= GUI_SCREEN_HEIGHT;
+            vScreen.x += (int)m_fFanX;
         }
     }
     else
     {
-        vScreen.m_fX = (float)(2 * g_nScreenWidth);
+        vScreen.x = (float)(2 * g_nScreenWidth);
     }
 
     if (m_pOneLabel)
     {
-        m_pOneLabel->Move((int)(vScreen.m_fX - cExtent.m_nWidth / 2), (int)(vScreen.m_fY - cExtent.m_nHeight / 2), -1, -1);
+        m_pOneLabel->Move((int)(vScreen.x - cExtent.m_nWidth / 2), (int)(vScreen.y - cExtent.m_nHeight / 2), -1, -1);
     }
     if (m_pLabelAndIcon)
     {
-        m_pLabelAndIcon->Move((int)(vScreen.m_fX - cExtent.m_nWidth / 2), (int)(vScreen.m_fY - cExtent.m_nHeight / 2), -1, -1);
+        m_pLabelAndIcon->Move((int)(vScreen.x - cExtent.m_nWidth / 2), (int)(vScreen.y - cExtent.m_nHeight / 2), -1, -1);
     }
 }
 
 void CFloatyLabel::MoveZ(Vector* pvPosition, unsigned __int64 nTime)
 {
-    pvPosition->m_fZ += m_fHeight - (GetEndTime() - nTime) * m_fClimbSpeed;
+    pvPosition->z += m_fHeight - (GetEndTime() - nTime) * m_fClimbSpeed;
 }
 
 // PC 0x00518AA0

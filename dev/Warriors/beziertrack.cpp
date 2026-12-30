@@ -117,9 +117,9 @@ void CBezierTrack::BezierGetPointOnCurve(int nCurve, float fPosition, Vector* pP
     float fEndControl = 3.0f * fT * fT * fS;
     float fEnd = fT * fT * fT;
     Vector* pCurve = m_vCurves[nCurve];
-    pPoint->m_fX = fStart * pCurve[BEZIERCURVE_START].m_fX + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].m_fX + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].m_fX + fEnd * pCurve[BEZIERCURVE_END].m_fX;
-    pPoint->m_fY = fStart * pCurve[BEZIERCURVE_START].m_fY + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].m_fY + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].m_fY + fEnd * pCurve[BEZIERCURVE_END].m_fY;
-    pPoint->m_fZ = fStart * pCurve[BEZIERCURVE_START].m_fZ + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].m_fZ + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].m_fZ + fEnd * pCurve[BEZIERCURVE_END].m_fZ;
+    pPoint->x = fStart * pCurve[BEZIERCURVE_START].x + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].x + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].x + fEnd * pCurve[BEZIERCURVE_END].x;
+    pPoint->y = fStart * pCurve[BEZIERCURVE_START].y + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].y + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].y + fEnd * pCurve[BEZIERCURVE_END].y;
+    pPoint->z = fStart * pCurve[BEZIERCURVE_START].z + fStartControl * pCurve[BEZIERCURVE_START_CONTROL].z + fEndControl * pCurve[BEZIERCURVE_END_CONTROL].z + fEnd * pCurve[BEZIERCURVE_END].z;
 }
 
 // PC 0x00404AD0

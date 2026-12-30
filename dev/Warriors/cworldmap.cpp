@@ -878,8 +878,8 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
 void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow)
 {
     CGuiExtent& cExtent = m_lblMapImage.m_cExtent;
-    vWindow.m_fX = (float)cExtent.m_nWidth * vWorld.m_fX / (float)m_nWorldWidth + (float)cExtent.m_nLeft;
-    vWindow.m_fY = (float)cExtent.m_nHeight * vWorld.m_fY / (float)m_nWorldHeight + (float)cExtent.m_nTop;
+    vWindow.x = (float)cExtent.m_nWidth * vWorld.x / (float)m_nWorldWidth + (float)cExtent.m_nLeft;
+    vWindow.y = (float)cExtent.m_nHeight * vWorld.y / (float)m_nWorldHeight + (float)cExtent.m_nTop;
 }
 
 // PC 0x0058F090
@@ -916,14 +916,14 @@ void CPanelWorldMap::AreaUpdate()
             }
 
             //
-            m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_X, &vPosition.m_fX);
-            m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_Y, &vPosition.m_fY);
+            m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_X, &vPosition.x);
+            m_pWorldMapTable->GetFLOATEntry(nRow, WORLDMAPINFO_COLUMN_POSITION_Y, &vPosition.y);
             CGuiExtent cMap = m_lblMapImage.m_cExtent;
             Vector vMap;
-            vMap.m_fX = (cMap.m_nWidth * vPosition.m_fX / m_nWorldWidth) + cMap.m_nLeft;
-            vMap.m_fY = (cMap.m_nHeight * vPosition.m_fY / m_nWorldHeight) + cMap.m_nTop;
-            cExtent.m_nLeft = (int)vMap.m_fX - 16;
-            cExtent.m_nTop = (int)vMap.m_fY - 16;
+            vMap.x = (cMap.m_nWidth * vPosition.x / m_nWorldWidth) + cMap.m_nLeft;
+            vMap.y = (cMap.m_nHeight * vPosition.y / m_nWorldHeight) + cMap.m_nTop;
+            cExtent.m_nLeft = (int)vMap.x - 16;
+            cExtent.m_nTop = (int)vMap.y - 16;
             cExtent.m_nWidth = 32;
             cExtent.m_nHeight = 32;
 
@@ -2395,8 +2395,8 @@ void CPanelWorldMap::PlacePlayerInArea()
     CGuiExtent cWorld;
     cWorld.m_nWidth = m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_RIGHT) - nMinX;
     cWorld.m_nHeight = nMaxY - m_pWorldMapTable->GetINTEntry(nRow, WORLDMAPINFO_COLUMN_BOTTOM);
-    float fX = (vPosition.m_fX - nMinX) / cWorld.m_nWidth;
-    float fY = (vPosition.m_fY - nMinY) / cWorld.m_nHeight;
+    float fX = (vPosition.x - nMinX) / cWorld.m_nWidth;
+    float fY = (vPosition.y - nMinY) / cWorld.m_nHeight;
     if (m_lAreas[m_nCurrentArea]->m_bFlipped)
     {
         fX = 1.0f - fX;
@@ -2470,8 +2470,8 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
         m_lMapNotes[nNote].SetUserData(lWaypoints[nNote]);
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
-        cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
-        cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
+        cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.x;
+        cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.y;
         cExtent = ConvertAreaToScreen(cExtent);
         m_lMapNotes[nNote].SetExtent(cExtent);
         CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
@@ -2487,8 +2487,8 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
         m_lMapNotes[nLabel].SetUserData(lCreatures[nNote]);
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
-        cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
-        cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
+        cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.x;
+        cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.y;
         cExtent = ConvertAreaToScreen(cExtent);
         m_lMapNotes[nLabel].SetExtent(cExtent);
         m_lMapNotes[nLabel].m_cBorder.GetParams().SetFillImage("ui_mp_plot");

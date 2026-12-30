@@ -336,7 +336,7 @@ void RenderBase(PartTriMesh* pPart)
             {
                 int nVertex = pIndices[i];
                 ImmTexCoord2f(pTexCoords[nVertex * 2], pTexCoords[nVertex * 2 + 1]);
-                ImmVertex3f(pVertices[nVertex].m_fX, pVertices[nVertex].m_fY, pVertices[nVertex].m_fZ);
+                ImmVertex3f(pVertices[nVertex].x, pVertices[nVertex].y, pVertices[nVertex].z);
             }
             D3DRender::EndImmediatePrimitive(0);
         }
@@ -389,7 +389,7 @@ void RenderLightMapped(PartTriMesh* pPart)
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR))
         {
-            if (stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.m_fX == 0.5f)
+            if (stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.x == 0.5f)
             {
                 Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
             }
@@ -457,9 +457,9 @@ void RenderLightMapped(PartTriMesh* pPart)
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     if (pMaterial != NULL)
     {
-        afConstants[0] = pMaterial->m_vDecalMultiplier.m_fX;
-        afConstants[1] = pMaterial->m_vDecalMultiplier.m_fY;
-        afConstants[2] = pMaterial->m_vDecalMultiplier.m_fZ;
+        afConstants[0] = pMaterial->m_vDecalMultiplier.x;
+        afConstants[1] = pMaterial->m_vDecalMultiplier.y;
+        afConstants[2] = pMaterial->m_vDecalMultiplier.z;
         afConstants[3] = (float)pMaterial->m_nOpacity1;
     }
     else
@@ -555,9 +555,9 @@ void RenderFabric(PartTriMesh* pPart)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstant[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    afConstant[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    afConstant[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    afConstant[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afConstant[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    afConstant[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    afConstant[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     afConstant[3] = fAlpha;
     D3DRender::SetPixelShaderConstant(1, afConstant);
     if (pPart->m_pAurObject == NULL)
@@ -616,12 +616,12 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     }
     if (pLight != NULL)
     {
-        D3DRender::SetVertexShaderConstant(18, pLight->m_vWorldPosition.m_fX, pLight->m_vWorldPosition.m_fY, pLight->m_vWorldPosition.m_fZ, 0.0f);
+        D3DRender::SetVertexShaderConstant(18, pLight->m_vWorldPosition.x, pLight->m_vWorldPosition.y, pLight->m_vWorldPosition.z, 0.0f);
         D3DRender::SetVertexShaderConstant(19, 1.0f, 0.0f, 0.0f, 0.0f);
     }
     else if (pFirstLight != NULL)
     {
-        D3DRender::SetVertexShaderConstant(18, pFirstLight->m_vWorldPosition.m_fX, pFirstLight->m_vWorldPosition.m_fY, pFirstLight->m_vWorldPosition.m_fZ, 0.0f);
+        D3DRender::SetVertexShaderConstant(18, pFirstLight->m_vWorldPosition.x, pFirstLight->m_vWorldPosition.y, pFirstLight->m_vWorldPosition.z, 0.0f);
         D3DRender::SetVertexShaderConstant(19, 1.0f, 1.0f, 0.0f, 0.0f);
     }
     else
@@ -651,9 +651,9 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    afColor[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    afColor[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    afColor[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afColor[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    afColor[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    afColor[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     afColor[3] = fAlpha;
     D3DRender::SetPixelShaderConstant(1, afColor);
 
@@ -697,9 +697,9 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     float afConstants[8];
     afConstants[0] = afConstants[1] = afConstants[2] = pMaterial->m_fFalloff;
     afConstants[3] = 1.0f - pMaterial->m_fCubeMultiplier;
-    afConstants[4] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    afConstants[5] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    afConstants[6] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afConstants[4] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    afConstants[5] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    afConstants[6] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     afConstants[7] = fAlpha;
     bCareAboutLum = false;
     int nShader;
@@ -817,9 +817,9 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
-    fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    fConst1[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    fConst1[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    fConst1[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    fConst1[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    fConst1[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     fConst1[3] = 1.0f - pMaterial->m_fCubeMultiplier;
     bCareAboutLum = false;
     if (pPart->m_pAurObject == NULL)
@@ -955,9 +955,9 @@ void RenderGlazeLightMapped(PartTriMesh* pPart, bool bLightMapped)
     {
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
-    fConst0[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    fConst0[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    fConst0[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    fConst0[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    fConst0[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    fConst0[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     fConst0[3] = fAlpha;
     fConst1[2] = pMaterial->m_fFalloff;
     fConst1[1] = fConst1[2];
@@ -1027,7 +1027,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     {
         vRimLight = pGob->m_vRimLightPosition;
         Vector vCameraSpace = -CurrentCamera->m_qOrientation * (vRimLight - CurrentCamera->m_vPosition);
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vCameraSpace.m_fX, vCameraSpace.m_fY, vCameraSpace.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vCameraSpace.x, vCameraSpace.y, vCameraSpace.z, 1.0f);
     }
 
     float afConstant[4];
@@ -1073,7 +1073,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPED_DECAL_ONLY, false, NULL, NULL, NULL, NULL);
     if (pPart->m_pAurObject != NULL && enablerimlighting != 0)
     {
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vRimLight.m_fX, vRimLight.m_fY, vRimLight.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vRimLight.x, vRimLight.y, vRimLight.z, 1.0f);
     }
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
@@ -1120,7 +1120,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
         Vector vCameraSpace;
         vCameraSpace = -CurrentCamera->m_qOrientation * (vRimLight - CurrentCamera->m_vPosition);
         vRimLightColor = pPart->m_pAurObject->m_vRimLightColor;
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vCameraSpace.m_fX, vCameraSpace.m_fY, vCameraSpace.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vCameraSpace.x, vCameraSpace.y, vCameraSpace.z, 1.0f);
     }
 
     if (pSkin == NULL || RenderSystem::r_settings.m_bSoftwareSkinning)
@@ -1194,7 +1194,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPED_DECAL, false, NULL, NULL, NULL, NULL);
     if (pPart->m_pAurObject != NULL && enablerimlighting != 0)
     {
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vRimLight.m_fX, vRimLight.m_fY, vRimLight.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, vRimLight.x, vRimLight.y, vRimLight.z, 1.0f);
     }
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
@@ -1238,9 +1238,9 @@ void RenderFlatRimLight(PartTriMesh* pPart)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-    afConstants[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    afConstants[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    afConstants[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afConstants[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    afConstants[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    afConstants[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     afConstants[3] = (float)pMaterial->m_nOpacity1;
     afConstants[7] = fAlpha;
     if (pPart->m_pAurObject == NULL)
@@ -1297,9 +1297,9 @@ void RenderFlatRimLightTintMask(PartTriMesh* pPart)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f };
-    afConstants[0] = pMaterial->m_vDecalMultiplier.m_fX;
-    afConstants[1] = pMaterial->m_vDecalMultiplier.m_fY;
-    afConstants[2] = pMaterial->m_vDecalMultiplier.m_fZ;
+    afConstants[0] = pMaterial->m_vDecalMultiplier.x;
+    afConstants[1] = pMaterial->m_vDecalMultiplier.y;
+    afConstants[2] = pMaterial->m_vDecalMultiplier.z;
     afConstants[3] = fAlpha;
     if (pPart->m_pAurObject == NULL)
     {
@@ -1401,9 +1401,9 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
-    fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    fConst1[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    fConst1[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    fConst1[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    fConst1[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    fConst1[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     fConst1[3] = pMaterial->m_fCubeMultiplier;
     if (pPart->m_pAurObject == NULL || bNoRimLight)
     {
@@ -1490,9 +1490,9 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
         fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
     }
     fConst[3] = fAlpha;
-    fConst1[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    fConst1[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    fConst1[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    fConst1[0] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    fConst1[1] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    fConst1[2] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     fConst1[3] = pMaterial->m_fCubeMultiplier;
     D3DRender::SetPixelShaderConstant(0, fConst);
     D3DRender::SetPixelShaderConstant(1, fConst1);
@@ -1741,9 +1741,9 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
     bCareAboutLum = false;
     afConstants[2] = (float)pMaterial->m_nOpacity1;
     afConstants[3] = (float)pMaterial->m_nOpacity2;
-    afConstants[4] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
-    afConstants[5] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
-    afConstants[6] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afConstants[4] = (pMaterial->m_vDecalMultiplier.x - 0.5f) * 2.0f;
+    afConstants[5] = (pMaterial->m_vDecalMultiplier.y - 0.5f) * 2.0f;
+    afConstants[6] = (pMaterial->m_vDecalMultiplier.z - 0.5f) * 2.0f;
     afConstants[10] = 1.0f - afConstants[2];
     afConstants[11] = 1.0f - afConstants[3];
     afConstants[7] = fAlpha;
@@ -1825,9 +1825,9 @@ void RenderFlatDecal(PartTriMesh* pPart)
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
 
     float afConstants[8];
-    afConstants[0] = pMaterial->m_vDecalMultiplier.m_fX;
-    afConstants[1] = pMaterial->m_vDecalMultiplier.m_fY;
-    afConstants[2] = pMaterial->m_vDecalMultiplier.m_fZ;
+    afConstants[0] = pMaterial->m_vDecalMultiplier.x;
+    afConstants[1] = pMaterial->m_vDecalMultiplier.y;
+    afConstants[2] = pMaterial->m_vDecalMultiplier.z;
     afConstants[3] = (float)pMaterial->m_nOpacity1;
     afConstants[4] = afConstants[5] = afConstants[6] = 0.0f;
     afConstants[7] = fAlpha;
@@ -1861,7 +1861,7 @@ void PartTriMesh::DrawNormals()
             *(Vector*)(pData + pNode->m_nPositionOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
         Vector vNormal =
             *(Vector*)(pData + pNode->m_nNormalOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
-        Vector vEnd(vNormal.m_fX + vPosition.m_fX, vPosition.m_fY + vNormal.m_fY, vPosition.m_fZ + vNormal.m_fZ);
+        Vector vEnd(vNormal.x + vPosition.x, vPosition.y + vNormal.y, vPosition.z + vNormal.z);
         RenderVertexVC* pLine = &pVertices[nVertex * 2];
         pLine[0].color = 0xFFFF0000;
         pLine[1].color = 0xFFFFFFFF;
@@ -2310,11 +2310,11 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             for (int i = 0; i < 2; ++i)
             {
                 ImmTexCoord2f(pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
-                ImmNormal3f(pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ);
-                ImmVertex3f(pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ);
+                ImmNormal3f(pNormals[i].x, pNormals[i].y, pNormals[i].z);
+                ImmVertex3f(pVertices[i].x, pVertices[i].y, pVertices[i].z);
                 ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
-                ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
-                ImmVertex3f(pVertices[i + 2].m_fX, pVertices[i + 2].m_fY, pVertices[i + 2].m_fZ);
+                ImmNormal3f(pNormals[i + 2].x, pNormals[i + 2].y, pNormals[i + 2].z);
+                ImmVertex3f(pVertices[i + 2].x, pVertices[i + 2].y, pVertices[i + 2].z);
             }
             D3DRender::EndImmediatePrimitive();
 
@@ -2323,15 +2323,15 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             for (int i = 0; i < 2; ++i)
             {
                 Vector vMirrored;
-                vMirrored.m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
-                vMirrored.m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
-                vMirrored.m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
+                vMirrored.x = pVertices[i].x * 2.0f - pVertices[i + 2].x;
+                vMirrored.y = pVertices[i].y * 2.0f - pVertices[i + 2].y;
+                vMirrored.z = pVertices[i].z * 2.0f - pVertices[i + 2].z;
                 ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
-                ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
-                ImmVertex3f(vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ);
+                ImmNormal3f(pNormals[i + 2].x, pNormals[i + 2].y, pNormals[i + 2].z);
+                ImmVertex3f(vMirrored.x, vMirrored.y, vMirrored.z);
                 ImmTexCoord2f(pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
-                ImmNormal3f(pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ);
-                ImmVertex3f(pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ);
+                ImmNormal3f(pNormals[i].x, pNormals[i].y, pNormals[i].z);
+                ImmVertex3f(pVertices[i].x, pVertices[i].y, pVertices[i].z);
             }
             D3DRender::EndImmediatePrimitive();
 
@@ -2370,9 +2370,9 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             bForward = true;
             for (int i = 0; i < nHalf; ++i)
             {
-                avEdge[i].m_fX = pVertices[i + 2].m_fX;
-                avEdge[i].m_fY = pVertices[i + 2].m_fY;
-                avEdge[i].m_fZ = pVertices[i + 2].m_fZ;
+                avEdge[i].x = pVertices[i + 2].x;
+                avEdge[i].y = pVertices[i + 2].y;
+                avEdge[i].z = pVertices[i + 2].z;
             }
         }
         else
@@ -2380,9 +2380,9 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             bForward = false;
             for (int i = 0; i < nHalf; ++i)
             {
-                avEdge[i].m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
-                avEdge[i].m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
-                avEdge[i].m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
+                avEdge[i].x = pVertices[i].x * 2.0f - pVertices[i + 2].x;
+                avEdge[i].y = pVertices[i].y * 2.0f - pVertices[i + 2].y;
+                avEdge[i].z = pVertices[i].z * 2.0f - pVertices[i + 2].z;
             }
         }
 
@@ -2390,11 +2390,11 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         for (int i = 0; i < nHalf; ++i)
         {
             ImmTexCoord2f(pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
-            ImmNormal3f(pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ);
-            ImmVertex3f(pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ);
+            ImmNormal3f(pNormals[i].x, pNormals[i].y, pNormals[i].z);
+            ImmVertex3f(pVertices[i].x, pVertices[i].y, pVertices[i].z);
             ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
-            ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
-            ImmVertex3f(pVertices[i + 2].m_fX, pVertices[i + 2].m_fY, pVertices[i + 2].m_fZ);
+            ImmNormal3f(pNormals[i + 2].x, pNormals[i + 2].y, pNormals[i + 2].z);
+            ImmVertex3f(pVertices[i + 2].x, pVertices[i + 2].y, pVertices[i + 2].z);
         }
         D3DRender::EndImmediatePrimitive();
 
@@ -2402,15 +2402,15 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         for (int i = 0; i < nHalf; ++i)
         {
             Vector vMirrored;
-            vMirrored.m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
-            vMirrored.m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
-            vMirrored.m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
+            vMirrored.x = pVertices[i].x * 2.0f - pVertices[i + 2].x;
+            vMirrored.y = pVertices[i].y * 2.0f - pVertices[i + 2].y;
+            vMirrored.z = pVertices[i].z * 2.0f - pVertices[i + 2].z;
             ImmTexCoord2f(pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
-            ImmNormal3f(pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ);
-            ImmVertex3f(vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ);
+            ImmNormal3f(pNormals[i + 2].x, pNormals[i + 2].y, pNormals[i + 2].z);
+            ImmVertex3f(vMirrored.x, vMirrored.y, vMirrored.z);
             ImmTexCoord2f(pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
-            ImmNormal3f(pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ);
-            ImmVertex3f(pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ);
+            ImmNormal3f(pNormals[i].x, pNormals[i].y, pNormals[i].z);
+            ImmVertex3f(pVertices[i].x, pVertices[i].y, pVertices[i].z);
         }
         D3DRender::EndImmediatePrimitive();
 
@@ -2510,12 +2510,12 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                     if (bForward)
                     {
                         ImmTexCoord2f(afPreviousTexCoords[nVertex][0], afPreviousTexCoords[nVertex][1]);
-                        ImmVertex3f(avPrevious[nVertex].m_fX, avPrevious[nVertex].m_fY, avPrevious[nVertex].m_fZ);
+                        ImmVertex3f(avPrevious[nVertex].x, avPrevious[nVertex].y, avPrevious[nVertex].z);
                         ImmTexCoord2f(afTexCoords[nVertex][0], afTexCoords[nVertex][1]);
                         vVertex = avEdge[nVertex];
                         vVertex = vVertex + vAxis * (vAxis * vVertex) * fFraction * (pNode->m_fTaper - 1.0f);
                         vVertex = -qWorld * (qOrientation * vVertex + vPosition - vWorld);
-                        ImmVertex3f(vVertex.m_fX, vVertex.m_fY, vVertex.m_fZ);
+                        ImmVertex3f(vVertex.x, vVertex.y, vVertex.z);
                     }
                     else
                     {
@@ -2523,9 +2523,9 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                         vVertex = avEdge[nVertex];
                         vVertex = vVertex + vAxis * (vAxis * vVertex) * fFraction * (pNode->m_fTaper - 1.0f);
                         vVertex = -qWorld * (qOrientation * vVertex + vPosition - vWorld);
-                        ImmVertex3f(vVertex.m_fX, vVertex.m_fY, vVertex.m_fZ);
+                        ImmVertex3f(vVertex.x, vVertex.y, vVertex.z);
                         ImmTexCoord2f(afPreviousTexCoords[nVertex][0], afPreviousTexCoords[nVertex][1]);
-                        ImmVertex3f(avPrevious[nVertex].m_fX, avPrevious[nVertex].m_fY, avPrevious[nVertex].m_fZ);
+                        ImmVertex3f(avPrevious[nVertex].x, avPrevious[nVertex].y, avPrevious[nVertex].z);
                     }
                     avPrevious[nVertex] = vVertex;
                 }
@@ -2693,7 +2693,7 @@ void PartLight::Draw(bool bRenderChildren)
 // PC 0x005F9CF0
 void PartLight::Mat()
 {
-    D3DRender::SetColor4f(m_vColor.m_fX, m_vColor.m_fY, m_vColor.m_fZ, 1.0f);
+    D3DRender::SetColor4f(m_vColor.x, m_vColor.y, m_vColor.z, 1.0f);
 }
 // PC 0x005F9D10
 void DynamicPartCalculateMaterial(Gob* pGob, Vector& vIllumination, float& fAlpha)
@@ -2762,9 +2762,9 @@ void PartTriMesh::Mat()
             vColor += cmul(currentscene->m_vAmbient, vAmbient);
         }
         float afConstant[4];
-        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_ILLUMINATION, vColor.m_fX, vColor.m_fY, vColor.m_fZ, fAlpha);
-        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_DIFFUSE, vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, fAlpha);
-        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_AMBIENT, vAmbient.m_fX, vAmbient.m_fY, vAmbient.m_fZ, fAlpha);
+        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_ILLUMINATION, vColor.x, vColor.y, vColor.z, fAlpha);
+        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_DIFFUSE, vDiffuse.x, vDiffuse.y, vDiffuse.z, fAlpha);
+        D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_AMBIENT, vAmbient.x, vAmbient.y, vAmbient.z, fAlpha);
     }
     else
     {
@@ -2953,9 +2953,9 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
                 Vector vBone = vTranslation + qRotation * (g_tbones.m_pList[i] + vOffset);
                 mBone = (qRotation * (g_qbones.m_pList[i] * pNode->m_lstQBoneRefInv.m_pList[i])).getmatrix();
                 nBone = VertexProgram::GetStartingConstantForBone(nBone);
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX));
-                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY));
-                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.x, mBone.m_vSecond.x, mBone.m_vThird.x, vBone.x));
+                _mm_store_ps((float*)&g_vbones[nBone++].m_vRow, SSEVector4(mBone.m_vFirst.y, mBone.m_vSecond.y, mBone.m_vThird.y, vBone.y));
+                _mm_store_ps((float*)&g_vbones[nBone].m_vRow, SSEVector4(mBone.m_vFirst.z, mBone.m_vSecond.z, mBone.m_vThird.z, vBone.z));
             }
         }
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,
@@ -3072,9 +3072,9 @@ void RenderBoundingBox(const Vector& vMinimum, const Vector& vMaximum, const Vec
 {
     D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
     Vector vUpper = vMaximum;
-    if (vUpper.m_fZ <= BOUNDING_BOX_MINIMUM_TOP)
+    if (vUpper.z <= BOUNDING_BOX_MINIMUM_TOP)
     {
-        vUpper.m_fZ = BOUNDING_BOX_MINIMUM_TOP;
+        vUpper.z = BOUNDING_BOX_MINIMUM_TOP;
     }
     D3DRender::DrawAxisAlignedFrame(vMinimum, vUpper, vColor);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
@@ -3156,9 +3156,9 @@ void Gob::Render()
     {
         ++countgobs;
         SetObjectFlags(GOB_FLAG_GATHER_BONES);
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_COLOR, m_vRimLightColor.m_fX, m_vRimLightColor.m_fY, m_vRimLightColor.m_fZ, 1.0f);
-        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, m_vRimLightPosition.m_fX, m_vRimLightPosition.m_fY,
-                                           m_vRimLightPosition.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_COLOR, m_vRimLightColor.x, m_vRimLightColor.y, m_vRimLightColor.z, 1.0f);
+        D3DRender::SetVertexShaderConstant(PARAM_RIMLIGHT_POSITION, m_vRimLightPosition.x, m_vRimLightPosition.y,
+                                           m_vRimLightPosition.z, 1.0f);
         float fExternalSpeed = TextureController::externalspeed;
         TextureController::externalspeed = m_fAnimationSpeed;
         if (m_nMotionTrailFrame >= 0 && m_nMotionTrailFrame > 0)

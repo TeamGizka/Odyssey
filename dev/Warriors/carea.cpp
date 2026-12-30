@@ -1258,8 +1258,8 @@ BOOL CArea::PositionDrivable(Vector& vPosition)
 // PC 0x004AD620
 int CArea::GetRoomIndex(const Vector& vPosition)
 {
-    Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
-    Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
+    Vector vTop(vPosition.x, vPosition.y, vPosition.z + 1000.0f);
+    Vector vBottom(vPosition.x, vPosition.y, vPosition.z - 1000.0f);
     CRoomSurfaceMeshHitInfo cHitInfo;
     cHitInfo.m_nMaterialMask = 0;
     for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
@@ -2413,9 +2413,9 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
-            cRoom.m_vWindDirection.m_fX = fX;
-            cRoom.m_vWindDirection.m_fY = fY;
-            cRoom.m_vWindDirection.m_fZ = fZ;
+            cRoom.m_vWindDirection.x = fX;
+            cRoom.m_vWindDirection.y = fY;
+            cRoom.m_vWindDirection.z = fZ;
         }
     }
     sEntry = "windgustmultiplier";
@@ -2438,9 +2438,9 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
-            cRoom.m_vFogColour.m_fX = fX;
-            cRoom.m_vFogColour.m_fY = fY;
-            cRoom.m_vFogColour.m_fZ = fZ;
+            cRoom.m_vFogColour.x = fX;
+            cRoom.m_vFogColour.y = fY;
+            cRoom.m_vFogColour.z = fZ;
         }
     }
     sEntry = "fogenabled";
@@ -2507,9 +2507,9 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
-            cRoom.m_vOceanAmbient.m_fX = fX;
-            cRoom.m_vOceanAmbient.m_fY = fY;
-            cRoom.m_vOceanAmbient.m_fZ = fZ;
+            cRoom.m_vOceanAmbient.x = fX;
+            cRoom.m_vOceanAmbient.y = fY;
+            cRoom.m_vOceanAmbient.z = fZ;
         }
     }
     sEntry = "oceanDiffuse";
@@ -2517,9 +2517,9 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
-            cRoom.m_vOceanDiffuse.m_fX = fX;
-            cRoom.m_vOceanDiffuse.m_fY = fY;
-            cRoom.m_vOceanDiffuse.m_fZ = fZ;
+            cRoom.m_vOceanDiffuse.x = fX;
+            cRoom.m_vOceanDiffuse.y = fY;
+            cRoom.m_vOceanDiffuse.z = fZ;
         }
     }
     sEntry = "oceanFresnel";
@@ -2639,7 +2639,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
             if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
             {
                 vStartControl = vOut;
-                if (sscanf(sValue.CStr(), "%f %f %f %f %f %f %f %f %f", &vPoint.m_fX, &vPoint.m_fY, &vPoint.m_fZ, &vIn.m_fX, &vIn.m_fY, &vIn.m_fZ, &vOut.m_fX, &vOut.m_fY, &vOut.m_fZ) != 9)
+                if (sscanf(sValue.CStr(), "%f %f %f %f %f %f %f %f %f", &vPoint.x, &vPoint.y, &vPoint.z, &vIn.x, &vIn.y, &vIn.z, &vOut.x, &vOut.y, &vOut.z) != 9)
                 {
                     char szWarning[256];
                     _snprintf(szWarning, sizeof(szWarning), ".art file for room %s has badly formed CamPoint%d (need 9 floats)", sSection.CStr(), i);
@@ -2687,7 +2687,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             Vector vOffset;
-            if (sscanf(sValue.CStr(), "%f %f %f", &vOffset.m_fX, &vOffset.m_fY, &vOffset.m_fZ) == 3)
+            if (sscanf(sValue.CStr(), "%f %f %f", &vOffset.x, &vOffset.y, &vOffset.z) == 3)
             {
                 pTrack->m_vPathOffset = vOffset;
             }
@@ -2831,9 +2831,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vDiffuse.m_fX = fX;
-                    cGrassInfo.m_vDiffuse.m_fY = fY;
-                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
+                    cGrassInfo.m_vDiffuse.x = fX;
+                    cGrassInfo.m_vDiffuse.y = fY;
+                    cGrassInfo.m_vDiffuse.z = fZ;
                 }
             }
             sEntry = "grassambient";
@@ -2841,9 +2841,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vAmbient.m_fX = fX;
-                    cGrassInfo.m_vAmbient.m_fY = fY;
-                    cGrassInfo.m_vAmbient.m_fZ = fZ;
+                    cGrassInfo.m_vAmbient.x = fX;
+                    cGrassInfo.m_vAmbient.y = fY;
+                    cGrassInfo.m_vAmbient.z = fZ;
                 }
             }
             sEntry = "grasssize";
@@ -3003,7 +3003,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                 if (nAction != ACTION_MOVETOPOINT && nAction != ACTION_JUMPTOOBJECT && nAction != ACTION_WAIT)
                 {
                     vCreature = pCreature->m_cPositional.GetPosition();
-                    vEnd.m_fZ = vStart.m_fZ;
+                    vEnd.z = vStart.z;
                     float fDistance = DistPointSeg(vCreature, vStart, vEnd, &vClosest);
                     float fRadius = pCreature->GetPersonalSpace() + fWidth * 1.5f;
                     if (fRadius * fRadius >= fDistance)
@@ -3271,8 +3271,8 @@ void CArea::InitFogOfWar()
 // PC 0x004B2460
 BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
 {
-    float fY = (vPosition.m_fY - m_fWorldBottom) / m_fWorldHeight;
-    int nX = (int)ceil((vPosition.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
+    float fY = (vPosition.y - m_fWorldBottom) / m_fWorldHeight;
+    int nX = (int)ceil((vPosition.x - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
     return GetFOWCellByCellIndex(nX, (int)ceil((double)(m_nFogOfWarHeight * (1.0f - fY))));
 }
 
@@ -3373,16 +3373,16 @@ void CArea::ClearFOWCellWorldSpace(Vector& vPosition)
         return;
     }
     Vector vCell = vPosition;
-    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX += 1.0f)
+    for (vCell.x = vPosition.x - FOG_OF_WAR_REVEAL_RADIUS; vPosition.x + FOG_OF_WAR_REVEAL_RADIUS > vCell.x; vCell.x += 1.0f)
     {
-        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY += 1.0f)
+        for (vCell.y = vPosition.y - FOG_OF_WAR_REVEAL_RADIUS; vPosition.y + FOG_OF_WAR_REVEAL_RADIUS > vCell.y; vCell.y += 1.0f)
         {
             Vector vDistance;
             vDistance = vPosition - vCell;
             if (vDistance * vDistance <= FOG_OF_WAR_REVEAL_RADIUS * FOG_OF_WAR_REVEAL_RADIUS)
             {
-                float fRelativeY = (vCell.m_fY - m_fWorldBottom) / m_fWorldHeight;
-                int nX = (int)ceil((vCell.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
+                float fRelativeY = (vCell.y - m_fWorldBottom) / m_fWorldHeight;
+                int nX = (int)ceil((vCell.x - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
                 float fY = ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
                 int nY = (int)fY;
                 if (nX >= 0 && nX < m_nFogOfWarWidth && nY >= 0 && nY < m_nFogOfWarHeight)
@@ -3403,16 +3403,16 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
         return;
     }
     Vector vCell = vPosition;
-    for (vCell.m_fX = vPosition.m_fX - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fX + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fX; vCell.m_fX += 1.0f)
+    for (vCell.x = vPosition.x - FOG_OF_WAR_REVEAL_RADIUS; vPosition.x + FOG_OF_WAR_REVEAL_RADIUS > vCell.x; vCell.x += 1.0f)
     {
-        for (vCell.m_fY = vPosition.m_fY - FOG_OF_WAR_REVEAL_RADIUS; vPosition.m_fY + FOG_OF_WAR_REVEAL_RADIUS > vCell.m_fY; vCell.m_fY += 1.0f)
+        for (vCell.y = vPosition.y - FOG_OF_WAR_REVEAL_RADIUS; vPosition.y + FOG_OF_WAR_REVEAL_RADIUS > vCell.y; vCell.y += 1.0f)
         {
             Vector vDistance;
             vDistance = vPosition - vCell;
             if (vDistance * vDistance <= FOG_OF_WAR_REVEAL_RADIUS * FOG_OF_WAR_REVEAL_RADIUS)
             {
-                float fRelativeY = (vCell.m_fY - m_fWorldBottom) / m_fWorldHeight;
-                int nX = (int)ceil((vCell.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
+                float fRelativeY = (vCell.y - m_fWorldBottom) / m_fWorldHeight;
+                int nX = (int)ceil((vCell.x - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
                 float fY = ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
                 int nY = (int)fY;
                 if (nX >= 0 && nX < m_nFogOfWarWidth && nY >= 0 && nY < m_nFogOfWarHeight)

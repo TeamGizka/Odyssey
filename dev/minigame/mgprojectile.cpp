@@ -495,7 +495,7 @@ void CMGHomingProjectile::Update(float fDeltaTime)
         if (m_pTarget == NULL)
         {
             vDirection = m_vVelocity;
-            vDirection.m_fZ = 0.0f;
+            vDirection.z = 0.0f;
             normalize(vDirection);
         }
         else
@@ -515,7 +515,7 @@ void CMGHomingProjectile::Update(float fDeltaTime)
         m_pModel->SetOrientation(qOrientation);
 
         Vector vCourse = m_vVelocity;
-        vCourse.m_fY += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
+        vCourse.y += g_pMiniGame->m_fScrollSpeed / m_fSpeed;
         m_pModel->SetPosition(m_pModel->GetPosition() + vCourse * m_fSpeed * fDeltaTime);
 
         m_fLifeTime -= fDeltaTime;
@@ -529,12 +529,12 @@ void CMGHomingProjectile::Update(float fDeltaTime)
 // PC 0x006871B0
 CMGGroundRocket::CMGGroundRocket()
 {
-    m_vStartVelocity.m_fX = 0.0f;
-    m_vStartVelocity.m_fY = 0.0f;
-    m_vStartVelocity.m_fZ = 0.0f;
-    m_vStartPosition.m_fX = 0.0f;
-    m_vStartPosition.m_fY = 0.0f;
-    m_vStartPosition.m_fZ = 0.0f;
+    m_vStartVelocity.x = 0.0f;
+    m_vStartVelocity.y = 0.0f;
+    m_vStartVelocity.z = 0.0f;
+    m_vStartPosition.x = 0.0f;
+    m_vStartPosition.y = 0.0f;
+    m_vStartPosition.z = 0.0f;
     m_fTime = 0.0f;
     m_nPhase = MGGROUNDROCKET_PHASE_DROP;
     m_fHeight = 0.0f;
@@ -556,9 +556,9 @@ int CMGGroundRocket::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTea
 
 void CMGGroundRocket::SetInitialVelocity(Vector* pvPosition)
 {
-    m_vStartVelocity.m_fX = 0.0f;
-    m_vStartVelocity.m_fY = g_pMiniGame->m_fScrollSpeed;
-    m_vStartVelocity.m_fZ = 0.0f;
+    m_vStartVelocity.x = 0.0f;
+    m_vStartVelocity.y = g_pMiniGame->m_fScrollSpeed;
+    m_vStartVelocity.z = 0.0f;
 }
 
 // PC 0x00687260
@@ -576,10 +576,10 @@ void CMGGroundRocket::Update(float fDeltaTime)
         switch (m_nPhase)
         {
         case MGGROUNDROCKET_PHASE_DROP:
-            vPosition.m_fX = m_vStartPosition.m_fX + m_fTime * m_vStartVelocity.m_fX;
-            vPosition.m_fY = m_vStartPosition.m_fY + m_fTime * m_vStartVelocity.m_fY;
-            vPosition.m_fZ = m_vStartPosition.m_fZ - m_fTime * m_fAcceleration * m_fTime * 0.5f;
-            m_fHeight = vPosition.m_fZ - g_pMiniGame->ComputeHeight(vPosition, false);
+            vPosition.x = m_vStartPosition.x + m_fTime * m_vStartVelocity.x;
+            vPosition.y = m_vStartPosition.y + m_fTime * m_vStartVelocity.y;
+            vPosition.z = m_vStartPosition.z - m_fTime * m_fAcceleration * m_fTime * 0.5f;
+            m_fHeight = vPosition.z - g_pMiniGame->ComputeHeight(vPosition, false);
             if (m_fHeight < MIN_HEIGHT)
             {
                 m_nPhase = MGGROUNDROCKET_PHASE_RUN;
@@ -591,10 +591,10 @@ void CMGGroundRocket::Update(float fDeltaTime)
             break;
 
         case MGGROUNDROCKET_PHASE_RUN:
-            vPosition.m_fX = m_vStartPosition.m_fX;
-            vPosition.m_fY = m_vStartPosition.m_fY + m_fTime * m_fDuration * m_fTime * 0.5f;
-            vPosition.m_fZ = g_pMiniGame->ComputeHeight(vPosition, false) + m_fHeight;
-            if (vPosition.m_fZ > MAX_HEIGHT)
+            vPosition.x = m_vStartPosition.x;
+            vPosition.y = m_vStartPosition.y + m_fTime * m_fDuration * m_fTime * 0.5f;
+            vPosition.z = g_pMiniGame->ComputeHeight(vPosition, false) + m_fHeight;
+            if (vPosition.z > MAX_HEIGHT)
             {
                 TakeDamage(MG_DESTROY_DAMAGE);
             }
@@ -607,12 +607,12 @@ void CMGGroundRocket::Update(float fDeltaTime)
 // PC 0x006874C0
 CMGBomb::CMGBomb()
 {
-    m_vStartVelocity.m_fX = 0.0f;
-    m_vStartVelocity.m_fY = 0.0f;
-    m_vStartVelocity.m_fZ = 0.0f;
-    m_vStartPosition.m_fX = 0.0f;
-    m_vStartPosition.m_fY = 0.0f;
-    m_vStartPosition.m_fZ = 0.0f;
+    m_vStartVelocity.x = 0.0f;
+    m_vStartVelocity.y = 0.0f;
+    m_vStartVelocity.z = 0.0f;
+    m_vStartPosition.x = 0.0f;
+    m_vStartPosition.y = 0.0f;
+    m_vStartPosition.z = 0.0f;
     m_fTime = 0.0f;
     m_fHeight = 0.0f;
     m_pReticle = NULL;
@@ -625,9 +625,9 @@ int CMGBomb::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGEl
     m_fLead = pParams->m_fAcceleration;
     if (CMGProjectile::Spawn(pParams, vPosition, nTeam, eElement))
     {
-        m_vStartVelocity.m_fX = 0.0f;
-        m_vStartVelocity.m_fY = MGBOMB_FORWARD_SPEED;
-        m_vStartVelocity.m_fZ = 0.0f;
+        m_vStartVelocity.x = 0.0f;
+        m_vStartVelocity.y = MGBOMB_FORWARD_SPEED;
+        m_vStartVelocity.z = 0.0f;
         m_vStartPosition = vPosition;
         m_vCameraPosition = g_pMiniGame->m_pCamera->GetPosition();
         m_fTime = 0.0f;
@@ -666,7 +666,7 @@ void CMGBomb::Update(float fDeltaTime)
             Vector vCamera = g_pMiniGame->m_pCamera->GetPosition();
             Vector vDirection = m_vHitPoint - vCamera;
             fastnormalize(vDirection);
-            Vector vReticle = vCamera + vDirection * (g_pMiniGame->m_fPlaneHeight - vCamera.m_fZ) / vDirection.m_fZ;
+            Vector vReticle = vCamera + vDirection * (g_pMiniGame->m_fPlaneHeight - vCamera.z) / vDirection.z;
             m_pReticle->SetPosition(vReticle);
         }
 
@@ -675,7 +675,7 @@ void CMGBomb::Update(float fDeltaTime)
         vDirection.Normalize();
         Vector vPosition = vDirection * m_fTime * m_fDropSpeed * (1.0f / (m_fTime + 1.0f) + 1.0f) + m_vStartPosition;
         m_pModel->SetPosition(vPosition);
-        m_fHeight = vPosition.m_fZ - g_pMiniGame->ComputeHeight(vPosition, false);
+        m_fHeight = vPosition.z - g_pMiniGame->ComputeHeight(vPosition, false);
         if (m_fHeight < 1.0f)
         {
             TakeDamage(MG_DESTROY_DAMAGE);
@@ -704,7 +704,7 @@ Vector CMGBomb::GetInitialVelocity()
 // Dead code: not in the PC executable
 Vector CMGBomb::ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fTime)
 {
-    Vector vResult(vPosition.m_fX + vVelocity.m_fX * fTime, vPosition.m_fY + vVelocity.m_fY * fTime, vPosition.m_fZ);
+    Vector vResult(vPosition.x + vVelocity.x * fTime, vPosition.y + vVelocity.y * fTime, vPosition.z);
     return vResult;
 }
 
@@ -716,10 +716,10 @@ void CMGBomb::ComputeHitPoint()
 {
     CRoomSurfaceMeshHitInfo cHitInfo;
     Vector vStart = m_pOwner->GetPosition();
-    vStart.m_fY += m_fLead;
+    vStart.y += m_fLead;
     Vector vDirection = vStart - m_vCameraPosition;
     vDirection.Normalize();
-    Vector vEnd = vStart + vDirection * ((MGBOMB_WATER_HEIGHT - vStart.m_fZ) / vDirection.m_fZ);
+    Vector vEnd = vStart + vDirection * ((MGBOMB_WATER_HEIGHT - vStart.z) / vDirection.z);
     float fClosest = FLT_MAX;
 
     CRoom* pRooms = g_pMiniGame->m_pRooms;
@@ -755,12 +755,12 @@ void CMGBomb::ComputeHitPoint()
 
     if (fClosest == FLT_MAX)
     {
-        m_vHitPoint.m_fX = 0.0f;
-        m_vHitPoint.m_fY = 0.0f;
-        m_vHitPoint.m_fZ = 0.0f;
+        m_vHitPoint.x = 0.0f;
+        m_vHitPoint.y = 0.0f;
+        m_vHitPoint.z = 0.0f;
         EXOWARNING(FALSE, "CMGBomb::ComputeHitPoint(): No intersection with walkmesh");
     }
-    m_vHitPoint.m_fZ += 0.5f;
+    m_vHitPoint.z += 0.5f;
 }
 
 // PC 0x00687940
@@ -775,7 +775,7 @@ void CMGFlak::Update(float fDeltaTime)
     {
         Vector vPosition = m_pModel->GetPosition() + m_vVelocity * fDeltaTime * m_fSpeed;
         m_pModel->SetPosition(vPosition);
-        if (vPosition.m_fZ > g_pMiniGame->m_fPlaneHeight + 5.0f)
+        if (vPosition.z > g_pMiniGame->m_fPlaneHeight + 5.0f)
         {
             TakeDamage(MG_DESTROY_DAMAGE);
         }
@@ -793,7 +793,7 @@ void CMGMine::Update(float fDeltaTime)
     if (IsAlive())
     {
         Vector vPosition = m_pModel->GetPosition();
-        vPosition.m_fY += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
+        vPosition.y += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
         m_pModel->SetPosition(vPosition);
     }
 }
@@ -858,7 +858,7 @@ void CMGBarrel::Update(float fDeltaTime)
         m_pModel->SetPosition(GetPosition() + m_vGoalDir * fDeltaTime * m_fSpeed);
 
         Vector vPosition = m_pModel->GetPosition();
-        vPosition.m_fY += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
+        vPosition.y += fDeltaTime * g_pMiniGame->m_fScrollSpeed * 0.5f;
         m_pModel->SetPosition(vPosition);
     }
 }
@@ -879,9 +879,9 @@ void CMGBarrel::ToggleHilite()
 // PC 0x00687B20
 void CMGBarrel::SelectGoalDir()
 {
-    m_vGoalDir.m_fX = rand() - 16383.0f;
-    m_vGoalDir.m_fY = rand() - 16383.0f;
-    m_vGoalDir.m_fZ = 0.0f;
+    m_vGoalDir.x = rand() - 16383.0f;
+    m_vGoalDir.y = rand() - 16383.0f;
+    m_vGoalDir.z = 0.0f;
     m_vGoalDir.Normalize();
 }
 

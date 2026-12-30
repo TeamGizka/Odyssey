@@ -76,7 +76,7 @@ void CMGPowerUp::Update(float fDeltaTime)
     {
         Vector vPosition = m_pModel->GetPosition();
 
-        vPosition.m_fY += fDeltaTime * g_pMiniGame->m_fScrollSpeed * MGPOWERUP_SCROLL_FACTOR;
+        vPosition.y += fDeltaTime * g_pMiniGame->m_fScrollSpeed * MGPOWERUP_SCROLL_FACTOR;
         m_pModel->SetPosition(vPosition);
     }
 }

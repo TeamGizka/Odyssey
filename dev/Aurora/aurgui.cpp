@@ -170,9 +170,9 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
         int nGreen;
         int nBlue;
         int nAlpha;
-        roundToInt(nRed, vColor.m_fX * 255.0f);
-        roundToInt(nGreen, vColor.m_fY * 255.0f);
-        roundToInt(nBlue, vColor.m_fZ * 255.0f);
+        roundToInt(nRed, vColor.x * 255.0f);
+        roundToInt(nGreen, vColor.y * 255.0f);
+        roundToInt(nBlue, vColor.z * 255.0f);
         roundToInt(nAlpha, fAlpha * 255.0f);
         DWORD nColor = (nAlpha << 24) | (nRed << 16) | (nGreen << 8) | nBlue;
 
@@ -775,9 +775,9 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     int nGreen;
     int nBlue;
     int nAlpha;
-    roundToInt(nRed, m_vColor.m_fX * 255.0f);
-    roundToInt(nGreen, m_vColor.m_fY * 255.0f);
-    roundToInt(nBlue, m_vColor.m_fZ * 255.0f);
+    roundToInt(nRed, m_vColor.x * 255.0f);
+    roundToInt(nGreen, m_vColor.y * 255.0f);
+    roundToInt(nBlue, m_vColor.z * 255.0f);
     roundToInt(nAlpha, GetViewportAlpha() * fAlpha * 255.0f);
     unsigned long nColor = (nAlpha << 24) | (nRed << 16) | (nGreen << 8) | nBlue;
 
@@ -1304,9 +1304,9 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
             int nGreen;
             int nBlue;
             int nAlpha;
-            roundToInt(nRed, cData.m_vColor.m_fX * 255.0f);
-            roundToInt(nGreen, cData.m_vColor.m_fY * 255.0f);
-            roundToInt(nBlue, cData.m_vColor.m_fZ * 255.0f);
+            roundToInt(nRed, cData.m_vColor.x * 255.0f);
+            roundToInt(nGreen, cData.m_vColor.y * 255.0f);
+            roundToInt(nBlue, cData.m_vColor.z * 255.0f);
             roundToInt(nAlpha, GetViewportAlpha() * cData.m_fAlpha * 255.0f);
             nColor = (nAlpha << 24) | (nRed << 16) | (nGreen << 8) | nBlue;
         }
@@ -1368,9 +1368,9 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
         int nGreen;
         int nBlue;
         int nAlpha;
-        roundToInt(nRed, cData.m_vColor.m_fX * 255.0f);
-        roundToInt(nGreen, cData.m_vColor.m_fY * 255.0f);
-        roundToInt(nBlue, cData.m_vColor.m_fZ * 255.0f);
+        roundToInt(nRed, cData.m_vColor.x * 255.0f);
+        roundToInt(nGreen, cData.m_vColor.y * 255.0f);
+        roundToInt(nBlue, cData.m_vColor.z * 255.0f);
         roundToInt(nAlpha, GetViewportAlpha() * cData.m_fAlpha * 255.0f);
         nColor = (nAlpha << 24) | (nRed << 16) | (nGreen << 8) | nBlue;
     }
@@ -1387,8 +1387,8 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
     float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
     float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    bool bColored = cData.m_vColor.m_fX != -1.0f || cData.m_vColor.m_fY != -1.0f ||
-                    cData.m_vColor.m_fZ != -1.0f;
+    bool bColored = cData.m_vColor.x != -1.0f || cData.m_vColor.y != -1.0f ||
+                    cData.m_vColor.z != -1.0f;
 
     if (m_nImageTID == -1)
         m_nImageTID = AurTextureGetTID(m_cMaterial.m_pTexture0);
@@ -1427,9 +1427,9 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     {
         float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
         unsigned int nColor = ((int)(fAlpha * 255.0f) << 24) |
-                              ((int)(cData.m_vColor.m_fX * 255.0f) << 16) |
-                              ((int)(cData.m_vColor.m_fY * 255.0f) << 8) |
-                              (int)(cData.m_vColor.m_fZ * 255.0f);
+                              ((int)(cData.m_vColor.x * 255.0f) << 16) |
+                              ((int)(cData.m_vColor.y * 255.0f) << 8) |
+                              (int)(cData.m_vColor.z * 255.0f);
         for (int i = 0; i < nVertices; i++)
         {
             *(Vector*)pBuffer = *(Vector*)aVertices[i].position;

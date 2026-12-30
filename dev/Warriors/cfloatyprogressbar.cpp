@@ -80,7 +80,7 @@ void CFloatyProgressBarObject::Config(CFloatyProgressBar& cConfig)
 void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
 {
     Vector vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
-    vPosition.m_fZ += m_fHeight;
+    vPosition.z += m_fHeight;
     if (m_pObject->AsCCreature())
     {
         if (m_pObject->GetAnimBase())
@@ -98,16 +98,16 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     if ((vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition()) * vLookDir >= 0.0f)
     {
         vScreen = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
-        vScreen.m_fX *= GUI_SCREEN_WIDTH;
-        vScreen.m_fY *= GUI_SCREEN_HEIGHT;
+        vScreen.x *= GUI_SCREEN_WIDTH;
+        vScreen.y *= GUI_SCREEN_HEIGHT;
     }
     else
     {
-        vScreen.m_fX = (float)(2 * g_nScreenWidth);
+        vScreen.x = (float)(2 * g_nScreenWidth);
     }
     CGuiExtent cExtent = m_pProgressBar->m_cExtent;
-    cExtent.m_nLeft = (int)(vScreen.m_fX - cExtent.m_nWidth / 2);
-    cExtent.m_nTop = (int)(vScreen.m_fY - cExtent.m_nHeight);
+    cExtent.m_nLeft = (int)(vScreen.x - cExtent.m_nWidth / 2);
+    cExtent.m_nTop = (int)(vScreen.y - cExtent.m_nHeight);
     m_pProgressBar->SetExtent(cExtent);
 
     if (m_pObject->AsCCreature())

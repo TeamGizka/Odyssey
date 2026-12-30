@@ -39,16 +39,16 @@ double Round(float fValue, float fRoundTo)
 // PC 0x005C03C0
 Vector VectorMin(const Vector& vFirst, const Vector& vSecond)
 {
-    return Vector(vFirst.m_fX < vSecond.m_fX ? vFirst.m_fX : vSecond.m_fX,
-                  vFirst.m_fY < vSecond.m_fY ? vFirst.m_fY : vSecond.m_fY,
-                  vFirst.m_fZ < vSecond.m_fZ ? vFirst.m_fZ : vSecond.m_fZ);
+    return Vector(vFirst.x < vSecond.x ? vFirst.x : vSecond.x,
+                  vFirst.y < vSecond.y ? vFirst.y : vSecond.y,
+                  vFirst.z < vSecond.z ? vFirst.z : vSecond.z);
 }
 // PC 0x005C0420
 Vector VectorMax(const Vector& vFirst, const Vector& vSecond)
 {
-    return Vector(vFirst.m_fX > vSecond.m_fX ? vFirst.m_fX : vSecond.m_fX,
-                  vFirst.m_fY > vSecond.m_fY ? vFirst.m_fY : vSecond.m_fY,
-                  vFirst.m_fZ > vSecond.m_fZ ? vFirst.m_fZ : vSecond.m_fZ);
+    return Vector(vFirst.x > vSecond.x ? vFirst.x : vSecond.x,
+                  vFirst.y > vSecond.y ? vFirst.y : vSecond.y,
+                  vFirst.z > vSecond.z ? vFirst.z : vSecond.z);
 }
 
 // PC 0x005C41E0
@@ -106,18 +106,18 @@ Vector RandomOrth(const Vector& vector)
 float BoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum,
                     const Plane& plane)
 {
-    float fX = plane.m_vNormal.m_fX > 0.0f ? vMinimum.m_fX : vMaximum.m_fX;
-    float fY = plane.m_vNormal.m_fY > 0.0f ? vMinimum.m_fY : vMaximum.m_fY;
-    float fZ = plane.m_vNormal.m_fZ > 0.0f ? vMinimum.m_fZ : vMaximum.m_fZ;
-    return fY * plane.m_vNormal.m_fY + fX * plane.m_vNormal.m_fX +
-           fZ * plane.m_vNormal.m_fZ + plane.m_fDistance;
+    float fX = plane.m_vNormal.x > 0.0f ? vMinimum.x : vMaximum.x;
+    float fY = plane.m_vNormal.y > 0.0f ? vMinimum.y : vMaximum.y;
+    float fZ = plane.m_vNormal.z > 0.0f ? vMinimum.z : vMaximum.z;
+    return fY * plane.m_vNormal.y + fX * plane.m_vNormal.x +
+           fZ * plane.m_vNormal.z + plane.m_fDistance;
 }
 // PC 0x005C04F0
 float SphereAbovePlane(const Vector& vCenter, float fRadius, const Plane& plane)
 {
-    return vCenter.m_fX * plane.m_vNormal.m_fX +
-           vCenter.m_fY * plane.m_vNormal.m_fY +
-           vCenter.m_fZ * plane.m_vNormal.m_fZ + plane.m_fDistance - fRadius;
+    return vCenter.x * plane.m_vNormal.x +
+           vCenter.y * plane.m_vNormal.y +
+           vCenter.z * plane.m_vNormal.z + plane.m_fDistance - fRadius;
 }
 // PC 0x005C0520
 bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadius,
@@ -205,17 +205,17 @@ Vector VectorMax(List<Vector>& vectors)
     Vector vResult = vectors[0];
     for (int i = 0; i < vectors.GetSize(); i++)
     {
-        if (!(vResult.m_fX > vectors[i].m_fX))
+        if (!(vResult.x > vectors[i].x))
         {
-            vResult.m_fX = vectors[i].m_fX;
+            vResult.x = vectors[i].x;
         }
-        if (!(vResult.m_fY > vectors[i].m_fY))
+        if (!(vResult.y > vectors[i].y))
         {
-            vResult.m_fY = vectors[i].m_fY;
+            vResult.y = vectors[i].y;
         }
-        if (!(vResult.m_fZ > vectors[i].m_fZ))
+        if (!(vResult.z > vectors[i].z))
         {
-            vResult.m_fZ = vectors[i].m_fZ;
+            vResult.z = vectors[i].z;
         }
     }
     return vResult;
@@ -226,17 +226,17 @@ Vector VectorMin(List<Vector>& vectors)
     Vector vResult = vectors[0];
     for (int i = 0; i < vectors.GetSize(); i++)
     {
-        if (!(vResult.m_fX < vectors[i].m_fX))
+        if (!(vResult.x < vectors[i].x))
         {
-            vResult.m_fX = vectors[i].m_fX;
+            vResult.x = vectors[i].x;
         }
-        if (!(vResult.m_fY < vectors[i].m_fY))
+        if (!(vResult.y < vectors[i].y))
         {
-            vResult.m_fY = vectors[i].m_fY;
+            vResult.y = vectors[i].y;
         }
-        if (!(vResult.m_fZ < vectors[i].m_fZ))
+        if (!(vResult.z < vectors[i].z))
         {
-            vResult.m_fZ = vectors[i].m_fZ;
+            vResult.z = vectors[i].z;
         }
     }
     return vResult;
@@ -245,25 +245,25 @@ Vector VectorMin(List<Vector>& vectors)
 // PC 0x005C0960
 float fastmag(const Vector& vector)
 {
-    float fX = vector.m_fX;
-    float fY = vector.m_fY;
-    float fZ = vector.m_fZ;
+    float fX = vector.x;
+    float fY = vector.y;
+    float fZ = vector.z;
     return (float)fastsqrt(fX * fX + fY * fY + fZ * fZ);
 }
 // PC 0x005C09A0
 float magnitude(const Vector& vector)
 {
-    float fX = vector.m_fX;
-    float fY = vector.m_fY;
-    float fZ = vector.m_fZ;
+    float fX = vector.x;
+    float fY = vector.y;
+    float fZ = vector.z;
     return (float)sqrt(fX * fX + fY * fY + fZ * fZ);
 }
 // PC 0x005C09D0
 float magnitudesqr(const Vector& vector)
 {
-    float fX = vector.m_fX;
-    float fY = vector.m_fY;
-    float fZ = vector.m_fZ;
+    float fX = vector.x;
+    float fY = vector.y;
+    float fZ = vector.z;
     return fX * fX + fY * fY + fZ * fZ;
 }
 // PC 0x005C0A00
@@ -272,16 +272,16 @@ void Vector::FastNormalize()
     float fMagnitude = fastmag(*this);
     if (fMagnitude < 1e-9)
     {
-        m_fX = 1.0f;
-        m_fY = 0.0f;
-        m_fZ = 0.0f;
+        x = 1.0f;
+        y = 0.0f;
+        z = 0.0f;
         return;
     }
 
     float fReciprocal = 1.0f / fMagnitude;
-    m_fX *= fReciprocal;
-    m_fY *= fReciprocal;
-    m_fZ *= fReciprocal;
+    x *= fReciprocal;
+    y *= fReciprocal;
+    z *= fReciprocal;
 }
 // PC 0x005C0A70
 void Vector::Normalize()
@@ -289,16 +289,16 @@ void Vector::Normalize()
     float fMagnitude = magnitude(*this);
     if (fMagnitude < 1e-9)
     {
-        m_fX = 1.0f;
-        m_fY = 0.0f;
-        m_fZ = 0.0f;
+        x = 1.0f;
+        y = 0.0f;
+        z = 0.0f;
         return;
     }
 
     float fReciprocal = 1.0f / fMagnitude;
-    m_fX *= fReciprocal;
-    m_fY *= fReciprocal;
-    m_fZ *= fReciprocal;
+    x *= fReciprocal;
+    y *= fReciprocal;
+    z *= fReciprocal;
 }
 // PC 0x005C0AD0
 Vector fastnormalize(const Vector& vector)
@@ -310,8 +310,8 @@ Vector fastnormalize(const Vector& vector)
     }
 
     float fReciprocal = 1.0f / fMagnitude;
-    return Vector(vector.m_fX * fReciprocal, vector.m_fY * fReciprocal,
-                  vector.m_fZ * fReciprocal);
+    return Vector(vector.x * fReciprocal, vector.y * fReciprocal,
+                  vector.z * fReciprocal);
 }
 
 // PC 0x005C0B50
@@ -324,44 +324,44 @@ Vector normalize(const Vector& vector)
     }
 
     float fReciprocal = 1.0f / fMagnitude;
-    return Vector(vector.m_fX * fReciprocal, vector.m_fY * fReciprocal,
-                  vector.m_fZ * fReciprocal);
+    return Vector(vector.x * fReciprocal, vector.y * fReciprocal,
+                  vector.z * fReciprocal);
 }
 
 // PC 0x005C0BD0
 Vector cmul(const Vector& left, const Vector& right)
 {
-    return Vector(left.m_fX * right.m_fX, left.m_fY * right.m_fY,
-                  left.m_fZ * right.m_fZ);
+    return Vector(left.x * right.x, left.y * right.y,
+                  left.z * right.z);
 }
 
 // PC 0x005C0C00
 Vector cross(const Vector& vFirst, const Vector& vSecond)
 {
-    return Vector(vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY,
-                  vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ,
-                  vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX);
+    return Vector(vFirst.y * vSecond.z - vFirst.z * vSecond.y,
+                  vFirst.z * vSecond.x - vFirst.x * vSecond.z,
+                  vFirst.x * vSecond.y - vFirst.y * vSecond.x);
 }
 
 // PC 0x005C0C40
 float cross_z(const Vector& vFirst, const Vector& vSecond)
 {
-    return vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX;
+    return vFirst.x * vSecond.y - vFirst.y * vSecond.x;
 }
 // PC 0x005C0C60
 Vector& Vector::operator-=(const Vector& other)
 {
-    m_fX -= other.m_fX;
-    m_fY -= other.m_fY;
-    m_fZ -= other.m_fZ;
+    x -= other.x;
+    y -= other.y;
+    z -= other.z;
     return *this;
 }
 // PC 0x005C0C90
 Vector& Vector::operator*=(float fScale)
 {
-    m_fX *= fScale;
-    m_fY *= fScale;
-    m_fZ *= fScale;
+    x *= fScale;
+    y *= fScale;
+    z *= fScale;
     return *this;
 }
 // PC 0x005C0CC0
@@ -370,9 +370,9 @@ Vector& Vector::operator/=(float fScale)
     if (fScale != 0.0f)
     {
         float fReciprocal = 1.0f / fScale;
-        m_fX *= fReciprocal;
-        m_fY *= fReciprocal;
-        m_fZ *= fReciprocal;
+        x *= fReciprocal;
+        y *= fReciprocal;
+        z *= fReciprocal;
     }
     return *this;
 }
@@ -408,13 +408,13 @@ float PlaneHeightAtPoint(const Vector& vNormal, const Vector& vOrigin,
 float PlaneHeightAtPoint(const Vector& vNormal, float fDistance,
                          const Vector& vPoint)
 {
-    if (vNormal.m_fZ == 0.0f)
+    if (vNormal.z == 0.0f)
     {
         return 0.0f;
     }
-    return -(vNormal.m_fX * vPoint.m_fX + vNormal.m_fY * vPoint.m_fY +
+    return -(vNormal.x * vPoint.x + vNormal.y * vPoint.y +
              fDistance) /
-           vNormal.m_fZ;
+           vNormal.z;
 }
 // PC 0x005C0E50
 Vector lineproject(const Vector& vStart, const Vector& vEnd,
@@ -461,33 +461,33 @@ Vector segmentproject(const Vector& vStart, const Vector& vEnd,
 // PC 0x005C0F80
 Matrix Transpose(const Matrix& matrix)
 {
-    return Matrix(Vector(matrix.m_vFirst.m_fX, matrix.m_vSecond.m_fX,
-                         matrix.m_vThird.m_fX),
-                  Vector(matrix.m_vFirst.m_fY, matrix.m_vSecond.m_fY,
-                         matrix.m_vThird.m_fY),
-                  Vector(matrix.m_vFirst.m_fZ, matrix.m_vSecond.m_fZ,
-                         matrix.m_vThird.m_fZ));
+    return Matrix(Vector(matrix.m_vFirst.x, matrix.m_vSecond.x,
+                         matrix.m_vThird.x),
+                  Vector(matrix.m_vFirst.y, matrix.m_vSecond.y,
+                         matrix.m_vThird.y),
+                  Vector(matrix.m_vFirst.z, matrix.m_vSecond.z,
+                         matrix.m_vThird.z));
 }
 
 #define SEGMENT_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 float norm(const Vector& vector)
 {
-    return SEGMENT_MAX(AbsoluteValue(vector.m_fX),
-                       SEGMENT_MAX(AbsoluteValue(vector.m_fY), AbsoluteValue(vector.m_fZ)));
+    return SEGMENT_MAX(AbsoluteValue(vector.x),
+                       SEGMENT_MAX(AbsoluteValue(vector.y), AbsoluteValue(vector.z)));
 }
 // PC 0x005C1010
 Vector operator*(const Matrix& matrix, const Vector& vector)
 {
-    return Vector(matrix.m_vFirst.m_fX * vector.m_fX +
-                      matrix.m_vSecond.m_fX * vector.m_fY +
-                      matrix.m_vThird.m_fX * vector.m_fZ,
-                  matrix.m_vFirst.m_fY * vector.m_fX +
-                      matrix.m_vSecond.m_fY * vector.m_fY +
-                      matrix.m_vThird.m_fY * vector.m_fZ,
-                  matrix.m_vFirst.m_fZ * vector.m_fX +
-                      matrix.m_vSecond.m_fZ * vector.m_fY +
-                      matrix.m_vThird.m_fZ * vector.m_fZ);
+    return Vector(matrix.m_vFirst.x * vector.x +
+                      matrix.m_vSecond.x * vector.y +
+                      matrix.m_vThird.x * vector.z,
+                  matrix.m_vFirst.y * vector.x +
+                      matrix.m_vSecond.y * vector.y +
+                      matrix.m_vThird.y * vector.z,
+                  matrix.m_vFirst.z * vector.x +
+                      matrix.m_vSecond.z * vector.y +
+                      matrix.m_vThird.z * vector.z);
 }
 
 // PC 0x005C4920
@@ -505,35 +505,35 @@ void Plane::Transform(const Vector& vPosition, const Quaternion& qOrientation)
 // PC 0x005C1070
 Quaternion operator-(const Quaternion& quaternion)
 {
-    return Quaternion(quaternion.m_fW * -1.0f, quaternion.m_fX, quaternion.m_fY,
-                      quaternion.m_fZ);
+    return Quaternion(quaternion.w * -1.0f, quaternion.x, quaternion.y,
+                      quaternion.z);
 }
 // PC 0x005C10A0
 Quaternion operator*(const Quaternion& quaternion, float fScale)
 {
-    return Quaternion(quaternion.m_fW * fScale, quaternion.m_fX * fScale,
-                      quaternion.m_fY * fScale, quaternion.m_fZ * fScale);
+    return Quaternion(quaternion.w * fScale, quaternion.x * fScale,
+                      quaternion.y * fScale, quaternion.z * fScale);
 }
 
 void Quaternion::operator*=(float fScale)
 {
-    m_fX *= fScale;
-    m_fY *= fScale;
-    m_fZ *= fScale;
-    m_fW *= fScale;
+    x *= fScale;
+    y *= fScale;
+    z *= fScale;
+    w *= fScale;
 }
 // PC 0x005C10D0
 Quaternion normalize(Quaternion quaternion)
 {
     float fMagnitude = (float)sqrt(
-        quaternion.m_fW * quaternion.m_fW + quaternion.m_fX * quaternion.m_fX +
-        quaternion.m_fY * quaternion.m_fY + quaternion.m_fZ * quaternion.m_fZ);
+        quaternion.w * quaternion.w + quaternion.x * quaternion.x +
+        quaternion.y * quaternion.y + quaternion.z * quaternion.z);
     if (fMagnitude < 1e-9)
     {
-        quaternion.m_fW = 1.0f;
-        quaternion.m_fX = 0.0f;
-        quaternion.m_fY = 0.0f;
-        quaternion.m_fZ = 0.0f;
+        quaternion.w = 1.0f;
+        quaternion.x = 0.0f;
+        quaternion.y = 0.0f;
+        quaternion.z = 0.0f;
         return quaternion;
     }
     return quaternion * (1.0f / fMagnitude);
@@ -541,8 +541,8 @@ Quaternion normalize(Quaternion quaternion)
 
 Quaternion operator+(const Quaternion& left, const Quaternion& right)
 {
-    return Quaternion(left.m_fW + right.m_fW, left.m_fX + right.m_fX, left.m_fY + right.m_fY,
-                      left.m_fZ + right.m_fZ);
+    return Quaternion(left.w + right.w, left.x + right.x, left.y + right.y,
+                      left.z + right.z);
 }
 
 // PC 0x005C1180
@@ -551,10 +551,10 @@ Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
     float fDot = dot(first, second);
     if (fDot < 0.0f)
     {
-        first.m_fX = -first.m_fX;
-        first.m_fY = -first.m_fY;
-        first.m_fZ = -first.m_fZ;
-        first.m_fW = -first.m_fW;
+        first.x = -first.x;
+        first.y = -first.y;
+        first.z = -first.z;
+        first.w = -first.w;
         fDot = -fDot;
     }
     if (fDot >= 1.0)
@@ -594,7 +594,7 @@ Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
 // PC 0x005C1370
 float Yaw(const Quaternion& quaternion)
 {
-    return atan2f(-2.0f * (quaternion.m_fY * quaternion.m_fX - quaternion.m_fZ * quaternion.m_fW), 1.0f - 2.0f * (quaternion.m_fX * quaternion.m_fX + quaternion.m_fZ * quaternion.m_fZ)) *
+    return atan2f(-2.0f * (quaternion.y * quaternion.x - quaternion.z * quaternion.w), 1.0f - 2.0f * (quaternion.x * quaternion.x + quaternion.z * quaternion.z)) *
            RAD_TO_DEG;
 }
 
@@ -602,15 +602,15 @@ float Yaw(const Quaternion& quaternion)
 float Pitch(const Quaternion& quaternion)
 {
     static Vector v(0.0f, 0.0f, 0.0f);
-    v = Vector(2.0f * (quaternion.m_fY * quaternion.m_fX -
-                                quaternion.m_fZ * quaternion.m_fW),
-                        1.0f - 2.0f * (quaternion.m_fZ * quaternion.m_fZ +
-                                       quaternion.m_fX * quaternion.m_fX),
-                        2.0f * (quaternion.m_fY * quaternion.m_fZ +
-                                quaternion.m_fW * quaternion.m_fX));
-    float fX = v.m_fX;
-    float fY = v.m_fY;
-    float fZ = v.m_fZ;
+    v = Vector(2.0f * (quaternion.y * quaternion.x -
+                                quaternion.z * quaternion.w),
+                        1.0f - 2.0f * (quaternion.z * quaternion.z +
+                                       quaternion.x * quaternion.x),
+                        2.0f * (quaternion.y * quaternion.z +
+                                quaternion.w * quaternion.x));
+    float fX = v.x;
+    float fY = v.y;
+    float fZ = v.z;
     return (float)atan2(fZ, (float)sqrt(fX * fX + fY * fY)) * RAD_TO_DEG;
 }
 
@@ -621,21 +621,21 @@ float Roll(Quaternion quaternion)
         Quaternion(zaxis, Yaw(quaternion) * -DEG_TO_RAD) * quaternion;
     quaternion =
         Quaternion(xaxis, Pitch(quaternion) * -DEG_TO_RAD) * quaternion;
-    return (float)atan2(-quaternion.xdir().m_fZ, quaternion.xdir().m_fX) *
+    return (float)atan2(-quaternion.xdir().z, quaternion.xdir().x) *
            RAD_TO_DEG;
 }
 
 // PC 0x005C1480
 float Yaw(const Vector& vector)
 {
-    return (float)atan2(-vector.m_fX, vector.m_fY) * RAD_TO_DEG;
+    return (float)atan2(-vector.x, vector.y) * RAD_TO_DEG;
 }
 // PC 0x005C14A0
 float Pitch(const Vector& vector)
 {
-    float fX = vector.m_fX;
-    float fY = vector.m_fY;
-    float fZ = vector.m_fZ;
+    float fX = vector.x;
+    float fY = vector.y;
+    float fZ = vector.z;
     return (float)atan2(fZ, (float)sqrt(fX * fX + fY * fY)) * RAD_TO_DEG;
 }
 
@@ -660,7 +660,7 @@ Quaternion pointto(const Vector& vector)
     else if (fSin == 0.0f)
     {
         float fAngle = 0.0f;
-        if (!(v.m_fZ > 0.0f))
+        if (!(v.z > 0.0f))
         {
             fAngle = PI;
         }
@@ -689,10 +689,10 @@ Quaternion RotationArc(Vector vFirst, Vector vSecond)
     }
 
     float fScale = (float)sqrt((fDot + 1.0f) * 2.0f);
-    q.m_fX = vCross.m_fX * (1.0f / fScale);
-    q.m_fY = vCross.m_fY * (1.0f / fScale);
-    q.m_fZ = (1.0f / fScale) * vCross.m_fZ;
-    q.m_fW = fScale * 0.5f;
+    q.x = vCross.x * (1.0f / fScale);
+    q.y = vCross.y * (1.0f / fScale);
+    q.z = (1.0f / fScale) * vCross.z;
+    q.w = fScale * 0.5f;
     return q;
 }
 // PC 0x005C1610
@@ -747,16 +747,16 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
         const Vector* pVertex = &pVertices[i];
         const Vector* pNext = &pVertices[i + 1];
         Vector vFirst;
-        vFirst.m_fX = pNext->m_fX - pVertex->m_fX;
-        vFirst.m_fY = pNext->m_fY - pVertex->m_fY;
-        vFirst.m_fZ = pNext->m_fZ - pVertex->m_fZ;
+        vFirst.x = pNext->x - pVertex->x;
+        vFirst.y = pNext->y - pVertex->y;
+        vFirst.z = pNext->z - pVertex->z;
         Vector vSecond;
-        vSecond.m_fX = pNext[1].m_fX - pVertex->m_fX;
-        vSecond.m_fY = pNext[1].m_fY - pVertex->m_fY;
-        vSecond.m_fZ = pNext[1].m_fZ - pVertex->m_fZ;
-        vNormal.m_fX += vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY;
-        vNormal.m_fY += vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ;
-        vNormal.m_fZ += vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX;
+        vSecond.x = pNext[1].x - pVertex->x;
+        vSecond.y = pNext[1].y - pVertex->y;
+        vSecond.z = pNext[1].z - pVertex->z;
+        vNormal.x += vFirst.y * vSecond.z - vFirst.z * vSecond.y;
+        vNormal.y += vFirst.z * vSecond.x - vFirst.x * vSecond.z;
+        vNormal.z += vFirst.x * vSecond.y - vFirst.y * vSecond.x;
     }
     float fMagnitude = magnitude(vNormal);
     if (fMagnitude < 1e-8f)
@@ -764,7 +764,7 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
         return 0;
     }
     vNormal *= 1.0f / fMagnitude;
-    float fDistance = -(vNormal.m_fX * pVertices[0].m_fX + (vNormal.m_fY * pVertices[0].m_fY + vNormal.m_fZ * pVertices[0].m_fZ));
+    float fDistance = -(vNormal.x * pVertices[0].x + (vNormal.y * pVertices[0].y + vNormal.z * pVertices[0].z));
     float fStart = vNormal * vStart + fDistance;
     float fEnd = vNormal * vEnd + fDistance;
     if (fStart < 0.0f || fEnd > 0.0f || fStart == fEnd)
@@ -773,15 +773,15 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     }
     float fPosition = fStart / (fStart - fEnd);
     Vector vPoint;
-    vPoint.m_fX = (1.0f - fPosition) * vStart.m_fX + fPosition * vEnd.m_fX;
-    vPoint.m_fY = (1.0f - fPosition) * vStart.m_fY + fPosition * vEnd.m_fY;
-    vPoint.m_fZ = (1.0f - fPosition) * vStart.m_fZ + fPosition * vEnd.m_fZ;
+    vPoint.x = (1.0f - fPosition) * vStart.x + fPosition * vEnd.x;
+    vPoint.y = (1.0f - fPosition) * vStart.y + fPosition * vEnd.y;
+    vPoint.z = (1.0f - fPosition) * vStart.z + fPosition * vEnd.z;
     bool bHit = true;
     int nShortEdges = 0;
     for (i = 0; bHit && i < nVertices; i++)
     {
         Vector vEdge = pVertices[(i + 1) % nVertices] - pVertices[i];
-        if (vEdge.m_fX * vEdge.m_fX + vEdge.m_fY * vEdge.m_fY + vEdge.m_fZ * vEdge.m_fZ < 1e-6f)
+        if (vEdge.x * vEdge.x + vEdge.y * vEdge.y + vEdge.z * vEdge.z < 1e-6f)
         {
             nShortEdges++;
         }
@@ -813,17 +813,17 @@ void BoxOutCode(const Vector& vPoint, const Vector& vMinimum,
                 const Vector& vMaximum, unsigned char& nOutCode)
 {
     nOutCode = 0;
-    if (vPoint.m_fX < vMinimum.m_fX)
+    if (vPoint.x < vMinimum.x)
         nOutCode = 0x20;
-    else if (vPoint.m_fX > vMaximum.m_fX)
+    else if (vPoint.x > vMaximum.x)
         nOutCode = 0x10;
-    if (vPoint.m_fY < vMinimum.m_fY)
+    if (vPoint.y < vMinimum.y)
         nOutCode |= 0x08;
-    else if (vPoint.m_fY > vMaximum.m_fY)
+    else if (vPoint.y > vMaximum.y)
         nOutCode |= 0x04;
-    if (vPoint.m_fZ < vMinimum.m_fZ)
+    if (vPoint.z < vMinimum.z)
         nOutCode |= 0x02;
-    else if (vPoint.m_fZ > vMaximum.m_fZ)
+    else if (vPoint.z > vMaximum.z)
         nOutCode |= 0x01;
 }
 // PC 0x005C1F00
@@ -842,87 +842,87 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     if (nCode1 & 0x20)
     {
-        float fT = (vMinimum.m_fX - vStart.m_fX) / (vEnd.m_fX - vStart.m_fX);
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMinimum.x - vStart.x) / (vEnd.x - vStart.x);
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
-            pvHit->m_fX = vMinimum.m_fX;
-            pvHit->m_fY = fY;
-            pvHit->m_fZ = fZ;
+            pvHit->x = vMinimum.x;
+            pvHit->y = fY;
+            pvHit->z = fZ;
             return 1;
         }
     }
     else if (nCode1 & 0x10)
     {
-        float fT = (vMaximum.m_fX - vStart.m_fX) / (vEnd.m_fX - vStart.m_fX);
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMaximum.x - vStart.x) / (vEnd.x - vStart.x);
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
-            pvHit->m_fX = vMaximum.m_fX;
-            pvHit->m_fY = fY;
-            pvHit->m_fZ = fZ;
+            pvHit->x = vMaximum.x;
+            pvHit->y = fY;
+            pvHit->z = fZ;
             return 2;
         }
     }
 
     if (nCode1 & 8)
     {
-        float fT = (vMinimum.m_fY - vStart.m_fY) / (vEnd.m_fY - vStart.m_fY);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMinimum.y - vStart.y) / (vEnd.y - vStart.y);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fX >= vMinimum.x && fX <= vMaximum.x && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
-            pvHit->m_fX = fX;
-            pvHit->m_fY = vMinimum.m_fY;
-            pvHit->m_fZ = fZ;
+            pvHit->x = fX;
+            pvHit->y = vMinimum.y;
+            pvHit->z = fZ;
             return 3;
         }
     }
     else if (nCode1 & 4)
     {
-        float fT = (vMaximum.m_fY - vStart.m_fY) / (vEnd.m_fY - vStart.m_fY);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMaximum.y - vStart.y) / (vEnd.y - vStart.y);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fX >= vMinimum.x && fX <= vMaximum.x && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
-            pvHit->m_fX = fX;
-            pvHit->m_fY = vMaximum.m_fY;
-            pvHit->m_fZ = fZ;
+            pvHit->x = fX;
+            pvHit->y = vMaximum.y;
+            pvHit->z = fZ;
             return 4;
         }
     }
 
     if (nCode1 & 2)
     {
-        float fT = (vMinimum.m_fZ - vStart.m_fZ) / (vEnd.m_fZ - vStart.m_fZ);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
-            fX <= vMaximum.m_fX)
+        float fT = (vMinimum.z - vStart.z) / (vEnd.z - vStart.z);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fX >= vMinimum.x &&
+            fX <= vMaximum.x)
         {
-            pvHit->m_fX = fX;
-            pvHit->m_fY = fY;
-            pvHit->m_fZ = vMinimum.m_fZ;
+            pvHit->x = fX;
+            pvHit->y = fY;
+            pvHit->z = vMinimum.z;
             return 5;
         }
     }
     else if (nCode1 & 1)
     {
-        float fT = (vMaximum.m_fZ - vStart.m_fZ) / (vEnd.m_fZ - vStart.m_fZ);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fY = fT * vEnd.m_fY + (1.0f - fT) * vStart.m_fY;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
-            fX <= vMaximum.m_fX)
+        float fT = (vMaximum.z - vStart.z) / (vEnd.z - vStart.z);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fY = fT * vEnd.y + (1.0f - fT) * vStart.y;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fX >= vMinimum.x &&
+            fX <= vMaximum.x)
         {
-            pvHit->m_fX = fX;
-            pvHit->m_fY = fY;
-            pvHit->m_fZ = vMaximum.m_fZ;
+            pvHit->x = fX;
+            pvHit->y = fY;
+            pvHit->z = vMaximum.z;
             return 6;
         }
     }
@@ -945,22 +945,22 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     if (nCode1 & 0x20)
     {
-        float fT = (vMinimum.m_fX - vStart.m_fX) / (vEnd.m_fX - vStart.m_fX);
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMinimum.x - vStart.x) / (vEnd.x - vStart.x);
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
             return 1;
         }
     }
     else if (nCode1 & 0x10)
     {
-        float fT = (vMaximum.m_fX - vStart.m_fX) / (vEnd.m_fX - vStart.m_fX);
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMaximum.x - vStart.x) / (vEnd.x - vStart.x);
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
             return 2;
         }
@@ -968,22 +968,22 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     if (nCode1 & 8)
     {
-        float fT = (vMinimum.m_fY - vStart.m_fY) / (vEnd.m_fY - vStart.m_fY);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMinimum.y - vStart.y) / (vEnd.y - vStart.y);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fX >= vMinimum.x && fX <= vMaximum.x && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
             return 3;
         }
     }
     else if (nCode1 & 4)
     {
-        float fT = (vMaximum.m_fY - vStart.m_fY) / (vEnd.m_fY - vStart.m_fY);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fZ = (1.0f - fT) * vStart.m_fZ + fT * vEnd.m_fZ;
-        if (fX >= vMinimum.m_fX && fX <= vMaximum.m_fX && fZ >= vMinimum.m_fZ &&
-            fZ <= vMaximum.m_fZ)
+        float fT = (vMaximum.y - vStart.y) / (vEnd.y - vStart.y);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fZ = (1.0f - fT) * vStart.z + fT * vEnd.z;
+        if (fX >= vMinimum.x && fX <= vMaximum.x && fZ >= vMinimum.z &&
+            fZ <= vMaximum.z)
         {
             return 4;
         }
@@ -991,22 +991,22 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     if (nCode1 & 2)
     {
-        float fT = (vMinimum.m_fZ - vStart.m_fZ) / (vEnd.m_fZ - vStart.m_fZ);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fY = (1.0f - fT) * vStart.m_fY + fT * vEnd.m_fY;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
-            fX <= vMaximum.m_fX)
+        float fT = (vMinimum.z - vStart.z) / (vEnd.z - vStart.z);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fY = (1.0f - fT) * vStart.y + fT * vEnd.y;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fX >= vMinimum.x &&
+            fX <= vMaximum.x)
         {
             return 5;
         }
     }
     else if (nCode1 & 1)
     {
-        float fT = (vMaximum.m_fZ - vStart.m_fZ) / (vEnd.m_fZ - vStart.m_fZ);
-        float fX = (1.0f - fT) * vStart.m_fX + fT * vEnd.m_fX;
-        float fY = fT * vEnd.m_fY + (1.0f - fT) * vStart.m_fY;
-        if (fY >= vMinimum.m_fY && fY <= vMaximum.m_fY && fX >= vMinimum.m_fX &&
-            fX <= vMaximum.m_fX)
+        float fT = (vMaximum.z - vStart.z) / (vEnd.z - vStart.z);
+        float fX = (1.0f - fT) * vStart.x + fT * vEnd.x;
+        float fY = fT * vEnd.y + (1.0f - fT) * vStart.y;
+        if (fY >= vMinimum.y && fY <= vMaximum.y && fX >= vMinimum.x &&
+            fX <= vMaximum.x)
         {
             return 6;
         }
@@ -1020,8 +1020,8 @@ int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
                         const Vector& vDirection, float fRadius,
                         const Vector& vMinimum, const Vector& vMaximum)
 {
-    Vector vSize(vMaximum.m_fX - vMinimum.m_fX, vMaximum.m_fY - vMinimum.m_fY,
-                 vMaximum.m_fZ - vMinimum.m_fZ);
+    Vector vSize(vMaximum.x - vMinimum.x, vMaximum.y - vMinimum.y,
+                 vMaximum.z - vMinimum.z);
     float fBoxRadius = (float)fastsqrt(vSize * vSize) * 0.5f;
     Vector vCenter = (vMinimum + vMaximum) / 2.0f;
     return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter, fBoxRadius) != 0;
@@ -1094,23 +1094,23 @@ int SphereIntersect(const Vector& vStart, const Vector& vEnd,
 // PC 0x005C2930
 int equal(const Vector& vFirst, const Vector& vSecond)
 {
-    return vFirst.m_fX == vSecond.m_fX && vFirst.m_fY == vSecond.m_fY &&
-           vFirst.m_fZ == vSecond.m_fZ;
+    return vFirst.x == vSecond.x && vFirst.y == vSecond.y &&
+           vFirst.z == vSecond.z;
 }
 
 // PC 0x005C2970
 void MakeMatrix4x4(float* pMatrix, const Vector& vTranslation,
                    const Quaternion& quaternion)
 {
-    float fXX = quaternion.m_fX * quaternion.m_fX;
-    float fYY = quaternion.m_fY * quaternion.m_fY;
-    float fZZ = quaternion.m_fZ * quaternion.m_fZ;
-    float fXY = quaternion.m_fX * quaternion.m_fY;
-    float fXZ = quaternion.m_fX * quaternion.m_fZ;
-    float fXW = quaternion.m_fX * quaternion.m_fW;
-    float fYZ = quaternion.m_fY * quaternion.m_fZ;
-    float fYW = quaternion.m_fY * quaternion.m_fW;
-    float fZW = quaternion.m_fZ * quaternion.m_fW;
+    float fXX = quaternion.x * quaternion.x;
+    float fYY = quaternion.y * quaternion.y;
+    float fZZ = quaternion.z * quaternion.z;
+    float fXY = quaternion.x * quaternion.y;
+    float fXZ = quaternion.x * quaternion.z;
+    float fXW = quaternion.x * quaternion.w;
+    float fYZ = quaternion.y * quaternion.z;
+    float fYW = quaternion.y * quaternion.w;
+    float fZW = quaternion.z * quaternion.w;
 
     pMatrix[3] = 0.0f;
     pMatrix[7] = 0.0f;
@@ -1124,24 +1124,24 @@ void MakeMatrix4x4(float* pMatrix, const Vector& vTranslation,
     pMatrix[8] = 2.0f * (fYW + fXZ);
     pMatrix[9] = 2.0f * (fYZ - fXW);
     pMatrix[10] = 1.0f - 2.0f * (fYY + fXX);
-    pMatrix[12] = vTranslation.m_fX;
-    pMatrix[13] = vTranslation.m_fY;
-    pMatrix[14] = vTranslation.m_fZ;
+    pMatrix[12] = vTranslation.x;
+    pMatrix[13] = vTranslation.y;
+    pMatrix[14] = vTranslation.z;
     pMatrix[15] = 1.0f;
 }
 
 void MakeMatrix4x4Transpose(float* pMatrix, const Vector& vTranslation,
                             const Quaternion& qRotation)
 {
-    float fXX = qRotation.m_fX * qRotation.m_fX;
-    float fXY = qRotation.m_fX * qRotation.m_fY;
-    float fXZ = qRotation.m_fX * qRotation.m_fZ;
-    float fXW = qRotation.m_fX * qRotation.m_fW;
-    float fYY = qRotation.m_fY * qRotation.m_fY;
-    float fYZ = qRotation.m_fY * qRotation.m_fZ;
-    float fYW = qRotation.m_fY * qRotation.m_fW;
-    float fZZ = qRotation.m_fZ * qRotation.m_fZ;
-    float fZW = qRotation.m_fZ * qRotation.m_fW;
+    float fXX = qRotation.x * qRotation.x;
+    float fXY = qRotation.x * qRotation.y;
+    float fXZ = qRotation.x * qRotation.z;
+    float fXW = qRotation.x * qRotation.w;
+    float fYY = qRotation.y * qRotation.y;
+    float fYZ = qRotation.y * qRotation.z;
+    float fYW = qRotation.y * qRotation.w;
+    float fZZ = qRotation.z * qRotation.z;
+    float fZW = qRotation.z * qRotation.w;
 
     pMatrix[0] = -(1.0f - 2.0f * (fYY + fZZ));
     pMatrix[1] = -2.0f * (fXY + fZW);
@@ -1155,18 +1155,18 @@ void MakeMatrix4x4Transpose(float* pMatrix, const Vector& vTranslation,
     pMatrix[9] = 2.0f * (fYZ - fXW);
     pMatrix[10] = 1.0f - 2.0f * (fXX + fYY);
     pMatrix[11] = 0.0f;
-    pMatrix[12] = vTranslation.m_fX;
-    pMatrix[13] = vTranslation.m_fY;
-    pMatrix[14] = vTranslation.m_fZ;
+    pMatrix[12] = vTranslation.x;
+    pMatrix[13] = vTranslation.y;
+    pMatrix[14] = vTranslation.z;
     pMatrix[15] = 1.0f;
 }
 // PC 0x005C2A60
 float* Homogenize(const Vector& vector, const float& fW)
 {
     static float a[4];
-    a[0] = vector.m_fX;
-    a[1] = vector.m_fY;
-    a[2] = vector.m_fZ;
+    a[0] = vector.x;
+    a[1] = vector.y;
+    a[2] = vector.z;
     a[3] = fW;
     return a;
 }
@@ -1290,14 +1290,14 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             bool bInfiniteEnd, bool bInfiniteSideStart,
                             bool bInfiniteSideEnd)
 {
-    float fStartX = vStart.m_fX;
-    float fStartY = vStart.m_fY;
-    float fDeltaX = vEnd.m_fX - vStart.m_fX;
-    float fDeltaY = vEnd.m_fY - vStart.m_fY;
-    float fSideStartX = vSideStart.m_fX;
-    float fSideStartY = vSideStart.m_fY;
-    float fSideDeltaX = vSideEnd.m_fX - vSideStart.m_fX;
-    float fSideDeltaY = vSideEnd.m_fY - vSideStart.m_fY;
+    float fStartX = vStart.x;
+    float fStartY = vStart.y;
+    float fDeltaX = vEnd.x - vStart.x;
+    float fDeltaY = vEnd.y - vStart.y;
+    float fSideStartX = vSideStart.x;
+    float fSideStartY = vSideStart.y;
+    float fSideDeltaX = vSideEnd.x - vSideStart.x;
+    float fSideDeltaY = vSideEnd.y - vSideStart.y;
     float fDenominator = fDeltaX * fSideDeltaY - fSideDeltaX * fDeltaY;
     if (fabs(fDenominator) < 1e-12f)
     {
@@ -1343,18 +1343,18 @@ Quaternion::Quaternion(Vector vAxis, float fAngle)
 {
     if (fAngle == 0.0f)
     {
-        m_fX = m_fY = m_fZ = 0.0f;
-        m_fW = 1.0f;
+        x = y = z = 0.0f;
+        w = 1.0f;
         return;
     }
 
     vAxis = normalize(vAxis);
     float fHalfAngle = fAngle * 0.5f;
-    m_fW = (float)cos(fHalfAngle);
+    w = (float)cos(fHalfAngle);
     vAxis *= (float)sin(fHalfAngle);
-    m_fX = vAxis.m_fX;
-    m_fY = vAxis.m_fY;
-    m_fZ = vAxis.m_fZ;
+    x = vAxis.x;
+    y = vAxis.y;
+    z = vAxis.z;
 }
 
 // PC 0x005C5EC0
@@ -1473,38 +1473,38 @@ void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
 
     for (i = 0; i < nPoints; i++)
     {
-        lstValues[i] = pValues[i].m_fX;
+        lstValues[i] = pValues[i].x;
     }
-    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fX, bNaturalEnd,
-                     vEndTangent.m_fX, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.x, bNaturalEnd,
+                     vEndTangent.x, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
     for (i = 0; i < nPoints - 1; i++)
     {
-        lstValues[i] = pValues[i].m_fY;
-        lstA[i].m_fX = lstAxisA[i];
-        lstB[i].m_fX = lstAxisB[i];
-        lstC[i].m_fX = lstAxisC[i];
-        lstD[i].m_fX = lstAxisD[i];
+        lstValues[i] = pValues[i].y;
+        lstA[i].x = lstAxisA[i];
+        lstB[i].x = lstAxisB[i];
+        lstC[i].x = lstAxisC[i];
+        lstD[i].x = lstAxisD[i];
     }
-    lstValues[nPoints - 1] = pValues[nPoints - 1].m_fY;
-    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fY, bNaturalEnd,
-                     vEndTangent.m_fY, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    lstValues[nPoints - 1] = pValues[nPoints - 1].y;
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.y, bNaturalEnd,
+                     vEndTangent.y, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
     for (i = 0; i < nPoints - 1; i++)
     {
-        lstValues[i] = pValues[i].m_fZ;
-        lstA[i].m_fY = lstAxisA[i];
-        lstB[i].m_fY = lstAxisB[i];
-        lstC[i].m_fY = lstAxisC[i];
-        lstD[i].m_fY = lstAxisD[i];
+        lstValues[i] = pValues[i].z;
+        lstA[i].y = lstAxisA[i];
+        lstB[i].y = lstAxisB[i];
+        lstC[i].y = lstAxisC[i];
+        lstD[i].y = lstAxisD[i];
     }
-    lstValues[nPoints - 1] = pValues[nPoints - 1].m_fZ;
-    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fZ, bNaturalEnd,
-                     vEndTangent.m_fZ, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    lstValues[nPoints - 1] = pValues[nPoints - 1].z;
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.z, bNaturalEnd,
+                     vEndTangent.z, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
     for (i = 0; i < nPoints - 1; i++)
     {
-        lstA[i].m_fZ = lstAxisA[i];
-        lstB[i].m_fZ = lstAxisB[i];
-        lstC[i].m_fZ = lstAxisC[i];
-        lstD[i].m_fZ = lstAxisD[i];
+        lstA[i].z = lstAxisA[i];
+        lstB[i].z = lstAxisB[i];
+        lstC[i].z = lstAxisC[i];
+        lstD[i].z = lstAxisD[i];
     }
 }
 
@@ -1780,7 +1780,7 @@ Vector GetBarycentrics(const Vector& vPoint, const Vector* pTriangle,
     bool bSolved;
     Vector vResult;
     List<float*> lstNullSpace;
-    float* pResult = &vResult.m_fX;
+    float* pResult = &vResult.x;
 
     GaussianElimination(&bSolved, pResult, lstNullSpace, afMatrix, afVector, 3, 3);
     while (lstNullSpace.GetSize())
@@ -2471,7 +2471,7 @@ bool IsNan(float fValue)
 // PC 0x005C3BD0
 bool IsNan(const Vector& vector)
 {
-    return IsNan(vector.m_fX) || IsNan(vector.m_fY) || IsNan(vector.m_fZ);
+    return IsNan(vector.x) || IsNan(vector.y) || IsNan(vector.z);
 }
 
 // PC 0x005C5910
@@ -2491,16 +2491,16 @@ Vector FastRotation(const Vector& vPoint, const Vector& vAxis, float fAngle)
     float fSine = sinf(fAngle);
     float fCosine = cosf(fAngle);
     float fRest = 1.0f - fCosine;
-    float fXY = fRest * vAxis.m_fX * vAxis.m_fY;
-    float fXZ = fRest * vAxis.m_fX * vAxis.m_fZ;
-    float fYZ = fRest * vAxis.m_fY * vAxis.m_fZ;
-    float fX = fSine * vAxis.m_fX;
-    float fY = fSine * vAxis.m_fY;
-    float fZ = fSine * vAxis.m_fZ;
+    float fXY = fRest * vAxis.x * vAxis.y;
+    float fXZ = fRest * vAxis.x * vAxis.z;
+    float fYZ = fRest * vAxis.y * vAxis.z;
+    float fX = fSine * vAxis.x;
+    float fY = fSine * vAxis.y;
+    float fZ = fSine * vAxis.z;
     return Vector(
-        ((vAxis.m_fX * vAxis.m_fX - 1.0f) * fRest + 1.0f) * vPoint.m_fX + (fXY - fZ) * vPoint.m_fY + (fXZ + fY) * vPoint.m_fZ,
-        (fZ + fXY) * vPoint.m_fX + ((vAxis.m_fY * vAxis.m_fY - 1.0f) * fRest + 1.0f) * vPoint.m_fY + (fYZ - fX) * vPoint.m_fZ,
-        (fXZ - fY) * vPoint.m_fX + (fX + fYZ) * vPoint.m_fY + ((vAxis.m_fZ * vAxis.m_fZ - 1.0f) * fRest + 1.0f) * vPoint.m_fZ);
+        ((vAxis.x * vAxis.x - 1.0f) * fRest + 1.0f) * vPoint.x + (fXY - fZ) * vPoint.y + (fXZ + fY) * vPoint.z,
+        (fZ + fXY) * vPoint.x + ((vAxis.y * vAxis.y - 1.0f) * fRest + 1.0f) * vPoint.y + (fYZ - fX) * vPoint.z,
+        (fXZ - fY) * vPoint.x + (fX + fYZ) * vPoint.y + ((vAxis.z * vAxis.z - 1.0f) * fRest + 1.0f) * vPoint.z);
 }
 
 // PC 0x005C3C40
@@ -2684,8 +2684,8 @@ Vector planeproject(const Vector& vNormal, float fDistance,
                     const Vector& vPoint)
 {
     return vPoint -
-           vNormal * (vPoint.m_fX * vNormal.m_fX + vPoint.m_fY * vNormal.m_fY +
-                      vPoint.m_fZ * vNormal.m_fZ + fDistance);
+           vNormal * (vPoint.x * vNormal.x + vPoint.y * vNormal.y +
+                      vPoint.z * vNormal.z + fDistance);
 }
 int IntersectCircle2d(const Vector& vCenter, float fRadius,
                       const Vector& vStart, const Vector& vEnd, Vector& vHit1,
@@ -2830,26 +2830,26 @@ float* Augment(const Matrix& matrix)
         a[i] = 0.0f;
     }
     a[15] = 1.0f;
-    a[0] = matrix.m_vFirst.m_fX;
-    a[4] = matrix.m_vFirst.m_fY;
-    a[8] = matrix.m_vFirst.m_fZ;
-    a[1] = matrix.m_vSecond.m_fX;
-    a[5] = matrix.m_vSecond.m_fY;
-    a[9] = matrix.m_vSecond.m_fZ;
-    a[2] = matrix.m_vThird.m_fX;
-    a[6] = matrix.m_vThird.m_fY;
-    a[10] = matrix.m_vThird.m_fZ;
+    a[0] = matrix.m_vFirst.x;
+    a[4] = matrix.m_vFirst.y;
+    a[8] = matrix.m_vFirst.z;
+    a[1] = matrix.m_vSecond.x;
+    a[5] = matrix.m_vSecond.y;
+    a[9] = matrix.m_vSecond.z;
+    a[2] = matrix.m_vThird.x;
+    a[6] = matrix.m_vThird.y;
+    a[10] = matrix.m_vThird.z;
     return a;
 }
 // Dead code: not in the PC executable
 float Determinant(Matrix matrix)
 {
-    return matrix.m_vFirst.m_fX * matrix.m_vSecond.m_fY * matrix.m_vThird.m_fZ +
-           matrix.m_vSecond.m_fX * matrix.m_vThird.m_fY * matrix.m_vFirst.m_fZ +
-           matrix.m_vThird.m_fX * matrix.m_vFirst.m_fY * matrix.m_vSecond.m_fZ -
-           matrix.m_vFirst.m_fX * matrix.m_vThird.m_fY * matrix.m_vSecond.m_fZ -
-           matrix.m_vSecond.m_fX * matrix.m_vFirst.m_fY * matrix.m_vThird.m_fZ -
-           matrix.m_vThird.m_fX * matrix.m_vSecond.m_fY * matrix.m_vFirst.m_fZ;
+    return matrix.m_vFirst.x * matrix.m_vSecond.y * matrix.m_vThird.z +
+           matrix.m_vSecond.x * matrix.m_vThird.y * matrix.m_vFirst.z +
+           matrix.m_vThird.x * matrix.m_vFirst.y * matrix.m_vSecond.z -
+           matrix.m_vFirst.x * matrix.m_vThird.y * matrix.m_vSecond.z -
+           matrix.m_vSecond.x * matrix.m_vFirst.y * matrix.m_vThird.z -
+           matrix.m_vThird.x * matrix.m_vSecond.y * matrix.m_vFirst.z;
 }
 // Dead code: not in the PC executable
 Matrix Inverse(Matrix matrix)
@@ -2873,14 +2873,14 @@ Matrix Inverse(Matrix matrix)
 Matrix inverse2(Matrix matrix)
 {
     matrix.m_vThird = Vector(0.0f, 0.0f, 1.0f);
-    matrix.m_vSecond.m_fZ = 0.0f;
-    matrix.m_vFirst.m_fZ = 0.0f;
+    matrix.m_vSecond.z = 0.0f;
+    matrix.m_vFirst.z = 0.0f;
     float fDeterminant = Determinant(matrix);
-    float fTemp = matrix.m_vFirst.m_fX;
-    matrix.m_vFirst.m_fX = matrix.m_vSecond.m_fY;
-    matrix.m_vSecond.m_fY = fTemp;
-    matrix.m_vFirst.m_fY = -matrix.m_vFirst.m_fY;
-    matrix.m_vSecond.m_fX = -matrix.m_vSecond.m_fX;
+    float fTemp = matrix.m_vFirst.x;
+    matrix.m_vFirst.x = matrix.m_vSecond.y;
+    matrix.m_vSecond.y = fTemp;
+    matrix.m_vFirst.y = -matrix.m_vFirst.y;
+    matrix.m_vSecond.x = -matrix.m_vSecond.x;
     float fInverse = 1.0f / fDeterminant;
     matrix.m_vFirst = matrix.m_vFirst * fInverse;
     matrix.m_vSecond = matrix.m_vSecond * fInverse;
@@ -2903,20 +2903,20 @@ Quaternion Matrix::getquaternion() const
 
     for (int i = 0; i < 3; i++)
     {
-        aafMatrix[0][i] = (&vFirst.m_fX)[i];
-        aafMatrix[1][i] = (&vSecond.m_fX)[i];
-        aafMatrix[2][i] = (&vThird.m_fX)[i];
+        aafMatrix[0][i] = (&vFirst.x)[i];
+        aafMatrix[1][i] = (&vSecond.x)[i];
+        aafMatrix[2][i] = (&vThird.x)[i];
     }
 
     float fTrace = aafMatrix[0][0] + aafMatrix[1][1] + aafMatrix[2][2];
     if (fTrace > 0.0f)
     {
         float fScale = (float)sqrt(fTrace + 1.0);
-        quaternion.m_fW = fScale * 0.5f;
+        quaternion.w = fScale * 0.5f;
         fScale = 0.5f / fScale;
-        quaternion.m_fX = (aafMatrix[1][2] - aafMatrix[2][1]) * fScale;
-        quaternion.m_fY = (aafMatrix[2][0] - aafMatrix[0][2]) * fScale;
-        quaternion.m_fZ = (aafMatrix[0][1] - aafMatrix[1][0]) * fScale;
+        quaternion.x = (aafMatrix[1][2] - aafMatrix[2][1]) * fScale;
+        quaternion.y = (aafMatrix[2][0] - aafMatrix[0][2]) * fScale;
+        quaternion.z = (aafMatrix[0][1] - aafMatrix[1][0]) * fScale;
     }
     else
     {
@@ -2943,10 +2943,10 @@ Quaternion Matrix::getquaternion() const
         afQuaternion[j] = (aafMatrix[i][j] + aafMatrix[j][i]) * fScale;
         afQuaternion[k] = (aafMatrix[i][k] + aafMatrix[k][i]) * fScale;
 
-        quaternion.m_fX = afQuaternion[0];
-        quaternion.m_fY = afQuaternion[1];
-        quaternion.m_fZ = afQuaternion[2];
-        quaternion.m_fW = afQuaternion[3];
+        quaternion.x = afQuaternion[0];
+        quaternion.y = afQuaternion[1];
+        quaternion.z = afQuaternion[2];
+        quaternion.w = afQuaternion[3];
     }
 
     return quaternion;
@@ -3063,9 +3063,9 @@ float ComputeArea(List<Vector>& vectors)
 // Dead code: not in the PC executable
 int BoxInside(const Vector& vPoint, const Vector& vMinimum, const Vector& vMaximum)
 {
-    return vPoint.m_fX >= vMinimum.m_fX && vPoint.m_fX <= vMaximum.m_fX &&
-           vPoint.m_fY >= vMinimum.m_fY && vPoint.m_fY <= vMaximum.m_fY &&
-           vPoint.m_fZ >= vMinimum.m_fZ && vPoint.m_fZ <= vMaximum.m_fZ;
+    return vPoint.x >= vMinimum.x && vPoint.x <= vMaximum.x &&
+           vPoint.y >= vMinimum.y && vPoint.y <= vMaximum.y &&
+           vPoint.z >= vMinimum.z && vPoint.z <= vMaximum.z;
 }
 // Dead code: not in the PC executable
 Vector Orth(const Vector& vFirst, const Vector& vSecond)
@@ -3099,8 +3099,8 @@ Vector planesegmentintersection(const Vector& vNormal, float fDistance,
     if (fDenominator != 0.0f)
     {
         fProjection =
-            -(vStart.m_fX * vNormal.m_fX + vStart.m_fY * vNormal.m_fY +
-              vStart.m_fZ * vNormal.m_fZ + fDistance) /
+            -(vStart.x * vNormal.x + vStart.y * vNormal.y +
+              vStart.z * vNormal.z + fDistance) /
             fDenominator;
         if (1.0f < fProjection)
         {
@@ -3124,34 +3124,34 @@ void GetRotatedAABB(const Matrix& matrix, const Vector& vMinimum,
     avBox[1] = vMaximum;
 
     int nFirst = matrix.m_vFirst.GetX() >= 0.0f;
-    int nSecond = matrix.m_vSecond.m_fX >= 0.0f;
+    int nSecond = matrix.m_vSecond.x >= 0.0f;
     int nThird = matrix.m_vThird.GetX() >= 0.0f;
-    vNewMaximum.m_fX = avBox[nFirst].m_fX * matrix.m_vFirst.GetX() +
-                       avBox[nSecond].m_fY * matrix.m_vSecond.GetX() +
-                       avBox[nThird].m_fZ * matrix.m_vThird.GetX();
-    vNewMinimum.m_fX = avBox[1 - nFirst].m_fX * matrix.m_vFirst.GetX() +
-                       avBox[1 - nSecond].m_fY * matrix.m_vSecond.GetX() +
-                       avBox[1 - nThird].m_fZ * matrix.m_vThird.GetX();
+    vNewMaximum.x = avBox[nFirst].x * matrix.m_vFirst.GetX() +
+                       avBox[nSecond].y * matrix.m_vSecond.GetX() +
+                       avBox[nThird].z * matrix.m_vThird.GetX();
+    vNewMinimum.x = avBox[1 - nFirst].x * matrix.m_vFirst.GetX() +
+                       avBox[1 - nSecond].y * matrix.m_vSecond.GetX() +
+                       avBox[1 - nThird].z * matrix.m_vThird.GetX();
 
-    nFirst = matrix.m_vFirst.m_fY >= 0.0f;
-    nSecond = matrix.m_vSecond.m_fY >= 0.0f;
-    nThird = matrix.m_vThird.m_fY >= 0.0f;
-    vNewMaximum.m_fY = avBox[nFirst].m_fX * matrix.m_vFirst.m_fY +
-                       avBox[nSecond].m_fY * matrix.m_vSecond.m_fY +
-                       avBox[nThird].m_fZ * matrix.m_vThird.m_fY;
-    vNewMinimum.m_fY = avBox[1 - nFirst].m_fX * matrix.m_vFirst.m_fY +
-                       avBox[1 - nSecond].m_fY * matrix.m_vSecond.m_fY +
-                       avBox[1 - nThird].m_fZ * matrix.m_vThird.m_fY;
+    nFirst = matrix.m_vFirst.y >= 0.0f;
+    nSecond = matrix.m_vSecond.y >= 0.0f;
+    nThird = matrix.m_vThird.y >= 0.0f;
+    vNewMaximum.y = avBox[nFirst].x * matrix.m_vFirst.y +
+                       avBox[nSecond].y * matrix.m_vSecond.y +
+                       avBox[nThird].z * matrix.m_vThird.y;
+    vNewMinimum.y = avBox[1 - nFirst].x * matrix.m_vFirst.y +
+                       avBox[1 - nSecond].y * matrix.m_vSecond.y +
+                       avBox[1 - nThird].z * matrix.m_vThird.y;
 
-    nFirst = matrix.m_vFirst.m_fZ >= 0.0f;
-    nSecond = matrix.m_vSecond.m_fZ >= 0.0f;
-    nThird = matrix.m_vThird.m_fZ >= 0.0f;
-    vNewMaximum.m_fZ = avBox[nFirst].m_fX * matrix.m_vFirst.m_fZ +
-                       avBox[nSecond].m_fY * matrix.m_vSecond.m_fZ +
-                       avBox[nThird].m_fZ * matrix.m_vThird.m_fZ;
-    vNewMinimum.m_fZ = avBox[1 - nFirst].m_fX * matrix.m_vFirst.m_fZ +
-                       avBox[1 - nSecond].m_fY * matrix.m_vSecond.m_fZ +
-                       avBox[1 - nThird].m_fZ * matrix.m_vThird.m_fZ;
+    nFirst = matrix.m_vFirst.z >= 0.0f;
+    nSecond = matrix.m_vSecond.z >= 0.0f;
+    nThird = matrix.m_vThird.z >= 0.0f;
+    vNewMaximum.z = avBox[nFirst].x * matrix.m_vFirst.z +
+                       avBox[nSecond].y * matrix.m_vSecond.z +
+                       avBox[nThird].z * matrix.m_vThird.z;
+    vNewMinimum.z = avBox[1 - nFirst].x * matrix.m_vFirst.z +
+                       avBox[1 - nSecond].y * matrix.m_vSecond.z +
+                       avBox[1 - nThird].z * matrix.m_vThird.z;
 }
 
 void GetRotatedAABB(Quaternion& qRotation, const Vector& vMinimum,

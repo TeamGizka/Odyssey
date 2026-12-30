@@ -176,41 +176,41 @@ void CPanelAreaMap::Update()
 
     //
     Vector vCell = m_pPlayer->m_cPositional.GetPosition();
-    vCell.m_fY += AREAMAP_EXPLORE_RADIUS;
+    vCell.y += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fX += AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.x += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fY -= AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.y -= AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fY -= AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.y -= AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fX -= AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.x -= AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fX -= AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.x -= AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fY += AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.y += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
-    vCell.m_fY += AREAMAP_EXPLORE_RADIUS;
+    SetFOWCell((int)vMap.x, (int)vMap.y);
+    vCell.y += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
+    SetFOWCell((int)vMap.x, (int)vMap.y);
 
     Vector vPosition = m_pPlayer->m_cPositional.GetPosition();
     WorldSpaceToMapSpace(vPosition, vMap);
-    SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
+    SetFOWCell((int)vMap.x, (int)vMap.y);
     if (m_bMiniMap)
     {
         //
         vMap = vMap * m_fScale;
         cExtent = m_lblMapImage.m_cExtent;
-        cExtent.m_nLeft = 44 - (int)vMap.m_fX;
-        cExtent.m_nTop = 44 - (int)vMap.m_fY;
+        cExtent.m_nLeft = 44 - (int)vMap.x;
+        cExtent.m_nTop = 44 - (int)vMap.y;
         if (cExtent.m_nLeft > 0)
             cExtent.m_nLeft = 0;
         if (cExtent.m_nTop > 0)
@@ -233,8 +233,8 @@ void CPanelAreaMap::Update()
     float fHalf = (float)(nSize / 2);
     cArrow.m_nWidth = nSize;
     cArrow.m_nHeight = nSize;
-    cArrow.m_nLeft = (int)(vMap.m_fX - fHalf);
-    cArrow.m_nTop = (int)(vMap.m_fY - fHalf);
+    cArrow.m_nLeft = (int)(vMap.x - fHalf);
+    cArrow.m_nTop = (int)(vMap.y - fHalf);
     m_cArrow.SetExtent(cArrow);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     EXOASSERT(pPlayer);
@@ -338,14 +338,14 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
         {
             Vector vPosition = pWaypoint->m_cPositional.GetPosition();
             WorldSpaceToMapSpace(vPosition, vMap);
-            if (GetFOWCell((int)vMap.m_fX, (int)vMap.m_fY))
+            if (GetFOWCell((int)vMap.x, (int)vMap.y))
             {
                 WorldSpaceToWindowSpace(vPosition, vMap);
                 int nHalf = nSize / 2;
                 cPoint.m_nWidth = nSize;
                 cPoint.m_nHeight = nSize;
-                cPoint.m_nLeft = (int)vMap.m_fX - nHalf;
-                cPoint.m_nTop = (int)vMap.m_fY - nHalf;
+                cPoint.m_nLeft = (int)vMap.x - nHalf;
+                cPoint.m_nTop = (int)vMap.y - nHalf;
                 m_acPoints[m_nNumPoints].SetExtent(cPoint);
                 if (bFillList == TRUE)
                 {
@@ -371,14 +371,14 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
         {
             Vector vPosition = pCreature->m_cPositional.GetPosition();
             WorldSpaceToMapSpace(vPosition, vMap);
-            if (GetFOWCell((int)vMap.m_fX, (int)vMap.m_fY))
+            if (GetFOWCell((int)vMap.x, (int)vMap.y))
             {
                 WorldSpaceToWindowSpace(vPosition, vMap);
                 int nHalf = nSize / 2;
                 cPoint.m_nWidth = nSize;
                 cPoint.m_nHeight = nSize;
-                cPoint.m_nLeft = (int)vMap.m_fX - nHalf;
-                cPoint.m_nTop = (int)vMap.m_fY - nHalf;
+                cPoint.m_nLeft = (int)vMap.x - nHalf;
+                cPoint.m_nTop = (int)vMap.y - nHalf;
                 m_acPoints[m_nNumPoints].SetExtent(cPoint);
                 if (bFillList == TRUE)
                 {
@@ -405,15 +405,15 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
 // PC 0x00514020
 void CPanelAreaMap::WorldSpaceToMapSpace(const Vector& vWorld, Vector& vMap)
 {
-    vMap = Vector(vWorld.m_fX, vWorld.m_fY, vWorld.m_fZ);
-    if (m_nMapWidth < vMap.m_fX)
-        vMap.m_fX = (float)m_nMapWidth;
-    if (m_nMapHeight < vMap.m_fY)
-        vMap.m_fY = (float)m_nMapHeight;
-    if (vMap.m_fY < 0.0f)
-        vMap.m_fY = 0.0f;
-    if (vMap.m_fX < 0.0f)
-        vMap.m_fX = 0.0f;
+    vMap = Vector(vWorld.x, vWorld.y, vWorld.z);
+    if (m_nMapWidth < vMap.x)
+        vMap.x = (float)m_nMapWidth;
+    if (m_nMapHeight < vMap.y)
+        vMap.y = (float)m_nMapHeight;
+    if (vMap.y < 0.0f)
+        vMap.y = 0.0f;
+    if (vMap.x < 0.0f)
+        vMap.x = 0.0f;
 }
 
 // PC 0x005140C0
@@ -422,8 +422,8 @@ void CPanelAreaMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindo
     CGuiExtent cExtent = m_lblMapImage.m_cExtent;
     WorldSpaceToMapSpace(vWorld, vWindow);
     vWindow = vWindow * m_fScale;
-    vWindow.m_fX += cExtent.m_nLeft;
-    vWindow.m_fY += cExtent.m_nTop;
+    vWindow.x += cExtent.m_nLeft;
+    vWindow.y += cExtent.m_nTop;
 }
 
 // PC 0x00514150
@@ -872,8 +872,8 @@ void CPanelAreaMiniMap::Update()
     if (m_bFollowPlayer)
     {
         int nDiameter = (int)(m_fScale * 2.0f);
-        cMap.m_nLeft = (int)((m_nWorldLeft - vPosition.m_fX + m_cExtent.m_nWidth / nDiameter) * m_fScale);
-        cMap.m_nTop = (int)((m_cExtent.m_nHeight / nDiameter - (m_nWorldTop - vPosition.m_fY)) * m_fScale);
+        cMap.m_nLeft = (int)((m_nWorldLeft - vPosition.x + m_cExtent.m_nWidth / nDiameter) * m_fScale);
+        cMap.m_nTop = (int)((m_cExtent.m_nHeight / nDiameter - (m_nWorldTop - vPosition.y)) * m_fScale);
         if (cMap.m_nLeft > 0)
         {
             nOffsetX = -cMap.m_nLeft;
@@ -937,8 +937,8 @@ void CPanelAreaMiniMap::Update()
             CWaypoint* pWaypoint = pObject->AsCWaypoint();
             if (pCreature)
             {
-                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
-                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fX = (pCreature->m_cPositional.GetPosition().x - m_nWorldLeft) / fWidth;
+                ((CMiniMapNote*)m_lMapNotes[i].GetUserData())->m_fY = (pCreature->m_cPositional.GetPosition().y - m_nWorldTop + fHeight) / fHeight;
                 if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
                     m_lMapNotes[i].SetVisible(TRUE);
                 else
@@ -1187,8 +1187,8 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
         {
             pNote = new CMiniMapNote;
             pNote->m_lsName = pWaypoint->GetMapNote();
-            pNote->m_fX = (pWaypoint->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
-            pNote->m_fY = (pWaypoint->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+            pNote->m_fX = (pWaypoint->m_cPositional.GetPosition().x - m_nWorldLeft) / fWidth;
+            pNote->m_fY = (pWaypoint->m_cPositional.GetPosition().y - m_nWorldTop + fHeight) / fHeight;
             pNote->m_oidObject = pWaypoint->GetId();
             m_lMapNotes.Add();
             int nNote = m_lMapNotes.GetSize() - 1;
@@ -1210,8 +1210,8 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
         {
             pNote = new CMiniMapNote;
             pNote->m_lsName = pCreature->GetFullName();
-            pNote->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
-            pNote->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+            pNote->m_fX = (pCreature->m_cPositional.GetPosition().x - m_nWorldLeft) / fWidth;
+            pNote->m_fY = (pCreature->m_cPositional.GetPosition().y - m_nWorldTop + fHeight) / fHeight;
             pNote->m_oidObject = pCreature->GetId();
             m_lMapNotes.Add();
             int nNote = m_lMapNotes.GetSize() - 1;

@@ -107,9 +107,9 @@ public:
     //
     void SetFogColour(float fRed, float fGreen, float fBlue)
     {
-        m_vFogColour.m_fX = fRed;
-        m_vFogColour.m_fY = fGreen;
-        m_vFogColour.m_fZ = fBlue;
+        m_vFogColour.x = fRed;
+        m_vFogColour.y = fGreen;
+        m_vFogColour.z = fBlue;
     }
     void SetOcean(BOOL bOcean) { m_bOcean = bOcean != FALSE; }
     void SetAmpFile(CResRef cAmpFile) { m_cAmpFile = cAmpFile; }

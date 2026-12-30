@@ -68,14 +68,14 @@ BOOL CTriggerGeometry::Load(CResGFF* pRes, CResStruct* pStruct)
         Vector vVertex;
         vVertex = pRes->ReadFieldVector(&cVertex, "Vertex", bSuccess, Vector());
         m_pVertices[i] = vVertex;
-        if (vVertex.m_fX < m_fMinX)
-            m_fMinX = vVertex.m_fX;
-        if (vVertex.m_fX > m_fMaxX)
-            m_fMaxX = vVertex.m_fX;
-        if (vVertex.m_fY < m_fMinY)
-            m_fMinY = vVertex.m_fY;
-        if (vVertex.m_fY > m_fMaxY)
-            m_fMaxY = vVertex.m_fY;
+        if (vVertex.x < m_fMinX)
+            m_fMinX = vVertex.x;
+        if (vVertex.x > m_fMaxX)
+            m_fMaxX = vVertex.x;
+        if (vVertex.y < m_fMinY)
+            m_fMinY = vVertex.y;
+        if (vVertex.y > m_fMaxY)
+            m_fMaxY = vVertex.y;
     }
     return TRUE;
 }
@@ -114,8 +114,8 @@ void CTriggerGeometry::ReverseOrder()
 // PC 0x004FE440
 BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
 {
-    if (vPosition.m_fX < m_fMinX || vPosition.m_fX > m_fMaxX ||
-        vPosition.m_fY < m_fMinY || vPosition.m_fY > m_fMaxY)
+    if (vPosition.x < m_fMinX || vPosition.x > m_fMaxX ||
+        vPosition.y < m_fMinY || vPosition.y > m_fMaxY)
     {
         return FALSE;
     }
@@ -127,46 +127,46 @@ BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
         int nNext = i != m_nVertices - 1 ? i + 1 : 0;
         Vector* pPoint = &pVertices[i];
         Vector* pNextPoint = &pVertices[nNext];
-        if (pNextPoint->m_fX == pPoint->m_fX && pNextPoint->m_fY == pPoint->m_fY)
+        if (pNextPoint->x == pPoint->x && pNextPoint->y == pPoint->y)
             continue;
-        if (pNextPoint->m_fX != pPoint->m_fX)
+        if (pNextPoint->x != pPoint->x)
         {
-            float fPointY = pPoint->m_fY;
-            float fSlope = (pNextPoint->m_fY - fPointY) / (pNextPoint->GetX() - pPoint->m_fX);
-            float fY = fPointY - (pPoint->m_fX - vPosition.m_fX) * fSlope;
-            if (fY > vPosition.m_fY)
+            float fPointY = pPoint->y;
+            float fSlope = (pNextPoint->y - fPointY) / (pNextPoint->GetX() - pPoint->x);
+            float fY = fPointY - (pPoint->x - vPosition.x) * fSlope;
+            if (fY > vPosition.y)
             {
-                if (pNextPoint->m_fX == pPoint->m_fX ||
-                    fabs(pNextPoint->m_fY - pPoint->m_fY) / (pNextPoint->m_fX - pPoint->m_fX) > 1.0f)
+                if (pNextPoint->x == pPoint->x ||
+                    fabs(pNextPoint->y - pPoint->y) / (pNextPoint->x - pPoint->x) > 1.0f)
                 {
-                    if (pNextPoint->m_fY > pPoint->m_fY)
+                    if (pNextPoint->y > pPoint->y)
                     {
-                        if (fY >= pPoint->m_fY && fY < pNextPoint->m_fY)
+                        if (fY >= pPoint->y && fY < pNextPoint->y)
                             nIntersections++;
                     }
-                    else if (pPoint->m_fY > pNextPoint->m_fY &&
-                             fY > pNextPoint->m_fY && fY <= pPoint->m_fY)
+                    else if (pPoint->y > pNextPoint->y &&
+                             fY > pNextPoint->y && fY <= pPoint->y)
                     {
                         nIntersections++;
                     }
                 }
                 else
                 {
-                    if (pNextPoint->m_fX > pPoint->m_fX)
+                    if (pNextPoint->x > pPoint->x)
                     {
-                        if (vPosition.m_fX >= pPoint->m_fX && vPosition.m_fX < pNextPoint->m_fX)
+                        if (vPosition.x >= pPoint->x && vPosition.x < pNextPoint->x)
                             nIntersections++;
                     }
-                    else if (pPoint->m_fX > pNextPoint->m_fX &&
-                             vPosition.m_fX > pNextPoint->m_fX && vPosition.m_fX <= pPoint->m_fX)
+                    else if (pPoint->x > pNextPoint->x &&
+                             vPosition.x > pNextPoint->x && vPosition.x <= pPoint->x)
                     {
                         nIntersections++;
                     }
                 }
             }
         }
-        if (pPoint->m_fX == vPosition.m_fX && pNextPoint->m_fX == vPosition.m_fX &&
-            (pNextPoint->m_fY > vPosition.m_fY || pPoint->m_fY >= vPosition.m_fY))
+        if (pPoint->x == vPosition.x && pNextPoint->x == vPosition.x &&
+            (pNextPoint->y > vPosition.y || pPoint->y >= vPosition.y))
         {
             nIntersections++;
         }
@@ -193,7 +193,7 @@ BOOL CTriggerGeometry::IntersectTrigger(const Vector& vStart, const Vector& vEnd
             if (pvNormal)
             {
                 Vector vEdge = pVertices[nNext] - pVertices[i];
-                *pvNormal = Vector(vEdge.m_fY, -vEdge.m_fX, 0.0f);
+                *pvNormal = Vector(vEdge.y, -vEdge.x, 0.0f);
                 pvNormal->FastNormalize();
             }
             break;

@@ -398,7 +398,7 @@ int CAurBehaviorAttachRotate::Control(float fTimeStep)
     if (nResult)
     {
         ((Gob*)m_pObject)->SetOrientation(((Gob*)m_pObject)->GetOrientation() *
-            YawPitchRoll(m_vRotation.m_fZ, m_vRotation.m_fX, m_vRotation.m_fY));
+            YawPitchRoll(m_vRotation.z, m_vRotation.x, m_vRotation.y));
     }
     return nResult;
 }
@@ -477,7 +477,7 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
         Quaternion qOrientation = m_pObject->GetOrientation();
         Vector vRight = qOrientation * cross(m_vUp, m_vForward);
         //
-        if (fabs(vRight.m_fZ) > 0.001f)
+        if (fabs(vRight.z) > 0.001f)
         {
             vRight = normalize(vRight);
             Vector vForward = normalize(qOrientation * m_vForward);
@@ -492,7 +492,7 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
         }
         Quaternion qTurn(zaxis, m_fTurn * fTimeStep * DEG_TO_RAD);
         m_fTurn = 0.0f;
-        vRight.m_fZ = 0.0f;
+        vRight.z = 0.0f;
         vRight = normalize(vRight);
         Quaternion qTilt(vRight, m_fTilt * fTimeStep * DEG_TO_RAD);
         m_fTilt = 0.0f;
@@ -509,7 +509,7 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
         }
         m_fStrafe = 0.0f;
         Vector vPosition = m_pObject->GetPosition();
-        vPosition.m_fZ += fTimeStep * m_fRaise;
+        vPosition.z += fTimeStep * m_fRaise;
         m_pObject->SetPosition(vPosition);
         m_fRaise = 0.0f;
         m_pObject->SetOrientation(qTilt * qTurn * qOrientation);
@@ -534,7 +534,7 @@ CAurBehaviorCameraOnAStick::CAurBehaviorCameraOnAStick(CAurObject* pCamera, CAur
     m_fYaw = 0.0f;
     m_pObject->SetOrientation(qOrientation);
     Vector vPosition = m_pTarget->GetPosition() + qOrientation.zdir() * m_fDist;
-    vPosition.m_fZ = m_fHeight;
+    vPosition.z = m_fHeight;
     m_pObject->SetPosition(vPosition);
     m_vPosition = vPosition;
 }
@@ -586,17 +586,17 @@ int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
         }
         Vector vPosition = m_pObject->GetPosition();
         Vector vTarget = m_pTarget->GetPosition();
-        Vector vDelta(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
+        Vector vDelta(vTarget.x - vPosition.x, vTarget.y - vPosition.y, 0.0f);
         float fLength = (float)sqrt(magnitude(vDelta));
         float fMove = (fLength - m_fDist) / m_fDist * fTimeStep * m_fSpeed;
-        vPosition.m_fX += vDelta.m_fX / fLength * fMove;
-        vPosition.m_fY += vDelta.m_fY / fLength * fMove;
-        vPosition.m_fZ = m_fHeight;
+        vPosition.x += vDelta.x / fLength * fMove;
+        vPosition.y += vDelta.y / fLength * fMove;
+        vPosition.z = m_fHeight;
         if (m_bOrientWithTarget && magnitude(m_vDir) > 0.0f)
         {
-            vDelta = Vector(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
+            vDelta = Vector(vTarget.x - vPosition.x, vTarget.y - vPosition.y, 0.0f);
             float fDistance = magnitude(vDelta);
-            vPosition = Vector(vTarget.m_fX - m_vDir.m_fX * fDistance, vTarget.m_fY - m_vDir.m_fY * fDistance, m_fHeight);
+            vPosition = Vector(vTarget.x - m_vDir.x * fDistance, vTarget.y - m_vDir.y * fDistance, m_fHeight);
             m_pObject->SetOrientation(YawPitchRoll(Yaw(normalize(m_vDir)), m_fPitch, 0.0f));
         }
         else
@@ -671,14 +671,14 @@ int CAurBehaviorCameraLooseFollow::Control(float fTimeStep)
             Vector vTarget = m_pTarget->GetPosition();
             Vector vCamera = m_pObject->GetPosition();
             Vector vDirection = -m_pObject->GetOrientation().zdir();
-            vTarget.m_fZ = 0.0f;
-            vCamera.m_fZ = 0.0f;
-            vDirection.m_fZ = 0.0f;
+            vTarget.z = 0.0f;
+            vCamera.z = 0.0f;
+            vDirection.z = 0.0f;
             vDirection.Normalize();
             Vector vToTarget = vTarget - vCamera;
             vToTarget.Normalize();
             float fDot = vToTarget * vDirection;
-            float fSide = cross(vDirection, vToTarget).m_fZ;
+            float fSide = cross(vDirection, vToTarget).z;
             float fDistance = (vTarget - vCamera) * vDirection;
             char szText[256];
             sprintf(szText, " %f  %f ", fDot, acos(fDot) * 180.0 / 3.14159265);

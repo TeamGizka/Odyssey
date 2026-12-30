@@ -2412,7 +2412,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
             pScene = FindScene("scene");
         }
     }
-    SetClearColor(pScene->m_vFogColor.m_fX, pScene->m_vFogColor.m_fY, pScene->m_vFogColor.m_fZ, 1.0f);
+    SetClearColor(pScene->m_vFogColor.x, pScene->m_vFogColor.y, pScene->m_vFogColor.z, 1.0f);
     D3DRender::Clear(CLEAR_COLOR | CLEAR_DEPTH_STENCIL);
     D3DRender::LoadMatrixIdentity();
     skippauseplaneforscreenshot = 1;
@@ -2606,7 +2606,7 @@ char* enablelowendenvmapping(char* sArguments)
 {
     Vector vColor;
 
-    if (sscanf(sArguments, "%f %f %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ) != 3)
+    if (sscanf(sArguments, "%f %f %f", &vColor.x, &vColor.y, &vColor.z) != 3)
     {
         return "Usage: enablelowendenvmapping red green blue";
     }

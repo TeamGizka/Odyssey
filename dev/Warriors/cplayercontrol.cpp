@@ -388,8 +388,8 @@ CPlayerMoveState GetDerivative(const CPlayerMoveState& cState, Vector vAccelerat
 
 static float QuaternionAngle(const Quaternion& qDelta)
 {
-    float fW = qDelta.m_fW;
-    Vector vAxis(qDelta.m_fX, qDelta.m_fY, qDelta.m_fZ);
+    float fW = qDelta.w;
+    Vector vAxis(qDelta.x, qDelta.y, qDelta.z);
     return 2.0f * (float)atan2(sqrt(vAxis * vAxis), fW);
 }
 
@@ -434,7 +434,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
         }
         Vector vLastPosition = m_pPlayer->m_cPositional.GetPosition();
         Vector vInput(-m_fLeftRight, m_fUpDown, 0.0f);
-        if (vInput.m_fX != 0.0f && vInput.m_fY != 0.0f)
+        if (vInput.x != 0.0f && vInput.y != 0.0f)
         {
             vInput.Normalize();
         }
@@ -461,8 +461,8 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
                 vFacing = m_vLastFacing;
             }
         }
-        vFacing.m_fZ = 0.0f;
-        if (vFacing.m_fX != 0.0f && vFacing.m_fY != 0.0f)
+        vFacing.z = 0.0f;
+        if (vFacing.x != 0.0f && vFacing.y != 0.0f)
         {
             vFacing.Normalize();
         }
@@ -541,7 +541,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
 
         //
         BOOL bMove = TRUE;
-        if (bIdle && (m_cLastState.m_vVelocity.m_fX != 0.0f || m_cLastState.m_vVelocity.m_fY != 0.0f) && fabs(m_cLastState.m_vVelocity.m_fX) < STAND_STILL_SPEED && fabs(m_cLastState.m_vVelocity.m_fY) < STAND_STILL_SPEED)
+        if (bIdle && (m_cLastState.m_vVelocity.x != 0.0f || m_cLastState.m_vVelocity.y != 0.0f) && fabs(m_cLastState.m_vVelocity.x) < STAND_STILL_SPEED && fabs(m_cLastState.m_vVelocity.y) < STAND_STILL_SPEED)
         {
             m_cLastState.m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
             m_cState = m_cLastState;
@@ -559,13 +559,13 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
         int nAnimation = 0;
         if (bMove)
         {
-            if (vInput.m_fX == 0.0f && vInput.m_fY != 0.0f)
+            if (vInput.x == 0.0f && vInput.y != 0.0f)
             {
-                m_cLastState.m_vVelocity.m_fX = 0.0f;
+                m_cLastState.m_vVelocity.x = 0.0f;
             }
-            if (vInput.m_fY == 0.0f && vInput.m_fX != 0.0f)
+            if (vInput.y == 0.0f && vInput.x != 0.0f)
             {
-                m_cLastState.m_vVelocity.m_fY = 0.0f;
+                m_cLastState.m_vVelocity.y = 0.0f;
             }
 
             //
@@ -723,7 +723,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     //
     Vector vFacing(0.0f, 0.0f, 0.0f);
     vFacing = m_pPlayer->m_cPositional.GetOrientation();
-    vFacing.m_fZ = 0.0f;
+    vFacing.z = 0.0f;
     if (!vFacing.IsZero())
     {
         vFacing.Normalize();
@@ -734,9 +734,9 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     {
         vInput.Normalize();
     }
-    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_STRAFE_BACKWARDS] && !m_pPlayer->GetCombatState() && vInput.m_fY < 0.0f)
+    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_STRAFE_BACKWARDS] && !m_pPlayer->GetCombatState() && vInput.y < 0.0f)
     {
-        vInput.m_fX = 0.0f;
+        vInput.x = 0.0f;
     }
     {
         CMoveDataCreature cMoveData(m_pPlayer);
@@ -774,7 +774,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                     g_fTimeInCombatDirectionForward = fDelay;
                 }
             }
-            vOrientation.m_fZ = 0.0f;
+            vOrientation.z = 0.0f;
             vOrientation.Normalize();
             if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
             {
@@ -847,12 +847,12 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                     float fYaw = Yaw(vOrientation);
                     Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
                     vInput = qRoll * vInput;
-                    vInput.m_fX = -vInput.m_fX;
+                    vInput.x = -vInput.x;
                     float fLimit = 90.0f;
                     if (fYaw >= -fLimit && fYaw <= fLimit)
                     {
                         m_bReversed = TRUE;
-                        vInput.m_fY = -vInput.m_fY;
+                        vInput.y = -vInput.y;
                     }
                     else
                     {
@@ -889,12 +889,12 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
                     {
                         if (fYaw > 0.0f)
                         {
-                            vAcross.m_fY = -vAcross.m_fY;
+                            vAcross.y = -vAcross.y;
                             vAcross = -vAcross;
                         }
                         else
                         {
-                            vAcross.m_fY = -vAcross.m_fY;
+                            vAcross.y = -vAcross.y;
                         }
                         vVelocity = qYaw * vAcross;
                     }
@@ -923,7 +923,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
             if (!playerIsEvading)
             {
                 playerIsEvading = TRUE;
-                vVelocity.m_fY += 1.0f;
+                vVelocity.y += 1.0f;
             }
         }
         else

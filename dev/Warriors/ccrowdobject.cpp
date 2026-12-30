@@ -989,7 +989,7 @@ void CCrowdGoal::SetPosition(Vector vPosition)
     m_vPosition = vPosition;
     if (pArea)
     {
-        m_vPosition.m_fZ = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
+        m_vPosition.z = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
     }
 }
 
@@ -1216,7 +1216,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     {
         Vector vNext = m_vVelocity + m_vPosition;
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        unsigned long nCell = pArea->GetGrid()->GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
+        unsigned long nCell = pArea->GetGrid()->GetCellAtPoint(vNext.x, vNext.y, FALSE);
         if (nCell != GRID_CELL_INVALID)
         {
             pArea = g_pAppBase->GetCampaign()->GetActiveArea();
@@ -1312,7 +1312,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
     m_fDistanceMoved += magnitudesqr(m_vPosition - m_pAnimBase->GetPosition());
     if (!bFlat && m_fDistanceMoved > 0.0025)
     {
-        m_vPosition.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vPosition, TRUE, FALSE);
+        m_vPosition.z = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vPosition, TRUE, FALSE);
         m_fDistanceMoved = 0.0f;
     }
     m_pAnimBase->SetPosition(m_vPosition);
@@ -1333,13 +1333,13 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
 // PC 0x004D4830
 void CCrowdVehicle::SetPosition(Vector vPosition)
 {
-    m_vPosition.m_fX = vPosition.m_fX;
-    m_vPosition.m_fY = vPosition.m_fY;
-    m_vPosition.m_fZ = 0.0f;
+    m_vPosition.x = vPosition.x;
+    m_vPosition.y = vPosition.y;
+    m_vPosition.z = 0.0f;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
     {
-        m_vPosition.m_fZ = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
+        m_vPosition.z = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
     }
     if (m_pAnimBase)
     {
@@ -1365,7 +1365,7 @@ Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject*
     {
         vSteer = vOffset * (1.0f / RADIUS);
     }
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1392,7 +1392,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
     {
         Vector vAhead;
         vAhead = m_vPosition + RADIUS * m_vOrientation * fSign;
-        nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+        nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, FALSE);
         if (nCell != GRID_CELL_INVALID)
         {
             nCost = pArea->GetGrid()->m_pCosts[nCell];
@@ -1404,7 +1404,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
         {
             Vector vAhead;
             vAhead = m_vPosition + (m_vOrientation + m_vSide * 1.0f * fSign);
-            nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+            nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, FALSE);
             if (nCell != GRID_CELL_INVALID)
             {
                 nCost = pArea->GetGrid()->m_pCosts[nCell];
@@ -1420,7 +1420,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
             {
                 Vector vAhead;
                 vAhead = m_vPosition + (m_vOrientation + m_vSide * -1.0f * fSign);
-                nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+                nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.x, vAhead.y, FALSE);
                 if (nCell != GRID_CELL_INVALID)
                 {
                     nCost = pArea->GetGrid()->m_pCosts[nCell];
@@ -1437,7 +1437,7 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
         }
         vSteer -= m_vVelocity * fSign;
     }
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1473,7 +1473,7 @@ Vector CCrowdVehicle::SteerSeperationPlayer(Vector vPlayer, Vector vFollower)
             m_bNearPlayer = TRUE;
         }
     }
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1497,7 +1497,7 @@ Vector CCrowdVehicle::SteerSeperation(CCrowdVehicle* pVehicles, int nVehicles)
             }
         }
     }
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1520,7 +1520,7 @@ Vector CCrowdVehicle::SteerStop(int nReason)
     }
     Vector vSteer;
     vSteer = Vector(0.0f, 0.0f, 0.0f);
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1564,7 +1564,7 @@ Vector CCrowdVehicle::SteerSeek()
     {
         vSteer -= m_vVelocity;
     }
-    vSteer.m_fZ = 0.0f;
+    vSteer.z = 0.0f;
     return vSteer;
 }
 
@@ -1769,21 +1769,21 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
             return FALSE;
         }
         m_vPolygon[nPoint] = pRes->ReadFieldVector(&cPoint, "Position", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-        if (m_vPolygon[nPoint].m_fX < m_fMinX)
+        if (m_vPolygon[nPoint].x < m_fMinX)
         {
-            m_fMinX = m_vPolygon[nPoint].m_fX;
+            m_fMinX = m_vPolygon[nPoint].x;
         }
-        if (m_vPolygon[nPoint].m_fX > m_fMaxX)
+        if (m_vPolygon[nPoint].x > m_fMaxX)
         {
-            m_fMaxX = m_vPolygon[nPoint].m_fX;
+            m_fMaxX = m_vPolygon[nPoint].x;
         }
-        if (m_vPolygon[nPoint].m_fY < m_fMinY)
+        if (m_vPolygon[nPoint].y < m_fMinY)
         {
-            m_fMinY = m_vPolygon[nPoint].m_fY;
+            m_fMinY = m_vPolygon[nPoint].y;
         }
-        if (m_vPolygon[nPoint].m_fY > m_fMaxY)
+        if (m_vPolygon[nPoint].y > m_fMaxY)
         {
-            m_fMaxY = m_vPolygon[nPoint].m_fY;
+            m_fMaxY = m_vPolygon[nPoint].y;
         }
     }
 
@@ -1791,16 +1791,16 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
 
     for (int i = 0; i < m_nPoints; i++)
     {
-        m_vCentre.m_fX += m_vPolygon[i].m_fX;
-        m_vCentre.m_fY += m_vPolygon[i].m_fY;
-        m_vCentre.m_fZ += m_vPolygon[i].m_fZ;
+        m_vCentre.x += m_vPolygon[i].x;
+        m_vCentre.y += m_vPolygon[i].y;
+        m_vCentre.z += m_vPolygon[i].z;
     }
     if (m_nPoints > 0)
     {
         float fScale = 1.0f / m_nPoints;
-        m_vCentre.m_fX *= fScale;
-        m_vCentre.m_fY *= fScale;
-        m_vCentre.m_fZ *= fScale;
+        m_vCentre.x *= fScale;
+        m_vCentre.y *= fScale;
+        m_vCentre.z *= fScale;
     }
     m_fRadius = magnitude(m_vPolygon[0] - m_vCentre);
 
@@ -2040,15 +2040,15 @@ void CCrowdObject::SetRandomSpawnPoint()
         BOOL bSafe = FALSE;
         int nTries = 0;
         Vector vPoint = m_vCentre;
-        vPoint.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCentre, FALSE, FALSE);
+        vPoint.z = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCentre, FALSE, FALSE);
         do
         {
             if (nTries < SPAWN_POINT_TRIES)
             {
                 if (m_fRadius > 0.0)
                 {
-                    vPoint.m_fX += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
-                    vPoint.m_fY += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
+                    vPoint.x += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
+                    vPoint.y += fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f) - fabs((g_pExoBase->GetExoRand()->Rand() % (int)m_fRadius) * 0.5f);
                 }
             }
             else
@@ -2060,12 +2060,12 @@ void CCrowdObject::SetRandomSpawnPoint()
             CRoom* pRoom = GetArea()->GetRoom(vPoint, NULL);
             if (pRoom)
             {
-                vPoint.m_fZ = pRoom->ComputeHeight(vPoint);
+                vPoint.z = pRoom->ComputeHeight(vPoint);
                 int nCost = GRID_COST_NOT_WALKABLE;
                 if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid())
                 {
                     Vector vCell = vPoint;
-                    nCost = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vCell.m_fX, vCell.m_fY, FALSE));
+                    nCost = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vCell.x, vCell.y, FALSE));
                 }
                 if (nCost == GRID_COST_NOT_WALKABLE)
                 {
@@ -2126,13 +2126,13 @@ void CCrowdObject::SetRandomSpawnPoint()
         while (!bSafe);
 
         m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->GetExoRand()->Rand() % m_nGoals]);
-        m_cVehicles[i].m_vPosition.m_fX = vPoint.m_fX;
-        m_cVehicles[i].m_vPosition.m_fY = vPoint.m_fY;
-        m_cVehicles[i].m_vPosition.m_fZ = 0.0f;
+        m_cVehicles[i].m_vPosition.x = vPoint.x;
+        m_cVehicles[i].m_vPosition.y = vPoint.y;
+        m_cVehicles[i].m_vPosition.z = 0.0f;
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         if (pArea)
         {
-            m_cVehicles[i].m_vPosition.m_fZ = pArea->ComputeHeight(m_cVehicles[i].GetPosition(), FALSE, FALSE);
+            m_cVehicles[i].m_vPosition.z = pArea->ComputeHeight(m_cVehicles[i].GetPosition(), FALSE, FALSE);
         }
         if (m_cVehicles[i].m_pAnimBase)
         {
@@ -2177,7 +2177,7 @@ void CCrowdObject::Update()
 // PC 0x004D5840
 BOOL CCrowdObject::IsInCrowdPoly(const Vector& vPosition)
 {
-    if (vPosition.m_fX < m_fMinX || vPosition.m_fX > m_fMaxX || vPosition.m_fY < m_fMinY || vPosition.m_fY > m_fMaxY)
+    if (vPosition.x < m_fMinX || vPosition.x > m_fMaxX || vPosition.y < m_fMinY || vPosition.y > m_fMaxY)
     {
         return FALSE;
     }
@@ -2195,30 +2195,30 @@ BOOL CCrowdObject::IsInCrowdPoly(const Vector& vPosition)
             nNext = 0;
         }
 
-        if (m_vPolygon[nNext].m_fX == m_vPolygon[i].m_fX && m_vPolygon[nNext].m_fY == m_vPolygon[i].m_fY)
+        if (m_vPolygon[nNext].x == m_vPolygon[i].x && m_vPolygon[nNext].y == m_vPolygon[i].y)
         {
             continue;
         }
 
-        if (m_vPolygon[nNext].m_fX != m_vPolygon[i].m_fX)
+        if (m_vPolygon[nNext].x != m_vPolygon[i].x)
         {
-            float fSlope = (m_vPolygon[nNext].m_fY - m_vPolygon[i].m_fY) / (m_vPolygon[nNext].m_fX - m_vPolygon[i].m_fX);
-            float fY = m_vPolygon[i].m_fY - fSlope * (m_vPolygon[i].m_fX - vPosition.m_fX);
-            if (fY > vPosition.m_fY)
+            float fSlope = (m_vPolygon[nNext].y - m_vPolygon[i].y) / (m_vPolygon[nNext].x - m_vPolygon[i].x);
+            float fY = m_vPolygon[i].y - fSlope * (m_vPolygon[i].x - vPosition.x);
+            if (fY > vPosition.y)
             {
-                if (m_vPolygon[nNext].m_fX == m_vPolygon[i].m_fX ||
-                    fabs(m_vPolygon[nNext].m_fY - m_vPolygon[i].m_fY) / (m_vPolygon[nNext].m_fX - m_vPolygon[i].m_fX) > 1.0f)
+                if (m_vPolygon[nNext].x == m_vPolygon[i].x ||
+                    fabs(m_vPolygon[nNext].y - m_vPolygon[i].y) / (m_vPolygon[nNext].x - m_vPolygon[i].x) > 1.0f)
                 {
-                    if (m_vPolygon[nNext].m_fY > m_vPolygon[i].m_fY)
+                    if (m_vPolygon[nNext].y > m_vPolygon[i].y)
                     {
-                        if (fY >= m_vPolygon[i].m_fY && fY < m_vPolygon[nNext].m_fY)
+                        if (fY >= m_vPolygon[i].y && fY < m_vPolygon[nNext].y)
                         {
                             nCrossings++;
                         }
                     }
-                    else if (m_vPolygon[i].m_fY > m_vPolygon[nNext].m_fY)
+                    else if (m_vPolygon[i].y > m_vPolygon[nNext].y)
                     {
-                        if (fY > m_vPolygon[nNext].m_fY && fY <= m_vPolygon[i].m_fY)
+                        if (fY > m_vPolygon[nNext].y && fY <= m_vPolygon[i].y)
                         {
                             nCrossings++;
                         }
@@ -2226,16 +2226,16 @@ BOOL CCrowdObject::IsInCrowdPoly(const Vector& vPosition)
                 }
                 else
                 {
-                    if (m_vPolygon[nNext].m_fX > m_vPolygon[i].m_fX)
+                    if (m_vPolygon[nNext].x > m_vPolygon[i].x)
                     {
-                        if (vPosition.m_fX >= m_vPolygon[i].m_fX && vPosition.m_fX < m_vPolygon[nNext].m_fX)
+                        if (vPosition.x >= m_vPolygon[i].x && vPosition.x < m_vPolygon[nNext].x)
                         {
                             nCrossings++;
                         }
                     }
-                    else if (m_vPolygon[i].m_fX > m_vPolygon[nNext].m_fX)
+                    else if (m_vPolygon[i].x > m_vPolygon[nNext].x)
                     {
-                        if (vPosition.m_fX > m_vPolygon[nNext].m_fX && vPosition.m_fX <= m_vPolygon[i].m_fX)
+                        if (vPosition.x > m_vPolygon[nNext].x && vPosition.x <= m_vPolygon[i].x)
                         {
                             nCrossings++;
                         }
@@ -2243,8 +2243,8 @@ BOOL CCrowdObject::IsInCrowdPoly(const Vector& vPosition)
                 }
             }
         }
-        if (m_vPolygon[i].m_fX == vPosition.m_fX && m_vPolygon[nNext].m_fX == vPosition.m_fX &&
-            (m_vPolygon[nNext].m_fY > vPosition.m_fY || m_vPolygon[i].m_fY >= vPosition.m_fY))
+        if (m_vPolygon[i].x == vPosition.x && m_vPolygon[nNext].x == vPosition.x &&
+            (m_vPolygon[nNext].y > vPosition.y || m_vPolygon[i].y >= vPosition.y))
         {
             nCrossings++;
         }
@@ -2312,13 +2312,13 @@ void CCrowdObject::PrintSelectedVehicle()
     {
         sText.Format("Vehicle: %d ", m_nSelectedVehicle);
         AurPostString(sText.CStr(), 0, 24, 0.1f);
-        sText.Format("Loc:      %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetPosition().m_fX, m_cVehicles[m_nSelectedVehicle].GetPosition().m_fY, m_cVehicles[m_nSelectedVehicle].GetPosition().m_fZ);
+        sText.Format("Loc:      %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetPosition().x, m_cVehicles[m_nSelectedVehicle].GetPosition().y, m_cVehicles[m_nSelectedVehicle].GetPosition().z);
         AurPostString(sText.CStr(), 0, 25, 0.1f);
-        sText.Format("Forward:  %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetOrientation().m_fX, m_cVehicles[m_nSelectedVehicle].GetOrientation().m_fY, m_cVehicles[m_nSelectedVehicle].GetOrientation().m_fZ);
+        sText.Format("Forward:  %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetOrientation().x, m_cVehicles[m_nSelectedVehicle].GetOrientation().y, m_cVehicles[m_nSelectedVehicle].GetOrientation().z);
         AurPostString(sText.CStr(), 0, 26, 0.1f);
-        sText.Format("Velocity: %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetVelocity().m_fX, m_cVehicles[m_nSelectedVehicle].GetVelocity().m_fY, m_cVehicles[m_nSelectedVehicle].GetVelocity().m_fZ);
+        sText.Format("Velocity: %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetVelocity().x, m_cVehicles[m_nSelectedVehicle].GetVelocity().y, m_cVehicles[m_nSelectedVehicle].GetVelocity().z);
         AurPostString(sText.CStr(), 0, 27, 0.1f);
-        sText.Format("Steer:    %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetSteer().m_fX, m_cVehicles[m_nSelectedVehicle].GetSteer().m_fY, m_cVehicles[m_nSelectedVehicle].GetSteer().m_fZ);
+        sText.Format("Steer:    %5f %5f %5f", m_cVehicles[m_nSelectedVehicle].GetSteer().x, m_cVehicles[m_nSelectedVehicle].GetSteer().y, m_cVehicles[m_nSelectedVehicle].GetSteer().z);
         AurPostString(sText.CStr(), 0, 28, 0.1f);
         sText.Format("MAXFORCE: %f MAXSPEED: %f MASS: %f RADIUS:%f", CCrowdVehicle::MAX_FORCE, CCrowdVehicle::MAX_SPEED, CCrowdVehicle::MASS, CCrowdVehicle::RADIUS);
         AurPostString(sText.CStr(), 0, 29, 0.1f);
@@ -2413,16 +2413,16 @@ Vector CCrowdVehicle::SteerConstrain(Vector vSteer)
     if (fAngle > fMaxTurn)
     {
         double fTurn = fMaxTurn * DEG_TO_RAD;
-        vResult.m_fX = (float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
-        vResult.m_fY = (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
-        vResult.m_fZ = m_vOrientation.m_fZ;
+        vResult.x = (float)(m_vOrientation.x * cos(fTurn) - m_vOrientation.y * sin(fTurn));
+        vResult.y = (float)(m_vOrientation.y * cos(fTurn) - m_vOrientation.x * sin(fTurn));
+        vResult.z = m_vOrientation.z;
     }
     else if (fAngle < -fMaxTurn)
     {
         double fTurn = fMaxTurn * DEG_TO_RAD;
-        vResult.m_fX = -(float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn));
-        vResult.m_fY = -(float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn));
-        vResult.m_fZ = -m_vOrientation.m_fZ;
+        vResult.x = -(float)(m_vOrientation.x * cos(fTurn) - m_vOrientation.y * sin(fTurn));
+        vResult.y = -(float)(m_vOrientation.y * cos(fTurn) - m_vOrientation.x * sin(fTurn));
+        vResult.z = -m_vOrientation.z;
     }
     else
     {
@@ -2434,9 +2434,9 @@ Vector CCrowdVehicle::SteerConstrain(Vector vSteer)
 Vector CCrowdVehicle::SteerRandom(Vector vSteer)
 {
     double fTurn = (rand() % 30 - 15.0f) * DEG_TO_RAD;
-    Vector vRandom((float)(m_vOrientation.m_fX * cos(fTurn) - m_vOrientation.m_fY * sin(fTurn)),
-                   (float)(m_vOrientation.m_fY * cos(fTurn) - m_vOrientation.m_fX * sin(fTurn)),
-                   m_vOrientation.m_fZ);
+    Vector vRandom((float)(m_vOrientation.x * cos(fTurn) - m_vOrientation.y * sin(fTurn)),
+                   (float)(m_vOrientation.y * cos(fTurn) - m_vOrientation.x * sin(fTurn)),
+                   m_vOrientation.z);
     return vRandom + vSteer;
 }
 

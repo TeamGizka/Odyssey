@@ -561,7 +561,7 @@ void CPanelModelView::RepositionCamera()
     CModelViewData* pModelData = m_pModelData;
     if (pModelData != NULL)
     {
-        vPosition.m_fZ += pModelData->m_fOffset;
+        vPosition.z += pModelData->m_fOffset;
         CAurCamera* pCamera = m_cSceneView.GetScene()->m_pCamera;
         float fOffset = pModelData->m_fOffset;
         ((CAurBehaviorCameraFollow*)pCamera->GetBehavior(-1))->m_fMinDistance = fOffset;

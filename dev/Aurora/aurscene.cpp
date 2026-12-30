@@ -2228,27 +2228,27 @@ bool AurGetRimLightFadeEnabled()
 #define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
 #define SHADOW_OPACITY_SCALE 0.65f
 #define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
-    if (vMinimum.m_fX < vPoint.m_fX) \
+    if (vMinimum.x < vPoint.x) \
     { \
-        if (!(vPoint.m_fX < vMaximum.m_fX)) \
-            vMaximum.m_fX = vPoint.m_fX; \
+        if (!(vPoint.x < vMaximum.x)) \
+            vMaximum.x = vPoint.x; \
     } \
     else \
-        vMinimum.m_fX = vPoint.m_fX; \
-    if (vMinimum.m_fY < vPoint.m_fY) \
+        vMinimum.x = vPoint.x; \
+    if (vMinimum.y < vPoint.y) \
     { \
-        if (!(vPoint.m_fY < vMaximum.m_fY)) \
-            vMaximum.m_fY = vPoint.m_fY; \
+        if (!(vPoint.y < vMaximum.y)) \
+            vMaximum.y = vPoint.y; \
     } \
     else \
-        vMinimum.m_fY = vPoint.m_fY; \
-    if (vMinimum.m_fZ < vPoint.m_fZ) \
+        vMinimum.y = vPoint.y; \
+    if (vMinimum.z < vPoint.z) \
     { \
-        if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
-            vMaximum.m_fZ = vPoint.m_fZ; \
+        if (!(vPoint.z < vMaximum.z)) \
+            vMaximum.z = vPoint.z; \
     } \
     else \
-        vMinimum.m_fZ = vPoint.m_fZ;
+        vMinimum.z = vPoint.z;
 
 // PC 0x005E5420
 void Gob::SetupRimLighting(LightManager* pLightManager)
@@ -2260,8 +2260,8 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
         GetLooseBoundingBox(vMinimum, vMaximum);
 
         //
-        float fHeight = (vMaximum.m_fZ - vMinimum.m_fZ) * RIM_LIGHT_HEIGHT_RATIO;
-        Vector vPosition(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ + fHeight);
+        float fHeight = (vMaximum.z - vMinimum.z) * RIM_LIGHT_HEIGHT_RATIO;
+        Vector vPosition(m_vPosition.x, m_vPosition.y, m_vPosition.z + fHeight);
         Vector vRimLightColor;
         Vector vRimLightPosition;
         PartLight* pLight = pLightManager->DetermineRimLightForThisPosition(vPosition);
@@ -2455,26 +2455,26 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                 }
                 //
                 pGob->GetLooseBoundingBox(vMinimum, vMaximum);
-                float fTop = vMaximum.m_fZ - light.m_vWorldPosition.m_fZ;
-                float fBottom = vMinimum.m_fZ - light.m_vWorldPosition.m_fZ;
+                float fTop = vMaximum.z - light.m_vWorldPosition.z;
+                float fBottom = vMinimum.z - light.m_vWorldPosition.z;
                 fTop = __min(fTop, -1.0f);
                 fBottom = __min(fBottom, fTop);
                 float fScale = fBottom / fTop;
-                if (light.m_vWorldPosition.m_fX > vMinimum.m_fX)
+                if (light.m_vWorldPosition.x > vMinimum.x)
                 {
-                    vMinimum.m_fX = (vMinimum.m_fX - light.m_vWorldPosition.m_fX) * fScale + light.m_vWorldPosition.m_fX;
+                    vMinimum.x = (vMinimum.x - light.m_vWorldPosition.x) * fScale + light.m_vWorldPosition.x;
                 }
-                if (light.m_vWorldPosition.m_fX < vMaximum.m_fX)
+                if (light.m_vWorldPosition.x < vMaximum.x)
                 {
-                    vMaximum.m_fX = (vMaximum.m_fX - light.m_vWorldPosition.m_fX) * fScale + light.m_vWorldPosition.m_fX;
+                    vMaximum.x = (vMaximum.x - light.m_vWorldPosition.x) * fScale + light.m_vWorldPosition.x;
                 }
-                if (light.m_vWorldPosition.m_fY > vMinimum.m_fY)
+                if (light.m_vWorldPosition.y > vMinimum.y)
                 {
-                    vMinimum.m_fY = (vMinimum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
+                    vMinimum.y = (vMinimum.y - light.m_vWorldPosition.y) * fScale + light.m_vWorldPosition.y;
                 }
-                if (light.m_vWorldPosition.m_fY < vMaximum.m_fY)
+                if (light.m_vWorldPosition.y < vMaximum.y)
                 {
-                    vMaximum.m_fY = (vMaximum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
+                    vMaximum.y = (vMaximum.y - light.m_vWorldPosition.y) * fScale + light.m_vWorldPosition.y;
                 }
                 bool bOutside = false;
                 for (int i = 0; i < CurrentCamera->m_lstViewVolume.GetSize(); i++)
@@ -2516,7 +2516,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         bFade = false;
     else
     {
-        float fHeight = light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ;
+        float fHeight = light.m_vWorldPosition.z - m_vSceneFocus.z;
         float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
         if (fRadiusSquared < 0.0f)
             fRadiusSquared = 0.0f;
@@ -2539,7 +2539,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
             fShadowRadius = light.m_fShadowRadius;
         D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.5f, fShadowRadius);
         Vector vLight = -CurrentCamera->m_qOrientation * (light.m_vWorldPosition - CurrentCamera->m_vPosition);
-        D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(14, vLight.x, vLight.y, vLight.z, 1.0f);
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME];
         pProgram->Enable();
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
@@ -2560,17 +2560,17 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         pGob->GetLooseBoundingBox(vMinimum, vMaximum);
         Vector vSize;
         vSize = vMaximum - vMinimum;
-        float fGobHeight = pGob->m_vBoundingBoxMaximum.m_fZ - pGob->m_vBoundingBoxMinimum.m_fZ;
+        float fGobHeight = pGob->m_vBoundingBoxMaximum.z - pGob->m_vBoundingBoxMinimum.z;
         Vector vPosition = pGob->m_vPosition;
-        float fWidth = sqrtf((double)(vSize.m_fX * vSize.m_fX + vSize.m_fY * vSize.m_fY));
-        float fX = vPosition.m_fX - light.m_vWorldPosition.m_fX;
-        float fY = vPosition.m_fY - light.m_vWorldPosition.m_fY;
-        float fLightHeight = -(vPosition.m_fZ - light.m_vWorldPosition.m_fZ);
+        float fWidth = sqrtf((double)(vSize.x * vSize.x + vSize.y * vSize.y));
+        float fX = vPosition.x - light.m_vWorldPosition.x;
+        float fY = vPosition.y - light.m_vWorldPosition.y;
+        float fLightHeight = -(vPosition.z - light.m_vWorldPosition.z);
         float fDistanceSquared = fX * fX + fY * fY;
         float fDistance = sqrtf(fDistanceSquared);
         float fInverse = 1.0f / fDistance;
         Vector vDirection(fInverse * fX, fInverse * fY, 0.0f);
-        Vector vAcross(vDirection.m_fY, -vDirection.m_fX, 0.0f);
+        Vector vAcross(vDirection.y, -vDirection.x, 0.0f);
         vAcross *= fWidth;
         float fLength = fDistance * fGobHeight / (fLightHeight - fGobHeight);
         float fFadeEnd = fLength * light.m_fShadowFadeEnd;
@@ -2581,9 +2581,9 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         //
         RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
         float fHalfWidth = fWidth * 0.5f;
-        float fRed = light.m_vShadowColor.m_fX;
-        float fGreen = light.m_vShadowColor.m_fY;
-        float fBlue = light.m_vShadowColor.m_fZ;
+        float fRed = light.m_vShadowColor.x;
+        float fGreen = light.m_vShadowColor.y;
+        float fBlue = light.m_vShadowColor.z;
         *(Vector*)pVertices[0].position = vPosition - vDirection * fHalfWidth + vAcross * 0.75f;
         DWORD nEdgeColor = ((int)(fRed * 255.0f) << 16) |
                            ((int)(fGreen * 255.0f) << 8) |
@@ -2709,9 +2709,9 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
 //
     static unsigned long nVertexToken = D3DRender::RequestPool(Aurora::POOL_VERTEX, 4 * sizeof(RenderVertexVC), AurDirectX::RequestPoolManager::POOL_DYNAMIC | AurDirectX::RequestPoolManager::POOL_COLOR, POOL_FORMAT_VC, &nVertexToken);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
-    float fRed = pLight->m_vShadowColor.m_fX;
-    float fGreen = pLight->m_vShadowColor.m_fY;
-    float fBlue = pLight->m_vShadowColor.m_fZ;
+    float fRed = pLight->m_vShadowColor.x;
+    float fGreen = pLight->m_vShadowColor.y;
+    float fBlue = pLight->m_vShadowColor.z;
     DWORD nColor = ((DWORD)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f) << 24) |
                    ((int)(fRed * 255.0f) << 16) |
                    ((int)(fGreen * 255.0f) << 8) |
@@ -2881,22 +2881,22 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nVertexToken, 0, 0, D3DLOCK_DISCARD);
     if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
     {
-        pVertices[0].position[0] = m_vSceneFocus.m_fX;
-        pVertices[0].position[1] = m_vSceneFocus.m_fY;
-        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
+        pVertices[0].position[0] = m_vSceneFocus.x;
+        pVertices[0].position[1] = m_vSceneFocus.y;
+        pVertices[0].position[2] = m_vSceneFocus.z;
         fRadius = STENCIL_SHADOW_MAXIMUM_RADIUS;
     }
     else
     {
-        float fHeight = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
+        float fHeight = (float)fabs(light.m_vWorldPosition.z - m_vSceneFocus.z);
         float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
         if (fRadiusSquared < 0.0f)
         {
             fRadiusSquared = 0.0f;
         }
-        pVertices[0].position[0] = light.m_vWorldPosition.m_fX;
-        pVertices[0].position[1] = light.m_vWorldPosition.m_fY;
-        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
+        pVertices[0].position[0] = light.m_vWorldPosition.x;
+        pVertices[0].position[1] = light.m_vWorldPosition.y;
+        pVertices[0].position[2] = m_vSceneFocus.z;
         fRadius = (float)sqrt(fRadiusSquared);
     }
 
@@ -2905,9 +2905,9 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
 
-    float fRed = light.m_vShadowColor.m_fX;
-    float fGreen = light.m_vShadowColor.m_fY;
-    float fBlue = light.m_vShadowColor.m_fZ;
+    float fRed = light.m_vShadowColor.x;
+    float fGreen = light.m_vShadowColor.y;
+    float fBlue = light.m_vShadowColor.z;
     int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
     pVertices[0].color = (nAlpha << 24) | ((int)(fRed * 255.0f) << 16) | ((int)(fGreen * 255.0f) << 8) | (int)(fBlue * 255.0f);
     DWORD nEdgeColor = ((int)(fRed * 255.0f) << 16) | ((int)(fGreen * 255.0f) << 8) | (int)(fBlue * 255.0f);
@@ -2916,7 +2916,7 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
         float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
         pVertices[i + 1].position[0] = (float)cos(fAngle) * fRadius + pVertices[0].position[0];
         pVertices[i + 1].position[1] = (float)sin(fAngle) * fRadius + pVertices[0].position[1];
-        pVertices[i + 1].position[2] = m_vSceneFocus.m_fZ;
+        pVertices[i + 1].position[2] = m_vSceneFocus.z;
         pVertices[i + 1].color = nEdgeColor;
     }
     D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nVertexToken, STENCIL_SHADOW_VERTICES);
@@ -2962,11 +2962,11 @@ void Scene::DoClothBucket()
         Gob* pGob = g_clothbucket[i]->m_pAurObject;
         if (pGob)
         {
-            D3DXVECTOR4 vRimLightColor(pGob->m_vRimLightColor.m_fX, pGob->m_vRimLightColor.m_fY,
-                                       pGob->m_vRimLightColor.m_fZ, 1.0f);
+            D3DXVECTOR4 vRimLightColor(pGob->m_vRimLightColor.x, pGob->m_vRimLightColor.y,
+                                       pGob->m_vRimLightColor.z, 1.0f);
             D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(PARAM_RIMLIGHT_COLOR, vRimLightColor, 1);
-            D3DXVECTOR4 vRimLightPosition(pGob->m_vRimLightPosition.m_fX, pGob->m_vRimLightPosition.m_fY,
-                                          pGob->m_vRimLightPosition.m_fZ, 1.0f);
+            D3DXVECTOR4 vRimLightPosition(pGob->m_vRimLightPosition.x, pGob->m_vRimLightPosition.y,
+                                          pGob->m_vRimLightPosition.z, 1.0f);
             D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(PARAM_RIMLIGHT_POSITION, vRimLightPosition, 1);
         }
         g_clothbucket[i]->DrawFromBucket(false);
@@ -3010,12 +3010,12 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
             vPosition2 = pEmitter2->m_pAurObject->m_vPosition;
         else
             vPosition2 = pEmitter2->m_vPosition;
-        vPosition1.m_fX -= CurrentCamera->m_vPosition.m_fX;
-        vPosition1.m_fY -= CurrentCamera->m_vPosition.m_fY;
-        vPosition1.m_fZ -= CurrentCamera->m_vPosition.m_fZ;
-        vPosition2.m_fX -= CurrentCamera->m_vPosition.m_fX;
-        vPosition2.m_fY -= CurrentCamera->m_vPosition.m_fY;
-        vPosition2.m_fZ -= CurrentCamera->m_vPosition.m_fZ;
+        vPosition1.x -= CurrentCamera->m_vPosition.x;
+        vPosition1.y -= CurrentCamera->m_vPosition.y;
+        vPosition1.z -= CurrentCamera->m_vPosition.z;
+        vPosition2.x -= CurrentCamera->m_vPosition.x;
+        vPosition2.y -= CurrentCamera->m_vPosition.y;
+        vPosition2.z -= CurrentCamera->m_vPosition.z;
         Vector vForward = -CurrentCamera->m_qOrientation.zdir();
         fDistance1 = fabsf(vForward * vPosition1);
         fDistance2 = fabsf(vForward * vPosition2);
@@ -3431,9 +3431,9 @@ void Scene::DoHighlightTriggers(bool bAdditive)
             lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_LEFT].m_vNormal,
                                             CurrentCamera->m_lstViewVolume[Camera::VIEW_PLANE_TOP].m_vNormal)));
             D3DRender::PushCurrentMatrix();
-            float fZ = CurrentCamera->m_vPosition.m_fZ;
-            float fY = CurrentCamera->m_vPosition.m_fY;
-            float fX = CurrentCamera->m_vPosition.m_fX;
+            float fZ = CurrentCamera->m_vPosition.z;
+            float fY = CurrentCamera->m_vPosition.y;
+            float fX = CurrentCamera->m_vPosition.x;
             D3DRender::Translate(fX, fY, fZ);
             D3DRender::Enable(Aurora::ENABLE_BLEND);
             D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
@@ -3553,9 +3553,9 @@ char* fogcolor(char* sArguments)
     {
         for (int i = 0; i < Scenes.m_nCount; i++)
         {
-            Scenes[i]->m_vFogColor.m_fX = fRed;
-            Scenes[i]->m_vFogColor.m_fY = fGreen;
-            Scenes[i]->m_vFogColor.m_fZ = fBlue;
+            Scenes[i]->m_vFogColor.x = fRed;
+            Scenes[i]->m_vFogColor.y = fGreen;
+            Scenes[i]->m_vFogColor.z = fBlue;
         }
     }
     Scene* pScene = GetHighestPriorityScene();
@@ -3563,7 +3563,7 @@ char* fogcolor(char* sArguments)
     {
         return "No current scene.";
     }
-    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_vFogColor.m_fX, pScene->m_vFogColor.m_fY, pScene->m_vFogColor.m_fZ);
+    sprintf(g_sConsoleBuffer, "%f %f %f", pScene->m_vFogColor.x, pScene->m_vFogColor.y, pScene->m_vFogColor.z);
     return g_sConsoleBuffer;
 }
 
@@ -3707,9 +3707,9 @@ void Scene::SetupOceanVerts()
     for (i = 0; i < lstStrip.GetSize(); i++)
     {
         Vector& vVertex = lstStrip[i];
-        pvOceanRenderVerts[i].m_fX = vVertex.m_fX;
-        pvOceanRenderVerts[i].m_fY = vVertex.m_fY;
-        pvOceanRenderVerts[i].m_fZ = vVertex.m_fZ;
+        pvOceanRenderVerts[i].x = vVertex.x;
+        pvOceanRenderVerts[i].y = vVertex.y;
+        pvOceanRenderVerts[i].z = vVertex.z;
     }
     int nPool = m_nOceanVertexPool;
     D3DRender::UnlockPool(nPool);
@@ -3728,7 +3728,7 @@ char* oceanbounds(char* sArguments)
 {
     Vector vMinimum(0.0f, 0.0f, 0.0f);
     Vector vMaximum(0.0f, 0.0f, 0.0f);
-    if (sscanf(sArguments, "%f %f %f %f", &vMinimum.m_fX, &vMinimum.m_fY, &vMaximum.m_fX, &vMaximum.m_fY) == 4)
+    if (sscanf(sArguments, "%f %f %f %f", &vMinimum.x, &vMinimum.y, &vMaximum.x, &vMaximum.y) == 4)
     {
         for (int i = 0; i < Scenes.GetSize(); i++)
             Scenes[i]->SetOceanBounds(vMinimum, vMaximum);
@@ -3737,7 +3737,7 @@ char* oceanbounds(char* sArguments)
     if (pScene == NULL)
         return "no scene";
     pScene->GetOceanBounds(&vMinimum, &vMaximum);
-    sprintf(g_sConsoleBuffer, "%f, %f, %f, %f", vMinimum.m_fX, vMinimum.m_fY, vMaximum.m_fX, vMaximum.m_fY);
+    sprintf(g_sConsoleBuffer, "%f, %f, %f, %f", vMinimum.x, vMinimum.y, vMaximum.x, vMaximum.y);
     return g_sConsoleBuffer;
 }
 
@@ -3750,11 +3750,11 @@ void Scene::RenderOceanPlane()
     float fPitch = Pitch(CurrentCamera->m_qOrientation);
     Vector vLookDir = CurrentCamera->GetLookDir();
     float fAngle;
-    if (vLookDir.m_fZ < 0.0f)
+    if (vLookDir.z < 0.0f)
         fAngle = (fPitch - 90.0f) * DEG_TO_RAD;
     else
         fAngle = (90.0f - fPitch) * DEG_TO_RAD;
-    if (CurrentCamera->m_vPosition.m_fZ < m_fOceanPlaneHeight)
+    if (CurrentCamera->m_vPosition.z < m_fOceanPlaneHeight)
         fAngle = -fAngle;
     float fHalfView = CurrentCamera->m_fViewAngle * (DEG_TO_RAD * 0.5f);
     float fUpper = fHalfView + fAngle;
@@ -3779,7 +3779,7 @@ void Scene::RenderOceanPlane()
     else
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE_2PASS]->Enable();
     float fSide = 1.0f;
-    if (CurrentCamera->m_vPosition.m_fZ < m_fOceanPlaneHeight)
+    if (CurrentCamera->m_vPosition.z < m_fOceanPlaneHeight)
     {
         fSide = -1.0f;
         D3DRender::SetFrontFace(1);
@@ -3788,11 +3788,11 @@ void Scene::RenderOceanPlane()
     {
         D3DRender::SetFrontFace(0);
     }
-    float fHeading = atan2f(-vLookDir.m_fX, vLookDir.m_fY);
+    float fHeading = atan2f(-vLookDir.x, vLookDir.y);
     Matrix heading(Vector(cosf(fHeading), sinf(fHeading), 0.0f), Vector(-sinf(fHeading), cosf(fHeading), 0.0f), Vector(0.0f, 0.0f, 1.0f));
     static float fTimeElapsed = 0.0f;
     fTimeElapsed += DeltaT * m_fEnvironmentSpeed;
-    D3DRender::SetVertexShaderConstant(20, CurrentCamera->m_vPosition.m_fX, CurrentCamera->m_vPosition.m_fY, CurrentCamera->m_vPosition.m_fZ, 1.0f);
+    D3DRender::SetVertexShaderConstant(20, CurrentCamera->m_vPosition.x, CurrentCamera->m_vPosition.y, CurrentCamera->m_vPosition.z, 1.0f);
     D3DRender::SetVertexShaderConstant(22, 0.0f, 0.0f, 1.0f, -m_fOceanPlaneHeight);
     D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 0.0f, m_fOceanTiling);
     D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_ILLUMINATION, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -3811,13 +3811,13 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(33, m_afOceanWaveDirX[0], m_afOceanWaveDirX[1], m_afOceanWaveDirX[2], m_afOceanWaveDirX[3]);
     D3DRender::SetVertexShaderConstant(34, m_afOceanWaveDirY[0], m_afOceanWaveDirY[1], m_afOceanWaveDirY[2], m_afOceanWaveDirY[3]);
     D3DRender::SetVertexShaderConstant(35, fTimeElapsed, fSide, m_fOceanUVSpeed, m_fOceanFresnel);
-    D3DRender::SetVertexShaderConstant(36, heading.m_vFirst.m_fX, heading.m_vSecond.m_fX, heading.m_vThird.m_fX, 1.0f);
-    D3DRender::SetVertexShaderConstant(37, heading.m_vFirst.m_fY, heading.m_vSecond.m_fY, heading.m_vThird.m_fY, 1.0f);
-    D3DRender::SetVertexShaderConstant(38, heading.m_vFirst.m_fZ, heading.m_vSecond.m_fZ, heading.m_vThird.m_fZ, 1.0f);
+    D3DRender::SetVertexShaderConstant(36, heading.m_vFirst.x, heading.m_vSecond.x, heading.m_vThird.x, 1.0f);
+    D3DRender::SetVertexShaderConstant(37, heading.m_vFirst.y, heading.m_vSecond.y, heading.m_vThird.y, 1.0f);
+    D3DRender::SetVertexShaderConstant(38, heading.m_vFirst.z, heading.m_vSecond.z, heading.m_vThird.z, 1.0f);
     float fHalfWidth = CurrentCamera->m_fViewAngle * 0.5f;
     float fWidth = (float)tan(fHalfWidth * DEG_TO_RAD) * OCEAN_VIEW_WIDTH_SCALE;
     D3DRender::SetVertexShaderConstant(39, m_fOceanUVDirX, m_fOceanUVDirY, 1.0f, fWidth);
-    D3DRender::SetVertexShaderConstant(40, m_vOceanMinimum.m_fX, m_vOceanMinimum.m_fY, m_vOceanMaximum.m_fX, m_vOceanMaximum.m_fY);
+    D3DRender::SetVertexShaderConstant(40, m_vOceanMinimum.x, m_vOceanMinimum.y, m_vOceanMaximum.x, m_vOceanMaximum.y);
     D3DRender::SetMipMapLODBias(0, 0.0f);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_ENABLE, true, m_pOceanMaterial->m_pBumpMap, NULL, NULL, m_pOceanMaterial->m_pEnvMap);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_BUMPY_SHINY_OCEAN, true, NULL, NULL, NULL, NULL);
@@ -3941,27 +3941,27 @@ void Scene::RenderLensFlares()
             Vector vColor;
             vColor = (pNode->m_lstFlareColorShifts[j] + pLight->m_vColor) * pLight->m_fFlareFade * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
-            if (vColor.m_fX < 0.0f)
-                vColor.m_fX = 0.0f;
-            else if (vColor.m_fX > 1.0f)
-                vColor.m_fX = 1.0f;
-            if (vColor.m_fY < 0.0f)
-                vColor.m_fY = 0.0f;
-            else if (vColor.m_fY > 1.0f)
-                vColor.m_fY = 1.0f;
-            if (vColor.m_fZ < 0.0f)
-                vColor.m_fZ = 0.0f;
-            else if (vColor.m_fZ > 1.0f)
-                vColor.m_fZ = 1.0f;
+            if (vColor.x < 0.0f)
+                vColor.x = 0.0f;
+            else if (vColor.x > 1.0f)
+                vColor.x = 1.0f;
+            if (vColor.y < 0.0f)
+                vColor.y = 0.0f;
+            else if (vColor.y > 1.0f)
+                vColor.y = 1.0f;
+            if (vColor.z < 0.0f)
+                vColor.z = 0.0f;
+            else if (vColor.z > 1.0f)
+                vColor.z = 1.0f;
             float fSize = pNode->m_lstFlareSizes[j] / pNode->m_fFlareRadius * (pNode->m_fFlareRadius - fDistance) *
                           LENS_FLARE_SIZE;
             D3DRender::PushCurrentMatrix();
-            D3DRender::Translate(vPosition.m_fX, vPosition.m_fY, 0.0f);
+            D3DRender::Translate(vPosition.x, vPosition.y, 0.0f);
             RenderVertexVTC* pVertices = (RenderVertexVTC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
             int nRed, nGreen, nBlue;
-            roundToInt(nRed, vColor.m_fX * 255.0f);
-            roundToInt(nGreen, vColor.m_fY * 255.0f);
-            roundToInt(nBlue, vColor.m_fZ * 255.0f);
+            roundToInt(nRed, vColor.x * 255.0f);
+            roundToInt(nGreen, vColor.y * 255.0f);
+            roundToInt(nBlue, vColor.z * 255.0f);
             unsigned long nColor = 0xFF000000 | (nRed << 16) | (nGreen << 8) | nBlue;
             for (int k = 0; k < 4; k++)
             {
@@ -4226,9 +4226,9 @@ void Scene::SetupRenderInvariants()
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     Matrix mCamera = CurrentCamera->Gob::m_qOrientation.getmatrix();
     Vector vCamera = CurrentCamera->Gob::m_vPosition;
-    D3DRender::SetVertexShaderConstant(92, mCamera.m_vFirst.m_fX, mCamera.m_vSecond.m_fX, mCamera.m_vThird.m_fX, vCamera.m_fX);
-    D3DRender::SetVertexShaderConstant(91, mCamera.m_vFirst.m_fY, mCamera.m_vSecond.m_fY, mCamera.m_vThird.m_fY, vCamera.m_fY);
-    D3DRender::SetVertexShaderConstant(90, mCamera.m_vFirst.m_fZ, mCamera.m_vSecond.m_fZ, mCamera.m_vThird.m_fZ, vCamera.m_fZ);
+    D3DRender::SetVertexShaderConstant(92, mCamera.m_vFirst.x, mCamera.m_vSecond.x, mCamera.m_vThird.x, vCamera.x);
+    D3DRender::SetVertexShaderConstant(91, mCamera.m_vFirst.y, mCamera.m_vSecond.y, mCamera.m_vThird.y, vCamera.y);
+    D3DRender::SetVertexShaderConstant(90, mCamera.m_vFirst.z, mCamera.m_vSecond.z, mCamera.m_vThird.z, vCamera.z);
     D3DRender::SetVertexShaderConstant(89, 0.0f, 0.0f, 0.0f, 1.0f);
     VertexProgram::EnableCache(true);
     VertexProgram::EnableNullShader();
@@ -4289,7 +4289,7 @@ void Scene::RenderShadows()
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     D3DRender::ClearStencilValue(nStencil);
     PartLight* pLight = m_FocusGob.m_pLightContainer->m_pShadowLight;
-    if (pLight && pLight->m_vWorldPosition.m_fZ > m_vSceneFocus.m_fZ + SHADOW_LIGHT_MINIMUM_HEIGHT)
+    if (pLight && pLight->m_vWorldPosition.z > m_vSceneFocus.z + SHADOW_LIGHT_MINIMUM_HEIGHT)
     {
         List<Gob*> lstCasters;
         List<Gob*> lstReceivers;
@@ -4313,7 +4313,7 @@ void Scene::RenderShadows()
             if (gpushadows)
             {
                 Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
-                D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+                D3DRender::SetVertexShaderConstant(14, vLight.x, vLight.y, vLight.z, 1.0f);
             }
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
             for (int i = 0; i < lstCasters.m_nCount; i++)
@@ -4430,9 +4430,9 @@ char* SetShadowing(char* sArguments, int bShadow)
 
 Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
 {
-    return Vector(nCorner % 2 ? vMaximum.m_fX : vMinimum.m_fX,
-                  (nCorner / 2) % 2 ? vMaximum.m_fY : vMinimum.m_fY,
-                  nCorner / 4 ? vMaximum.m_fZ : vMinimum.m_fZ);
+    return Vector(nCorner % 2 ? vMaximum.x : vMinimum.x,
+                  (nCorner / 2) % 2 ? vMaximum.y : vMinimum.y,
+                  nCorner / 4 ? vMaximum.z : vMinimum.z);
 }
 
 // PC 0x005E79B0
@@ -4458,8 +4458,8 @@ void InitGrassBins(Vector vMin, Vector vMax,
     lstBins.m_nCount = 0;
     int nBinsX;
     int nBinsY;
-    roundToInt(nBinsX, (float)ceil((vMax.m_fX - vMin.m_fX) / Scene::binsize));
-    roundToInt(nBinsY, (float)ceil((vMax.m_fY - vMin.m_fY) / Scene::binsize));
+    roundToInt(nBinsX, (float)ceil((vMax.x - vMin.x) / Scene::binsize));
+    roundToInt(nBinsY, (float)ceil((vMax.y - vMin.y) / Scene::binsize));
     if (nBinsX >= 0 && nBinsY >= 0)
     {
         lstBins.SetSize(nBinsX);
@@ -4478,7 +4478,7 @@ static void ResetRoomBounds(CAurRoom* pRoom)
 
 Vector Round(const Vector& vValue, float fRoundTo)
 {
-    return Vector(Round(vValue.m_fX, fRoundTo), Round(vValue.m_fY, fRoundTo), Round(vValue.m_fZ, fRoundTo));
+    return Vector(Round(vValue.x, fRoundTo), Round(vValue.y, fRoundTo), Round(vValue.z, fRoundTo));
 }
 
 // PC 0x005E9E40
@@ -4504,11 +4504,11 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
         if (nVertexCount > 0)
         {
             Quaternion& qOrientation = pTriMesh->m_qOrientation;
-            float fW = qOrientation.m_fW;
+            float fW = qOrientation.w;
             Vector vAxis;
-            vAxis.m_fZ = qOrientation.m_fZ;
-            vAxis.m_fY = qOrientation.m_fY;
-            vAxis.m_fX = qOrientation.m_fX;
+            vAxis.z = qOrientation.z;
+            vAxis.y = qOrientation.y;
+            vAxis.x = qOrientation.x;
             float fLengthSquared = vAxis * vAxis;
             float fLength = (float)sqrt(fLengthSquared);
             float fAngle = 2.0f * (float)atan2(fLength, fW);
@@ -4516,18 +4516,18 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             {
                 //
                 Vector* pFirst = (Vector*)(pVertices + nOffset + nPositionOffset);
-                vTransformed.m_fX = pFirst->m_fX;
-                vTransformed.m_fY = pFirst->m_fY;
-                vTransformed.m_fZ = pFirst->m_fZ;
+                vTransformed.x = pFirst->x;
+                vTransformed.y = pFirst->y;
+                vTransformed.z = pFirst->z;
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
                     Vector* pVertex = (Vector*)(pVertices + nVertexOffset + nPositionOffset);
-                    vTransformed.m_fX = pVertex->m_fX;
-                    vTransformed.m_fY = pVertex->m_fY;
-                    vTransformed.m_fZ = pVertex->m_fZ;
+                    vTransformed.x = pVertex->x;
+                    vTransformed.y = pVertex->y;
+                    vTransformed.z = pVertex->z;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
                 Vector vNewMinimum(0.0f, 0.0f, 0.0f);
@@ -4535,18 +4535,18 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
                 vMin = vNewMinimum + pTriMesh->m_vPosition;
                 vMax = vNewMaximum + pTriMesh->m_vPosition;
-                vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
-                vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+                vMin = Vector(Round(vMin.x, 0.001f), Round(vMin.y, 0.001f), Round(vMin.z, 0.001f));
+                vMax = Vector(Round(vMax.x, 0.001f), Round(vMax.y, 0.001f), Round(vMax.z, 0.001f));
             }
             else
             {
                 Vector* pFirst = (Vector*)(pVertices + nOffset + nPositionOffset);
-                float fX = pFirst->m_fX;
-                float fY = pFirst->m_fY;
-                float fZ = pFirst->m_fZ;
-                vVertex.m_fX = fX;
-                vVertex.m_fY = fY;
-                vVertex.m_fZ = fZ;
+                float fX = pFirst->x;
+                float fY = pFirst->y;
+                float fZ = pFirst->z;
+                vVertex.x = fX;
+                vVertex.y = fY;
+                vVertex.z = fZ;
                 vTransformed = pTriMesh->m_qOrientation * vVertex;
                 vMin = vTransformed;
                 vMax = vTransformed;
@@ -4554,19 +4554,19 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
                     Vector* pVertex = (Vector*)(pVertices + nVertexOffset + nPositionOffset);
-                    float fX = pVertex->m_fX;
-                    float fY = pVertex->m_fY;
-                    float fZ = pVertex->m_fZ;
-                    vVertex.m_fX = fX;
-                    vVertex.m_fY = fY;
-                    vVertex.m_fZ = fZ;
+                    float fX = pVertex->x;
+                    float fY = pVertex->y;
+                    float fZ = pVertex->z;
+                    vVertex.x = fX;
+                    vVertex.y = fY;
+                    vVertex.z = fZ;
                     vTransformed = pTriMesh->m_qOrientation * vVertex;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
                 vMin += pTriMesh->m_vPosition;
                 vMax += pTriMesh->m_vPosition;
-                vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
-                vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+                vMin = Vector(Round(vMin.x, 0.001f), Round(vMin.y, 0.001f), Round(vMin.z, 0.001f));
+                vMax = Vector(Round(vMax.x, 0.001f), Round(vMax.y, 0.001f), Round(vMax.z, 0.001f));
             }
         }
         nVertexPool = pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]];
@@ -4587,8 +4587,8 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             }
             vMin += pTriMesh->m_vPosition;
             vMax += pTriMesh->m_vPosition;
-            vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
-            vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+            vMin = Vector(Round(vMin.x, 0.001f), Round(vMin.y, 0.001f), Round(vMin.z, 0.001f));
+            vMax = Vector(Round(vMax.x, 0.001f), Round(vMax.y, 0.001f), Round(vMax.z, 0.001f));
         }
     }
     pTriMesh->m_vMinimum = vMin;
@@ -4932,8 +4932,8 @@ int Scene::SpawnRooms(char* sName)
         }
         if (nRoomCount > 0)
         {
-            sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.m_fX,
-                   &vPosition.m_fY, &vPosition.m_fZ);
+            sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.x,
+                   &vPosition.y, &vPosition.z);
             SpawnRoom(sObjectName, vPosition, Quaternion());
             nRoomCount--;
         }
@@ -4944,8 +4944,8 @@ int Scene::SpawnRooms(char* sName)
         if (nTrackCount > 0)
         {
             CAurObject* pObject;
-            sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.m_fX,
-                   &vPosition.m_fY, &vPosition.m_fZ);
+            sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.x,
+                   &vPosition.y, &vPosition.z);
             pObject = NewCAurObject(sObjectName, sObjectName, NULL, NULL, NULL);
             if (pObject != NULL)
             {
@@ -5429,8 +5429,8 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum, List<List<Li
         vThird = qOrientation * vThird + vPosition;
         int nX;
         int nY;
-        roundToInt(nX, (float)floor((vFirst.m_fX - vMinimum.m_fX) / binsize));
-        roundToInt(nY, (float)floor((vFirst.m_fY - vMinimum.m_fY) / binsize));
+        roundToInt(nX, (float)floor((vFirst.x - vMinimum.x) / binsize));
+        roundToInt(nY, (float)floor((vFirst.y - vMinimum.y) / binsize));
         nX = __max(0, __min(nX, lstBins.m_nCount - 1));
         nY = __max(0, __min(nY, lstBins[nX].m_nCount - 1));
         List<CAurTriangleBin*>& lstBin = lstBins[nX][nY];
@@ -5490,9 +5490,9 @@ char* spawnroom(char* sArguments)
     Vector vPosition(0.0f, 0.0f, 0.0f);
     if (nRead >= 4)
     {
-        vPosition.m_fX = fX;
-        vPosition.m_fY = fY;
-        vPosition.m_fZ = fZ;
+        vPosition.x = fX;
+        vPosition.y = fY;
+        vPosition.z = fZ;
     }
     CAurRoom* pRoom = Scenes[0]->SpawnRoom(sName, vPosition, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
     if (pRoom == NULL)
@@ -5552,7 +5552,7 @@ char* highlightparams(char* sArguments)
     int bPulse;
     float fAlpha;
     Vector vColor(0.0f, 0.0f, 0.0f);
-    if (sscanf(sArguments, "%f%f%f %f %d %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fAlpha, &bPulse,
+    if (sscanf(sArguments, "%f%f%f %f %d %f", &vColor.x, &vColor.y, &vColor.z, &fAlpha, &bPulse,
                &fFrequency) != 6)
         return "Usage: highlightparams color alpha pulse frequency";
     AurPartTriggerSetHighlightParams(parttrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
@@ -5589,7 +5589,7 @@ char* hittrigger(char* sArguments)
     Vector vHit(0.5f, 0.5f, -10.0f);
     if (pScene->HitCheck(vStart, vHit, &vHit, pHitInfo) && pHitInfo->MatchesMaterialRequirements(pHitInfo->m_nOutputMaterial))
     {
-        sprintf(sResult, "OK, hit the trigger at (%.2f, %.2f, %.2f)", vHit.m_fX, vHit.m_fY, vHit.m_fZ);
+        sprintf(sResult, "OK, hit the trigger at (%.2f, %.2f, %.2f)", vHit.x, vHit.y, vHit.z);
         return sResult;
     }
     return "No hit on a trigger!";
@@ -5992,7 +5992,7 @@ char* setpointwind(char* sArguments)
     float fDuration;
     float fIntensity;
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    int nRead = sscanf(sArguments, "%f %f %f %f %f %f", &vPosition.m_fX, &vPosition.m_fY, &vPosition.m_fZ,
+    int nRead = sscanf(sArguments, "%f %f %f %f %f %f", &vPosition.x, &vPosition.y, &vPosition.z,
                        &fRadius, &fDuration, &fIntensity);
     if (nRead != 5 && nRead != 6)
         return "Usage: setpointwind position radius duration intensity";
@@ -6011,7 +6011,7 @@ char* getgobpos(char* sArguments)
     if (pGob == NULL)
         return "NULL";
     char* sResult = new char[64];
-    sprintf(sResult, "x %f y %f z %f", pGob->m_vPosition.m_fX, pGob->m_vPosition.m_fY, pGob->m_vPosition.m_fZ);
+    sprintf(sResult, "x %f y %f z %f", pGob->m_vPosition.x, pGob->m_vPosition.y, pGob->m_vPosition.z);
     return sResult;
 }
 

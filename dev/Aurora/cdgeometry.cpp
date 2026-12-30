@@ -54,7 +54,7 @@ float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStar
     Vector vSegment1 = vEnd1 - vStart1;
     Vector vSegment2 = vEnd2 - vStart2;
 
-    if (vSegment2.m_fX == 0.0f && vSegment2.m_fY == 0.0f && vSegment2.m_fZ == 0.0f)
+    if (vSegment2.x == 0.0f && vSegment2.y == 0.0f && vSegment2.z == 0.0f)
     {
         float fDistance = DistPointSeg(vStart2, vStart1, vEnd1, pClosest1);
         if (pClosest2 != NULL)
@@ -63,7 +63,7 @@ float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStar
         }
         return fDistance;
     }
-    if (vSegment1.m_fX == 0.0f && vSegment1.m_fY == 0.0f && vSegment1.m_fZ == 0.0f)
+    if (vSegment1.x == 0.0f && vSegment1.y == 0.0f && vSegment1.z == 0.0f)
     {
         float fDistance = DistPointSeg(vStart1, vStart2, vEnd2, pClosest2);
         if (pClosest1 != NULL)
@@ -379,32 +379,32 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
     Vector vAxis1 = m_vVertices[1] - m_vVertices[0];
     float fLength1 = sqrtf(vAxis1 * vAxis1);
-    vAxis1.m_fX /= fLength1;
-    vAxis1.m_fY /= fLength1;
-    vAxis1.m_fZ /= fLength1;
+    vAxis1.x /= fLength1;
+    vAxis1.y /= fLength1;
+    vAxis1.z /= fLength1;
     Vector vAxis2 = m_vVertices[3] - m_vVertices[0];
     float fDot = vAxis2 * vAxis1;
-    vAxis2.m_fX -= fDot * vAxis1.m_fX;
-    vAxis2.m_fY -= fDot * vAxis1.m_fY;
-    vAxis2.m_fZ -= fDot * vAxis1.m_fZ;
+    vAxis2.x -= fDot * vAxis1.x;
+    vAxis2.y -= fDot * vAxis1.y;
+    vAxis2.z -= fDot * vAxis1.z;
     double fSquare2 = vAxis2 * vAxis2;
     float fLength2 = (float)sqrt(fSquare2);
-    vAxis2.m_fX /= fLength2;
-    vAxis2.m_fY /= fLength2;
-    vAxis2.m_fZ /= fLength2;
+    vAxis2.x /= fLength2;
+    vAxis2.y /= fLength2;
+    vAxis2.z /= fLength2;
     float afU[4];
     float afV[4];
     const Vector& vCorner = m_vVertices[0];
-    float fU = (vPoint.m_fX - vCorner.m_fX) * vAxis1.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis1.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
-    float fV = (vPoint.m_fX - vCorner.m_fX) * vAxis2.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis2.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis2.m_fZ;
+    float fU = (vPoint.x - vCorner.x) * vAxis1.x + (vPoint.y - vCorner.y) * vAxis1.y + (vPoint.z - vCorner.z) * vAxis1.z;
+    float fV = (vPoint.x - vCorner.x) * vAxis2.x + (vPoint.y - vCorner.y) * vAxis2.y + (vPoint.z - vCorner.z) * vAxis2.z;
     afU[0] = 0.0f;
     afV[0] = 0.0f;
     const Vector* pVertex = &vCorner;
     for (int nVertex = 1; nVertex < 4; nVertex++)
     {
         pVertex++;
-        afU[nVertex] = (pVertex->m_fX - vCorner.m_fX) * vAxis1.m_fX + (pVertex->m_fY - vCorner.m_fY) * vAxis1.m_fY + (pVertex->m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
-        afV[nVertex] = (pVertex->m_fX - vCorner.m_fX) * vAxis2.m_fX + (pVertex->m_fY - vCorner.m_fY) * vAxis2.m_fY + (pVertex->m_fZ - vCorner.m_fZ) * vAxis2.m_fZ;
+        afU[nVertex] = (pVertex->x - vCorner.x) * vAxis1.x + (pVertex->y - vCorner.y) * vAxis1.y + (pVertex->z - vCorner.z) * vAxis1.z;
+        afV[nVertex] = (pVertex->x - vCorner.x) * vAxis2.x + (pVertex->y - vCorner.y) * vAxis2.y + (pVertex->z - vCorner.z) * vAxis2.z;
     }
 
     int nSign = 0;

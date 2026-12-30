@@ -71,11 +71,11 @@ void CGameObject_Positional::SetPositionWithHeightCheck(const Vector& vPosition,
     {
         if (pArea)
         {
-            vNewPosition.m_fZ = pArea->ComputeHeight(vNewPosition, TRUE, FALSE);
+            vNewPosition.z = pArea->ComputeHeight(vNewPosition, TRUE, FALSE);
         }
-        if (vNewPosition.m_fZ == AREA_NO_HEIGHT)
+        if (vNewPosition.z == AREA_NO_HEIGHT)
         {
-            vNewPosition.m_fZ = m_vPosition.m_fZ;
+            vNewPosition.z = m_vPosition.z;
         }
         SetPosition(vNewPosition);
     }

@@ -162,10 +162,10 @@ StringGob::~StringGob()
 void StringGob::Render()
 {
     D3DRender::PushCurrentMatrix();
-    D3DRender::Translate(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
+    D3DRender::Translate(m_vPosition.x, m_vPosition.y, m_vPosition.z);
     Vector vAxis = m_qOrientation.axis();
     float fAngle = m_qOrientation.angle();
-    D3DRender::Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
+    D3DRender::Rotate(fAngle, vAxis.x, vAxis.y, vAxis.z);
 
     BOOL bLighting = D3DRender::IsEnabled(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
@@ -323,8 +323,8 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     pPart1->GetWorld(vCorner1, qWorld);
     pPart2->GetWorld(vCorner2, qWorld);
     Vector vSize = qRelative * (vCorner2 - vCorner1);
-    m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.m_fX : -vSize.m_fX;
-    m_DisplayInfo.m_fHeight = vSize.m_fY > 0.0f ? vSize.m_fY : -vSize.m_fY;
+    m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.x : -vSize.x;
+    m_DisplayInfo.m_fHeight = vSize.y > 0.0f ? vSize.y : -vSize.y;
     if (m_pFont != NULL)
     {
         RecalcDisplayData();
@@ -548,11 +548,11 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
 int StringGob::MoveCaretTo(Vector vPosition)
 {
     Vector vLocal = -m_qOrientation * (vPosition - m_vPosition);
-    vLocal.m_fY -= m_DisplayInfo.m_fMaxHeight;
+    vLocal.y -= m_DisplayInfo.m_fMaxHeight;
     int nTopLine = m_DisplayInfo.m_nTopLine;
     int nLine = nTopLine - 1;
     float fLineTop = (m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical;
-    while (-vLocal.m_fY >= fLineTop)
+    while (-vLocal.y >= fLineTop)
     {
         if (nLine + 1 >= nTopLine + m_DisplayInfo.m_nVisibleLines || nLine + 1 >= m_lstStrings.GetSize())
         {
@@ -561,7 +561,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
         nLine++;
         fLineTop += m_lstStrings[nLine]->m_fHeight;
     }
-    if (-vLocal.m_fY >= fLineTop)
+    if (-vLocal.y >= fLineTop)
     {
         nLine++;
     }
@@ -576,7 +576,7 @@ int StringGob::MoveCaretTo(Vector vPosition)
             float fOffset = (m_DisplayInfo.m_fWidth - m_lstStrings[nLine]->m_fWidth) * m_fAlignment;
             m_Caret.m_nLinePos = nLine;
             m_Caret.m_nColumnPos = -1;
-            m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, vLocal.m_fX - fOffset, false);
+            m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, vLocal.x - fOffset, false);
             return 1;
         }
         nLine = m_lstStrings.GetSize() - 1;

@@ -859,9 +859,9 @@ CAppBase::CAppBase()
     m_fDepthOfFieldWidth = 5.0f;
     m_bSepiaEffect = FALSE;
     Vector& vSaturation = m_vSaturation;
-    vSaturation.m_fX = 1.0f;
-    vSaturation.m_fY = 1.0f;
-    vSaturation.m_fZ = 1.0f;
+    vSaturation.x = 1.0f;
+    vSaturation.y = 1.0f;
+    vSaturation.z = 1.0f;
     m_fSaturation = 1.0f;
     m_bInGameMenuRequested = FALSE;
     m_nStyleSortMode = 0;

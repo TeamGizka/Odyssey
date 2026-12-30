@@ -578,12 +578,12 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_nCurrentHenchman = HENCHMAN_NONE;
     m_nPreviousHenchman = HENCHMAN_NONE;
     Vector& vPreviousMovement = m_vJitterPreviousMovement;
-    vPreviousMovement.m_fX = 0.0f;
-    vPreviousMovement.m_fY = 0.0f;
-    vPreviousMovement.m_fZ = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fX = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fY = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fZ = 0.0f;
+    vPreviousMovement.x = 0.0f;
+    vPreviousMovement.y = 0.0f;
+    vPreviousMovement.z = 0.0f;
+    m_vJitterPreviousDesiredMovement.x = 0.0f;
+    m_vJitterPreviousDesiredMovement.y = 0.0f;
+    m_vJitterPreviousDesiredMovement.z = 0.0f;
     m_nJitterFrameCount = 0;
     m_bPreventJitter = FALSE;
     m_bSelectionChanged = FALSE;
@@ -2033,7 +2033,7 @@ void CPlayerCreature::UpdateHenchman()
                 BOOL bInstant = TRUE;
                 pHenchman->ClearAllActions();
                 CArea* pArea = GetArea();
-                pHenchman->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fX, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fY, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fZ, ACTION_PARAMETER_TYPE_DWORD, &pArea->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &bNoEffect);
+                pHenchman->AddAction(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->x, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->y, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->z, ACTION_PARAMETER_TYPE_DWORD, &pArea->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &bNoEffect);
                 pHenchman->AddAction(ACTION_SETFACING, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &m_oidSelf, ACTION_PARAMETER_TYPE_INT, &nFacing, ACTION_PARAMETER_TYPE_INT, &bInstant);
             }
         }
@@ -6093,7 +6093,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
             vPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition() + vOffset;
             CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
             vOrientation = pPositional->GetPosition() - vPosition;
-            vOrientation.m_fZ = 0.0f;
+            vOrientation.z = 0.0f;
         }
         else if (pTarget->AsCCreature())
         {
@@ -6117,7 +6117,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
             vPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition() + vOffset;
             CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
             vOrientation = pPositional->GetPosition() - vPosition;
-            vOrientation.m_fZ = 0.0f;
+            vOrientation.z = 0.0f;
         }
     }
     CWalkHitInfo cHitInfo;
@@ -8391,7 +8391,7 @@ void CPlayerCreature::ControlPlayerAlpha()
             }
             Gob* pModel = GetAnimBase()->GetModel(CANIMBASE_CREATURE_BODY);
             Vector vToPlayer = m_cPositional.GetPosition() - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
-            vToPlayer.m_fZ = 0.0f;
+            vToPlayer.z = 0.0f;
             float fCameraDistance = fastmag(vToPlayer) - GetPersonalSpace();
             if (fCameraDistance <= fDistance || m_pCamTransitionManager->GetPlayerAlpha() != pModel->GetModAlpha())
             {
@@ -8881,7 +8881,7 @@ char* PlayerLocation(char* sArguments)
 {
     static char sResult[256];
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    sprintf(sResult, "P: %f %f %f  O: %f %f %f ", pPlayer->m_cPositional.GetPosition().m_fX, pPlayer->m_cPositional.GetPosition().m_fY, pPlayer->m_cPositional.GetPosition().m_fZ, pPlayer->m_cPositional.GetOrientation().m_fX, pPlayer->m_cPositional.GetOrientation().m_fY, pPlayer->m_cPositional.GetOrientation().m_fZ);
+    sprintf(sResult, "P: %f %f %f  O: %f %f %f ", pPlayer->m_cPositional.GetPosition().x, pPlayer->m_cPositional.GetPosition().y, pPlayer->m_cPositional.GetPosition().z, pPlayer->m_cPositional.GetOrientation().x, pPlayer->m_cPositional.GetOrientation().y, pPlayer->m_cPositional.GetOrientation().z);
     return sResult;
 }
 

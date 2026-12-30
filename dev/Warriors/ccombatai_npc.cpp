@@ -1541,29 +1541,29 @@ int CCombatAI::InsertPatternIdle(int nDuration)
 
 void CCombatAI::CalculateCenter(Vector& vFirst, Vector& vSecond, Vector& vCenter)
 {
-    if (vFirst.m_fX > vSecond.m_fX)
+    if (vFirst.x > vSecond.x)
     {
-        vCenter.m_fX = vSecond.m_fX + (vFirst.m_fX - vSecond.m_fX) * 0.5f;
+        vCenter.x = vSecond.x + (vFirst.x - vSecond.x) * 0.5f;
     }
     else
     {
-        vCenter.m_fX = vFirst.m_fX + (vSecond.m_fX - vFirst.m_fX) * 0.5f;
+        vCenter.x = vFirst.x + (vSecond.x - vFirst.x) * 0.5f;
     }
-    if (vFirst.m_fY > vSecond.m_fY)
+    if (vFirst.y > vSecond.y)
     {
-        vCenter.m_fY = vSecond.m_fY + (vFirst.m_fY - vSecond.m_fY) * 0.5f;
-    }
-    else
-    {
-        vCenter.m_fY = vFirst.m_fY + (vSecond.m_fY - vFirst.m_fY) * 0.5f;
-    }
-    if (vFirst.m_fZ > vSecond.m_fZ)
-    {
-        vCenter.m_fZ = vSecond.m_fZ + (vFirst.m_fZ - vSecond.m_fZ) * 0.5f;
+        vCenter.y = vSecond.y + (vFirst.y - vSecond.y) * 0.5f;
     }
     else
     {
-        vCenter.m_fZ = vFirst.m_fZ + (vSecond.m_fZ - vFirst.m_fZ) * 0.5f;
+        vCenter.y = vFirst.y + (vSecond.y - vFirst.y) * 0.5f;
+    }
+    if (vFirst.z > vSecond.z)
+    {
+        vCenter.z = vSecond.z + (vFirst.z - vSecond.z) * 0.5f;
+    }
+    else
+    {
+        vCenter.z = vFirst.z + (vSecond.z - vFirst.z) * 0.5f;
     }
 }
 
@@ -1686,7 +1686,7 @@ void CCombatAI::FleeFromClosestCreature()
         }
         Vector vDirection = m_pCreature->m_cPositional.GetOrientation();
         Vector vPosition(0.0f, 0.0f, 0.0f);
-        vDirection.m_fZ = 0.0f;
+        vDirection.z = 0.0f;
         vDirection.Normalize();
         switch (FindTargetOrientation(pClosest->m_cPositional.GetPosition(), vDirection, TRUE))
         {
@@ -1701,14 +1701,14 @@ void CCombatAI::FleeFromClosestCreature()
             vPosition = m_pCreature->m_cPositional.GetPosition() + vDirection * fDistance;
             break;
         case COMBAT_DIRECTION_LEFT:
-            vPosition = m_pCreature->m_cPositional.GetPosition() + Vector(vDirection.m_fY, -vDirection.m_fX, 0.0f) * fDistance;
+            vPosition = m_pCreature->m_cPositional.GetPosition() + Vector(vDirection.y, -vDirection.x, 0.0f) * fDistance;
             break;
         case COMBAT_DIRECTION_RIGHT:
-            vPosition = m_pCreature->m_cPositional.GetPosition() + Vector(-vDirection.m_fY, vDirection.m_fX, 0.0f) * fDistance;
+            vPosition = m_pCreature->m_cPositional.GetPosition() + Vector(-vDirection.y, vDirection.x, 0.0f) * fDistance;
             break;
         }
         Vector vOrientation = vPosition - m_pCreature->m_cPositional.GetPosition();
-        vOrientation.m_fZ = 0.0f;
+        vOrientation.z = 0.0f;
         vOrientation.Normalize();
         if (!m_pCreature->GetStatus(STATUS_REORIENTING))
         {
@@ -1801,7 +1801,7 @@ BOOL CCombatAI::VerifyInCameraCone()
         return FALSE;
     }
     vDirection = m_pCreature->m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
-    vDirection.m_fZ = 0.0f;
+    vDirection.z = 0.0f;
     float fDistance = fastmag(vDirection);
     if (fDistance < COMBATAI_CAMERA_DISTANCE)
     {
@@ -1812,12 +1812,12 @@ BOOL CCombatAI::VerifyInCameraCone()
         {
             Vector vCameraPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
             Vector vOrientation = m_pCreature->m_cPositional.GetOrientation();
-            vOrientation.m_fZ = 0.0f;
+            vOrientation.z = 0.0f;
             vOrientation.FastNormalize();
             Vector vToCamera = vCameraPosition - m_pCreature->m_cPositional.GetPosition();
-            vToCamera.m_fZ = 0.0f;
+            vToCamera.z = 0.0f;
             vToCamera.FastNormalize();
-            float fCross = vOrientation.m_fX * vToCamera.m_fY - vToCamera.m_fX * vOrientation.m_fY;
+            float fCross = vOrientation.x * vToCamera.y - vToCamera.x * vOrientation.y;
             float fPersonalSpace = m_pCreature->GetPersonalSpace();
             float fMoveDistance = m_pCreature->GetPersonalSpace() + 1.0f;
             if (fPersonalSpace > 1.0f)
@@ -2255,9 +2255,9 @@ BOOL CCombatAI::CheckLineOfSight()
     {
         float fHeight = m_pCreature->GetAppearance()->GetHeight();
         Vector vStart = m_pCreature->m_cPositional.GetPosition();
-        vStart.m_fZ += fHeight;
+        vStart.z += fHeight;
         Vector vEnd = m_pTarget->m_cPositional.GetPosition();
-        vEnd.m_fZ += m_pTarget->GetAppearance()->GetHeight();
+        vEnd.z += m_pTarget->GetAppearance()->GetHeight();
         CWalkHitInfo cHitInfo;
         cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
         cHitInfo.m_bIgnoreHeight = FALSE;
@@ -2288,10 +2288,10 @@ BOOL CCombatAI::UseSlamAttack()
 // PC 0x00437770
 int CCombatAI::FindTargetOrientation(Vector vTarget, Vector vPosition, BOOL bSideOnly)
 {
-    vPosition.m_fZ = 0.0f;
+    vPosition.z = 0.0f;
     vPosition.FastNormalize();
     Vector vDirection = vTarget - m_pCreature->m_cPositional.GetPosition();
-    vDirection.m_fZ = 0.0f;
+    vDirection.z = 0.0f;
     vDirection.FastNormalize();
     float fDot = vPosition * vDirection;
     if (fDot > 0.7 && !bSideOnly)
@@ -2302,7 +2302,7 @@ int CCombatAI::FindTargetOrientation(Vector vTarget, Vector vPosition, BOOL bSid
     {
         return COMBAT_DIRECTION_BACK;
     }
-    return (vDirection.m_fY * vPosition.m_fX - vDirection.m_fX * vPosition.m_fY < 0.0f) ? COMBAT_DIRECTION_RIGHT : COMBAT_DIRECTION_LEFT;
+    return (vDirection.y * vPosition.x - vDirection.x * vPosition.y < 0.0f) ? COMBAT_DIRECTION_RIGHT : COMBAT_DIRECTION_LEFT;
 }
 
 // PC 0x0043EFA0
@@ -2616,7 +2616,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
             CleanMovementVariables();
             return FALSE;
         }
-        if (m_vMovePosition.m_fX != 0.0f && m_vMovePosition.m_fY != 0.0f)
+        if (m_vMovePosition.x != 0.0f && m_vMovePosition.y != 0.0f)
         {
             if (!m_pCreature->m_bCombatAITargetted && !CheckOrientation())
             {
@@ -2625,8 +2625,8 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
             }
             Vector vPosition = m_pCreature->m_cPositional.GetPosition();
             float fFraction = 0.05f;
-            m_vMovePosition.m_fZ = 0.0f;
-            vPosition.m_fZ = 0.0f;
+            m_vMovePosition.z = 0.0f;
+            vPosition.z = 0.0f;
             Vector vMove = m_vMovePosition - vPosition;
             float fDistance = fastmag(vMove);
             if (!m_pCreature->m_bCombatAITargetted)
@@ -2664,15 +2664,15 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
                 Vector vNewPosition(0.0f, 0.0f, 0.0f);
                 vMove.FastNormalize();
                 Vector vStep = vMove * fStep * fTimeFactor;
-                vPosition.m_fZ = m_pCreature->m_cPositional.GetPosition().m_fZ;
+                vPosition.z = m_pCreature->m_cPositional.GetPosition().z;
                 vNewPosition = vPosition + vStep;
-                vNewPosition.m_fZ = m_pCreature->m_cPositional.GetPosition().m_fZ;
+                vNewPosition.z = m_pCreature->m_cPositional.GetPosition().z;
                 if (m_pCreature->SetPrecalculatedPosition(vNewPosition, NULL) == TRUE)
                 {
                     bMoved = TRUE;
                     float fWanted = fastmag(vPosition - vNewPosition);
                     Vector vReached = m_pCreature->m_cPositional.GetPosition();
-                    fMoved = fastmag(Vector(vPosition.m_fX - vReached.m_fX, vPosition.m_fY - vReached.m_fY, 0.0f));
+                    fMoved = fastmag(Vector(vPosition.x - vReached.x, vPosition.y - vReached.y, 0.0f));
                     if (fMoved < fWanted - 0.01f)
                     {
                         AvoidObstacle();
@@ -2740,7 +2740,7 @@ float CCombatAI::GetCombatSpeed()
         }
     }
     const Vector& vPosition = m_pCreature->m_cPositional.GetPosition();
-    Vector vDelta(m_vMovePosition.m_fX - vPosition.m_fX, m_vMovePosition.m_fY - vPosition.m_fY, 0.0f);
+    Vector vDelta(m_vMovePosition.x - vPosition.x, m_vMovePosition.y - vPosition.y, 0.0f);
     float fDistance = fastmag(vDelta);
     if ((!(fDistance > 5.0f) && !m_pCreature->GetStatus(STATUS_NO_COMBAT_WALK)) ||
         !(fDistance > 0.5f) ||
@@ -2870,7 +2870,7 @@ void CCombatAI::AddTauntingAnimation()
         ThrowCoin(0.3f))
     {
         Vector vDirection = m_pTarget->m_cPositional.GetPosition() - m_pCreature->m_cPositional.GetPosition();
-        vDirection.m_fZ = 0.0f;
+        vDirection.z = 0.0f;
         vDirection.Normalize();
         if (vDirection * m_pCreature->m_cPositional.GetOrientation() >= 0.866f)
         {
@@ -3107,8 +3107,8 @@ void CCombatAI::CleanMovementVariables()
     m_bScriptedMove = FALSE;
     m_bMoving = FALSE;
     m_bRotating = FALSE;
-    m_vMovePosition.m_fX = 0.0f;
-    m_vMovePosition.m_fY = 0.0f;
+    m_vMovePosition.x = 0.0f;
+    m_vMovePosition.y = 0.0f;
     m_bMovingToPosition = FALSE;
     m_nMoveDirection = 0;
     m_nRotateDirection = 0;
@@ -3538,9 +3538,9 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
             {
                 float fHeight = pCreature->GetAppearance()->GetHeight();
                 Vector vStart = pCreature->m_cPositional.GetPosition();
-                vStart.m_fZ += fHeight;
+                vStart.z += fHeight;
                 Vector vEnd = pCombatAI->m_pTarget->m_cPositional.GetPosition();
-                vEnd.m_fZ += pCombatAI->m_pTarget->GetAppearance()->GetHeight();
+                vEnd.z += pCombatAI->m_pTarget->GetAppearance()->GetHeight();
                 CWalkHitInfo cHitInfo;
                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
                 cHitInfo.m_bIgnoreHeight = FALSE;
@@ -3767,19 +3767,19 @@ BOOL CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             vPosition = pCreature->m_cPositional.GetPosition() - vDirection * fDistance;
             if (!pCreature->IsPointInActiveCombatAreas(vPosition))
             {
-                vSide.m_fX = -vDirection.m_fY;
-                vSide.m_fY = vDirection.m_fX;
+                vSide.x = -vDirection.y;
+                vSide.y = vDirection.x;
                 vPosition = pCreature->m_cPositional.GetPosition() + vSide * fDistance;
             }
             break;
         case COMBATAI_MOVE_ROTATE_LEFT:
-            vSide.m_fX = -vDirection.m_fY;
-            vSide.m_fY = vDirection.m_fX;
+            vSide.x = -vDirection.y;
+            vSide.y = vDirection.x;
             vPosition = pCreature->m_cPositional.GetPosition() + vSide * fDistance;
             break;
         case COMBATAI_MOVE_ROTATE_RIGHT:
-            vSide.m_fX = vDirection.m_fY;
-            vSide.m_fY = -vDirection.m_fX;
+            vSide.x = vDirection.y;
+            vSide.y = -vDirection.x;
             vPosition = pCreature->m_cPositional.GetPosition() + vSide * fDistance;
             break;
         case COMBATAI_MOVE_TO_POSITION:
@@ -3800,8 +3800,8 @@ BOOL CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
                 {
                     fRange = 0.0f;
                 }
-                vTarget.m_fZ = pCreature->m_cPositional.GetPosition().m_fZ;
-                unsigned char nCell = pCreature->GetArea()->GetGrid()->GetCellCost(pCreature->GetArea()->GetGrid()->GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE));
+                vTarget.z = pCreature->m_cPositional.GetPosition().z;
+                unsigned char nCell = pCreature->GetArea()->GetGrid()->GetCellCost(pCreature->GetArea()->GetGrid()->GetCellAtPoint(vTarget.x, vTarget.y, FALSE));
                 if (nCell != PATH_COST_BLOCKED && nCell != PATH_COST_INVALID)
                 {
                     if (pCreature->GetStatus(STATUS_FLEE))
@@ -3819,7 +3819,7 @@ BOOL CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             return FALSE;
     }
     Vector vElement = m_lElements[m_lElements.GetSize() - 1].m_vPosition;
-    if (vElement.m_fX != 0.0f && vElement.m_fY != 0.0f)
+    if (vElement.x != 0.0f && vElement.y != 0.0f)
     {
         vPosition = vElement;
     }
