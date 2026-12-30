@@ -1223,7 +1223,7 @@ void CPanelSave::CreateNewSaveName()
     int nLength;
     sSavePrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME);
     sAutoPrefix = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE);
-    sMasterPrefix = "Msav";
+    sMasterPrefix = MASTER_SAVE_PREFIX;
     m_sNewSaveName = sSavePrefix;
     sSearch = CExoString("SAVE:\\*");
     sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID);

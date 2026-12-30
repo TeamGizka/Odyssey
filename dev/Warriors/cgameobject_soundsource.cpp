@@ -470,7 +470,7 @@ void CGameObject_SoundSource::SlowModePitchShift()
             if (pCue)
             {
                 float fPitch = g_pExoSound->m_fSlowModePitch;
-                SetParameterControl(pCue, CExoString("Pitch"), fPitch);
+                SetParameterControl(pCue, "Pitch", fPitch);
             }
         }
     }

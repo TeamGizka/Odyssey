@@ -43,7 +43,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 
 //
 #define MOVIE_FALLBACK                  "quickbink"
-#define MOVIE_CREDITS                   "creditmovie"
+//
 
 //
 //

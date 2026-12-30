@@ -655,7 +655,7 @@ void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
         if (bActivate)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
-            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("creditmovie");
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName(MOVIE_CREDITS);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
             g_pAppBase->m_bPlayingMovie = TRUE;
             UpdateScreen(FALSE, TRUE);
@@ -753,7 +753,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                     {
-                        CExoString sMovie("creditmovie");
+                        CExoString sMovie(MOVIE_CREDITS);
                         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName(sMovie);
                     }
                     g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;

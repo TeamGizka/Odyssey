@@ -28331,7 +28331,7 @@ int CVirtualMachineCommands::ExecuteCommandShowRewardScreen(int nCommandId, int 
     }
     if (nStrRef > 0)
     {
-        g_pAppBase->GetGuiManager()->GetReward()->AddText(nStrRef, CExoString(""));
+        g_pAppBase->GetGuiManager()->GetReward()->AddText(nStrRef, "");
     }
     if (sScript.GetLength() > 0)
     {

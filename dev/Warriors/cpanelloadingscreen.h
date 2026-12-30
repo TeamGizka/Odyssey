@@ -10,8 +10,8 @@ class CGamePause;
 class CManagerWarriors;
 
 #define LOADINGSCREEN_SET_END_GAME  667
+#define MOVIE_CREDITS               "creditmovie"
 
-//
 //
 //
 //

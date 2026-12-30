@@ -315,7 +315,7 @@ void MaxTreeParseField(void* pTree, char* szField)
 // PC 0x005B36F0
 MaxTree::MaxTree(char* sName)
 {
-    safestrcpy(m_sName, sName, 32);
+    safestrcpy(m_sName, sName, sizeof(m_sName));
     m_pRootNode = NULL;
     m_nType = MAXTREE_BASE_ID;
     m_pModelResource = NULL;
@@ -693,7 +693,7 @@ char* purgemodels(char* sArguments)
             }
         }
     }
-    safesprintf(g_sConsoleBuffer, 1024, "deleted %d models", nDeleted);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "deleted %d models", nDeleted);
     return g_sConsoleBuffer;
 }
 
@@ -1774,12 +1774,12 @@ MdlNodeReference::MdlNodeReference(char* sName)
     : MdlNode(sName)
 {
     m_nNodeType = MDLNODE_REFERENCE_ID;
-    safestrcpy(m_sStartAnimation, "default", 32);
+    safestrcpy(m_sStartAnimation, "default", sizeof(m_sStartAnimation));
     m_fRandomSpeed = 0.0f;
     m_fRandomStartTime = 0.0f;
     m_fScale = 1.0f;
     m_sLightmapPrefix[0] = 0;
-    safestrcpy(m_sRefModel, "", 32);
+    safestrcpy(m_sRefModel, "", sizeof(m_sRefModel));
 }
 
 // PC 0x0059D360
@@ -3580,7 +3580,7 @@ char* getmaximumlightradius(char* sArguments)
     {
         return "That gob cannot be found!";
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
     return g_sConsoleBuffer;
 }
 
@@ -5039,7 +5039,7 @@ void Gob::ProcessClothHookups()
             if (!pCollision)
             {
                 char sBuffer[256];
-                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
+                safesprintf(sBuffer, sizeof(sBuffer), "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
             }
             else
             {
@@ -5053,7 +5053,7 @@ void Gob::ProcessClothHookups()
             if (!pPart)
             {
                 char sBuffer[256];
-                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", attachment.m_sPart, pNode->TranslateNodeName());
+                safesprintf(sBuffer, sizeof(sBuffer), "Couldn't find PartCollision %s, referenced by cloth %s.", attachment.m_sPart, pNode->TranslateNodeName());
             }
             PartCloth::HardConstraint constraint;
             constraint.m_pPart = pPart;
@@ -5083,7 +5083,7 @@ void Gob::ProcessDanglyBones()
             if (!pPart || (pCollision = pPart->AsPartCollision()) == 0)
             {
                 char sBuffer[256];
-                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
+                safesprintf(sBuffer, sizeof(sBuffer), "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
             }
             pDanglyBone->m_lColliders.Add(pCollision);
         }
@@ -5286,7 +5286,7 @@ void ChangePartTexturePrefix(Part* pPart, void* pData)
     if (pTriMesh)
     {
         char sTexture[32];
-        safestrcpy(sTexture, pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_sTexture1, 32);
+        safestrcpy(sTexture, pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_sTexture1, sizeof(sTexture));
         memcpy(sTexture, pData, strlen((char*)pData));
         if (pTriMesh->m_pTexture1)
         {
@@ -5828,12 +5828,12 @@ char* enablecontrolmode(char* sArguments)
     Gob* pGob = FindGob(sName);
     if (pGob == NULL)
     {
-        safesprintf(g_sConsoleBuffer, 1024, "Gob %s not found!\n", sName);
+        safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Gob %s not found!\n", sName);
         return g_sConsoleBuffer;
     }
     if (!pGob->EnableControllingFrom(sPart, nEnable != 0))
     {
-        safesprintf(g_sConsoleBuffer, 1024, "Part %s not found on Gob %s!\n", sPart, sName);
+        safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Part %s not found on Gob %s!\n", sPart, sName);
         return g_sConsoleBuffer;
     }
     return "Success!\n";
@@ -6398,7 +6398,7 @@ char* DB_Mass(char* sArguments)
         pNode->m_fMass = fValue;
         pNode->m_fInverseMass = fValue != 0.0f ? 1.0f / fValue : 0.0f;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Mass is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fMass);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Mass is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fMass);
     return g_sConsoleBuffer;
 }
 
@@ -6431,7 +6431,7 @@ char* DB_Length(char* sArguments)
     {
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fLength = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Length is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->GetLength());
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Length is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->GetLength());
     return g_sConsoleBuffer;
 }
 
@@ -6464,7 +6464,7 @@ char* DB_Damp(char* sArguments)
     {
         pBone->m_fDampening = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Dampening is: %f", pBone->m_fDampening);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Dampening is: %f", pBone->m_fDampening);
     return g_sConsoleBuffer;
 }
 
@@ -6497,7 +6497,7 @@ char* DB_Radius(char* sArguments)
     {
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fRadius = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Radius is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fRadius);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Radius is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fRadius);
     return g_sConsoleBuffer;
 }
 
@@ -6531,7 +6531,7 @@ char* DB_LocalGravity(char* sArguments)
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity = vGravity;
     }
     vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vLocalGravity;
-    safesprintf(g_sConsoleBuffer, 1024, "Local Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Local Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
     return g_sConsoleBuffer;
 }
 
@@ -6565,7 +6565,7 @@ char* DB_GlobalGravity(char* sArguments)
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity = vGravity;
     }
     vGravity = pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_vGlobalGravity;
-    safesprintf(g_sConsoleBuffer, 1024, "Global Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
+    safesprintf(g_sConsoleBuffer, sizeof(returnvalue), "Global Gravity is: (%f, %f, %f)", vGravity.m_fX, vGravity.m_fY, vGravity.m_fZ);
     return g_sConsoleBuffer;
 }
 
@@ -6575,7 +6575,7 @@ void Gob::SetModAlpha(float fAlpha)
     if (!(0.0f <= fAlpha && fAlpha <= 1.0f))
     {
         char sBuffer[256];
-        safesprintf(sBuffer, 256, "Gameside is setting modalpha to invalid value %f.", fAlpha);
+        safesprintf(sBuffer, sizeof(sBuffer), "Gameside is setting modalpha to invalid value %f.", fAlpha);
         if (fAlpha < 0.0f)
         {
             fAlpha = 0.0f;
@@ -6761,7 +6761,7 @@ void Gob::GetMaterialsList(List<unsigned int>& lstMaterials)
 void Gob::SetLocalMaterial(unsigned int nMaterial)
 {
     char sMaterial[32];
-    safesprintf(sMaterial, 32, "%d/n", nMaterial);
+    safesprintf(sMaterial, sizeof(sMaterial), "%d/n", nMaterial);
     SetLocalMaterial(sMaterial);
 }
 
@@ -6793,7 +6793,7 @@ bool Gob::SetLocalMaterial(char* sMaterial)
 void Gob::SetPartLocalMaterial(char* sPart, unsigned int nMaterial)
 {
     char sMaterial[32];
-    safesprintf(sMaterial, 32, "%d\n", nMaterial);
+    safesprintf(sMaterial, sizeof(sMaterial), "%d\n", nMaterial);
     SetPartLocalMaterial(sPart, sMaterial);
 }
 

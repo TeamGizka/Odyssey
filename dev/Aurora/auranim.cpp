@@ -3763,7 +3763,7 @@ int Gob::LoadAddInAnimations(char* sName, int nPriority)
         if (pModel == NULL)
         {
             char sMessage[256];
-            safesprintf(sMessage, 256, "Could not find requested add in animation model %s.mdl", sName);
+            safesprintf(sMessage, sizeof(sMessage), "Could not find requested add in animation model %s.mdl", sName);
             return 0;
         }
         pModel->AddRef(this);
@@ -3842,7 +3842,7 @@ void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
     if (pRun->m_pAnimation != NULL)
     {
         char sEvent[64];
-        safesprintf(sEvent, 64, "done%s", pRun->m_pAnimation->m_sName);
+        safesprintf(sEvent, sizeof(sEvent), "done%s", pRun->m_pAnimation->m_sName);
         DoStringEvent(sEvent, NULL);
     }
     if (pThis != 0 && bDeleteLookAt)
@@ -4003,7 +4003,7 @@ void Gob::StartAnimRun(AnimRun* pRun)
         ResetPartGob();
     }
     char sEvent[64];
-    safesprintf(sEvent, 64, "start%s", pRun->m_pAnimation->m_sName);
+    safesprintf(sEvent, sizeof(sEvent), "start%s", pRun->m_pAnimation->m_sName);
     DoStringEvent(sEvent, NULL);
 }
 
@@ -4340,7 +4340,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                     if (pRun->m_nFlags & AnimRun::FLAG_REPORT_LOOP_EVENTS)
                     {
                         char sEvent[64];
-                        safesprintf(sEvent, 64, "loop%s", pRun->m_pAnimation->m_sName);
+                        safesprintf(sEvent, sizeof(sEvent), "loop%s", pRun->m_pAnimation->m_sName);
                         DoStringEvent(sEvent, NULL);
                     }
                     if (pRun->m_fSpeed >= 0.0f)

@@ -741,7 +741,7 @@ void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
             WCHAR wsInfinity[4];
             wsInfinity[0] = 0x221E;
             wsInfinity[1] = wsInfinity[2] = wsInfinity[3] = 0;
-            sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, 8, NULL, NULL)] = 0;
+            sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, sizeof(sInfinity), NULL, NULL)] = 0;
             CExoString sInfinityText(sInfinity);
             m_lblItemAvail.m_cText.m_cParams.SetText(sInfinityText);
         }
@@ -971,7 +971,7 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
                 WCHAR wsInfinity[4];
                 wsInfinity[0] = 0x221E;
                 wsInfinity[1] = wsInfinity[2] = wsInfinity[3] = 0;
-                sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, 8, NULL, NULL)] = 0;
+                sInfinity[WideCharToMultiByte(CP_UTF8, 0, wsInfinity, -1, sInfinity, sizeof(sInfinity), NULL, NULL)] = 0;
                 CExoString sInfinityText(sInfinity);
                 m_lblItemAvail.m_cText.m_cParams.SetText(sInfinityText);
             }

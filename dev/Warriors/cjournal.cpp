@@ -152,7 +152,7 @@ void CTask::SetComplete(BOOL bComplete)
             if (pNextTask != NULL)
             {
                 CExoLocString& lsText = pNextTask->m_lsQuestSummaryPre;
-                if (lsText.m_dwStringRef != STRREF_INVALID || (lsText.m_sString.m_sString != NULL && lsText.m_sString.m_sString[0] != 0))
+                if (!lsText.IsEmpty())
                 {
                     m_pTaskGroup->m_pQuest->SetDescription(lsText);
                 }
@@ -418,7 +418,7 @@ CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
     }
 
     char sBuffer[80];
-    _snprintf(sBuffer, 80, "GetTaskGroup(): TaskGroup \"%d\" Not Found!\n", nTaskGroup);
+    _snprintf(sBuffer, sizeof(sBuffer), "GetTaskGroup(): TaskGroup \"%d\" Not Found!\n", nTaskGroup);
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
@@ -440,7 +440,7 @@ CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
     if (nTaskGroup < 0 || nTaskGroup > m_lstTaskGroups.GetSize())
     {
         char sBuffer[80];
-        _snprintf(sBuffer, 80, "GetTaskFromTaskGroup(): Task \"%d\" in TaskGroup \"%d\" Not Found!\n", nTask, nTaskGroup);
+        _snprintf(sBuffer, sizeof(sBuffer), "GetTaskFromTaskGroup(): Task \"%d\" in TaskGroup \"%d\" Not Found!\n", nTask, nTaskGroup);
         sBuffer[79] = 0;
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
@@ -474,7 +474,7 @@ CTask* CQuest::GetTask(int nTask)
     if (nTask < 0 || nTask > m_lstTasks.GetSize())
     {
         char sBuffer[80];
-        _snprintf(sBuffer, 80, "GetTask(): Task \"%d\" Not Found!\n", nTask);
+        _snprintf(sBuffer, sizeof(sBuffer), "GetTask(): Task \"%d\" Not Found!\n", nTask);
         sBuffer[79] = 0;
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
@@ -494,7 +494,7 @@ CTask* CQuest::GetTaskByName(CExoLocString& lsName)
     }
 
     char sBuffer[80];
-    _snprintf(sBuffer, 80, "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
+    _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
@@ -511,7 +511,7 @@ CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
     }
 
     char sBuffer[80];
-    _snprintf(sBuffer, 80, "GetTaskByIdentifier(): Task \"%d\" in Quest \"%s\" Not Found!\n", nTaskIdentifier, m_cResRef.GetResRefStr());
+    _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByIdentifier(): Task \"%d\" in Quest \"%s\" Not Found!\n", nTaskIdentifier, m_cResRef.GetResRefStr());
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
@@ -896,7 +896,7 @@ CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
     if (nQuest < 0 || nQuest >= m_lstQuests.GetSize())
     {
         char sBuffer[80];
-        _snprintf(sBuffer, 80, "CJournal::GetQuest(): \"%d\" Invalid Quest Index!\n", nQuest);
+        _snprintf(sBuffer, sizeof(sBuffer), "CJournal::GetQuest(): \"%d\" Invalid Quest Index!\n", nQuest);
         sBuffer[79] = 0;
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
@@ -965,7 +965,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     }
 
     char sBuffer[80];
-    _snprintf(sBuffer, 80, "GetQuestByName(): Quest \"%s\" Not Found!\n", lsName.GetString(0).CStr());
+    _snprintf(sBuffer, sizeof(sBuffer), "GetQuestByName(): Quest \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
@@ -984,7 +984,7 @@ CTask* CJournal::GetTaskByName(CExoLocString& lsName)
     }
 
     char sBuffer[80];
-    _snprintf(sBuffer, 80, "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
+    _snprintf(sBuffer, sizeof(sBuffer), "GetTaskByName(): Task \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;

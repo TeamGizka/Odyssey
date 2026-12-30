@@ -22,10 +22,10 @@ class CPathEngine;
 #define SAVETYPE_COMBAT_RETRY       3
 #define SAVETYPE_INPROGRESS         4
 
-//
 #define CAMPAIGN_INPROGRESS         "INPROGRESS"
+#define MASTER_SAVE_PREFIX          "Msav"
+#define MASTER_SAVE_PREFIX_LENGTH   4
 
-//
 #define CAMPAIGN_MAX_CONVERSATION_HISTORY   100
 
 //

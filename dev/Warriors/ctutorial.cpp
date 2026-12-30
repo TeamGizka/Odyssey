@@ -125,19 +125,19 @@ void CTutorial::ShowByType(unsigned long nTutorial)
         ShowTutorial_Move(nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_FOCUS:
-        ShowTutorial_Image(CExoString("ui_e3_focus"));
+        ShowTutorial_Image("ui_e3_focus");
         break;
     case TUTORIAL_TARGET_SWITCH:
-        ShowTutorial_Image(CExoString("ui_e3_cycle"));
+        ShowTutorial_Image("ui_e3_cycle");
         break;
     case TUTORIAL_EVADE:
-        ShowTutorial_Image(CExoString("ui_e3_evade"));
+        ShowTutorial_Image("ui_e3_evade");
         break;
     case TUTORIAL_STYLE_SWITCH:
-        ShowTutorial_Image(CExoString("ui_e3_switch"));
+        ShowTutorial_Image("ui_e3_switch");
         break;
     case TUTORIAL_STYLE_DEMON:
-        ShowTutorial_Image(CExoString("ui_e3_demon"));
+        ShowTutorial_Image("ui_e3_demon");
         break;
     case TUTORIAL_GUI:
         ShowTutorial_GUI(nTutorial & TUTORIAL_ID_MASK);
@@ -146,43 +146,43 @@ void CTutorial::ShowByType(unsigned long nTutorial)
         ShowTutorial_General_Text(nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_A:
-        ShowTutorial_ImageText(CExoString("ui_button_a"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_a", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_B:
-        ShowTutorial_ImageText(CExoString("ui_button_b"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_b", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_X:
-        ShowTutorial_ImageText(CExoString("ui_button_x"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_x", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_Y:
-        ShowTutorial_ImageText(CExoString("ui_button_y"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_y", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_AX:
-        ShowTutorial_TwoImageText(CExoString("ui_button_a"), CExoString("ui_button_x"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_TwoImageText("ui_button_a", "ui_button_x", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_AB:
-        ShowTutorial_TwoImageText(CExoString("ui_button_a"), CExoString("ui_button_b"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_TwoImageText("ui_button_a", "ui_button_b", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_GENERAL_TEXT2:
         ShowTutorial_General_Text(nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_DPAD:
-        ShowTutorial_ImageText(CExoString("ui_button_dpad"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_dpad", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_BLACK:
-        ShowTutorial_ImageText(CExoString("ui_button_black"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_black", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_WHITE:
-        ShowTutorial_ImageText(CExoString("ui_button_white"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_white", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_BACK:
-        ShowTutorial_ImageText(CExoString("ui_button_back"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_back", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_BUTTON_START:
-        ShowTutorial_ImageText(CExoString("ui_button_start"), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("ui_button_start", nTutorial & TUTORIAL_ID_MASK);
         break;
     case TUTORIAL_TEXT:
-        ShowTutorial_ImageText(CExoString(""), nTutorial & TUTORIAL_ID_MASK);
+        ShowTutorial_ImageText("", nTutorial & TUTORIAL_ID_MASK);
         break;
     }
 }

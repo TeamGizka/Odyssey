@@ -80,8 +80,8 @@
 #define READ_CRC_FILE_NOT_FOUND     1
 #define READ_CRC_FILE_FAILED        2
 
-#define MASTER_SAVE_PREFIX          "Msav"
-#define MASTER_SAVE_PREFIX_LENGTH   4
+//
+//
 
 #define CUTSCENE_KEY_LENGTH         32
 

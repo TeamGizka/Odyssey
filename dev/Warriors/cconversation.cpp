@@ -1068,7 +1068,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     }
     m_nConversationNumber = nConversationNumber;
 
-    BOOL bNoReplies = nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty());
+    BOOL bNoReplies = nReplies == 1 || (nReplies == 2 && pReplies[1].IsEmpty());
     BOOL bResult;
     if (m_oidPlayer != OBJECT_INVALID && !bNoReplies)
     {
@@ -1166,7 +1166,7 @@ BOOL CConversation::HandleReply(BOOL bPlayer, CGameObject* pOwner, unsigned long
 
     pOwner->SetConversationDelay(0.0f, OBJECT_INVALID);
 
-    if (m_pReplies[nReplyIndex].m_lsText.m_dwStringRef != STRREF_INVALID || !m_pReplies[nReplyIndex].m_lsText.m_sString.IsEmpty())
+    if (!m_pReplies[nReplyIndex].m_lsText.IsEmpty())
     {
         g_pAppBase->GetCampaign()->AddConversationString(pPlayer->GetFullName(), m_pReplies[nReplyIndex].m_lsText, m_cResRef);
     }

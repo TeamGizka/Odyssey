@@ -488,7 +488,7 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
             int nLength = WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 0, NULL, NULL);
             if (nLength > 0)
             {
-                WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 5, NULL, NULL);
+                WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, sizeof(sCharacter), NULL, NULL);
                 sCharacter[nLength] = 0;
                 sText = sCharacter;
                 m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);

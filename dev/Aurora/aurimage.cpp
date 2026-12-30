@@ -475,7 +475,7 @@ unsigned char* ImageRead16bit(char* sFileName, int* pnWidth, int* pnHeight, floa
     FILE* pFile;
     unsigned char* pImage;
 
-    safestrcpy(sPath, sFileName, 256);
+    safestrcpy(sPath, sFileName, sizeof(sPath));
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
@@ -501,7 +501,7 @@ int ImageRead16bitHeader(char* sFileName, int* pnWidth, int* pnHeight, float* pf
     char sPath[256];
     FILE* pFile;
 
-    safestrcpy(sPath, sFileName, 256);
+    safestrcpy(sPath, sFileName, sizeof(sPath));
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
@@ -552,11 +552,11 @@ int ImageReadS3TCHeader(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP
     *pnWidth = 0;
     *pnHeight = 0;
     *pnBPP = 0;
-    safesprintf(sPath, 256, "%s", sFileName);
+    safesprintf(sPath, sizeof(sPath), "%s", sFileName);
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
-        safesprintf(sPath, 256, "%s.dds", sFileName);
+        safesprintf(sPath, sizeof(sPath), "%s.dds", sFileName);
         pFile = fopen(sPath, "rb");
     }
     if (pFile == NULL)
@@ -625,11 +625,11 @@ unsigned char* ImageReadS3TC(char* sFileName, int* pnWidth, int* pnHeight, int* 
     {
         return NULL;
     }
-    safesprintf(sPath, 256, "%s", sFileName);
+    safesprintf(sPath, sizeof(sPath), "%s", sFileName);
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
-        safesprintf(sPath, 256, "%s.dds", sFileName);
+        safesprintf(sPath, sizeof(sPath), "%s.dds", sFileName);
         pFile = fopen(sPath, "rb");
     }
     if (pFile == NULL)
@@ -672,11 +672,11 @@ unsigned char* ImageReadTGA(char* sFileName, int* pnWidth, int* pnHeight,
     {
         return NULL;
     }
-    safesprintf(sPath, 256, "%s", sFileName);
+    safesprintf(sPath, sizeof(sPath), "%s", sFileName);
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
-        safesprintf(sPath, 256, "%s.tga", sFileName);
+        safesprintf(sPath, sizeof(sPath), "%s.tga", sFileName);
         pFile = fopen(sPath, "rb");
     }
     if (pFile == NULL)
@@ -727,11 +727,11 @@ int ImageReadHeader(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP)
     *pnWidth = 0;
     *pnHeight = 0;
     *pnBPP = 0;
-    safesprintf(sPath, 256, "%s", sFileName);
+    safesprintf(sPath, sizeof(sPath), "%s", sFileName);
     pFile = fopen(sPath, "rb");
     if (pFile == NULL)
     {
-        safesprintf(sPath, 256, "%s.tga", sFileName);
+        safesprintf(sPath, sizeof(sPath), "%s.tga", sFileName);
         pFile = fopen(sPath, "rb");
     }
     if (pFile != NULL)

@@ -3412,7 +3412,7 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     }
     else
     {
-        safesprintf(szMessage, 256, "texture format: %d not implemented", nFormat);
+        safesprintf(szMessage, sizeof(szMessage), "texture format: %d not implemented", nFormat);
     }
 }
 

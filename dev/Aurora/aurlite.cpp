@@ -174,7 +174,7 @@ char* reshape(char* sArguments)
     static char sResult[256];
 
     Reshape(g_nScreenWidth, g_nScreenHeight);
-    safesprintf(sResult, 256, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight,
+    safesprintf(sResult, sizeof(sResult), "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight,
                 ViewAngle, clipnear, clipfar);
     return sResult;
 }
@@ -204,7 +204,7 @@ void doconsole(char cKey)
     case '\n':
     case '\r':
         entertext = 0;
-        safesprintf(sLine, 1024, "* %s", comstring);
+        safesprintf(sLine, sizeof(sLine), "* %s", comstring);
         AurPostString(sLine, 0, 0, 5.0f);
         //
         AurPostString(NULL, 0, 1, 5.0f);
@@ -487,7 +487,7 @@ void AurPrintStats()
 
     if (entertext)
     {
-        safesprintf(sLine, 1024, "> %s", comstring);
+        safesprintf(sLine, sizeof(sLine), "> %s", comstring);
         AurPostString(sLine, 0, 0, -5.0f);
     }
 }

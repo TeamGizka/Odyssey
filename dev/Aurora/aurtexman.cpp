@@ -797,7 +797,7 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
 {
     m_nRefCount = 0;
     m_nBumpyShinyStyle = 0;
-    strncpy(m_sName, sName, 32);
+    strncpy(m_sName, sName, sizeof(m_sName));
     m_fGamma = 1.0f;
     m_fBumpMapScaling = 1.0f;
     m_fBumpIntensity = 1.0f;
@@ -1475,7 +1475,7 @@ bool CAurTextureBasic::VerifyTextureParameters()
             char sName[64];
             char sMessage[256];
 
-            strncpy(sName, GetName(), 64);
+            strncpy(sName, GetName(), sizeof(sName));
             sName[63] = 0;
             sprintf(sMessage, "Texture %s is an 8bit texture but is marked as a 32 bit normal map.", sName);
         }

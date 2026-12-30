@@ -732,11 +732,11 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
         char sError[512];
         if (sName != NULL)
         {
-            safesprintf(sError, 512, "Missing resource %s.mdx.  (Note, the .mdl is present; it's the .mdx that's missing.)", sName);
+            safesprintf(sError, sizeof(sError), "Missing resource %s.mdx.  (Note, the .mdl is present; it's the .mdx that's missing.)", sName);
         }
         else
         {
-            safesprintf(sError, 512, "Missing a .mdx, but we don't have the filename.  Talk to a graphics programmer.");
+            safesprintf(sError, sizeof(sError), "Missing a .mdx, but we don't have the filename.  Talk to a graphics programmer.");
         }
         delete[] pModelData;
         return NULL;
@@ -800,14 +800,14 @@ MaxTree* Input::Read(char* sFileName)
         if (nVersion != AURIO_BINARY_VERSION)
         {
             char sError[512];
-            safesprintf(sError, 512, "Bad aurora version in binary model.  Engine expects version %s models, but %s.mdl is version %s.",
+            safesprintf(sError, sizeof(sError), "Bad aurora version in binary model.  Engine expects version %s models, but %s.mdl is version %s.",
                         AurGetVersionStringOfAurIOVersion(AURIO_BINARY_VERSION), sFileName,
                         AurGetVersionStringOfAurIOVersion(nVersion));
         }
         if (nPlatform != AURIO_PLATFORM_PC)
         {
             char sError[512];
-            safesprintf(sError, 512, "Bad platform version in binary model.  Engine expects %s models, but %s.mdl is for %s.",
+            safesprintf(sError, sizeof(sError), "Bad platform version in binary model.  Engine expects %s models, but %s.mdl is for %s.",
                         "xbox", sFileName, nPlatform ? "xbox" : "pc");
         }
         AurResFreeDataBytes(pModelResource, pData);
@@ -818,7 +818,7 @@ MaxTree* Input::Read(char* sFileName)
         }
         Model* pModel = pTree->AsModel();
         char sAnimationModel[32];
-        safesprintf(sAnimationModel, 32, "%s-a", sFileName);
+        safesprintf(sAnimationModel, sizeof(sAnimationModel), "%s-a", sFileName);
         AurResRemove(pVertexResource);
         AurResRemove(pModelResource);
         return pModel;
@@ -831,9 +831,9 @@ MaxTree* Input::Read(char* sFileName)
     AurResFree(pModelResource, 0);
     g_pMaterialLibrary->AddASCIIList();
     char sPath[128];
-    safesprintf(sPath, 128, "%s%s", sFileName, ".mat");
+    safesprintf(sPath, sizeof(sPath), "%s%s", sFileName, ".mat");
     //
-    safesprintf(sPath, 128, "%s%s", sFileName, ".mdl");
+    safesprintf(sPath, sizeof(sPath), "%s%s", sFileName, ".mdl");
     //
     Model* pModel = g_ModelParsingFlags.m_pModel;
     g_pMaterialLibrary->RemoveASCIIList();

@@ -967,7 +967,7 @@ CCampaign::~CCampaign()
 int CCampaign::Load(const CExoString& sName)
 {
     BOOL bInProgress = FALSE;
-    if (sName.Find("INPROGRESS") == -1)
+    if (sName.Find(CAMPAIGN_INPROGRESS) == -1)
     {
         int nResult = CopyToInProgress(sName, TRUE);
         if (nResult)
@@ -1897,7 +1897,7 @@ BOOL CCampaign::Delete(const wchar_t* sName)
 {
     CExoString sFileName;
     char sMultiByteName[128];
-    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
+    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, sizeof(sMultiByteName), NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\SaveImage.tga", sMultiByteName);
     sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
     DeleteFile(sFileName.CStr());
@@ -5102,7 +5102,7 @@ BOOL CCampaign::SaveGameExists(const wchar_t* sName)
 {
     CExoString sFileName;
     char sMultiByteName[128];
-    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
+    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, sizeof(sMultiByteName), NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
     CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
     return cFile.FileOpened();

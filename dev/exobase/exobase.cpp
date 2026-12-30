@@ -607,7 +607,7 @@ void CExoBase::AddAlias(CIniParser& iniFile, const CExoString& sAlias)
 
     if (!iniFile.ReadIniEntry(szEntry, NULL, szSection, sAlias.CStr()))
     {
-        _snprintf(szEntry, 128, ".\\");
+        _snprintf(szEntry, sizeof(szEntry), ".\\");
     }
 
     if (strnicmp(szEntry, "d:\\", 3) != 0)

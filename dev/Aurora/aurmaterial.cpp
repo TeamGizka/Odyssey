@@ -261,7 +261,7 @@ char* EditGobMaterial(char* sArguments)
 {
     char sCommand[256];
 
-    safesprintf(sCommand, 256, "%d %s", 0, sArguments);
+    safesprintf(sCommand, sizeof(sCommand), "%d %s", 0, sArguments);
     return EditMaterial(sCommand);
 }
 
@@ -269,7 +269,7 @@ char* EditRoomMaterial(char* sArguments)
 {
     char sCommand[256];
 
-    safesprintf(sCommand, 256, "%d %s", 1, sArguments);
+    safesprintf(sCommand, sizeof(sCommand), "%d %s", 1, sArguments);
     return EditMaterial(sCommand);
 }
 
@@ -417,29 +417,29 @@ void CBaseMaterial::Write(char* sBuffer)
 {
     char sLine[64];
 
-    safesprintf(sLine, 64, "RenderPathID %d\n", m_nRenderPathID);
+    safesprintf(sLine, sizeof(sLine), "RenderPathID %d\n", m_nRenderPathID);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "CubeMultiplier %f\n", m_fCubeMultiplier);
+    safesprintf(sLine, sizeof(sLine), "CubeMultiplier %f\n", m_fCubeMultiplier);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Opacity1 %d\n", m_nOpacity1);
+    safesprintf(sLine, sizeof(sLine), "Opacity1 %d\n", m_nOpacity1);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Opacity2 %d\n", m_nOpacity2);
+    safesprintf(sLine, sizeof(sLine), "Opacity2 %d\n", m_nOpacity2);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "BumpCoordMultiplier %f\n", m_fBumpCoordMultiplier);
+    safesprintf(sLine, sizeof(sLine), "BumpCoordMultiplier %f\n", m_fBumpCoordMultiplier);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "TerrainCoordMultiplier  %f\n", m_fTerrainCoordMultiplier);
+    safesprintf(sLine, sizeof(sLine), "TerrainCoordMultiplier  %f\n", m_fTerrainCoordMultiplier);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Falloff %f\n", m_fFalloff);
+    safesprintf(sLine, sizeof(sLine), "Falloff %f\n", m_fFalloff);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "WaterAlpha %f\n", m_fWaterAlpha);
+    safesprintf(sLine, sizeof(sLine), "WaterAlpha %f\n", m_fWaterAlpha);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Diffuse %f %f %f\n", m_vDecalMultiplier.m_fX, m_vDecalMultiplier.m_fY, m_vDecalMultiplier.m_fZ);
+    safesprintf(sLine, sizeof(sLine), "Diffuse %f %f %f\n", m_vDecalMultiplier.m_fX, m_vDecalMultiplier.m_fY, m_vDecalMultiplier.m_fZ);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Ambient %f %f %f\n", m_vAmbient.m_fX, m_vAmbient.m_fY, m_vAmbient.m_fZ);
+    safesprintf(sLine, sizeof(sLine), "Ambient %f %f %f\n", m_vAmbient.m_fX, m_vAmbient.m_fY, m_vAmbient.m_fZ);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "BumpMapIsSpecular %d\n", m_bBumpMapIsSpecular);
+    safesprintf(sLine, sizeof(sLine), "BumpMapIsSpecular %d\n", m_bBumpMapIsSpecular);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "DoubleSided %d\n", m_bDoublesided);
+    safesprintf(sLine, sizeof(sLine), "DoubleSided %d\n", m_bDoublesided);
     strcat(sBuffer, sLine);
 
     int nBlending = MATERIAL_BLENDING_NORMAL;
@@ -451,7 +451,7 @@ void CBaseMaterial::Write(char* sBuffer)
     {
         nBlending = MATERIAL_BLENDING_PUNCHTHROUGH;
     }
-    safesprintf(sLine, 64, "blending %d\n", nBlending);
+    safesprintf(sLine, sizeof(sLine), "blending %d\n", nBlending);
     strcat(sBuffer, sLine);
 }
 
@@ -460,7 +460,7 @@ void CBaseMaterial::SetDownSampling(int nMax, int nTexture)
 {
     char sCommand[20];
 
-    safesprintf(sCommand, 20, "downsamplemax %d", nMax);
+    safesprintf(sCommand, sizeof(sCommand), "downsamplemax %d", nMax);
     switch (nTexture)
     {
     case 0:
@@ -528,7 +528,7 @@ bool CBaseMaterial::HasBumpMap()
     if (m_pBumpMap->IsFullyLoaded() && !m_pBumpMap->IsBumpMap() && !m_pBumpMap->IsNormalMap())
     {
         char sMessage[256];
-        safesprintf(sMessage, 256, "Invalid bumpmap: %s.tga", m_pBumpMap->GetName());
+        safesprintf(sMessage, sizeof(sMessage), "Invalid bumpmap: %s.tga", m_pBumpMap->GetName());
         MessageBox(NULL, sMessage, "Invalid Bumpmap!", MB_OK | MB_ICONEXCLAMATION | MB_SYSTEMMODAL);
         AurTextureRelease(m_pBumpMap);
         m_pBumpMap = NULL;
@@ -755,12 +755,12 @@ void CBaseMaterial::SetDoublesided(int bDoublesided)
 // PC 0x005F5210
 CNodeMaterial::CNodeMaterial()
 {
-    safestrcpy(m_asTextures[0], "NULL", 32);
-    safestrcpy(m_asTextures[1], "NULL", 32);
-    safestrcpy(m_asTextures[2], "NULL", 32);
-    safestrcpy(m_asTextures[3], "NULL", 32);
-    safestrcpy(m_asTextures[4], "NULL", 32);
-    safestrcpy(m_asTextures[5], "NULL", 32);
+    safestrcpy(m_asTextures[0], "NULL", sizeof(m_asTextures[0]));
+    safestrcpy(m_asTextures[1], "NULL", sizeof(m_asTextures[1]));
+    safestrcpy(m_asTextures[2], "NULL", sizeof(m_asTextures[2]));
+    safestrcpy(m_asTextures[3], "NULL", sizeof(m_asTextures[3]));
+    safestrcpy(m_asTextures[4], "NULL", sizeof(m_asTextures[4]));
+    safestrcpy(m_asTextures[5], "NULL", sizeof(m_asTextures[5]));
     m_nMaterialID = AUR_MATERIAL_ID_NONE;
 }
 
@@ -812,17 +812,17 @@ void CNodeMaterial::Write(char* sBuffer)
 {
     char sLine[64];
 
-    safesprintf(sLine, 64, "Texture0 %s\n", m_asTextures[0]);
+    safesprintf(sLine, sizeof(sLine), "Texture0 %s\n", m_asTextures[0]);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Texture1 %s\n", m_asTextures[1]);
+    safesprintf(sLine, sizeof(sLine), "Texture1 %s\n", m_asTextures[1]);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Texture2 %s\n", m_asTextures[2]);
+    safesprintf(sLine, sizeof(sLine), "Texture2 %s\n", m_asTextures[2]);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "Texture3 %s\n", m_asTextures[3]);
+    safesprintf(sLine, sizeof(sLine), "Texture3 %s\n", m_asTextures[3]);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "bumpmap %s\n", m_asTextures[4]);
+    safesprintf(sLine, sizeof(sLine), "bumpmap %s\n", m_asTextures[4]);
     strcat(sBuffer, sLine);
-    safesprintf(sLine, 64, "envmap %s\n", m_asTextures[5]);
+    safesprintf(sLine, sizeof(sLine), "envmap %s\n", m_asTextures[5]);
     strcat(sBuffer, sLine);
     CBaseMaterial::Write(sBuffer);
 }

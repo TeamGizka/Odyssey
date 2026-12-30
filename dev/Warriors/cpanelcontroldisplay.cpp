@@ -799,7 +799,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                             m_nConflictAction = nBound;
                             m_nConflictColumn = nSetting;
                             m_nNewKey = nKey;
-                            pConfirm->SetTextLabel(CExoString(szText));
+                            pConfirm->SetTextLabel(szText);
                             pConfirm->m_btnYes.GetText()->m_cParams.SetStrRef(STRREF_YES);
                             pConfirm->m_btnNo.GetText()->m_cParams.SetStrRef(STRREF_NO);
                             pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmYes);
@@ -899,7 +899,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                             m_nConflictAction = nBound + ACTION_FIRST_MOUSE;
                             m_nConflictColumn = nSetting;
                             m_nNewKey = nButton + FIRST_MOUSE_KEY;
-                            pConfirm->SetTextLabel(CExoString(szText));
+                            pConfirm->SetTextLabel(szText);
                             pConfirm->m_btnYes.GetText()->m_cParams.SetStrRef(STRREF_YES);
                             pConfirm->m_btnNo.GetText()->m_cParams.SetStrRef(STRREF_NO);
                             pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnReboundConfirmYes);
@@ -2415,7 +2415,7 @@ void CPanelControllerDisplay::Update(float fElapsed)
                         sprintf(szText, cFormat.m_sString.CStr(), cButton.m_sString.CStr(), m_cSettings.GetJoystickActionName(nBound), m_cSettings.GetJoystickActionName(nAction));
                         m_nConflictAction = nBound;
                         m_nNewButton = DIJOFS_BUTTON(nButton);
-                        pConfirm->SetTextLabel(CExoString(szText));
+                        pConfirm->SetTextLabel(szText);
                         pConfirm->m_btnYes.GetText()->m_cParams.SetStrRef(STRREF_YES);
                         pConfirm->m_btnNo.GetText()->m_cParams.SetStrRef(STRREF_NO);
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnReboundConfirmYes);
