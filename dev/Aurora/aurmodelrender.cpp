@@ -1,6 +1,7 @@
 #include "../Math3D/ssevector.h"
 #include "aurora.h"
 #include "aurtexman.h"
+#include "aurdraw.h"
 #include "aurmodel.h"
 
 #include "aurscene.h"
@@ -2868,6 +2869,29 @@ void PartTriMesh::Project(const Vector& vPoint, float fDistance, const Plane& cP
         }
     }
 }
+// INFERRED: two debug helpers that compile out, in the form the K2 tree has beside RenderSkinnedVP. They are called
+// ahead of the bone matrix and ahead of the bone loop. DEBT: no Jade build shows them; the names are K2's, and the
+// counts of their locals are the ones that give the function below the image's order of terms.
+static inline void SkinDebugSetup()
+{
+    int nDebug1 = 0;
+    int nDebug2 = 0;
+    int nDebug3 = 0;
+    int nDebug4 = 0;
+}
+static inline void SkinDebugBone()
+{
+    int nDebug1 = 0;
+    int nDebug2 = 0;
+    int nDebug3 = 0;
+    int nDebug4 = 0;
+    int nDebug5 = 0;
+    int nDebug6 = 0;
+    int nDebug7 = 0;
+    int nDebug8 = 0;
+    int nDebug9 = 0;
+    int nDebug10 = 0;
+}
 // PC 0x005FA4B0
 void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData)
 {
@@ -2904,6 +2928,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
         }
 
+        SkinDebugSetup();
         Matrix mBone;
         pRoot = pSkin;
         const Vector& vPart = pRoot->m_vPosition;
@@ -2916,6 +2941,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             vTranslation = vTranslation + qRotation * vLocal;
             qRotation = qRotation * -pRoot->m_qOrientation;
         }
+        SkinDebugBone();
         int i;
         for (i = 0; i < pNode->m_nBoneMap; i++)
         {
