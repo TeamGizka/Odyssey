@@ -57,6 +57,13 @@ public:
         _mm_store_ps(&vResult.x, _mm_sub_ps(_mm_load_ps(&x), _mm_load_ps(&vOther.x)));
         return vResult;
     }
+
+    Vector3f& operator*=(float fScale)
+    {
+        Vector3f vScale(fScale, fScale, fScale);
+        _mm_store_ps(&x, _mm_mul_ps(_mm_load_ps(&x), _mm_load_ps(&vScale.x)));
+        return *this;
+    }
     float Length() const;
     Vector3f Normalize() const;
     static float GetFacing(const Vector3f& vVector);
@@ -166,13 +173,17 @@ class Plane
 {
 public:
     Plane();
-    ~Plane();
+    Plane(const Vector3f& vPoint, const Vector3f& vNormal);
+    virtual ~Plane()
+    {
+    }
 
-    void Set(const Vector3f& vPoint, const Vector3f& vNormal);
+    float GetDistance(const Vector3f& vPoint) const;
     bool Intersect(const Vector3f& vStart, const Vector3f& vEnd, Vector3f& vHit, bool bSegment) const;
+    void Set(const Vector3f& vPoint, const Vector3f& vNormal);
+    void Set(const Vector3f& vNormal, float fDistance, bool bNormalize);
 
     Vector3f m_vNormal;
-    float    m_fDistance;
 };
 
 class Color4f
