@@ -15,24 +15,109 @@ namespace GraphicsStructures
 class GraphicsFont;
 }
 
+namespace General
+{
+
+class Token
+{
+public:
+    virtual ~Token() {}
+};
+
+}
+
 namespace Graphics
 {
 
-class SwapChain;
-class IViewport;
-class RenderStream;
+class GraphicsDriver;
 class VertexRenderStream;
 class IndexRenderStream;
 class Batch;
 class RenderFX;
-class Shader;
 class PixelShader;
 class VertexShader;
-class TextureInternal;
-class Texture2D;
 class TextureCubeMap;
 class TextureVolume;
 class RenderTarget;
+
+class IMemoryFootprint
+{
+public:
+    virtual ~IMemoryFootprint() {}
+    virtual unsigned int GetFootprint() = 0;
+};
+
+class SwapChain
+{
+public:
+    virtual ~SwapChain() {}
+    virtual bool Present() = 0;
+    virtual bool Present(int a_nLeft, int a_nTop, int a_nRight, int a_nBottom, HWND a_hWindow) = 0;
+    virtual bool Apply() = 0;
+};
+
+class IViewport : public General::Token
+{
+public:
+    virtual void Set(int a_nX, int a_nY, int a_nWidth, int a_nHeight, float a_fMinZ, float a_fMaxZ) = 0;
+    virtual void Apply() = 0;
+};
+
+class Shader : public General::Token
+{
+public:
+    virtual int GetShaderType() = 0;
+    virtual int GetParameter(const char* a_szName) = 0;
+    virtual void SetData(int a_nParameter, const void* a_pData, int a_nSize) = 0;
+    virtual void SetParameter(int a_nParameter, const float& a_fValue) = 0;
+    virtual void SetParameter(int a_nParameter, const Math::Color4f& a_cValue) = 0;
+    virtual void SetParameter(int a_nParameter, const Math::Vector4f& a_vValue) = 0;
+    virtual void SetParameter(int a_nParameter, const Math::Matrix4x4f& a_mValue) = 0;
+    virtual void SetParameter(int a_nParameter, bool a_bValue) = 0;
+    virtual bool IsValid() = 0;
+    virtual int GetSamplerIndex(const char* a_szName) = 0;
+};
+
+class RenderStream : public General::Token, public IMemoryFootprint
+{
+    friend class GraphicsDriver;
+
+public:
+    enum
+    {
+        LOCK_DYNAMIC = 2
+    };
+
+    virtual int GetSize() = 0;
+    virtual void* Lock(int a_nOffset, int a_nSize, unsigned int a_nFlags) = 0;
+    virtual void Unlock() = 0;
+    virtual int GetStride() = 0;
+    virtual void Apply(int a_nStream) = 0;
+    virtual unsigned char* GetDynamicData() = 0;
+
+protected:
+    int m_nSize;
+    int m_nLockSize;
+    int m_nLockOffset;
+    unsigned int m_nLockFlags;
+    bool m_bHardwareLocked;
+    int m_nStride;
+};
+
+class TextureInternal : public General::Token, public IMemoryFootprint
+{
+public:
+    virtual int GetFormat() = 0;
+    virtual void SetSampler(int a_nSampler) = 0;
+    virtual void Apply(int a_nSampler) = 0;
+    virtual bool Save(const wchar_t* a_szFileName, int a_nFormat, int a_nLevel, RECT a_rSource, int a_nWidth, int a_nHeight, int a_nFace = -1) = 0;
+};
+
+class Texture2D : public TextureInternal
+{
+public:
+    void* GetDynamicData(int a_nLevel, const RECT* a_pRect, int* a_pPitch);
+};
 
 struct DisplayMode
 {
@@ -110,8 +195,8 @@ public:
     virtual void* GetDevice() { return NULL; }
     virtual GraphicsDriver* GetImmediateDriver() { return this; }
     virtual void SetSwapChain(SwapChain* a_pSwapChain);
-    virtual bool PresentSwapChain(SwapChain* a_pSwapChain);
-    virtual bool PresentSwapChain(SwapChain* a_pSwapChain, const RECT* a_pSourceRect, const RECT* a_pDestinationRect, HWND a_hDestinationWindow, const RGNDATA* a_pDirtyRegion, unsigned int a_nFlags);
+    virtual void PresentSwapChain(SwapChain* a_pSwapChain);
+    virtual void PresentSwapChain(SwapChain* a_pSwapChain, int a_nLeft, int a_nTop, int a_nRight, int a_nBottom, HWND a_hWindow);
     virtual void SetRenderTarget(RenderTarget* a_pTarget, int a_nIndex, bool a_bClearColor, bool a_bClearDepth);
     virtual void SetViewport(IViewport* a_pViewport);
     virtual int GetShaderSamplerIndex(Shader* a_pShader, const char* a_szName);
@@ -119,17 +204,17 @@ public:
     virtual void SetTexture(TextureInternal* a_pTexture, int a_nSampler);
     virtual int GetVertexShaderParameter(Shader* a_pShader, const char* a_szName);
     virtual void SetShaderConstants(int a_nRegister, const void* a_pData, int a_nCount, bool a_bVertexShader, bool a_bFloat) = 0;
-    virtual void SetShaderBool(Shader* a_pShader, int a_nParameter, bool a_bValue);
-    virtual void SetShaderMatrix(Shader* a_pShader, int a_nParameter, const Math::Matrix4x4f& a_mValue);
-    virtual void SetShaderVector(Shader* a_pShader, int a_nParameter, const Math::Vector4f& a_vValue);
-    virtual void SetShaderColor(Shader* a_pShader, int a_nParameter, const Math::Color4f& a_cValue);
-    virtual void SetShaderFloat(Shader* a_pShader, int a_nParameter, float a_fValue);
+    virtual void SetShaderParameter(Shader* a_pShader, int a_nParameter, const float& a_fValue);
+    virtual void SetShaderParameter(Shader* a_pShader, int a_nParameter, const Math::Color4f& a_cValue);
+    virtual void SetShaderParameter(Shader* a_pShader, int a_nParameter, const Math::Vector4f& a_vValue);
+    virtual void SetShaderParameter(Shader* a_pShader, int a_nParameter, const Math::Matrix4x4f& a_mValue);
+    virtual void SetShaderParameter(Shader* a_pShader, int a_nParameter, bool a_bValue);
     virtual void SetShaderData(Shader* a_pShader, int a_nParameter, const void* a_pData, int a_nSize);
     virtual void SetVertexShaderConstantF(int a_nRegister, const float* a_pData, int a_nCount) = 0;
     virtual void SetVertexShaderConstantI(int a_nRegister, const int* a_pData, int a_nCount) = 0;
     virtual void SetPixelShaderConstantF(int a_nRegister, const float* a_pData, int a_nCount) = 0;
     virtual void SetPixelShaderConstantI(int a_nRegister, const int* a_pData, int a_nCount) = 0;
-    virtual bool SaveTexture(Texture2D* a_pTexture, const ECBase::ECString& a_sFileName, int a_nFormat, int a_nX, int a_nY, int a_nWidth, int a_nHeight, int a_nDestinationWidth, int a_nDestinationHeight, int a_nLevel);
+    virtual bool SaveTexture(Texture2D* a_pTexture, const ECBase::ECString& a_sFileName, int a_nFormat, int a_nLevel, RECT a_rSource, int a_nWidth, int a_nHeight);
     virtual bool SaveRenderTarget(RenderTarget* a_pTarget, const ECBase::ECString& a_sFileName, int a_nFormat, int a_nX, int a_nY, int a_nWidth, int a_nHeight, bool a_bAsync);
     virtual void* LockStream(RenderStream* a_pStream, int a_nOffset, int a_nSize, unsigned int a_nFlags);
     virtual void UnlockStream(RenderStream* a_pStream);
@@ -143,6 +228,8 @@ public:
     virtual unsigned int GetPresentInterval() { return 1; }
     virtual void UpdateUmbraRenderer() {}
     virtual float GetAspectSkew() { return 1.0f; }
+
+    void SetGamma(float a_fBrightness, float a_fContrast, float a_fGamma);
 };
 
 }
