@@ -102,7 +102,7 @@ void CPanelPlayerStatus::AddStatus(ePlayerStatus nStatus, float fDuration, int n
     {
         AddFarRightStatus(nStatus);
     }
-    else if (nStatus == PLAYER_STATUS_RESERVED5)
+    else if (nStatus == PLAYER_STATUS_PAUSED)
     {
     }
     else if (nStatus == PLAYER_STATUS_MONEY)

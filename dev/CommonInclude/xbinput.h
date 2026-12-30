@@ -244,14 +244,14 @@ public:
 #define PCACTION_FREE_LOOK              6
 #define PCACTION_CHI_HEAL               7
 #define PCACTION_MOVE_Y                 10
-#define PCACTION_RESET_CAMERA           11
+#define PCACTION_PAUSE                  11
 #define PCACTION_STAND_STILL            13
 #define PCACTION_TARGET_RIGHT           14
 #define PCACTION_TARGET_LEFT            15
 #define PCACTION_MENU                   16
 #define PCACTION_MOVE_X                 17
 #define PCACTION_FOCUS                  18
-#define PCACTION_PAUSE                  19
+#define PCACTION_MAP_MODE               19
 #define PCACTION_STYLE_DOWN             20
 #define PCACTION_STYLE_LEFT             21
 #define PCACTION_STYLE_RIGHT            22
@@ -266,11 +266,11 @@ public:
 #define PCACTION_FIGHT_STYLE_8          31
 #define PCACTION_FIGHT_STYLE_9          32
 #define PCACTION_FIGHT_STYLE_10         33
-#define PCACTION_QUICK_1                34
+#define PCACTION_WALK                   34
 #define PCACTION_AMULET                 35
 #define PCACTION_HENCHMEN               36
 #define PCACTION_JOURNAL                37
-#define PCACTION_MINI_MAP               38
+#define PCACTION_MAP_DISPLAY            38
 #define PCACTION_QUICK_LOAD             39
 #define PCACTION_QUICK_SAVE             40
 

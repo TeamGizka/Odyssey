@@ -25,9 +25,9 @@ CSoundCue CPanelHenchmen::m_cQuoteCue;
 #define HENCHMAN_WILD_FLOWER_FIRST             7
 #define HENCHMAN_WILD_FLOWER_ALTERNATE             8
 #define HENCHMAN_STORE              12
-#define HENCHMAN_NONE               255
+//
 
-#define HENCHMAN_STATE_AVAILABLE    1
+//
 
 #define HENCHMAN_MODE_TYPE_BOTH     0
 #define HENCHMAN_MODE_TYPE_SUPPORT  1
@@ -102,7 +102,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
         m_btnSupport.SetIgnoreMouse(TRUE);
     }
     int nIndex = -1;
-    C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
+    C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHDEFAULTDATA);
     for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
     {
         pHenchmen->GetINTEntry(nHenchman, "GUIIndex", &nIndex);
@@ -229,7 +229,7 @@ void CPanelHenchmen::SetupPortraits()
     {
         CResRef cPortrait;
         int nIndex = -1;
-        C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
+        C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHDEFAULTDATA);
         for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
         {
             pHenchmen->GetINTEntry(nHenchman, "GUIIndex", &nIndex);
@@ -370,7 +370,7 @@ void CPanelHenchmen::UpdateSelectedLabel()
             }
         }
         int nIndex = -1;
-        C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
+        C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHDEFAULTDATA);
         pHenchmen->GetINTEntry(nHenchman, "GUIIndex", &nIndex);
         cExtent = m_btnHenchman[nIndex].m_cExtent;
     }
@@ -437,7 +437,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         if (bAvailable)
         {
             int nCombatMode = pPlayer->GetHenchmanCombatMode(nHenchman);
-            C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
+            C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMENAIDATA);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
             CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, 0) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, 0);
             m_lblMode.m_bVisible = TRUE;

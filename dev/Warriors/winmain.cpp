@@ -46,10 +46,10 @@
 #define CLEAR_ALL                   (CLEAR_COLOR | CLEAR_DEPTH_STENCIL)
 
 // The screen the panels are laid out for
-#define GUI_SCREEN_WIDTH            640
-#define GUI_SCREEN_HEIGHT           480
 #define SCREEN_WIDTH_1152           1152
 
+//
+//
 //
 
 #define TLK_STRREF_SAVING           4065

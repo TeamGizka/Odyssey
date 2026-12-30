@@ -53,14 +53,12 @@
 
 #define STATUS_SLAMMING         15
 #define STATUS_SLAM_RECOVERY    28
-#define STATUS_FACE_PLAYER      53
 #define STATUS_FOCUS_START      19
 #define STATUS_FOCUS_LOOP       20
 #define STATUS_FOCUS_END        21
 #define STATUS_FLAG_SCRIPTED_DEATH 888
 
-#define EFFECT_2DA_DEATH_REACTION 33
-#define EFFECT_2DA_SLAM         112
+#define EFFECT_2DA_SLAMSLOWED   112
 #define SLAM_EFFECT_DURATION    0.25f
 #define STYLELEVELUP_COLUMN_CHOICES 2
 #define STYLEADVANCE_COLUMN_EFFECT1         3
@@ -170,9 +168,11 @@ extern float g_fCombatRunDelay;
 extern float g_fTimeInCombatDirectionForward;
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
-#define STYLE_WITHOUT_REORIENT  5
+#define STYLE_FIRE              5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
+//
+//
 //
 //
 //
@@ -566,7 +566,7 @@ void CCreature::SetAnimModBit(int nBit, BOOL bSet)
 }
 
 // The values of the functions below
-#define STATUS_WOUNDED          50
+#define STATUS_FEAR             50
 
 // the evasive moves of a creature in combat (style moves) and in exploration (animations)
 #define MOVE_BLOCK_HOLD                 15
@@ -583,7 +583,6 @@ void CCreature::SetAnimModBit(int nBit, BOOL bSet)
 #define ANIMATION_EXPLORE_EVADE_FOCUS   271
 #define EVADE_DIRECTION_COSINE          0.7071067811865001
 #define EVADE_OVER_RANGE_SQUARED        20.25f
-#define COMBAT_ANIM_TYPE_EVASION        11
 // the sizes a creature is saved with, and the scale each stands for
 #define CREATURE_SIZE_SMALL             1
 #define CREATURE_SIZE_LARGE             2
@@ -595,12 +594,13 @@ void CCreature::SetAnimModBit(int nBit, BOOL bSet)
 #define ORIENTATION_REACHED_COSINE      0.99999f
 #define MAX_TURN_ANIMATION_SPEED        0.6f
 // the death of a creature (death.2da)
-#define EFFECT_2DA_STAT_TRANSFER        42
+#define EFFECT_2DA_STATTRANSFER         42
 #define CRUST_HENCHMAN_SUPPORT          10
-#define ANIMATION_DIE                   300
-#define ANIMATION_DIE_E3                98
+#define ANIMATION_DEAD_BACK2_LOOP       300
 #define SOUNDSET_ENTRY_DYING            3
 #define SOUNDSET_ENTRY_PLAYER_DYING     24
+//
+//
 
 void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
@@ -1112,7 +1112,7 @@ BOOL CCreature::SetPosition(const Vector& vPosition, BOOL bHeightCheck)
             bMoved = TRUE;
         }
     }
-    else if (UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, vPosition, FALSE) && (!GetStatus(STATUS_HELPLESS) || GetStatus(STATUS_DAMAGE_REACTION_LARGE)))
+    else if (UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, vPosition, FALSE) && (!GetStatus(STATUS_PARALYZED) || GetStatus(STATUS_DAMAGE_REACTION_LARGE)))
     {
         if (bHeightCheck)
         {
@@ -1151,7 +1151,7 @@ BOOL CCreature::SetOrientation(Vector vOrient, BOOL bInstant, int nTurnDirection
     m_vDesiredOrientation = vOrient;
     if (!GetStatus(STATUS_EVASION))
     {
-        SetStatus(STATUS_SCRIPTED_MOVE_HOLD, TRUE, (unsigned int)-1, 2.0f);
+        SetStatus(STATUS_REORIENTING, TRUE, (unsigned int)-1, 2.0f);
     }
     if (!bInstant && GetAppearance())
     {
@@ -1278,7 +1278,7 @@ void CCreature::UpdateOrientation()
         }
     }
 
-    if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD) && !GetStatus(STATUS_HELPLESS) &&
+    if (GetStatus(STATUS_REORIENTING) && !GetStatus(STATUS_PARALYZED) &&
         !GetStatus(STATUS_POISON_HELPLESS) && !GetIsStunnedOrKnockedDown())
     {
         Vector vCurrent = m_cPositional.m_vOrientation;
@@ -1287,7 +1287,7 @@ void CCreature::UpdateOrientation()
         if (vCurrent * m_vDesiredOrientation > ORIENTATION_REACHED_COSINE)
         {
             m_nTurnAnimation = TURN_ANIMATION_NONE;
-            SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_REORIENTING, FALSE, (unsigned int)-1, 2.0f);
             m_pCombatAI->m_nTurnFrames = 0;
             return;
         }
@@ -1424,7 +1424,7 @@ void CCreature::UpdateOrientation()
     }
 
     m_nTurnAnimation = TURN_ANIMATION_NONE;
-    SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+    SetStatus(STATUS_REORIENTING, FALSE, (unsigned int)-1, 2.0f);
     m_pCombatAI->m_nTurnFrames = 0;
 }
 
@@ -2215,7 +2215,7 @@ unsigned long CCreature::GetAnimModFlags()
     {
         nFlags |= ANIMMOD_FLAG_INJURED;
     }
-    if (GetStatus(STATUS_DRUNK))
+    if (GetStatus(STATUS_BURNING))
     {
         nFlags |= ANIMMOD_FLAG_DRUNK;
     }
@@ -3500,7 +3500,7 @@ unsigned __int64 s_nFocusCreatureTime = 0;
 #include "../script/script.h"
 #define LOOKAT_OBJECT_RANGE             4.0f
 #define LOOKAT_OBJECT_DISTANCE_SQUARED  16.0f
-#define ANIMATION_MAKE_WAY              353
+#define ANIMATION_SIDESTEP_LEFT         353
 #define SOUND_LIMITER_FOOTSTEP          0
 #define DUSTPUFF_RANGE_SQUARED          225.0f
 #define DUSTPUFF_DURATION               1200
@@ -3663,7 +3663,7 @@ void CCreature::Update()
     {
         if (m_fHealth <= 0.0f || GetIsStunnedOrKnockedDown())
         {
-            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH_REACTION, 0);
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, 0);
             pEffect->SetCreator(m_oidSelf);
             ApplyEffect(pEffect, TRUE, FALSE);
         }
@@ -3918,7 +3918,7 @@ void CCreature::Update()
         StartStyleSwitch(m_bCombatRemoved, FALSE, TRUE);
     }
     m_cDurationStatusList.Update();
-    if (m_nCombatState && GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
+    if (m_nCombatState && GetStatus(STATUS_REORIENTING))
     {
         ReorientToCombatTarget(NULL, TRUE, FALSE);
     }
@@ -4077,10 +4077,10 @@ void CCreature::ModifyStat(int nStat, float fAmount)
                     GetCGameObject_Effects()->RemoveEffect(pEffect);
                 }
             }
-            else if (GetStatus(STATUS_NO_PAIN_SOUND))
+            else if (GetStatus(STATUS_PETRIFIED))
             {
-                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, DEATH_STONE_SHATTER);
-                pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DYING, DEATH_STONE_SHATTER);
+                pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 ApplyEffect(pEffect, FALSE, FALSE);
                 return;
             }
@@ -4207,16 +4207,16 @@ void CCreature::SetHealth(float fHealth, BOOL bForce)
         }
         else
         {
-            nDeathEffect = EFFECT_2DA_DEATH;
+            nDeathEffect = EFFECT_2DA_DYING;
         }
-        if (nDeathEffect == EFFECT_2DA_DECAPITATION && !GetStatus(STATUS_DEATH_EFFECT))
+        if (nDeathEffect == EFFECT_2DA_DECAPITATION && !GetStatus(STATUS_HEAD_HIT))
         {
-            nDeathEffect = EFFECT_2DA_DEATH;
+            nDeathEffect = EFFECT_2DA_DYING;
             nDeathParameter = DEATH_REGULAR;
-            SetStatus(STATUS_DEATH_EFFECT, FALSE, (unsigned long)-1, 2.0f);
+            SetStatus(STATUS_HEAD_HIT, FALSE, (unsigned long)-1, 2.0f);
         }
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nDeathEffect, nDeathParameter);
-        pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+        pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
         pEffect->m_nSpellId = nStyle;
         pEffect->SetCreator(CObjectId(m_oidLastTarget.m_nId));
         pEffect->SetObjectID(1, CObjectId(m_oidLastTarget.m_nId));
@@ -4251,7 +4251,7 @@ BOOL CCreature::IsInvulnerable(BOOL bCheckMinimumHealth)
 // PC 0x004BB980
 void CCreature::SetChi(float fChi, BOOL bForce)
 {
-    if ((bForce || (bForce = IsStatChangeAllowed())) && !GetStatus(STATUS_CHI_LOCKED))
+    if ((bForce || (bForce = IsStatChangeAllowed())) && !GetStatus(STATUS_UNLIMITED_CHI))
     {
         if (fChi < 0.0f)
         {
@@ -4274,8 +4274,8 @@ void CCreature::SetChi(float fChi, BOOL bForce)
         if (m_fChi == 0.0f)
         {
             CScriptEvent* pScriptEvent = new CScriptEvent();
-            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
-            pScriptEvent->SetInteger(0, SCRIPTEVENT_COMBAT_CHI_EMPTY);
+            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
+            pScriptEvent->SetInteger(0, EVENT_ON_OUTOFCHI);
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         }
     }
@@ -4353,8 +4353,8 @@ void CCreature::CheckPowerUps()
     }
 }
 
-#define TWODA_HARMONICCOMBOS            57
-#define EFFECT_2DA_HARMONIC_SETUP       110
+#define TWODA_SYNERGY                   57
+#define EFFECT_2DA_HARMONICSTART        110
 #define STRREF_OUT_OF_CHI               113474
 
 // PC 0x004CBDB0
@@ -4502,7 +4502,7 @@ void CCreature::SetAlignment(int nAlignment)
             }
         }
 
-        SetStatus(STATUS_ALIGNMENT_CHANGED, TRUE, (unsigned long)-1, 2.0f);
+        SetStatus(STATUS_REWARDS_PENDING, TRUE, (unsigned long)-1, 2.0f);
 
         if (nAlignment < 0)
         {
@@ -4589,7 +4589,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     pDeath2DA->GetINTEntry(nDeathType, "StatTransfer", &nStatTransfer);
     if (nStatTransfer > 0)
     {
-        CGameEffect* pTransfer = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_STAT_TRANSFER, nStatTransfer);
+        CGameEffect* pTransfer = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_STATTRANSFER, nStatTransfer);
         ApplyEffect(pTransfer, FALSE, FALSE);
     }
 
@@ -4597,7 +4597,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     {
         CStatus* pStatus;
         if ((m_pKnockbackInfo->UseShortKnockback() && !(g_pAppBase->GetCampaign()->m_nHexGridSize > 0)) ||
-            (m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN && m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_GET_UP) ||
+            (m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN && m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKBACK) ||
             ((pStatus = m_cStatusList.GetStatus(STATUS_DAMAGE_REACTION_LARGE)) != NULL && (pStatus->m_nFlag == 16 || pStatus->m_nFlag == 1)))
         {
             int nAnimation = 0;
@@ -4607,7 +4607,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     }
     else if (!E3)
     {
-        m_cAnimationController.SetAnimation(ANIMATION_DIE, 1.0f, FALSE, 0.0f, NULL);
+        m_cAnimationController.SetAnimation(ANIMATION_DEAD_BACK2_LOOP, 1.0f, FALSE, 0.0f, NULL);
         Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (nDeactivate <= 0 && pModel)
         {
@@ -4620,7 +4620,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bUnused)
     }
     else
     {
-        m_cAnimationController.SetAnimation(ANIMATION_DIE_E3, 1.0f, FALSE, 0.0f, NULL);
+        m_cAnimationController.SetAnimation(ANIMATION_FAINT_PAUSE, 1.0f, FALSE, 0.0f, NULL);
     }
 
     int nAreaVisualEffect = 0;
@@ -4727,7 +4727,7 @@ void CCreature::DoDeath()
             bScripted = TRUE;
         }
         UnEquipWeapons();
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH_REACTION, 0);
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, 0);
         pEffect->m_bScripted = bScripted;
         ApplyEffect(pEffect, FALSE, FALSE);
     }
@@ -4931,7 +4931,7 @@ void CCreature::SlamCallBack(CAurObject* pObject, char* szEvent, void* pUserData
     if (pCreature)
     {
         pCreature->RemoveSlamVisualEffect();
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_SLAM, 0);
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_SLAMSLOWED, 0);
         pEffect->SetCreator(pCreature->GetId());
         pEffect->m_fDuration = SLAM_EFFECT_DURATION;
         pEffect->m_bShowFloaties = FALSE;
@@ -6840,17 +6840,17 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, BOOL bNoInterse
 #define SCRIPT_CREATURE_ON_BLOCKED              22
 #define SCRIPT_CREATURE_ON_PERCEPTION_VANISHED  24
 #define SCRIPT_CREATURE_ON_DEAD                 26
-#define SCRIPTEVENT_TYPE_PERCEPTION             1
 #define SCRIPTEVENT_TYPE_PERCEPTION_VANISHED    2
 #define SCRIPTEVENT_TYPE_BLOCKED                31
 #define SCRIPTEVENT_TYPE_RUNSCRIPT              38
 #define SCRIPTEVENT_TYPE_DEAD                   39
 #define MAX_VOICEOVER_ATTEMPTS                  300
 #define BODY_BAG_DELAY                          6000
-#define ANIMATION_BODY_BAG                      220
-#define STATUS_DEAD                             57
+#define ANIMATION_DEAD_BACK2_PERM               220
+#define STATUS_DEAD_ON_LOAD                     57
 #define HEAD_TYPE_HEADLESS                      7
 
+//
 //
 //
 //
@@ -7131,7 +7131,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 if (m_bEnableOrientationChange)
                 {
                     m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-                    m_cAnimationController.SetAnimation(ANIMATION_BODY_BAG, 1.0f, FALSE, 0.0f, NULL);
+                    m_cAnimationController.SetAnimation(ANIMATION_DEAD_BACK2_PERM, 1.0f, FALSE, 0.0f, NULL);
                 }
                 GetAnimBase()->AttachToScene(GetArea()->GetScene());
                 GetTriggerList()->RemoveFromCombatAreas(FALSE);
@@ -7366,7 +7366,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 }
                 break;
             case SCRIPTEVENT_TYPE_DEAD:
-                if (m_bUseDefaultDeath && !GetStatus(STATUS_DEAD))
+                if (m_bUseDefaultDeath && !GetStatus(STATUS_DEAD_ON_LOAD))
                 {
                     CExoString sBodyBagModel;
                     int nDeathType = 0;
@@ -7387,7 +7387,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 }
                 else
                 {
-                    SetStatus(STATUS_DEAD, FALSE, 0xFFFFFFFF, 2.0f);
+                    SetStatus(STATUS_DEAD_ON_LOAD, FALSE, 0xFFFFFFFF, 2.0f);
                     if (!m_bUseDefaultDeath && m_nHeadType == HEAD_TYPE_HEADLESS)
                     {
                         RenderSystem::Log("ON_DEAD: Fading out Headless bodies!\n");
@@ -7484,13 +7484,13 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pForcedAction)
     return TRUE;
 }
 
-#define SCRIPTEVENT_TYPE_SPECIALMOVE    38
+#define SCRIPTEVENT_TYPE_RUNSCRIPT      38
 
 // Dead code: not in the PC executable
 char* FireSpecialMove(char* sArguments)
 {
     CScriptEvent* pScriptEvent = new CScriptEvent();
-    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_SPECIALMOVE;
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_RUNSCRIPT;
     pScriptEvent->SetString(0, "crap");
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     return "ok";
@@ -7945,7 +7945,7 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
             {
                 pTarget->m_nHarmonicComboStyle = nStyle;
                 float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveSynergyDuration(nAnimation, nStyle);
-                pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
+                pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONICSTART, nSetup);
                 pEffect->m_fDelay = fDuration;
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -7960,7 +7960,7 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
                 int nCombo = pStatuses->m_lStatuses[0]->m_nStatus;
                 if (nCombo > 0)
                 {
-                    C2DA* pCombos = g_pRules->Get2DArrays()->Get2DA(TWODA_HARMONICCOMBOS);
+                    C2DA* pCombos = g_pRules->Get2DArrays()->Get2DA(TWODA_SYNERGY);
                     int nChiCost = 0;
                     pCombos->GetINTEntry(nCombo, "ChiCost", &nChiCost);
                     if ((int)m_fChi >= nChiCost)
@@ -8071,8 +8071,8 @@ void CCreature::BreakBlock()
     if (g_pAppBase->GetCombat()->m_bSignalBlockBroken)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent();
-        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
-        pScriptEvent->SetInteger(0, SCRIPTEVENT_COMBAT_BLOCK_BROKEN);
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
+        pScriptEvent->SetInteger(0, EVENT_TUTORIAL_BLOCKBROKEN);
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
 }
@@ -8150,11 +8150,11 @@ void CCreature::ResolveSound(int nSound)
         switch (nSound)
         {
         case SOUNDSET_ENTRY_KNOCKBACK:
-            if (!GetStatus(STATUS_NO_PAIN_SOUND))
+            if (!GetStatus(STATUS_PETRIFIED))
                 nEntry = SOUNDSET_ENTRY_KNOCKBACK;
             break;
         case SOUNDSET_ENTRY_HIT:
-            if (!GetStatus(STATUS_NO_PAIN_SOUND))
+            if (!GetStatus(STATUS_PETRIFIED))
                 nEntry = SOUNDSET_ENTRY_HIT;
             break;
         }
@@ -9400,7 +9400,7 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
     {
         if (AsCPlayerCreature())
         {
-            g_pAppBase->GetCombat()->m_pCombatInput->FireMonitoredButtonEvent(COMBATINPUT_EVENT_BLOCK, COMBATINPUT_MOVE_BLOCK_HIT);
+            g_pAppBase->GetCombat()->m_pCombatInput->FireMonitoredButtonEvent(ACTION_COMBAT_BLOCKED, EVENT_TUTORIAL_BLOCKED);
         }
         if (!bIgnoreBlock)
         {
@@ -10115,7 +10115,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForc
         if (m_nCombatState)
         {
             CCombatAnimationElement cElement;
-            cElement.m_nType = COMBAT_ANIMATION_TYPE_STYLE_SWITCH;
+            cElement.m_nType = COMBAT_ANIM_TYPE_TRANSITION;
             cElement.m_nAnimation = 2;
             cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
             cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
@@ -10999,7 +10999,7 @@ void CCreature::DoNonTargetAI()
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer)
         {
-            if (GetStatus(STATUS_FACE_PLAYER))
+            if (GetStatus(STATUS_HENCHMAN_SUPPORT))
             {
                 ReorientToCombatTarget(pPlayer, TRUE, TRUE);
                 m_pCombatAnimation->PlayReadyAnimation(-1.0f);
@@ -11139,11 +11139,11 @@ void CCreature::ReorientToCombatTarget(CGameObject* pTarget, BOOL bSetOrientatio
 {
     int nStyle = GetCurrentStyle();
     int nAnimation = m_pCombatAnimation->GetCurrentAnimationIndex();
-    if (nStyle == STYLE_WITHOUT_REORIENT && (nAnimation == 200 || nAnimation == 201 || nAnimation == 202))
+    if (nStyle == STYLE_FIRE && (nAnimation == 200 || nAnimation == 201 || nAnimation == 202))
     {
         return;
     }
-    if (GetDead() || GetStatus(STATUS_HELPLESS) || GetStatus(STATUS_POISON_HELPLESS) || GetStatus(STATUS_DAMAGE_REACTION_LARGE) || GetStatus(STATUS_EVASION))
+    if (GetDead() || GetStatus(STATUS_PARALYZED) || GetStatus(STATUS_POISON_HELPLESS) || GetStatus(STATUS_DAMAGE_REACTION_LARGE) || GetStatus(STATUS_EVASION))
     {
         return;
     }
@@ -11313,7 +11313,7 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
     {
         if (AsCPlayerCreature())
         {
-            g_pAppBase->GetCombat()->m_pCombatInput->FireMonitoredButtonEvent(COMBATINPUT_EVENT_BLOCK, COMBATINPUT_MOVE_BLOCK_HIT);
+            g_pAppBase->GetCombat()->m_pCombatInput->FireMonitoredButtonEvent(ACTION_COMBAT_BLOCKED, EVENT_TUTORIAL_BLOCKED);
         }
         int nAnimation = GetCombatAnimation()->GetCurrentAnimationIndex();
         float fModifier = GetCurrentStyleDescriptor()->m_fEffectBlockModifier;
@@ -11362,7 +11362,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
             }
 
             m_cStatusList.AddStatus(nStatus, nFloatyElement, nFlag, FALSE);
-            if (nStatus != STATUS_DAMAGE_REACTION && nStatus != STATUS_SCRIPTED_MOVE_HOLD && nStatus != STATUS_BLOCKING && nStatus != STATUS_KNOCKED_BACK)
+            if (nStatus != STATUS_DAMAGE_REACTION && nStatus != STATUS_REORIENTING && nStatus != STATUS_BLOCKING && nStatus != STATUS_KNOCKED_BACK)
             {
                 GetCombatAI()->m_bStatusChanged = TRUE;
             }
@@ -11484,7 +11484,7 @@ void CCreature::SetJogAnimation()
     if (m_bEnableOrientationChange)
     {
         ClearBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-        m_cAnimationController.SetAnimation(ANIMATION_SLOW_RUN, 1.0f, FALSE, 0.0f, NULL);
+        m_cAnimationController.SetAnimation(ANIMATION_JOG, 1.0f, FALSE, 0.0f, NULL);
     }
 }
 
@@ -11944,13 +11944,13 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
         BOOL bLarge = m_nBlockAnimation == 74;
         if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_ID || GetId() == g_pAppBase->GetFocusCreature())
         {
-            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE : DAMAGE_ANIMATION_BLOCK;
-            *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
+            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LEFT : DAMAGE_ANIMATION_BLOCK_RIGHT;
+            *pnType = COMBAT_ANIM_TYPE_BLOCK_HIT;
         }
         else
         {
-            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS : DAMAGE_ANIMATION_BLOCK_FOCUS;
-            *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
+            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LEFT_STEP_BACK : DAMAGE_ANIMATION_BLOCK_RIGHT_STEP_BACK;
+            *pnType = COMBAT_ANIM_TYPE_BLOCK_HIT;
         }
     }
     else
@@ -11960,14 +11960,14 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
         {
             bHeavy = TRUE;
         }
-        *pnType = DAMAGE_ANIMATION_TYPE_HIT;
+        *pnType = COMBAT_ANIM_TYPE_DAMAGE;
         switch (nDirection)
         {
         case 0:
-            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_FRONT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_FRONT;
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_LEFT_HIGH + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_LEFT_HIGH;
             break;
         case 2:
-            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_LEFT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_LEFT;
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_RIGHT_HIGH + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_RIGHT_HIGH;
             break;
         case 9:
             if (bAlternate == TRUE)
@@ -11976,7 +11976,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
             }
             else
             {
-                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+                *pnAnimation = DAMAGE_ANIMATION_BACK_MID;
             }
             break;
         case 10:
@@ -11986,38 +11986,38 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
             }
             else
             {
-                *pnAnimation = DAMAGE_ANIMATION_FLINCH;
+                *pnAnimation = DAMAGE_ANIMATION_BACK_HIGH;
             }
             break;
         case 1:
-            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_BACK + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_BACK;
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_LEFT_MID + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_LEFT_MID;
             break;
         case 3:
-            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_RIGHT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_RIGHT;
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_RIGHT_MID + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_RIGHT_MID;
             break;
         case 4:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            *pnAnimation = DAMAGE_ANIMATION_FRONT_LEFT_LOW;
             break;
         case 6:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            *pnAnimation = DAMAGE_ANIMATION_FRONT_LEFT_LOW;
             break;
         case 8:
             if (bAlternate)
             {
-                *pnAnimation = bHeavy ? DAMAGE_ANIMATION_STAGGER + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_STAGGER;
+                *pnAnimation = bHeavy ? DAMAGE_ANIMATION_FRONT_MID + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_FRONT_MID;
             }
             else
             {
-                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+                *pnAnimation = DAMAGE_ANIMATION_BACK_MID;
             }
             break;
         case 5:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            *pnAnimation = DAMAGE_ANIMATION_FRONT_LEFT_LOW;
             *pnType = 0;
             m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
         case 7:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK;
+            *pnAnimation = DAMAGE_ANIMATION_FRONT_RIGHT_LOW;
             *pnType = 0;
             m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
@@ -13522,7 +13522,7 @@ int CCreature::GetChiDeathPayoff()
 // PC 0x004C3070
 BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
 {
-    if (GetStatus(STATUS_WOUNDED) || GetStatus(STATUS_NO_EVADE))
+    if (GetStatus(STATUS_FEAR) || GetStatus(STATUS_NO_EVADE))
     {
         return FALSE;
     }
@@ -13561,7 +13561,7 @@ BOOL CCreature::DoEvasion(float fX, float fY, int nInput)
     cElement.m_bInputBased = TRUE;
     cElement.m_nInput = nInput;
     cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
-    SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+    SetStatus(STATUS_REORIENTING, FALSE, (unsigned int)-1, 2.0f);
     NormalizeDirection(vDirection);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     vPlayer = Vector(-pPlayer->m_cPositional.m_vOrientation.m_fX, -pPlayer->m_cPositional.m_vOrientation.m_fY, -pPlayer->m_cPositional.m_vOrientation.m_fZ);
@@ -14204,7 +14204,7 @@ BOOL CCreature::SetOverrideBodyMaterial(int nMaterial)
     {
         return TRUE;
     }
-    C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYMATERIALS);
+    C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYOVERMATS);
     if (pBodyMaterials)
     {
         Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) : NULL;
@@ -14243,8 +14243,8 @@ BOOL CCreature::SetOverrideBodyMaterial(int nMaterial)
 BOOL CCreature::SetOverrideHeadMaterial(int nMaterial)
 {
     CExoString sMaterial;
-    C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYMATERIALS);
-    C2DA* pHeadMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_HEADMATERIALS);
+    C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYOVERMATS);
+    C2DA* pHeadMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_HEADOVERMATS);
     if (!GetAnimBase() || !pBodyMaterials || !pHeadMaterials)
     {
         return FALSE;
@@ -14298,7 +14298,7 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
     int nEffect;
     float fAmount;
     int nRowIndex;
-    C2DA* pLevelUp = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLE_LEVEL_UP);
+    C2DA* pLevelUp = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
     pLevelUp->GetINTEntry(nRow, STYLEADVANCE_COLUMN_CHOICEMASK, &nLevelUp);
     pStyle->m_cAdvanceInfo.m_nMovesLearned |= nLevelUp;
     CExoString sWeapon;
@@ -14367,7 +14367,7 @@ void CCreature::ActivateNeutralBehavior()
         C2DA* pNeutral2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATNEUTRALS);
         int nRow = m_nNeutralBehavior;
         int nValue;
-        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_WALK, &nValue);
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_COMBATSTANCE, &nValue);
         if (nValue == 0)
         {
             int nAnimation = 0;
@@ -14379,12 +14379,12 @@ void CCreature::ActivateNeutralBehavior()
             m_pCombatAnimation->m_nNeutralAnimation = nAnimation;
             m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_COMBAT_WALK, TRUE, nAnimation);
         }
-        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_VULNERABLE, &nValue);
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_DAMAGE, &nValue);
         if (nValue == 0)
         {
             m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_INVULNERABLE, TRUE, -1);
         }
-        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_READY, &nValue);
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_DAMAGEANIMATIONS, &nValue);
         if (nValue == 0)
         {
             m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_NO_READY, TRUE, -1);
@@ -14405,7 +14405,7 @@ void CCreature::ActivateNeutralBehavior()
                 }
             }
         }
-        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_ORIENT, &nValue);
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_TAKESEFFECTS, &nValue);
         if (nValue == 0)
         {
             m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_NO_ORIENT, TRUE, -1);
@@ -14479,7 +14479,7 @@ BOOL CCreature::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bIniti
                 {
                     pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
                     BOOL bBlocked = FALSE;
-                    BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
+                    BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE) || pEffect->m_bScripted;
                     BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->GetSpellId(), bUnblockable, pEffect->m_oidCreator.GetId(), bBlocked);
                     if (bUnblockable && !bResisted && GetStatus(STATUS_BLOCKING))
                     {
@@ -15567,7 +15567,7 @@ int CCreature::VerifyDyingIndex(CGameEffect* pEffect)
                     CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
                     if (pDeathType->m_nEffect >= 0)
                     {
-                        if (pDeathType->m_nEffect == EFFECT_TYPE_DEATH_ANIMATION || pDeathType->m_nEffect == EFFECT_TYPE_DEATH_ANIMATION_LOOP)
+                        if (pDeathType->m_nEffect == EFFECT_2DA_DYING || pDeathType->m_nEffect == EFFECT_2DA_DEATH)
                         {
                             nIndex = pDeathType->m_nEffectParameter;
                             pEffect->m_nRowIndex = nIndex;
@@ -16175,7 +16175,7 @@ void CCreature::ControlCreatureAlpha()
             {
                 float fSpeed = 1.0f;
                 float fTime = 1.0f;
-                int nAnimation = ANIMATION_MAKE_WAY;
+                int nAnimation = ANIMATION_SIDESTEP_LEFT;
                 BOOL bBlend = TRUE;
                 AddActionToFront(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fTime, ACTION_PARAMETER_TYPE_INT, &bBlend);
             }

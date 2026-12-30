@@ -16,7 +16,7 @@
 #define TWODA_GEMS                  71
 
 #define ITEMS_COLUMN_TYPE           1
-#define ITEMS_COLUMN_GEMID          2
+#define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_COST           3
 #define ITEMS_COLUMN_MODEL          4
 #define ITEMS_COLUMN_ICON           5
@@ -378,7 +378,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
 
     CExoString sValue;
     C2DA* pItems = g_pRules->Get2DArrays()->Get2DA(TWODA_ITEMS);
-    m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID);
+    m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_ID);
     m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
     m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
     pItems->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_MODEL, &sValue);
@@ -755,7 +755,7 @@ void CGemRepository::LoadGem2DA()
         {
             int nGemId;
             int nValue;
-            pItems->GetINTEntry(nItem, ITEMS_COLUMN_GEMID, &nGemId);
+            pItems->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nGemId);
             if (nGemId < m_lGems.GetSize())
             {
                 m_lGems[nGemId].SetGemId(nGemId);

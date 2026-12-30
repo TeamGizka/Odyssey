@@ -66,15 +66,6 @@
 #define MGGROUPS_COLUMN_GROUP           0
 #define LOADMOVIE_COLUMN_RESREF         1
 #define HANDLER_TRANSFORMATION          16
-#define EFFECT_2DA_TIME_STOP            108
-#define DIALOGSHOT_LENGTH_EXTREMECLOSEUP 0
-#define DIALOGSHOT_LENGTH_CLOSEUP       1
-#define DIALOGSHOT_LENGTH_CLOSE         2
-#define DIALOGSHOT_LENGTH_MEDCLOSE      3
-#define DIALOGSHOT_LENGTH_MEDIUM        4
-#define DIALOGSHOT_LENGTH_MEDFULL       5
-#define DIALOGSHOT_LENGTH_FULL          6
-#define DIALOGSHOT_LENGTH_LONG          7
 #define DIALOGSHOT_CONSTRAINT_XCLSUP    64
 #define DIALOGSHOT_CONSTRAINT_CLSUP     128
 #define DIALOGSHOT_CONSTRAINT_CLOSE     256
@@ -117,6 +108,15 @@ CExoString CCampaign::mruSave("");
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4616,7 +4616,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
     {
         m_pStuntModelManager->Clean(m_pConversationObject);
     }
-    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, FALSE, OBJECT_INVALID, 2.0f);
     GetCutsceneCameraBehavior()->m_fViewAngle = m_fViewAngle;
     GetActiveArea()->ShowAllGroundPiles(FALSE);
     int nCreatures = GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) + GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE);
@@ -4729,7 +4729,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     m_nHexGridSize = 0;
     g_pAppBase->ResetIdleTime();
     GetPlayerCreature()->UpdateHeartbeatFeedback();
-    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, TRUE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, TRUE, OBJECT_INVALID, 2.0f);
 
     int nCreatures = GetTotalCreatureCount();
     for (int nIndex = 0; nIndex < nCreatures; nIndex++)
@@ -5136,7 +5136,7 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, int nStyle)
             pEffect->SetDuration(g_pAppBase->GetCombat()->GetMoveEffectDuration(nAnimation, nStyle));
         }
         pEffect->m_nSpellId = nStyle;
-        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
+        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_MAGICAL;
         pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle));
     }
     else
@@ -5171,7 +5171,7 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     int nEffectId = 0;
     pEffects->GetINTEntry(n2DAEffect, "EffectID", &nEffectId);
     pEffect->m_nType = (unsigned short)nEffectId;
-    if (nEffectId == HANDLER_TRANSFORMATION || n2DAEffect == EFFECT_2DA_TIME_STOP)
+    if (nEffectId == HANDLER_TRANSFORMATION || n2DAEffect == EFFECT_2DA_TIMESTOP)
     {
         pEffect->m_bScripted = TRUE;
     }

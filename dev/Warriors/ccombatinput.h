@@ -7,9 +7,9 @@ class CCombat;
 class CActionTrigger;
 
 // The monitored button events of the combat input
-#define COMBATINPUT_EVENT_BLOCK         21
-#define COMBATINPUT_MOVE_BLOCK_HIT      1066
-#define COMBATINPUT_MOVE_OTHER          1065
+#define ACTION_COMBAT_BLOCKED           21
+#define EVENT_TUTORIAL_BLOCKED          1066
+#define EVENT_TUTORIAL_BAD_EVENT        1065
 
 // An empty slot of the event lists, and their length
 #define COMBATINPUT_NO_EVENT            9999

@@ -2909,7 +2909,7 @@ void CPanelOptionsVideo::InitScreensSetup()
 {
     float fDelay = 2.0f;
     float fNext = 4.0f;
-    C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
+    C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_VIDEOSCROLL);
     EXOASSERT(pScreens);
     CExoString sImage;
     m_nScreenScroll = rand() % pScreens->GetNumRows();
@@ -2950,7 +2950,7 @@ void CPanelOptionsVideo::CheckScreenScroll()
     {
         if (m_lScreens[nScreen].m_cEventScheduler.GetNumPendingEvents() == 0)
         {
-            C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_OPTIONSCREENS);
+            C2DA* pScreens = g_pRules->Get2DArrays()->Get2DA(TWODA_VIDEOSCROLL);
             EXOASSERT(pScreens);
             CExoString sImage;
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);

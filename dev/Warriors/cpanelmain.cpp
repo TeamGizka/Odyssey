@@ -142,7 +142,7 @@ static Vector vWhite(0.91f, 0.91f, 0.91f);
 
 // The animation of the player while a line is spoken or answered
 #define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
-#define ANIMATION_CONVERSATION_VO   342
+#define ANIMATION_RESET_DIALOG              342
 #define STRREF_TUTORIAL_JOURNAL             26867
 #define STRREF_TUTORIAL_CONVERSATIONS       125344
 #define STRREF_TUTORIAL_LEVEL_UP            68107
@@ -2310,7 +2310,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnEnter);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
-    AddEvent(GUIEVENT_MOUSE_MOVE, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnDown);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnPageUp);
@@ -6557,7 +6557,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
         case PANEL_PC_STYLE_MAP:
         case (ePanelTypes)45:
         case (ePanelTypes)46:
-        case (ePanelTypes)47:
+        case PANEL_RESERVED47:
         case (ePanelTypes)50:
         case (ePanelTypes)51:
         case (ePanelTypes)52:
@@ -6583,7 +6583,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
         case PANEL_E3_START:
         case PANEL_E3_DISABLED:
         case PANEL_HINT:
-        case (ePanelTypes)77:
+        case PANEL_RESERVED77:
         case PANEL_E3_QUIT_GAME:
         case PANEL_FOCUS_MODE:
         case PANEL_TUTORIAL:
@@ -6622,7 +6622,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
         case PANEL_FLOATING_TEXT:
             if (m_pPanels[nPanel])
             {
-                g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
+                g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_RESET_DIALOG);
                 m_pPanels[nPanel]->SetToBeDeleted(FALSE);
                 m_pPanels[nPanel] = NULL;
             }

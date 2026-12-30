@@ -42,29 +42,21 @@
 //
 //
 
-#define STATUS_HELD                     2
-#define STATUS_HELPLESS_HIT             59
-#define STATUS_HEAD_HIT                 95
+#define STATUS_DAZED                    2
+#define STATUS_NO_DAMAGE_ANIMATION      59
 
-#define EFFECT_2DA_KNOCKBACK            5
-#define EFFECT_2DA_DAMAGEHEALTH         22
 #define VISUAL_EFFECT_OUT_OF_COMBAT_COLLISION 8008
 #define OUT_OF_COMBAT_COLLISION_RANGE   1.0f
 #define OUT_OF_COMBAT_COLLISION_ANGLE   (PI / 3.0f)
-#define EFFECT_TYPE_DAMAGEREACTION      1
-#define EFFECT_TYPE_HELD                29
-#define EFFECT_SUBTYPE_STYLE            0x08
-#define EFFECT_SUBTYPE_DAMAGE           0x10
-#define EFFECT_SUBTYPE_UNBLOCKABLE      0x20
 
 #define TWODA_HITSOUNDS                 45
 #define TWODA_BLOCKSOUNDS               46
-#define HITSOUND_COLUMN_PLACEABLE       3
+#define HITSOUND_COLUMN_STONE           3
 
-#define STYLE_WEAPON_HAMMERS            42
-#define STYLE_WEAPON_LARGE_METAL        43
-#define STYLE_WEAPON_SMALL_METAL        44
-#define STYLE_WEAPON_WOOD               45
+#define STYLE_IMP_HAM                   42
+#define STYLE_IMP_SPIT                  43
+#define STYLE_IMP_TONGS                 44
+#define STYLE_IMP_LEGS                  45
 
 #define VISUALEFFECT_DUST_PUFF          8777
 #define DUST_PUFF_OFFSET                0.1f
@@ -73,8 +65,7 @@
 #define SOUNDSET_BLOCKED                27
 #define BLOCKED_SOUND_CHANCE            0.1f
 #define RAND_SCALE                      (1.0f / RAND_MAX)
-#define COMBAT_EVENT_FRIENDLY_HIT       1021
-#define SCRIPTEVENT_TYPE_ATTACKED       4
+#define EVENT_ON_HOSTILE_HITS_HOSTILE   1021
 
 #define CDTREE_PART_TORSO_UPPER         8
 #define CDTREE_PART_TORSO_LOWER         9
@@ -91,6 +82,15 @@
 BOOL bEvadeDebug = FALSE;
 CCombat* CCombatCD::m_pCombatParent = NULL;
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -449,7 +449,7 @@ void CCombatCD::ResolvePendingPlayerCollisions()
         if (m_aPlayerElements[i].m_oidAttacker != CObjectId::INVALID_ID && m_aPlayerElements[i].m_oidTarget != CObjectId::INVALID_ID && m_aPlayerElements[i].m_bActive == TRUE)
         {
             CPlayerCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aPlayerElements[i].m_oidAttacker)->AsCPlayerCreature();
-            if (pAttacker == NULL || pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) || pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
+            if (pAttacker == NULL || pAttacker->AsCCreature()->GetStatus(STATUS_PARALYZED) || pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
             {
                 return;
             }
@@ -519,7 +519,7 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                                     if (pTarget->AsCArtPlaceable()->m_nHealth > 0)
                                     {
                                         CScriptEvent* pScriptEvent = new CScriptEvent();
-                                        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                                        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                                         pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
                                         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
                                     }
@@ -570,7 +570,7 @@ void CCombatCD::ResolvePendingCreatureCollisions()
         {
             CGameObject* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidAttacker);
             CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_aOtherElements[i].m_oidTarget);
-            if (pAttacker && pTarget && pAttacker->AsCCreature() && !pAttacker->AsCCreature()->GetStatus(STATUS_HELPLESS) && !pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
+            if (pAttacker && pTarget && pAttacker->AsCCreature() && !pAttacker->AsCCreature()->GetStatus(STATUS_PARALYZED) && !pAttacker->AsCCreature()->GetStatus(STATUS_POISON_HELPLESS))
             {
                 if (pTarget->AsCCreature() && pTarget->AsCCreature()->GetCdFighter() && pTarget->AsCCreature()->GetDead() != TRUE && !pTarget->AsCCreature()->GetStatus(STATUS_NO_COLLISION))
                 {
@@ -636,7 +636,7 @@ void CCombatCD::ResolvePendingCreatureCollisions()
                                     PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aOtherElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
 
                                     CScriptEvent* pScriptEvent = new CScriptEvent();
-                                    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                                    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                                     pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
                                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
                                     break;
@@ -701,9 +701,9 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
         {
             bFacing = TRUE;
         }
-        if (pTarget->GetStatus(STATUS_HELD))
+        if (pTarget->GetStatus(STATUS_DAZED))
         {
-            pTarget->ClearEffect(EFFECT_TYPE_HELD);
+            pTarget->ClearEffect(EFFECT_TYPE_CONFUSION);
         }
         ApplyAllDamageEffects(nIndex, pElements, vPosition, bFacing, nPart);
         if (pAttacker->m_bTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
@@ -821,17 +821,17 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             }
             pEffect->SetCreator(oidAttacker);
             pEffect->m_nEffectiveDamage = pAttacker->ModifyDamageEffectGiven(nEnergyDamage);
-            pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_STYLE;
+            pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_MAGICAL;
             if (bUnblockable)
             {
-                pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
             }
             else
             {
-                pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
+                pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
             }
             pEffect->m_nSpellId = nStyle;
-            if (pEffect->GetType() == EFFECT_TYPE_DAMAGEREACTION)
+            if (pEffect->GetType() == EFFECT_TYPE_AREAEFFECT)
             {
                 pEffect->SetInteger(1, nPart);
                 pEffect->SetInteger(2, bFacing);
@@ -876,7 +876,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
 
                         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nDamageEffect, 0);
                         pEffect->SetCreator(pTarget->GetId());
-                        pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                        pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                         pEffect->SetInteger(0, nDamage);
                         pEffect->SetDuration(pEffect->GetDuration() + pTarget->GetCurrentStyleDescriptor()->m_fDurationMod);
                         pAttacker->ApplyEffect(pEffect, FALSE, FALSE);
@@ -919,7 +919,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
 
             if (!bWasHelpless && pTarget->GetStatus(STATUS_POISON_HELPLESS))
             {
-                pTarget->SetStatus(STATUS_HELPLESS_HIT, TRUE, (unsigned int)-1, 2.0f);
+                pTarget->SetStatus(STATUS_NO_DAMAGE_ANIMATION, TRUE, (unsigned int)-1, 2.0f);
             }
 
             if (bHealthDamage)
@@ -928,7 +928,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pTarget->m_nLastHitStyle = pAttacker->GetCurrentStyle();
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DAMAGEHEALTH, 0);
                 pEffect->SetCreator(oidAttacker);
-                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_DAMAGE;
+                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | CGameEffect::SUBTYPE_SUPERNATURAL;
                 pEffect->SetInteger(0, pAttacker->ModifyDamageHealthGiven(nHealthDamage));
                 pEffect->SetInteger(1, nPart);
                 pEffect->SetInteger(2, bFacing);
@@ -936,11 +936,11 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pEffect->SetInteger(4, pAttacker->GetCurrentStyle());
                 if (bUnblockable)
                 {
-                    pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 else
                 {
-                    pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -953,7 +953,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 {
                     CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, -nChiCost);
                     pEffect->SetCreator(pAttacker->GetId());
-                    pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                     pEffect->SetFloat(0, pAttacker->GetCurrentStyleDescriptor()->m_fChiChargeMod);
                     pAttacker->ApplyEffect(pEffect, FALSE, FALSE);
 
@@ -970,16 +970,16 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DAMAGECHI, 0);
                 pEffect->SetCreator(oidAttacker);
-                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_DAMAGE;
+                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | CGameEffect::SUBTYPE_SUPERNATURAL;
                 pEffect->SetInteger(0, pAttacker->ModifyDamageChiGiven(nChiDamage));
                 pEffect->SetInteger(3, nDamageReaction);
                 if (bUnblockable)
                 {
-                    pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 else
                 {
-                    pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -988,16 +988,16 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DAMAGEFOCUS, 0);
                 pEffect->SetCreator(oidAttacker);
-                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_DAMAGE;
+                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | CGameEffect::SUBTYPE_SUPERNATURAL;
                 pEffect->SetInteger(0, pAttacker->ModifyDamageFocusGiven(nFocusDamage));
                 pEffect->SetInteger(3, nDamageReaction);
                 if (bUnblockable)
                 {
-                    pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 else
                 {
-                    pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -1006,16 +1006,16 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DAMAGEDRUNK, 0);
                 pEffect->SetCreator(oidAttacker);
-                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_DAMAGE;
+                pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | CGameEffect::SUBTYPE_SUPERNATURAL;
                 pEffect->SetInteger(0, pAttacker->ModifyDamageDrunkGiven(nDrunkDamage));
                 pEffect->SetInteger(3, nDamageReaction);
                 if (bUnblockable)
                 {
-                    pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 else
                 {
-                    pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
+                    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
                 }
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -1023,7 +1023,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
 
             if (!bWasHelpless && pTarget->GetStatus(STATUS_POISON_HELPLESS))
             {
-                pTarget->SetStatus(STATUS_HELPLESS_HIT, FALSE, (unsigned int)-1, 2.0f);
+                pTarget->SetStatus(STATUS_NO_DAMAGE_ANIMATION, FALSE, (unsigned int)-1, 2.0f);
             }
         }
     }
@@ -1051,8 +1051,8 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
         ResolveKnockbackEffect(pAttacker, pTarget, nAnimation, nStyle);
 
         CScriptEvent* pScriptEvent = new CScriptEvent();
-        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
-        pScriptEvent->SetInteger(0, COMBAT_EVENT_FRIENDLY_HIT);
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
+        pScriptEvent->SetInteger(0, EVENT_ON_HOSTILE_HITS_HOSTILE);
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         pTarget->SetLastCombatTarget(pAttacker->GetId());
         bValid = FALSE;
@@ -1069,10 +1069,10 @@ void CCombatCD::ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget,
         BOOL bUnblockable = g_pAppBase->GetCombat()->GetMoveUnblockable(nAnimation, nStyle) || pAttacker->GetStatus(STATUS_UNBLOCKABLE);
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, nKnockback);
         pEffect->SetCreator(pAttacker->GetId());
-        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_STYLE;
+        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | EFFECT_SUBTYPE_MAGICAL;
         pEffect->m_nSpellId = nStyle;
         pEffect->SetInteger(1, 0);
-        pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+        pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
         pEffect->SetInteger(2, !bUnblockable);
         pTarget->ApplyEffect(pEffect, FALSE, FALSE);
     }
@@ -1119,19 +1119,19 @@ void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, in
     int nHitSoundType = 0;
     CExoString sWeaponSound;
 
-    if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
+    if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_IMP_HAM)
     {
         sWeaponSound = "hams";
     }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_IMP_SPIT)
     {
         sWeaponSound = "cb_hit_lmetal_wood";
     }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_IMP_TONGS)
     {
         sWeaponSound = "cb_hit_smetal_gen";
     }
-    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_WEAPON_WOOD)
+    else if (pTarget->AsCPlayerCreature() && pTarget->GetCurrentStyle() == STYLE_IMP_LEGS)
     {
         sWeaponSound = "cb_hit_wood_wood";
     }
@@ -1183,19 +1183,19 @@ void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlac
     CExoString sSound;
     CExoString sWeaponSound;
 
-    if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_HAMMERS)
+    if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_IMP_HAM)
     {
         sWeaponSound = "hams";
     }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_LARGE_METAL)
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_IMP_SPIT)
     {
         sWeaponSound = "cb_hit_lmetal_wood";
     }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_SMALL_METAL)
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_IMP_TONGS)
     {
         sWeaponSound = "cb_hit_smetal_gen";
     }
-    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_WEAPON_WOOD)
+    else if (pAttacker->AsCPlayerCreature() && pAttacker->GetCurrentStyle() == STYLE_IMP_LEGS)
     {
         sWeaponSound = "cb_hit_wood_wood";
     }
@@ -1205,7 +1205,7 @@ void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlac
     {
         pPlaceable->SoundSource_PlayOneShotCue(sWeaponSound, (unsigned long)-1);
     }
-    else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, HITSOUND_COLUMN_PLACEABLE, &sSound))
+    else if (g_pRules->Get2DArrays()->Get2DA(TWODA_HITSOUNDS)->GetCExoStringEntry(nHitSound, HITSOUND_COLUMN_STONE, &sSound))
     {
         pPlaceable->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
     }

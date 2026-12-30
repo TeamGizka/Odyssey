@@ -117,14 +117,14 @@ BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed,
     }
     if (g_pRules->m_cAnimations.GetPriorityType(m_nCurrentAnimation, NULL) != ANIMATION_PRIORITY_DAMAGE)
     {
-        if (m_pCreature->GetStatus(STATUS_HELPLESS, 5))
+        if (m_pCreature->GetStatus(STATUS_PARALYZED, 5))
         {
-            if (nAnimation != ANIMATION_HELPLESS)
+            if (nAnimation != ANIMATION_FAINT_PAUSE)
             {
-                nAnimation = ANIMATION_HELPLESS;
+                nAnimation = ANIMATION_FAINT_PAUSE;
             }
         }
-        else if (m_pCreature->GetStatus(STATUS_HELPLESS))
+        else if (m_pCreature->GetStatus(STATUS_PARALYZED))
         {
             nAnimation = ANIMATION_PAUSE;
         }
@@ -230,7 +230,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int nPlayFlags, fl
             }
             else if (pAppearance->m_fDriveAnimJog * ANIMATION_SPEED_TOLERANCE <= fSpeed)
             {
-                nAnimation = ANIMATION_SLOW_RUN;
+                nAnimation = ANIMATION_JOG;
                 fAnimationSpeed = pAppearance->m_fDriveAnimJog;
             }
             else if (fSpeed > 0.0)

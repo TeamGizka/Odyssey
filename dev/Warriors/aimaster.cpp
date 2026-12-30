@@ -32,10 +32,10 @@ const unsigned long CAIMaster::EVENT_OPEN_OBJECT = 7;
 
 // The script event that a click on a dead creature sends, and how long the
 // next one is ignored (in milliseconds)
-#define SCRIPTEVENT_TYPE_CLICKED_DEAD       30
-#define SCRIPTEVENT_TYPE_CONVERSATION_END   44
 #define ONCLICKDEAD_DELAY                   500
 
+//
+//
 //
 //
 //
@@ -649,7 +649,7 @@ void CAIMaster::UpdateState()
                         if (pObject->GetIsObjectValid())
                         {
                             CScriptEvent* pEvent = cData.GetAsCScriptEvent();
-                            if (nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED_DEAD)
+                            if (nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED)
                             {
                                 if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, m_nOnClickDeadCalendarDay, m_nOnClickDeadTimeOfDay) >= 0)
                                 {
@@ -759,7 +759,7 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
         }
     }
 
-    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION_END)
+    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_ONELINER)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject)

@@ -39,78 +39,78 @@
 #include "../exosound/exosound.h"
 
 
-#define SCRIPTEVENT_TYPE_COMBAT         11
+//
 
-// The button that opens the pause panel's controller page
-#define COMBAT_BUTTON_START             14
-#define COMBAT_BUTTON_BLOCK             16
-#define COMBAT_BUTTON_ATTACK            0
-#define COMBAT_BUTTON_SPECIAL           17
 
 // The bits of the active buttons
-#define ACTIVE_BUTTON_SPECIAL           0x1
-#define ACTIVE_BUTTON_START             0x2
-#define ACTIVE_BUTTON_ATTACK            0x4
+#define ACTIVE_BUTTON_PUNCH             0x1
+#define ACTIVE_BUTTON_KICK              0x2
+#define ACTIVE_BUTTON_BLOCK             0x4
 #define ACTIVE_BUTTON_HEAL              0x8
 #define ACTIVE_BUTTON_CHI               0x10
 
 // The bits of the moves the buttons ask for
-#define MOVE_INPUT_SPECIAL              0x1
-#define MOVE_INPUT_ATTACK               0x10
-#define MOVE_INPUT_START                0x100
+#define MOVE_INPUT_LIGHT                0x1
+#define MOVE_INPUT_BLOCK                0x10
+#define MOVE_INPUT_HEAVY                0x100
 
-// The free evasion takes no attack
-#define STYLE_FREE_EVASION              76
-#define ANIMATION_EVADE_FIRST           194
-#define ANIMATION_EVADE_SECOND          195
-#define ANIMATION_EVADE_THIRD           196
+// The gun allows no evasion while it attacks
+#define STYLE_OUTLANDER_GUN             76
+#define COMBAT_ANIMATION_GUN_ATTACK     194
+#define COMBAT_ANIMATION_GUN_SLAM_CHARGE 195
+#define COMBAT_ANIMATION_GUN_SLAM       196
 
 // The actions of the player's input
-#define COMBATACTION_CHI                3
 #define COMBATACTION_DEBUG              6
-#define COMBATACTION_FOCUS              11
 #define COMBATACTION_FIRST_PERSON       12
-#define COMBATACTION_HEAL               13
-#define COMBATACTION_MOVE_Y             15
-#define COMBATACTION_PAUSE              16
-#define COMBATACTION_MENU               18
-#define COMBATACTION_MOVE_X             19
-#define COMBATACTION_STYLE_DOWN         20
-#define COMBATACTION_STYLE_LEFT         21
-#define COMBATACTION_STYLE_RIGHT        23
-#define COMBATACTION_STYLE_UP           24
-#define COMBATACTION_SELECT_NEXT        25
-#define COMBATACTION_SELECT_PREVIOUS    26
-#define COMBATACTION_STYLE_1            28
-#define COMBATACTION_QUICK_LOAD         41
 #define COMBATACTION_COUNT              43
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // The buttons a script can switch off and wait for
-#define ACTIVE_HEAL                     3
-#define ACTIVE_CHI                      4
-#define ACTIVE_FOCUS                    5
-#define ACTIVE_SELECT_NEXT              6
-#define ACTIVE_SELECT_PREVIOUS          7
-#define ACTIVE_SELECT_ANY               8
-#define ACTIVE_PAUSE                    9
-#define ACTIVE_TARGET_LOCK              10
-#define ACTIVE_STYLE                    13
+#define ACTION_COMBAT_HEAL              3
+#define ACTION_COMBAT_CHI               4
+#define ACTION_COMBAT_FOCUS             5
+#define ACTION_COMBAT_TARG_NEXT         6
+#define ACTION_COMBAT_TARG_PREV         7
+#define ACTION_COMBAT_TARG_CHANGE       8
+#define ACTION_COMBAT_PAUSE             9
+#define ACTION_COMBAT_FREETARGET        10
+#define ACTION_COMBAT_STYLESWITCH       13
 
 // What a monitored button did
-#define COMBATINPUT_MOVE_FOCUS_ON       1048
-#define COMBATINPUT_MOVE_FOCUS_OFF      1049
-#define COMBATINPUT_MOVE_EVADE          1050
-#define COMBATINPUT_MOVE_SELECT_NEXT    1052
-#define COMBATINPUT_MOVE_SELECT_PREVIOUS 1053
-#define COMBATINPUT_MOVE_SELECT_ANY     1054
-#define COMBATINPUT_MOVE_TARGET_LOCK    1055
-#define COMBATINPUT_MOVE_PAUSE_ON       1056
-#define COMBATINPUT_MOVE_PAUSE_OFF      1057
-#define COMBATINPUT_MOVE_CHI_OFF        1058
-#define COMBATINPUT_MOVE_CHI_ON         1059
-#define COMBATINPUT_MOVE_HEAL_ON        1060
-#define COMBATINPUT_MOVE_HEAL_OFF       1061
-#define COMBATINPUT_MOVE_STYLE          1064
+#define EVENT_TUTORIAL_FOCUS_ON         1048
+#define EVENT_TUTORIAL_FOCUS_OFF        1049
+#define EVENT_TUTORIAL_BLOCK_ON         1050
+#define EVENT_TUTORIAL_NEXTTARGET       1052
+#define EVENT_TUTORIAL_PREVTARGET       1053
+#define EVENT_TUTORIAL_CHANGETARGET     1054
+#define EVENT_TUTORIAL_FREETARGET       1055
+#define EVENT_TUTORIAL_PAUSE_ON         1056
+#define EVENT_TUTORIAL_PAUSE_OFF        1057
+#define EVENT_TUTORIAL_CHI_ON           1058
+#define EVENT_TUTORIAL_CHI_OFF          1059
+#define EVENT_TUTORIAL_HEALING_ON       1060
+#define EVENT_TUTORIAL_HEALING_OFF      1061
+#define EVENT_TUTORIAL_STYLE_SWITCH     1064
 
 // The chi modes of a creature, and the three steps of its focused chi
 #define CHI_MODE_CHARGE                 0
@@ -124,12 +124,12 @@
 #define FOCUS_LEAVE_COST                -0.2f
 #define TARGET_INPUT_DELAY              2
 #define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
-#define SOUNDSET_ENTRY_CHI              7
 #define FLOATY_TYPE_TRANSFORMED         16
 #define CRUST_EFFECT_FOCUS_EMPTY        181
 #define TLK_STRREF_QUICK_SAVE           130592
 #define TLK_STRREF_NO_CHI               113474
 #define TLK_STRREF_NO_HEAL_TRANSFORMED  115440
+//
 
 extern const BOOL EnableDebugMenu;
 
@@ -197,7 +197,7 @@ void CCombatInput::SoftReset()
     }
     if (m_bReleasePending)
     {
-        m_pCombat->m_pCombatStyles->ReleaseMove(COMBAT_BUTTON_BLOCK, NULL);
+        m_pCombat->m_pCombatStyles->ReleaseMove(MOVE_INPUT_BLOCK, NULL);
         m_bReleasePending = FALSE;
     }
     m_bAcceptHold = 1;
@@ -222,9 +222,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     // whether the style lets the player evade now
     int nAnimation = pPlayerCreature->GetCurrentAnimation();
     int nStyle = pPlayerCreature->GetCurrentStyle();
-    bool bEvading = nStyle == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
+    bool bEvading = nStyle == STYLE_OUTLANDER_GUN && (nAnimation == COMBAT_ANIMATION_GUN_ATTACK || nAnimation == COMBAT_ANIMATION_GUN_SLAM_CHARGE || nAnimation == COMBAT_ANIMATION_GUN_SLAM);
     BOOL bCanEvade;
-    if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_bEvasionAllowed || (nStyle == STYLE_FREE_EVASION && !bEvading))
+    if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_bEvasionAllowed || (nStyle == STYLE_OUTLANDER_GUN && !bEvading))
     {
         bCanEvade = TRUE;
     }
@@ -295,8 +295,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
                     *(float*)&m_nMoveX = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
-                    m_nButtons = MOVE_INPUT_ATTACK;
-                    m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
+                    m_nButtons = MOVE_INPUT_BLOCK;
+                    m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(EVENT_TUTORIAL_BLOCK_ON);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE;
@@ -339,8 +339,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (pTrigger[nAction].m_nNumTaps >= 1 && bCanEvade)
                 {
                     *(float*)&m_nMoveY = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
-                    m_nButtons = MOVE_INPUT_ATTACK;
-                    m_pCombat->GetCombatStyles()->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
+                    m_nButtons = MOVE_INPUT_BLOCK;
+                    m_pCombat->GetCombatStyles()->FireMonitoredButtonEvent(EVENT_TUTORIAL_BLOCK_ON);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE;
@@ -382,7 +382,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
             switch (nAction)
             {
             case COMBATACTION_FOCUS:
-                if (m_nActiveButtons & (1 << ACTIVE_FOCUS))
+                if (m_nActiveButtons & (1 << ACTION_COMBAT_FOCUS))
                 {
                     CPlayerCreature* pFocusPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                     if (pFocusPlayer && pFocusPlayer->GetPolymorphed())
@@ -422,12 +422,12 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             }
                         }
                         g_pAppBase->DeactivateFocusMode(TRUE, TRUE);
-                        FireMonitoredButtonEvent(ACTIVE_FOCUS, COMBATINPUT_MOVE_FOCUS_OFF);
+                        FireMonitoredButtonEvent(ACTION_COMBAT_FOCUS, EVENT_TUTORIAL_FOCUS_OFF);
                     }
                     else if (!pFocusPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                     {
                         g_pAppBase->ActivateFocusMode(pFocusPlayer->GetId());
-                        FireMonitoredButtonEvent(ACTIVE_FOCUS, COMBATINPUT_MOVE_FOCUS_ON);
+                        FireMonitoredButtonEvent(ACTION_COMBAT_FOCUS, EVENT_TUTORIAL_FOCUS_ON);
                     }
                 }
                 break;
@@ -484,7 +484,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     g_pExoSound->DeactivateUpdateThread();
                 }
                 break;
-            case COMBATACTION_HEAL:
+            case COMBATACTION_CHI_HEAL:
                 if (m_nActiveButtons & ACTIVE_BUTTON_HEAL)
                 {
                     if (nState == COMBATINPUT_PRESS || nState == COMBATINPUT_HOLD || nState == -COMBATINPUT_HOLD)
@@ -496,7 +496,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                                 {
                                     pPlayer->SetStatus(STATUS_HEALING, TRUE, -1, 2.0f);
-                                    FireMonitoredButtonEvent(ACTIVE_HEAL, COMBATINPUT_MOVE_HEAL_ON);
+                                    FireMonitoredButtonEvent(ACTION_COMBAT_HEAL, EVENT_TUTORIAL_HEALING_ON);
                                 }
                             }
                             else if (pPlayer->GetStatus(STATUS_TRANSFORMED))
@@ -527,7 +527,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     else
                     {
                         pPlayer->SetStatus(STATUS_HEALING, FALSE, -1, 2.0f);
-                        FireMonitoredButtonEvent(ACTIVE_HEAL, COMBATINPUT_MOVE_HEAL_OFF);
+                        FireMonitoredButtonEvent(ACTION_COMBAT_HEAL, EVENT_TUTORIAL_HEALING_OFF);
                     }
                 }
                 break;
@@ -535,17 +535,17 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
             case COMBATACTION_STYLE_LEFT:
             case COMBATACTION_STYLE_RIGHT:
             case COMBATACTION_STYLE_UP:
-            case COMBATACTION_STYLE_1:
-            case COMBATACTION_STYLE_1 + 1:
-            case COMBATACTION_STYLE_1 + 2:
-            case COMBATACTION_STYLE_1 + 3:
-            case COMBATACTION_STYLE_1 + 4:
-            case COMBATACTION_STYLE_1 + 5:
-            case COMBATACTION_STYLE_1 + 6:
-            case COMBATACTION_STYLE_1 + 7:
-            case COMBATACTION_STYLE_1 + 8:
-            case COMBATACTION_STYLE_1 + 9:
-                if (!pPlayer->GetStatus(STATUS_STYLE_LOCKED) && GetButtonActiveState(ACTIVE_STYLE))
+            case COMBATACTION_FIGHT_STYLE_1:
+            case COMBATACTION_FIGHT_STYLE_1 + 1:
+            case COMBATACTION_FIGHT_STYLE_1 + 2:
+            case COMBATACTION_FIGHT_STYLE_1 + 3:
+            case COMBATACTION_FIGHT_STYLE_1 + 4:
+            case COMBATACTION_FIGHT_STYLE_1 + 5:
+            case COMBATACTION_FIGHT_STYLE_1 + 6:
+            case COMBATACTION_FIGHT_STYLE_1 + 7:
+            case COMBATACTION_FIGHT_STYLE_1 + 8:
+            case COMBATACTION_FIGHT_STYLE_1 + 9:
+                if (!pPlayer->GetStatus(STATUS_STYLE_LOCKED) && GetButtonActiveState(ACTION_COMBAT_STYLESWITCH))
                 {
                     CPanelCombatStyleSelector1* pSelector = g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
                     if (pSelector)
@@ -567,7 +567,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 pSelector->OnDown(NULL, nState);
                                 break;
                             default:
-                                pSelector->OnStyleKey((CGuiControl*)(nAction - COMBATACTION_STYLE_1), nState);
+                                pSelector->OnStyleKey((CGuiControl*)(nAction - COMBATACTION_FIGHT_STYLE_1), nState);
                                 break;
                             }
                         }
@@ -576,24 +576,24 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             pSelector->SetActiveToFirst();
                         }
                     }
-                    FireMonitoredButtonEvent(ACTIVE_STYLE, COMBATINPUT_MOVE_STYLE);
+                    FireMonitoredButtonEvent(ACTION_COMBAT_STYLESWITCH, EVENT_TUTORIAL_STYLE_SWITCH);
                 }
                 break;
-            case COMBATACTION_SELECT_NEXT:
-                if (GetButtonActiveState(ACTIVE_SELECT_NEXT))
+            case COMBATACTION_TARGET_RIGHT:
+                if (GetButtonActiveState(ACTION_COMBAT_TARG_NEXT))
                 {
                     if (nState == COMBATINPUT_PRESS)
                     {
                         if (g_pAppBase->m_cSelectModes.m_nSelectNextMode == 0)
                         {
-                            if (GetButtonActiveState(ACTIVE_TARGET_LOCK) && (pTrigger[COMBATACTION_SELECT_PREVIOUS].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_SELECT_PREVIOUS].m_nState == COMBATINPUT_HOLD))
+                            if (GetButtonActiveState(ACTION_COMBAT_FREETARGET) && (pTrigger[COMBATACTION_TARGET_LEFT].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_TARGET_LEFT].m_nState == COMBATINPUT_HOLD))
                             {
                                 // both buttons turn the lock on and off
                                 if (!m_nInputDelay)
                                 {
                                     if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                                     {
-                                        FireMonitoredButtonEvent(ACTIVE_TARGET_LOCK, COMBATINPUT_MOVE_TARGET_LOCK);
+                                        FireMonitoredButtonEvent(ACTION_COMBAT_FREETARGET, EVENT_TUTORIAL_FREETARGET);
                                         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(FALSE);
                                     }
                                     else
@@ -611,13 +611,13 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 }
                                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(TRUE);
                                 m_pCombat->SelectNextCombatTarget(TRUE);
-                                if (GetButtonActiveState(ACTIVE_SELECT_ANY))
+                                if (GetButtonActiveState(ACTION_COMBAT_TARG_CHANGE))
                                 {
-                                    FireMonitoredButtonEvent(ACTIVE_SELECT_ANY, COMBATINPUT_MOVE_SELECT_ANY);
+                                    FireMonitoredButtonEvent(ACTION_COMBAT_TARG_CHANGE, EVENT_TUTORIAL_CHANGETARGET);
                                 }
                                 else
                                 {
-                                    FireMonitoredButtonEvent(ACTIVE_SELECT_NEXT, COMBATINPUT_MOVE_SELECT_NEXT);
+                                    FireMonitoredButtonEvent(ACTION_COMBAT_TARG_NEXT, EVENT_TUTORIAL_NEXTTARGET);
                                 }
                             }
                         }
@@ -636,16 +636,16 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                 }
                 break;
-            case COMBATACTION_SELECT_PREVIOUS:
-                if (GetButtonActiveState(ACTIVE_SELECT_PREVIOUS) && nState == COMBATINPUT_PRESS)
+            case COMBATACTION_TARGET_LEFT:
+                if (GetButtonActiveState(ACTION_COMBAT_TARG_PREV) && nState == COMBATINPUT_PRESS)
                 {
-                    if (GetButtonActiveState(ACTIVE_TARGET_LOCK) && (pTrigger[COMBATACTION_SELECT_NEXT].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_SELECT_NEXT].m_nState == COMBATINPUT_HOLD))
+                    if (GetButtonActiveState(ACTION_COMBAT_FREETARGET) && (pTrigger[COMBATACTION_TARGET_RIGHT].m_nState == COMBATINPUT_PRESS || pTrigger[COMBATACTION_TARGET_RIGHT].m_nState == COMBATINPUT_HOLD))
                     {
                         if (!m_nInputDelay)
                         {
                             if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTargetLock())
                             {
-                                FireMonitoredButtonEvent(ACTIVE_TARGET_LOCK, COMBATINPUT_MOVE_TARGET_LOCK);
+                                FireMonitoredButtonEvent(ACTION_COMBAT_FREETARGET, EVENT_TUTORIAL_FREETARGET);
                                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(FALSE);
                             }
                             else
@@ -663,13 +663,13 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         }
                         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTargetLock(TRUE);
                         m_pCombat->SelectNextCombatTarget(FALSE);
-                        if (GetButtonActiveState(ACTIVE_SELECT_ANY))
+                        if (GetButtonActiveState(ACTION_COMBAT_TARG_CHANGE))
                         {
-                            FireMonitoredButtonEvent(ACTIVE_SELECT_ANY, COMBATINPUT_MOVE_SELECT_ANY);
+                            FireMonitoredButtonEvent(ACTION_COMBAT_TARG_CHANGE, EVENT_TUTORIAL_CHANGETARGET);
                         }
                         else
                         {
-                            FireMonitoredButtonEvent(ACTIVE_SELECT_PREVIOUS, COMBATINPUT_MOVE_SELECT_PREVIOUS);
+                            FireMonitoredButtonEvent(ACTION_COMBAT_TARG_PREV, EVENT_TUTORIAL_PREVTARGET);
                         }
                     }
                 }
@@ -690,21 +690,21 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_PAUSE:
-                if (GetButtonActiveState(ACTIVE_PAUSE) && !bFirstPerson && nState == COMBATINPUT_PRESS)
+                if (GetButtonActiveState(ACTION_COMBAT_PAUSE) && !bFirstPerson && nState == COMBATINPUT_PRESS)
                 {
                     g_pAppBase->SetCombatPaused(!g_pAppBase->m_bCombatPaused, TRUE);
                     bCanOpenMenu = FALSE;
                     if (g_pAppBase->m_bCombatPaused)
                     {
-                        FireMonitoredButtonEvent(ACTIVE_PAUSE, COMBATINPUT_MOVE_PAUSE_ON);
+                        FireMonitoredButtonEvent(ACTION_COMBAT_PAUSE, EVENT_TUTORIAL_PAUSE_ON);
                     }
                     else
                     {
-                        FireMonitoredButtonEvent(ACTIVE_PAUSE, COMBATINPUT_MOVE_PAUSE_OFF);
+                        FireMonitoredButtonEvent(ACTION_COMBAT_PAUSE, EVENT_TUTORIAL_PAUSE_OFF);
                     }
                 }
                 break;
-            case COMBATACTION_CHI:
+            case COMBATACTION_CHI_STRIKE:
                 if ((m_nActiveButtons & ACTIVE_BUTTON_CHI) && !pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED) && !g_pAppBase->m_bCombatPaused)
                 {
                     switch (pPlayer->m_nChiMode)
@@ -715,13 +715,13 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             if (pPlayer->GetStatus(STATUS_CHI_MODE))
                             {
                                 pPlayer->SetStatus(STATUS_CHI_MODE, FALSE, -1, 2.0f);
-                                FireMonitoredButtonEvent(ACTIVE_CHI, COMBATINPUT_MOVE_CHI_OFF);
+                                FireMonitoredButtonEvent(ACTION_COMBAT_CHI, EVENT_TUTORIAL_CHI_ON);
                             }
                             else if (pPlayer->GetChi() > 0)
                             {
                                 pPlayer->SetStatus(STATUS_CHI_MODE, TRUE, -1, 2.0f);
                                 pPlayer->SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CHI);
-                                FireMonitoredButtonEvent(ACTIVE_CHI, COMBATINPUT_MOVE_CHI_ON);
+                                FireMonitoredButtonEvent(ACTION_COMBAT_CHI, EVENT_TUTORIAL_CHI_OFF);
                             }
                             else
                             {
@@ -781,7 +781,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))
                 {
-                    if (nAction == COMBAT_BUTTON_START)
+                    if (nAction == COMBATACTION_STRONG_ATTACK)
                     {
                         ((CPanelPaused*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))->ShowController();
                     }
@@ -789,7 +789,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 break;
             }
         }
-        else if (!bMoveX && !bMoveY && nAction == COMBAT_BUTTON_ATTACK && (m_nButtons & MOVE_INPUT_ATTACK))
+        else if (!bMoveX && !bMoveY && nAction == COMBATACTION_BLOCK && (m_nButtons & MOVE_INPUT_BLOCK))
         {
             // the button was let go while nobody listened
             for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
@@ -800,7 +800,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 else if (m_aReleaseEvents[i].m_nButton == COMBATINPUT_NO_EVENT)
                 {
-                    m_aReleaseEvents[i].m_nButton = COMBAT_BUTTON_ATTACK;
+                    m_aReleaseEvents[i].m_nButton = COMBATACTION_BLOCK;
                     m_aReleaseEvents[i].m_nEvent = COMBATINPUT_RELEASE;
                     break;
                 }
@@ -835,7 +835,7 @@ void CCombatInput::FlushInput()
     BOOL bPaused = g_pAppBase->m_bCombatPaused;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nAnimation = pPlayer->GetCurrentAnimation();
-    bool bEvading = pPlayer->GetCurrentStyle() == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
+    bool bEvading = pPlayer->GetCurrentStyle() == STYLE_OUTLANDER_GUN && (nAnimation == COMBAT_ANIMATION_GUN_ATTACK || nAnimation == COMBAT_ANIMATION_GUN_SLAM_CHARGE || nAnimation == COMBAT_ANIMATION_GUN_SLAM);
     while (!IsQueueEmpty())
     {
         int i;
@@ -855,16 +855,16 @@ void CCombatInput::FlushInput()
                 {
                     switch (cEvent.m_nButton)
                     {
-                    case COMBAT_BUTTON_SPECIAL:
-                        if ((m_nActiveButtons & ACTIVE_BUTTON_SPECIAL) && !(nMoves & MOVE_INPUT_SPECIAL))
+                    case COMBATACTION_ATTACK:
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_PUNCH) && !(nMoves & MOVE_INPUT_LIGHT))
                         {
-                            nMoves |= MOVE_INPUT_SPECIAL;
+                            nMoves |= MOVE_INPUT_LIGHT;
                         }
                         break;
-                    case COMBAT_BUTTON_START:
-                        if ((m_nActiveButtons & ACTIVE_BUTTON_START) && !(nMoves & MOVE_INPUT_START))
+                    case COMBATACTION_STRONG_ATTACK:
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_KICK) && !(nMoves & MOVE_INPUT_HEAVY))
                         {
-                            nMoves |= MOVE_INPUT_START;
+                            nMoves |= MOVE_INPUT_HEAVY;
                         }
                         break;
                     }
@@ -872,15 +872,15 @@ void CCombatInput::FlushInput()
                 if (cEvent.m_nEvent == COMBATINPUT_PRESS || (m_bAcceptHold && cEvent.m_nEvent == COMBATINPUT_HOLD))
                 {
                     m_bAcceptHold = 0;
-                    if (cEvent.m_nButton == COMBAT_BUTTON_ATTACK)
+                    if (cEvent.m_nButton == COMBATACTION_BLOCK)
                     {
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
                         {
                             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
                         }
-                        if ((m_nActiveButtons & ACTIVE_BUTTON_ATTACK) && !bEvading && !(nMoves & MOVE_INPUT_ATTACK))
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_BLOCK) && !bEvading && !(nMoves & MOVE_INPUT_BLOCK))
                         {
-                            nMoves |= MOVE_INPUT_ATTACK;
+                            nMoves |= MOVE_INPUT_BLOCK;
                         }
                     }
                 }
@@ -899,37 +899,37 @@ void CCombatInput::FlushInput()
             {
                 switch (m_aReleaseEvents[i].m_nButton)
                 {
-                case COMBAT_BUTTON_ATTACK:
+                case COMBATACTION_BLOCK:
                     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
                     {
                         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
                     }
-                    if (m_nActiveButtons & ACTIVE_BUTTON_ATTACK)
+                    if (m_nActiveButtons & ACTIVE_BUTTON_BLOCK)
                     {
                         if (!bEvading)
                         {
-                            if ((nMoves & MOVE_INPUT_ATTACK) || !(m_nButtons & MOVE_INPUT_ATTACK))
+                            if ((nMoves & MOVE_INPUT_BLOCK) || !(m_nButtons & MOVE_INPUT_BLOCK))
                             {
                                 break;
                             }
-                            nMoves |= MOVE_INPUT_ATTACK;
-                            m_nButtons &= ~MOVE_INPUT_ATTACK;
+                            nMoves |= MOVE_INPUT_BLOCK;
+                            m_nButtons &= ~MOVE_INPUT_BLOCK;
                         }
-                        m_nButtons &= ~MOVE_INPUT_ATTACK;
+                        m_nButtons &= ~MOVE_INPUT_BLOCK;
                     }
                     break;
-                case COMBAT_BUTTON_START:
-                    if ((m_nActiveButtons & ACTIVE_BUTTON_START) && !(nMoves & MOVE_INPUT_START) && (m_nButtons & MOVE_INPUT_START))
+                case COMBATACTION_STRONG_ATTACK:
+                    if ((m_nActiveButtons & ACTIVE_BUTTON_KICK) && !(nMoves & MOVE_INPUT_HEAVY) && (m_nButtons & MOVE_INPUT_HEAVY))
                     {
-                        nMoves |= MOVE_INPUT_START;
-                        m_nButtons &= ~MOVE_INPUT_START;
+                        nMoves |= MOVE_INPUT_HEAVY;
+                        m_nButtons &= ~MOVE_INPUT_HEAVY;
                     }
                     break;
-                case COMBAT_BUTTON_SPECIAL:
-                    if ((m_nActiveButtons & ACTIVE_BUTTON_SPECIAL) && !(nMoves & MOVE_INPUT_SPECIAL) && (m_nButtons & MOVE_INPUT_SPECIAL))
+                case COMBATACTION_ATTACK:
+                    if ((m_nActiveButtons & ACTIVE_BUTTON_PUNCH) && !(nMoves & MOVE_INPUT_LIGHT) && (m_nButtons & MOVE_INPUT_LIGHT))
                     {
-                        nMoves |= MOVE_INPUT_SPECIAL;
-                        m_nButtons &= ~MOVE_INPUT_SPECIAL;
+                        nMoves |= MOVE_INPUT_LIGHT;
+                        m_nButtons &= ~MOVE_INPUT_LIGHT;
                     }
                     break;
                 }
@@ -961,7 +961,7 @@ BOOL CCombatInput::IsQueueEmpty()
 // PC 0x00448900
 void CCombatInput::AddEvent(int nEvent, int nButton)
 {
-    if (nButton == COMBAT_BUTTON_START && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) && nEvent == COMBATINPUT_PRESS)
+    if (nButton == COMBATACTION_STRONG_ATTACK && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) && nEvent == COMBATINPUT_PRESS)
     {
         ((CPanelPaused*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))->ShowController();
         return;
@@ -1028,13 +1028,13 @@ void CCombatInput::FireMonitoredButtonEvent(int nEvent, int nMove)
 {
     if (m_pCombat->GetSignalBlockBroken() && m_pCombat->m_nMonitoredButton != -1)
     {
-        int nSignal = COMBATINPUT_MOVE_OTHER;
+        int nSignal = EVENT_TUTORIAL_BAD_EVENT;
         if (nEvent == m_pCombat->m_nMonitoredButton)
         {
             nSignal = nMove;
         }
         CScriptEvent* pScriptEvent = new CScriptEvent();
-        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
         pScriptEvent->SetInteger(0, nSignal);
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }

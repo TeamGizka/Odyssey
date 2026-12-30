@@ -18,20 +18,17 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-// The tables of the styles
-#define TWODA_STYLEDATA             77
-#define TWODA_STYLEADVANCE          87
 
 // The columns of stylesuperlist.2da
 #define STYLESUPERLIST_COLUMN_STYLEDATA         4
-#define STYLESUPERLIST_COLUMN_POWER             29
-#define STYLESUPERLIST_COLUMN_POWER_STRREF      30
-#define STYLESUPERLIST_COLUMN_SPEED             31
-#define STYLESUPERLIST_COLUMN_SPEED_STRREF      32
-#define STYLESUPERLIST_COLUMN_RANGE             33
-#define STYLESUPERLIST_COLUMN_RANGE_STRREF      34
-#define STYLESUPERLIST_COLUMN_SPECIAL           35
-#define STYLESUPERLIST_COLUMN_SPECIAL_STRREF    36
+#define STYLESUPERLIST_COLUMN_DAMAGENUM         29
+#define STYLESUPERLIST_COLUMN_DAMAGELABEL       30
+#define STYLESUPERLIST_COLUMN_SPEEDNUM          31
+#define STYLESUPERLIST_COLUMN_SPEEDLABEL        32
+#define STYLESUPERLIST_COLUMN_RANGENUM          33
+#define STYLESUPERLIST_COLUMN_RANGELABEL        34
+#define STYLESUPERLIST_COLUMN_SPECIALNUM        35
+#define STYLESUPERLIST_COLUMN_SPECIALLABEL      36
 
 // The columns of the level up table of a style
 #define LEVELUP_COLUMN_NUM_CHOICES  0
@@ -733,6 +730,9 @@ static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 //
 //
 //
+//
+//
+//
 
 // PC 0x00588AF0
 CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescriptorSimple* pStyle)
@@ -750,14 +750,14 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
 
     C2DA* pSuperList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_STYLEDATA, &nStyleDataRow);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_POWER, &nPower);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEED, &nSpeed);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGE, &nRange);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIAL, &nSpecial);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_POWER_STRREF, &nPowerStrRef);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEED_STRREF, &nSpeedStrRef);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGE_STRREF, &nRangeStrRef);
-    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIAL_STRREF, &nSpecialStrRef);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_DAMAGENUM, &nPower);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEEDNUM, &nSpeed);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGENUM, &nRange);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIALNUM, &nSpecial);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_DAMAGELABEL, &nPowerStrRef);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEEDLABEL, &nSpeedStrRef);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGELABEL, &nRangeStrRef);
+    pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIALLABEL, &nSpecialStrRef);
     STRREF nNameStrRef = pStyle->m_nNameStrRef;
 
     C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);

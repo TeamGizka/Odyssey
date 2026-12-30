@@ -33,7 +33,7 @@
 // the view angle of the camera as a conversation starts, degrees
 #define CONVERSATION_VIEW_ANGLE 55.0f
 
-#define ANIMATION_CONVERSATION_VO       342
+#define ANIMATION_RESET_DIALOG          342
 #define SOUNDSET_ENTRY_CONVERSATION     6
 #define VOCUE_RESULT_NOT_FOUND          300
 
@@ -47,9 +47,7 @@
 #define AI_FACTION_UNASSIGNED           50
 
 // The script events the AI signals to its own object
-#define SCRIPTEVENT_TYPE_PLAYERVISIBLE      1
-#define SCRIPTEVENT_TYPE_PLAYERNOTVISIBLE   2
-#define SCRIPTEVENT_TYPE_ACTIVATED          8
+#define SCRIPTEVENT_TYPE_PERCEPTION_VANISHED 2
 
 // A conversation delay that lasts until the voice over ends, and one that skips it
 #define CONVERSATION_DELAY_UNTIL_VO     ((unsigned long)-1)
@@ -59,7 +57,7 @@
 #define SCRIPT_ONHEARTBEAT              0
 
 // The animations that end a walk and a played animation
-#define ANIMATION_STOP_PLAYED           313
+#define ANIMATION_RESET_PAUSE           313
 
 // A played animation this long or longer loops, and the flag of an animation a script plays
 #define ANIMATION_DURATION_LOOPING      30.0
@@ -80,6 +78,8 @@ const int CGameObject_AI::AI_UPDATE_FREQUENCY = 6000;
 const int CGameObject_AI::AI_UPDATE_STAGGER = 2000;
 const int CGameObject_AI::AI_TIME_SLICE = 1000;
 
+//
+//
 //
 //
 //
@@ -1226,7 +1226,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, BOOL bForceClear)
     case ACTION_PLAYANIMATION:
         if (m_pParent->AsCCreature())
         {
-            m_pParent->AsCCreature()->SetAnimation(ANIMATION_STOP_PLAYED, 1.0f, 0, 0, NULL);
+            m_pParent->AsCCreature()->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, 0, 0, NULL);
         }
         break;
     case ACTION_SETFACING:
@@ -1323,7 +1323,7 @@ BOOL CGameObject_AI::AIUpdate()
             {
                 GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = FALSE;
                 CScriptEvent* pScriptEvent = new CScriptEvent();
-                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERNOTVISIBLE;
+                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PERCEPTION_VANISHED;
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
         }
@@ -1332,7 +1332,7 @@ BOOL CGameObject_AI::AIUpdate()
         {
             GetParent()->AsCCreature()->m_cAI.m_bPlayerVisible = TRUE;
             CScriptEvent* pScriptEvent = new CScriptEvent();
-            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERVISIBLE;
+            pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PERCEPTION;
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         }
     }
@@ -2823,7 +2823,7 @@ void CGameObject_AI::ActivateAI()
     CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
     pAIMaster->AddObject(GetParent(), GetAILevel());
     CScriptEvent* pScriptEvent = new CScriptEvent();
-    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_SPAWN;
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
@@ -3639,7 +3639,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     }
     if (!sText.IsEmpty())
     {
-        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_RESET_DIALOG);
     }
     sVoice = sText.GetSound(nGender);
     if (sVoice.GetLength() == 0)

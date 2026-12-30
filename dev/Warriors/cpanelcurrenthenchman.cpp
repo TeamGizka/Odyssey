@@ -11,7 +11,7 @@
 #include "cguimanager.h"
 #include "cplayercreature.h"
 
-#define HENCHMAN_NONE   255
+//
 
 // PC 0x005499E0
 CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* pManager)

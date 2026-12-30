@@ -152,7 +152,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
     unsigned long oidCreator = pEffect->GetCreator().GetId();
     if (GetParent()->GetId().GetId() != oidCreator)
     {
-        bCanResist = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
+        bCanResist = (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE) || pEffect->m_bScripted;
         bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->GetSpellId(), bCanResist, oidCreator, bBlocked);
     }
 
@@ -230,7 +230,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
     }
 
     if (pEffect->HasExpiryTime() &&
-        !m_bEffectsChanged && pEffect->GetType() != EFFECT_TYPE_LINK)
+        !m_bEffectsChanged && pEffect->GetType() != EFFECT_TYPE_AREAEFFECT)
     {
         int i = 0;
         while (i < m_lEffects.GetSize())

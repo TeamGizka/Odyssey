@@ -16,8 +16,8 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-#define ITEMS_COLUMN_TABLE          1
-#define ITEMS_COLUMN_ROW            2
+#define ITEMS_COLUMN_TYPE           1
+#define ITEMS_COLUMN_ID             2
 
 #define POWERUP_SPAWN_DISTANCE      2.0f
 
@@ -121,7 +121,7 @@ char* SpawnPowerUp(char* szArguments)
         return "Usage: SpawnPowerUp <ItemId>";
     }
     sscanf(szArguments, "%d", &nItem);
-    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TABLE, &sTable);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TYPE, &sTable);
     if (sTable != "powerups")
     {
         sprintf(szResult, "ItemId: %d IS not of type powerup", nItem);
@@ -130,7 +130,7 @@ char* SpawnPowerUp(char* szArguments)
     CPowerUp* pPowerUp = new CPowerUp();
     Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition() + Vector(POWERUP_SPAWN_DISTANCE, 0.0f, 0.0f);
     Vector vOrientation = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetOrientation();
-    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ROW, &nPowerUp);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nPowerUp);
     pPowerUp->Init(nPowerUp, vPosition, vOrientation);
     pPowerUp->Activate();
     sprintf(szResult, "Spawning PowerUp at (%.2f, %.2f, %.2f", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);

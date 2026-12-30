@@ -1999,11 +1999,11 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
         if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
         {
-            BOOL bInterruptible = TRUE;
-            BOOL bInterrupts = TRUE;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bInterruptible);
-            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bInterrupts);
-            g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+            BOOL bMoveToTarget = TRUE;
+            BOOL bTargetReorients = TRUE;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bMoveToTarget);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bTargetReorients);
+            g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bMoveToTarget, bTargetReorients);
             if (g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->m_lMoves.GetSize() == 1)
             {
                 g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->CleanCreatures();
@@ -2056,11 +2056,11 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
             pPerformer->m_pCombatAnimation->SoftReset();
             pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
         }
-        BOOL bInterruptible = TRUE;
-        BOOL bInterrupts = TRUE;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bInterruptible);
-        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bInterrupts);
-        g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+        BOOL bMoveToTarget = TRUE;
+        BOOL bTargetReorients = TRUE;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_MOVETOTARGET, &bMoveToTarget);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, CUTSCENEFLAGS_COLUMN_TARGETREORIENTS, &bTargetReorients);
+        g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bMoveToTarget, bTargetReorients);
         unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = nStartTime;
         int nLastMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->m_lMoves.GetSize() - 1;
@@ -21015,7 +21015,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectDeath(int nCommandId, int nPara
 
     if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nDeathType))
     {
-        pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, nDeathType);
+        pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DYING, nDeathType);
         pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
         pEffect->m_bScripted = TRUE;
     }

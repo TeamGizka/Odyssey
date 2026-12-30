@@ -10,7 +10,7 @@
 #include "crules.h"
 
 #define DEATHCOUNTS_COLUMN_APPEARANCE   0
-#define TWODA_DEFEATEDCREATURES     53
+#define TWODA_DEATHCOUNTS               53
 
 //
 //
@@ -118,7 +118,7 @@ CPlayerStats::CPlayerStats()
     m_nKills = 0;
     m_nRomance = 0;
 
-    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEFEATEDCREATURES);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEATHCOUNTS);
     EXOASSERT(p2DA != NULL);
     for (int i = 0; i < p2DA->GetNumRows(); i++)
     {

@@ -51,11 +51,11 @@
 #define DAMAGEARMOR_COLUMN_DURATIONVFX          6
 
 // The script event of a creature that dies
-#define SCRIPTEVENT_TYPE_DEATH                  39
+#define SCRIPTEVENT_TYPE_DEAD                   39
 
-// The sub types of an effect
-#define EFFECT_SUBTYPE_MAGICAL                  8
-#define EFFECT_SUBTYPE_SUPERNATURAL             16
+//
+//
+//
 
 // The floaties and strings of a hit that does not do its full damage
 #define FLOATY_TYPE_IMMUNE                      9
@@ -69,8 +69,8 @@
 // A creature with this status shows no damage animation
 #define STATUS_NO_DAMAGE_ANIMATION              59
 
-// The row of areaeffect.2da, and the effect that stops the AI of the creatures in range
-#define TWODA_AREAEFFECT                        70
+// The table areaofeffect.2da, and the effect that stops the AI of the creatures in range
+#define TWODA_AREAOFEFFECT                      70
 #define AREAEFFECT_DISABLE_EFFECT               14
 #define AREAEFFECT_STATMODIFY_EFFECT            5
 
@@ -88,10 +88,10 @@ int g_nFirstTransform = 0;
 // The columns of floaty.2da
 #define FLOATY_COLUMN_STARTHEIGHT               4
 #define FLOATY_COLUMN_ENDHEIGHT                 5
-#define FLOATY_COLUMN_RANDOMHEIGHT              14
+#define FLOATY_COLUMN_RANDOMIZE                 14
 
 // The delayed effect that ends a transformation (2DA number)
-#define EFFECT_2DA_TRANSFORMATION               54
+#define EFFECT_2DA_TRANSFORM                    54
 
 // Columns of modstatovertime.2da
 #define MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS 14
@@ -115,21 +115,21 @@ int g_nFirstTransform = 0;
 // Columns of effectsovertime.2da
 #define CONFUSION_ROW_KNOCKDOWN                 5
 #define CONFUSION_GETUP_ANIMATION               180
-#define KNOCKBACK_COLUMN_MOVE                   1
+#define KNOCKBACK_COLUMN_PROGRAMMATIC           1
 #define KNOCKBACK_COLUMN_DISTANCE               2
-#define KNOCKBACK_COLUMN_SPEED                  3
+#define KNOCKBACK_COLUMN_MOVEMENTRATE           3
 #define KNOCKBACK_COLUMN_ANIMATION              4
-#define KNOCKBACK_COLUMN_GETUPTYPE              5
+#define KNOCKBACK_COLUMN_ANIMATIONTYPE          5
 #define KNOCKBACK_COLUMN_DIRECTION              6
-#define KNOCKBACK_COLUMN_NOTPLAYER              7
-#define KNOCKBACK_COLUMN_LANDANIMATION          8
+#define KNOCKBACK_COLUMN_NONPLAYER              7
+#define KNOCKBACK_COLUMN_GETUPANIM              8
 #define KNOCKBACK_LARGE_PERSONAL_SPACE          1.0f
 #define KNOCKBACK_HELPLESS_SPEED                10.0f
 #define CREATURE_SOUND_KNOCKBACK                13
 #define RINGOUT_COLUMN_ANIMATION                1
-#define RINGOUT_COLUMN_CAMERA                   2
+#define RINGOUT_COLUMN_SPECIALCAMERA            2
 #define RINGOUT_COLUMN_VISUALEFFECT             3
-#define RINGOUT_COLUMN_DURATION                 4
+#define RINGOUT_COLUMN_HEIGHT                   4
 #define EFFECTSOVERTIME_COLUMN_DURATION         1
 #define EFFECTSOVERTIME_COLUMN_PERIOD           2
 #define EFFECTSOVERTIME_COLUMN_EFFECT           3
@@ -149,11 +149,11 @@ int g_nFirstTransform = 0;
 #define TLK_STRREF_INSUFFICIENT_CHI             113474
 #define TLK_STRREF_OUT_OF_FOCUS                 75430
 // Columns of statmodify.2da
-#define STATMODIFY_COLUMN_SCALED                1
+#define STATMODIFY_COLUMN_COMPOUND              1
 #define STATMODIFY_COLUMN_DAMAGE                2
 #define STATMODIFY_COLUMN_HEALTH                3
 #define STATMODIFY_COLUMN_FLOATY                7
-#define STATMODIFY_COLUMN_ANIMATION             8
+#define STATMODIFY_COLUMN_PLAYANIMATION         8
 #define STATMODIFY_COLUMN_DAMAGEDEVENT          9
 #define STATMODIFY_NUM_STATS                    4
 // Columns of poison.2da
@@ -191,7 +191,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
     int nRow = pEffect->GetRowIndex();
     CCreature* pCreature = pObject->AsCCreature();
     BOOL bUnblockable;
-    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)
     {
         bUnblockable = TRUE;
     }
@@ -200,13 +200,13 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
         bUnblockable = FALSE;
     }
     BOOL bScaled = FALSE;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_COMPOUND, &bScaled);
     BOOL bDamage = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
     int nFloaty = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_FLOATY, &nFloaty);
     BOOL bAnimation = FALSE;
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_ANIMATION, &bAnimation);
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_PLAYANIMATION, &bAnimation);
     BOOL bDamagedEvent = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGEDEVENT, &bDamagedEvent);
     BOOL bAnimationPlayed = FALSE;
@@ -229,7 +229,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
             float fModified = fAmount;
             if (bDamage)
             {
-                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->GetSpellId(), pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
+                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->GetSpellId(), pEffect->m_oidCreator, pEffect->GetSubType() == CGameEffect::SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
             }
             if (nFloaty > 0)
             {
@@ -246,7 +246,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                     }
                     else if (pCreature->GetStatus(STATUS_BLOCKING))
                     {
-                        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)
                         {
                             if (pEffect->GetInteger(5) == 0)
                             {
@@ -269,7 +269,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                             sText = strRes.m_sString;
                         }
                     }
-                    else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)))
+                    else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)))
                     {
                         g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
                         g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE, TRUE);
@@ -464,7 +464,7 @@ int CEffectListHandler::OnRemoveEffectStatModifyBase(CGameObject* pObject, CGame
             pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_UNLIMITEDCHI, &bUnlimitedChi);
             if (bUnlimitedChi > 0)
             {
-                pCreature->SetStatus(STATUS_CHI_LOCKED, FALSE, (unsigned long)-1, 2.0f);
+                pCreature->SetStatus(STATUS_UNLIMITED_CHI, FALSE, (unsigned long)-1, 2.0f);
                 pCreature->SetStatus(STATUS_CHI_MODE, FALSE, (unsigned long)-1, 2.0f);
             }
 
@@ -675,9 +675,9 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
             if (bValid)
             {
                 pCreature->SetStatus((unsigned short)nStatus, TRUE, nRow, 2.0f);
-                if (nStatus == STATUS_NO_PAIN_SOUND)
+                if (nStatus == STATUS_PETRIFIED)
                 {
-                    pCreature->SetStatus(STATUS_HELPLESS, TRUE, nRow, 0.0f);
+                    pCreature->SetStatus(STATUS_PARALYZED, TRUE, nRow, 0.0f);
                 }
                 if (pCreature->m_pCdFighter)
                 {
@@ -770,9 +770,9 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
     if (nStatus == 0 || (nStatus > 0 && pCreature->m_cStatusList.HasStatus((unsigned short)nStatus, nRow)))
     {
         pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
-        if (nStatus == STATUS_NO_PAIN_SOUND)
+        if (nStatus == STATUS_PETRIFIED)
         {
-            pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+            pCreature->SetStatus(STATUS_PARALYZED, FALSE, (unsigned long)-1, 2.0f);
         }
     }
 
@@ -969,9 +969,9 @@ int CEffectListHandler::OnApplyEffectDecapitation(CGameObject* pObject, CGameEff
             }
             if (nDyingEffect > 0)
             {
-                CGameEffect* pDying = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DEATH, nDyingEffect);
+                CGameEffect* pDying = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DYING, nDyingEffect);
                 pDying->SetCreator(pCreature->GetId());
-                pDying->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                pDying->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 pDying->m_nSpellId = pEffect->m_nSpellId;
                 pDying->m_bScripted = pEffect->m_bScripted;
                 pCreature->ApplyEffect(pDying, FALSE, FALSE);
@@ -1132,7 +1132,7 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
 
                     CGameEffect* pDamage = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, nAmount);
                     pDamage->SetCreator(pEffect->m_oidCreator);
-                    pDamage->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                    pDamage->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                     pDamage->m_bKeepBlockEffect = TRUE;
                     pDamage->SetInteger(0, nAmount);
                     pDamage->SetInteger(4, pEffect->m_nSpellId);
@@ -1358,7 +1358,7 @@ int CEffectListHandler::OnApplyEffectTransformation(CGameObject* pObject, CGameE
             pCreature->SetStatus(STATUS_NO_TRANSFORMATION, TRUE, nAppearance, 2.0f);
             pCreature->SetStatus(STATUS_TRANSFORM_START, TRUE, pEffect->GetInteger(1), 2.0f);
             pCreature->GetCombatAnimation()->Reset(FALSE, FALSE);
-            CGameEffect* pDelayedEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_TRANSFORMATION, 0);
+            CGameEffect* pDelayedEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_TRANSFORM, 0);
             pDelayedEffect->SetCreator(pCreature->m_oidSelf);
             pDelayedEffect->m_nRowIndex = nRow;
             pDelayedEffect->m_fDelay = fDelay;
@@ -1387,7 +1387,7 @@ int CEffectListHandler::OnRemoveEffectTransformation(CGameObject* pObject, CGame
             CCrustEffect::RestorePostponedEffects(pCreature->GetId());
         }
         pCreature->SetStatus(STATUS_NO_TRANSFORMATION, FALSE, (unsigned long)-1, 2.0f);
-        pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+        pCreature->SetStatus(STATUS_PARALYZED, FALSE, (unsigned long)-1, 2.0f);
         pCreature->SetStatus(STATUS_HEALING, FALSE, (unsigned long)-1, 2.0f);
         pCreature->SetStatus(STATUS_TRANSFORMATION_DONE, FALSE, (unsigned long)-1, 2.0f);
     }
@@ -1421,7 +1421,7 @@ int CEffectListHandler::OnApplyEffectTransform(CGameObject* pObject, CGameEffect
             }
             pCreature->SetStatus(STATUS_TRANSFORM_START, FALSE, (unsigned long)-1, 2.0f);
             pCreature->SetStatus(STATUS_TRANSFORMATION, TRUE, nRow, 2.0f);
-            pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+            pCreature->SetStatus(STATUS_PARALYZED, FALSE, (unsigned long)-1, 2.0f);
             g_pAppBase->GetCombat()->m_pCombatInput->Reset();
             pCreature->m_pTriggerList->TimeStopAllCombatAreas(FALSE);
             if (pCreature->GetStatus(STATUS_TRANSFORMATION_DEPLETED))
@@ -1964,7 +1964,7 @@ int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffe
 
                 CGameEffect* pHeartbeat = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
                 EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
-                pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 pHeartbeat->m_bKeepBlockEffect = TRUE;
                 pHeartbeat->SetInteger(0, nParameter);
                 pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
@@ -2115,7 +2115,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
     CCreature* pCreature = pObject->AsCCreature();
     CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
     int nRow = pEffect->GetRowIndex();
-    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AREAEFFECT);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AREAOFEFFECT);
     Vector vPosition = pCreature->m_cPositional.m_vPosition;
     if (nRow > 0)
     {
@@ -2218,7 +2218,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                                 int nEffectiveDamage = pEffect->m_nEffectiveDamage;
                                 pNew->m_nEffectiveDamage = nEffectiveDamage;
                                 pNew->SetSubType(EFFECT_SUBTYPE_MAGICAL);
-                                if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                                if (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)
                                 {
                                     pNew->SetUnblockable(TRUE);
                                 }
@@ -2896,7 +2896,7 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
     {
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature->GetStatus(STATUS_NO_TRANSFORMATION) || pCreature->GetStatus(STATUS_TRANSFORMED) || !pCreature->GetAppearance()->m_bPlayDamageAnimations ||
-            pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) || (pCreature->GetStatus(STATUS_HELPLESS) && pCreature->GetStatus(STATUS_POISONED)) ||
+            pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) || (pCreature->GetStatus(STATUS_PARALYZED) && pCreature->GetStatus(STATUS_POISONED)) ||
             (pCreature->GetIsStunnedOrKnockedDown() && pCreature->GetPersonalSpace() >= KNOCKBACK_LARGE_PERSONAL_SPACE))
         {
             return nResult;
@@ -2937,21 +2937,21 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
             int nLandAnimation = -1;
             float fDistance = 0.0f;
             float fSpeed = 0.0f;
-            int nGetUpType = GETUP_TYPE_BACK;
+            int nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
             int nDirection = 0;
             BOOL bNotPlayer = FALSE;
-            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_MOVE, &bMove);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_PROGRAMMATIC, &bMove);
             pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_DISTANCE, &fDistance);
-            pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_SPEED, &fSpeed);
+            pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_MOVEMENTRATE, &fSpeed);
             pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_ANIMATION, &nGetUpAnimation);
-            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_GETUPTYPE, &nGetUpType);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_ANIMATIONTYPE, &nGetUpType);
             pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_DIRECTION, &nDirection);
-            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_NOTPLAYER, &bNotPlayer);
-            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_LANDANIMATION, &nLandAnimation);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_NONPLAYER, &bNotPlayer);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_GETUPANIM, &nLandAnimation);
             if (!bNotPlayer || !pObject->AsCPlayerCreature())
             {
                 pInfo->m_nGetUpAnimation = -1;
-                if (pCreature->GetStatus(STATUS_HELPLESS))
+                if (pCreature->GetStatus(STATUS_PARALYZED))
                 {
                     nGetUpAnimation = -1;
                     fSpeed = KNOCKBACK_HELPLESS_SPEED;
@@ -2968,7 +2968,7 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
                 }
                 else
                 {
-                    nGetUpType = GETUP_TYPE_NONE;
+                    nGetUpType = COMBAT_ANIM_TYPE_PUSHBACK;
                     pInfo->m_nGetUpType = nGetUpType;
                     pInfo->m_nDirection = nDirection;
                 }
@@ -3017,7 +3017,7 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
             cFloaty.m_fEndHeight = fEndHeight;
             {
                 BOOL bRandom;
-                if (pTable->GetINTEntry(nRow, FLOATY_COLUMN_RANDOMHEIGHT, &bRandom) && bRandom)
+                if (pTable->GetINTEntry(nRow, FLOATY_COLUMN_RANDOMIZE, &bRandom) && bRandom)
                 {
                     cFloaty.m_fEndHeight = rand() % 100 * 0.01f + fEndHeight;
                 }
@@ -3198,7 +3198,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
             pCreature->SetStatus(STATUS_DEAD_ON_LOAD, TRUE, (unsigned long)-1, 2.0f);
         }
         CScriptEvent* pEvent = new CScriptEvent;
-        pEvent->m_nType = SCRIPTEVENT_TYPE_DEATH;
+        pEvent->m_nType = SCRIPTEVENT_TYPE_DEAD;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget.m_nId, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         if (pObject->AsCPlayerCreature())
         {
@@ -3342,13 +3342,13 @@ int CEffectListHandler::OnApplyEffectDelayedEffect(CGameObject* pObject, CGameEf
         pDelayedEffect->m_bScripted = pEffect->m_bScripted;
         pDelayedEffect->m_fDelay = fDelay;
         pDelayedEffect->m_fDuration = pEffect->m_fDuration;
-        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)
         {
-            pDelayedEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+            pDelayedEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
         }
         else
         {
-            pDelayedEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
+            pDelayedEffect->m_nSubType &= ~CGameEffect::SUBTYPE_UNBLOCKABLE;
         }
         pDelayedEffect->SetObjectID(0, pEffect->GetObjectID(0));
         pDelayedEffect->SetObjectID(1, pEffect->GetObjectID(1));
@@ -3384,9 +3384,9 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
             C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(pEffect->Get2DAEffect());
             int nRow = pEffect->GetRowIndex();
             p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_ANIMATION, &nAnimation);
-            p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_CAMERA, &nCameraBehavior);
+            p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_SPECIALCAMERA, &nCameraBehavior);
             p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_VISUALEFFECT, &nVisualEffect);
-            p2DA->GetFLOATEntry(nRow, RINGOUT_COLUMN_DURATION, &fDuration);
+            p2DA->GetFLOATEntry(nRow, RINGOUT_COLUMN_HEIGHT, &fDuration);
             pCreature->SetStatus(STATUS_NO_POSITION_CHECK, TRUE, (unsigned long)-1, 2.0f);
             if (nAnimation != -1)
             {
@@ -4289,8 +4289,8 @@ int CEffectListHandler::OnRemoveEffectModCharm(CGameObject* pObject, CGameEffect
     return DELETE_EFFECT;
 }
 
-// The combat animation an evade plays
-#define COMBAT_ANIMATION_TYPE_EVADE             11
+//
+//
 
 // PC 0x00509C40
 int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -4323,7 +4323,7 @@ int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pE
                     pCreature->GetCombatAnimation()->Reset(FALSE, FALSE);
                     CCombatAnimationElement cElement;
                     cElement.m_nAnimation = nAnimation;
-                    cElement.m_nType = COMBAT_ANIMATION_TYPE_EVADE;
+                    cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
                     cElement.m_bInputBased = FALSE;
                     if (pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE))
                     {
@@ -4392,7 +4392,7 @@ int CEffectListHandler::OnApplyEffectStatBattery(CGameObject* pObject, CGameEffe
                 pStatBattery->GetINTEntry(nRow, "DurationVFXCrust", &nCrustEffect);
                 CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
                 pCreature->m_bDisplayStatusFloaties = FALSE;
-                pCreature->SetStatus(STATUS_HELPLESS, TRUE, (unsigned long)-1, 2.0f);
+                pCreature->SetStatus(STATUS_PARALYZED, TRUE, (unsigned long)-1, 2.0f);
                 pCreature->m_bDisplayStatusFloaties = TRUE;
                 pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
                 pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
@@ -4431,7 +4431,7 @@ int CEffectListHandler::OnRemoveEffectStatBattery(CGameObject* pObject, CGameEff
         g_pRules->Get2DArrays()->Get2DA(TWODA_STATBATTERY)->GetINTEntry(nRow, "DurationVFXCrust", &nCrustEffect);
         CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
         pCreature->SetStatus(STATUS_STAT_BATTERY, FALSE, (unsigned long)-1, 2.0f);
-        pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+        pCreature->SetStatus(STATUS_PARALYZED, FALSE, (unsigned long)-1, 2.0f);
         if (pCreature->GetCombatAnimation() != NULL)
         {
             pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
@@ -4478,7 +4478,7 @@ int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject,
                 }
 
                 CGameEffect* pDamage = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
-                pDamage->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                pDamage->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 pDamage->SetCreator(pEffect->m_oidCreator);
                 pDamage->SetInteger(0, nAmount);
                 pCreature->ApplyEffect(pDamage, FALSE, FALSE);
@@ -4520,10 +4520,10 @@ int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject
     return DELETE_EFFECT;
 }
 
-// The animations of a confused creature, and the appearance that lacks the first
-#define ANIMATION_CONFUSED                      253
-#define ANIMATION_CONFUSED_ALTERNATE            249
-#define APPEARANCE_NO_CONFUSED_ANIMATION        55
+// The burning animations of a confused creature, and the appearance that lacks the first
+#define ANIMATION_BURNWALK                      253
+#define ANIMATION_BURNING                       249
+#define APPEARANCE_TROGRE                       55
 
 // PC 0x0050A690
 int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -4534,7 +4534,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
         CCreature* pCreature = pObject->AsCCreature();
         if (!pCreature->GetBit(GAMEOBJECT_BIT_PLOT) && !pCreature->GetIsStunnedOrKnockedDown())
         {
-            C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_CONFUSION);
+            C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_CONFUSIONEFFECTS);
             int nRow = pEffect->GetRowIndex();
             int nStatus = 0;
             pTable->GetINTEntry(nRow, "Status", &nStatus);
@@ -4550,15 +4550,15 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                 int nAnimation = 0;
                 pTable->GetINTEntry(nRow, "Animation", &nAnimation);
                 if (nAnimation > 0 && pCreature->GetCombatAnimation()->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN &&
-                    pCreature->GetCombatAnimation()->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_GET_UP)
+                    pCreature->GetCombatAnimation()->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKBACK)
                 {
                     if (pCreature->m_nCombatState)
                     {
                         pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
                     }
-                    if (nAnimation == ANIMATION_CONFUSED && pCreature->GetAppearanceType() == APPEARANCE_NO_CONFUSED_ANIMATION)
+                    if (nAnimation == ANIMATION_BURNWALK && pCreature->GetAppearanceType() == APPEARANCE_TROGRE)
                     {
-                        nAnimation = ANIMATION_CONFUSED_ALTERNATE;
+                        nAnimation = ANIMATION_BURNING;
                     }
                     pCreature->SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
                 }
@@ -4645,7 +4645,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
 
     CCreature* pCreature = pObject->AsCCreature();
     int nRow = pEffect->GetRowIndex();
-    C2DA* pConfusion = g_pRules->Get2DArrays()->Get2DA(TWODA_CONFUSION);
+    C2DA* pConfusion = g_pRules->Get2DArrays()->Get2DA(TWODA_CONFUSIONEFFECTS);
     int nStatus = 0;
     pConfusion->GetINTEntry(nRow, "Status", &nStatus);
     if (nStatus == 0 || (nStatus > 0 && pCreature->m_cStatusList.HasStatus((unsigned short)nStatus, nRow)))
@@ -4803,7 +4803,7 @@ int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGame
 #define MODSTATOVERTIME_COLUMN_SOUNDSET         13
 
 // The combat animation a power up plays
-#define COMBAT_ANIMATION_TYPE_POWER_UP          12
+#define COMBAT_ANIM_TYPE_IDLE                   12
 
 // PC 0x0050B1C0
 int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect)
@@ -4839,7 +4839,7 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                         }
                         CGameEffect* pModify = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, nAmount);
                         pModify->SetCreator(pEffect->m_oidCreator);
-                        pModify->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                        pModify->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                         pModify->m_bKeepBlockEffect = TRUE;
                         pCreature->ApplyEffect(pModify, FALSE, FALSE);
                     }
@@ -4862,7 +4862,7 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                     {
                         CCombatAnimationElement cElement;
                         cElement.m_nAnimation = nHeartbeatAnim;
-                        cElement.m_nType = COMBAT_ANIMATION_TYPE_POWER_UP;
+                        cElement.m_nType = COMBAT_ANIM_TYPE_IDLE;
                         cElement.m_bInputBased = FALSE;
                         cElement.m_bHold = FALSE;
                         pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
@@ -4974,7 +4974,7 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
                         }
                         CGameEffect* pModify = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, nAmount);
                         pModify->SetCreator(pEffect->m_oidCreator);
-                        pModify->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                        pModify->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                         pCreature->ApplyEffect(pModify, FALSE, FALSE);
                         n2DAEffect = 0;
                     }
@@ -5305,7 +5305,7 @@ int CEffectListHandler::OnApplyEffectModStyleTypeDamage(CGameObject* pObject, CG
     {
         CCombatAnimationElement cElement;
         cElement.m_nAnimation = nAnimation;
-        cElement.m_nType = COMBAT_ANIMATION_TYPE_POWER_UP;
+        cElement.m_nType = COMBAT_ANIM_TYPE_IDLE;
         cElement.m_bInputBased = FALSE;
         cElement.m_bHold = FALSE;
         pCreator->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);

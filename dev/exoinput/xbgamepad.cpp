@@ -375,9 +375,9 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                 m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
             else if (m_cInputSettings.GetKeyState(KEYACTION_TARGET_RIGHT) > 0)
                 m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
-            if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_1) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_WALK) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_QUICK_1;
-            if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_2) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_INVENTORY) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_QUICK_4;
             if (m_cInputSettings.m_anOptions[INPUT_OPTION_FREE_LOOK])
             {
@@ -391,15 +391,15 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
                 m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER] = 0xFF;
                 m_cState.Gamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER] = 0xFF;
             }
-            if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_1) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_HENCHMEN) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_11;
-            if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_2) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_JOURNAL) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_12;
-            if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_3) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_MAP_DISPLAY) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_13;
-            if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_4) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_LOAD) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_14;
-            if (m_cInputSettings.GetKeyState(KEYACTION_SHORTCUT_5) > 0)
+            if (m_cInputSettings.GetKeyState(KEYACTION_QUICK_SAVE) > 0)
                 m_cState.Gamepad.wButtons |= XINPUT_GAMEPAD_KEY_15;
         }
         if (m_cInputSettings.GetKeyState(KEYACTION_SCREENSHOT) == 1)

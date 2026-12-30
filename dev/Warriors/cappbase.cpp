@@ -93,7 +93,6 @@
 // How often the rims of the henchmen are looked at behind the load screen
 #define HENCHMEN_RIM_INTERVAL       0.5f
 
-#define STATUS_FOCUS                18
 #define STATUS_NO_FOCUS             66
 #define CRUST_EFFECT_NO_FOCUS       181
 #define TLK_STRREF_NO_FOCUS         75430
@@ -107,6 +106,7 @@
 #define TLK_STRREF_MINIGAME_NO      35201
 
 //
+//
 // What the reboot into the menu tells the player
 #define TLK_STRREF_NEW_GAME_FAILED  43781
 #define TLK_STRREF_LOAD_GAME_FAILED 46952
@@ -117,7 +117,7 @@
 #define BUILD_NUMBER                173741
 // Deletes an object the application owns
 #define APP_DELETE(p)               if (p) { delete p; p = NULL; }
-#define STATUS_COMBAT_INPUT         5
+#define STATUS_HEALING              5
 extern int WindowActive;
 extern int g_DeleteBasicTextures;
 extern HWND g_hWnd;
@@ -1210,19 +1210,19 @@ void CAppBase::ProcessInput()
             GetGuiManager()->HandleInputEvent(pTrigger);
             break;
         }
-        case INPUT_CLASS_GAME:
+        case INPUT_CLASS_COMBAT:
         {
             CActionTrigger* pTrigger = m_cXbInput.GetCombatInput();
             GetCombat()->m_pCombatInput->HandleInputEvent(pTrigger);
             break;
         }
-        case INPUT_CLASS_NONE:
+        case INPUT_CLASS_PC:
         {
             CActionTrigger* pTrigger = m_cXbInput.GetPCInput();
             GetCampaign()->GetPlayerCreature()->HandleInputEvent(pTrigger);
             break;
         }
-        case INPUT_CLASS_RESERVED6:
+        case INPUT_CLASS_PLACE:
         {
             const CActionTrigger* pTrigger = m_cXbInput.GetPlaceableInput();
             if (CArtPlaceable::m_pInputPlaceable)
@@ -1267,16 +1267,16 @@ void CAppBase::SetEventDescriptions()
     m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RX, PCACTION_LOOK_X, INPUT_MODE_ANALOG);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_EXPLORE), PCACTION_EXPLORE, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_STAND_STILL), PCACTION_STAND_STILL, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_PAUSE), PCACTION_PAUSE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_MINIMAP), PCACTION_MAP_MODE, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_FOCUS), PCACTION_FOCUS, INPUT_MODE_STATE);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_START, PCACTION_MENU, INPUT_MODE_STATE);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_CHI_HEAL), PCACTION_CHI_HEAL, INPUT_MODE_STATE);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_RIGHT_THUMB, PCACTION_FREE_LOOK, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_1, PCACTION_QUICK_1, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_1, PCACTION_WALK, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_4, PCACTION_AMULET, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_11, PCACTION_HENCHMEN, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_12, PCACTION_JOURNAL, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_13, PCACTION_MINI_MAP, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_13, PCACTION_MAP_DISPLAY, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_14, PCACTION_QUICK_LOAD, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_15, PCACTION_QUICK_SAVE, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_1, PCACTION_FIGHT_STYLE_1, INPUT_MODE_STATE);
@@ -1291,7 +1291,7 @@ void CAppBase::SetEventDescriptions()
     m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_10, PCACTION_FIGHT_STYLE_10, INPUT_MODE_STATE);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_TARGET_LEFT), PCACTION_TARGET_LEFT, INPUT_MODE_BUTTON);
     m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_TARGET_RIGHT), PCACTION_TARGET_RIGHT, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_BACK, PCACTION_RESET_CAMERA, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_BACK, PCACTION_PAUSE, INPUT_MODE_BUTTON);
     m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LY, COMBATACTION_MOVE_Y, INPUT_MODE_ANALOG);
     m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LX, COMBATACTION_MOVE_X, INPUT_MODE_ANALOG);
     m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_ATTACK), COMBATACTION_ATTACK, INPUT_MODE_STATE);
@@ -2904,7 +2904,7 @@ void CAppBase::UpdateGlobalSaturationSetting()
         AurEnableSaturation();
         AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
     }
-    else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS))
+    else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS_MODE))
     {
         AurEnableSaturation();
         AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
@@ -3002,7 +3002,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
             if (!m_pGuiManager->GetPanel(PANEL_PAUSED))
                 m_pGuiManager->NewPanel(PANEL_PAUSED, 0);
             if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
+                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0, NULL, -1);
         }
     }
     else
@@ -3014,7 +3014,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
             LtiDebug_CheckMemory();
         }
         if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-            ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
+            ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_PAUSED);
         if (bCombatPause && m_pGuiManager->GetPanel(PANEL_PAUSED))
             m_pGuiManager->DeletePanel(PANEL_PAUSED);
     }
@@ -3066,9 +3066,9 @@ void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
     if (GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
         if (m_bCombatPaused)
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_RESERVED5, 0.0f, 0, NULL, -1);
+            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0, NULL, -1);
         else
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_RESERVED5);
+            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_PAUSED);
     }
     if (!bPaused)
         GetCombat()->m_pCombatInput->SoftReset();
@@ -5336,28 +5336,28 @@ void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGrou
 // PC 0x0040A480
 void CAppBase::SetInputClass(int nInputClass)
 {
-    if (nInputClass == INPUT_CLASS_GAME)
+    if (nInputClass == INPUT_CLASS_COMBAT)
         GetCombat()->m_pCombatInput->Reset();
     if (nInputClass != m_nInputClass)
     {
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_NONE) && pPlayer)
-            pPlayer->SetStatus(STATUS_COMBAT_INPUT, FALSE, -1, 2.0f);
+        if ((m_nInputClass == INPUT_CLASS_COMBAT || m_nInputClass == INPUT_CLASS_PC) && pPlayer)
+            pPlayer->SetStatus(STATUS_HEALING, FALSE, -1, 2.0f);
         switch (nInputClass)
         {
             case INPUT_CLASS_GUI:
                 OutputDebugStringA("GUI - Initial Input State Update.\n");
                 m_cXbInput.GetGUIInput(-1);
                 break;
-            case INPUT_CLASS_RESERVED3:
+            case INPUT_CLASS_MOVIE:
                 OutputDebugStringA("MOVIE - Initial Input State Update.\n");
                 m_cXbInput.GetMovieInput();
                 break;
-            case INPUT_CLASS_NONE:
+            case INPUT_CLASS_PC:
                 OutputDebugStringA("PC - Initial Input State Update.\n");
                 m_cXbInput.GetPCInput();
                 break;
-            case INPUT_CLASS_GAME:
+            case INPUT_CLASS_COMBAT:
                 OutputDebugStringA("COMBAT - Initial Input State Update.\n");
                 m_cXbInput.GetCombatInput();
                 break;

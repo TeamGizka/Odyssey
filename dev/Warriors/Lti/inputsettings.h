@@ -54,14 +54,14 @@
 #define KEYACTION_FIGHT_STYLE_8             24
 #define KEYACTION_FIGHT_STYLE_9             25
 #define KEYACTION_FIGHT_STYLE_10            26
-#define KEYACTION_QUICK_1                   27
-#define KEYACTION_QUICK_2                   28
+#define KEYACTION_WALK                      27
+#define KEYACTION_INVENTORY                 28
 #define KEYACTION_SCREENSHOT                29
-#define KEYACTION_SHORTCUT_1                30
-#define KEYACTION_SHORTCUT_2                31
-#define KEYACTION_SHORTCUT_3                32
-#define KEYACTION_SHORTCUT_4                33
-#define KEYACTION_SHORTCUT_5                34
+#define KEYACTION_HENCHMEN                  30
+#define KEYACTION_JOURNAL                   31
+#define KEYACTION_MAP_DISPLAY               32
+#define KEYACTION_QUICK_LOAD                33
+#define KEYACTION_QUICK_SAVE                34
 #define KEYACTION_FREE_LOOK                 35
 
 // The actions a control of the joystick can have

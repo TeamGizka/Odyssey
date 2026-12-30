@@ -35,13 +35,10 @@
 #include "exoresman.h"
 #include "resgff.h"
 
-#define OBJECT_INVALID              0xFFFFFFFF
 #define STYLE_NONE                  -1
 #define EFFECT_2DA_NONE             -1
 
 #define IMPACT_DISTANCE             0.5f
-#define PI                          3.1415927f
-#define TWO_PI                      6.2831855f
 #define ONE_THIRD                   0.33333334f
 #define TEN_DEGREES                 0.17453292f
 #define ZOT_START_ANGLE             0.78539819f
@@ -55,12 +52,15 @@
 #define IMPACT_CRUST_DURATION       1000
 #define MAX_FAKE_REFERENCES         3
 #define MOVE_NONE                   -1
-#define SCRIPTEVENT_TYPE_ATTACKED   4
-#define EFFECT_SUBTYPE_UNBLOCKABLE  0x20
 #define ZOT_RADIUS_DRIFT_BACK       -5
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
+//
+//
+//
+//
+//
 //
 //
 
@@ -1125,7 +1125,7 @@ void CProjectile::Update()
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_n2DAEffect, m_n2DAEffectRow);
                 pEffect->SetCreator(m_oidCreator);
-                pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
+                pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
                 pImpact->ApplyEffect(pEffect, FALSE, FALSE);
             }
             else if (m_pImpactEffect)
@@ -1139,7 +1139,7 @@ void CProjectile::Update()
             if (pPlaceable)
             {
                 CScriptEvent* pScriptEvent = new CScriptEvent();
-                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
+                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                 pScriptEvent->SetObjectID(0, oidImpact.GetId());
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCreator, oidImpact, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
@@ -1247,7 +1247,7 @@ float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
 {
     float fSpeed = m_fSpeed;
     CCreature* pOwner = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
-    if (pOwner && !pOwner->GetStatus(STATUS_HELPLESS))
+    if (pOwner && !pOwner->GetStatus(STATUS_PARALYZED))
     {
         return fSpeed * pOwner->GetTimeFactor() * fFrameTime;
     }

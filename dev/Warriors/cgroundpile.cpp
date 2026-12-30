@@ -21,8 +21,8 @@
 #define GROUNDPILE_GRAVITY_DELAY    5000
 #define GROUNDPILE_GRAVITY_SPEED    10.0f
 
-#define ITEMS_COLUMN_TABLE          1
-#define ITEMS_COLUMN_ROW            2
+#define ITEMS_COLUMN_TYPE           1
+#define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_MODEL          4
 
 //
@@ -221,11 +221,11 @@ BOOL CGroundPile::Init(CGameObject_Inventory* pInventory, const Vector& vPositio
         {
             m_sModel = GROUNDPILE_DEFAULT_MODEL;
         }
-        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_TABLE, &sValue);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_TYPE, &sValue);
         if (sValue == "powerups")
         {
             int nPowerUp;
-            g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ROW, &nPowerUp);
+            g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ID, &nPowerUp);
             g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
             g_pRules->Get2DArrays()->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
             g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);
@@ -261,11 +261,11 @@ BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vec
     {
         m_sModel = sValue;
     }
-    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TABLE, &sValue);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TYPE, &sValue);
     if (sValue == "powerups")
     {
         int nPowerUp;
-        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ROW, &nPowerUp);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nPowerUp);
         g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
         g_pRules->Get2DArrays()->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
         g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);

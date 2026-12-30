@@ -23,20 +23,20 @@
 #include "canimvisualeffect.h"
 
 // The effects of a class stand in the order of their bumped out alpha, this is none of them
-#define HARDCODED_EFFECT_NONE       255
 #define HARDCODED_EFFECT_ANY        3
+//
 
 // The effects that may stand on an object more than once
 #define VFX_REPEATED_FIRST          3
 #define VFX_REPEATED_SECOND         4
 
 // The columns of the pixel flare table
-#define PIXELFLARE_COLUMN_RED       1
-#define PIXELFLARE_COLUMN_GREEN     2
-#define PIXELFLARE_COLUMN_BLUE      3
-#define PIXELFLARE_COLUMN_ALPHA     4
+#define PIXELFLARE_COLUMN_COLOURX   1
+#define PIXELFLARE_COLUMN_COLOURY   2
+#define PIXELFLARE_COLUMN_COLOURZ   3
+#define PIXELFLARE_COLUMN_VALUE     4
 #define PIXELFLARE_COLUMN_TIME      5
-#define PIXELFLARE_COLUMN_BLEND     6
+#define PIXELFLARE_COLUMN_BLENDTYPE 6
 
 #define DEGREES_TO_RADIANS          0.017453292f
 
@@ -186,14 +186,14 @@ BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
         float fRed = 0.0f;
         float fGreen = 0.0f;
         float fBlue = 0.0f;
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_RED, &fRed);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_GREEN, &fGreen);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_BLUE, &fBlue);
-        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_ALPHA, &fAlpha);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_COLOURX, &fRed);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_COLOURY, &fGreen);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_COLOURZ, &fBlue);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_VALUE, &fAlpha);
         vThreshold = Vector(fRed, fGreen, fBlue);
     }
 
-    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND);
+    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLENDTYPE);
     pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_TIME, &fTime);
     CAnimateVector* pThreshold = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vThreshold, fTime, nBlendType);
     CAnimateFloat* pAlpha = new CAnimateFloat(ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE, fAlpha, fTime, nBlendType);
@@ -205,7 +205,7 @@ BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
 // PC 0x004E3A40
 BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
 {
-    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECT);
     CExoString sFile;
     pTable->GetCExoStringEntry(nAmp, "File", &sFile);
     if (!sFile.IsEmpty())

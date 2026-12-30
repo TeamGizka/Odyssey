@@ -144,12 +144,12 @@ int CRules::RollDice(unsigned char nNumDice, unsigned char nDieSize)
 // PC 0x00469F40
 unsigned long CRules::GetXpNeededForLevel(unsigned char nLevel)
 {
-    if (nLevel >= g_pRules->Get2DArrays()->Get2DA(TWODA_XPTABLE)->GetNumRows())
+    if (nLevel >= g_pRules->Get2DArrays()->Get2DA(TWODA_LEVELXP)->GetNumRows())
     {
         return 0x7FFFFFFF;
     }
 
-    C2DA* pXPTable = g_pRules->Get2DArrays()->Get2DA(TWODA_XPTABLE);
+    C2DA* pXPTable = g_pRules->Get2DArrays()->Get2DA(TWODA_LEVELXP);
     return pXPTable->GetINTEntry(nLevel, 0);
 }
 

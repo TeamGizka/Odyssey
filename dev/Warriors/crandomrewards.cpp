@@ -215,12 +215,12 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     if (bDrop)
     {
         int nPowerups;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, m_sPowerUpClass, &nPowerups);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(0, m_sPowerUpClass, &nPowerups);
         if (nPowerups > 0)
         {
             int nItem;
             int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, m_sPowerUpClass, &nItem);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(nRow, m_sPowerUpClass, &nItem);
 
             CGroundPile* pGroundPile = new CGroundPile;
             Vector vPosition;
@@ -264,11 +264,11 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                 pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
                 int nItem = 0;
                 int nPowerups;
-                g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+                g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(0, sClass, &nPowerups);
                 if (nItem > 0 && nPowerups > 0)
                 {
                     int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
-                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
+                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(nRow, sClass, &nItem);
 
                     CGroundPile* pGroundPile = new CGroundPile;
                     Vector vPosition;
@@ -307,12 +307,12 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                     CExoString sClass;
                     pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CLASS, &sClass);
                     int nPowerups;
-                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(0, sClass, &nPowerups);
                     if (nPowerups > 0)
                     {
                         int nItem;
                         int nRow = g_pExoBase->GetExoRand()->Rand() % nPowerups + 1;
-                        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
+                        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPCLASSES)->GetINTEntry(nRow, sClass, &nItem);
 
                         CGroundPile* pGroundPile = new CGroundPile;
                         Vector vPosition;

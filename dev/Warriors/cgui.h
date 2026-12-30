@@ -60,7 +60,6 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_MOUSE_WHEEL        34
 #define GUIEVENT_MOUSE_DOWN         35
 #define GUIEVENT_MOUSE_UP           36
-#define GUIEVENT_MOUSE_MOVE         37
 #define GUIEVENT_MOUSE_MIDDLE_DOWN  37
 #define GUIEVENT_MOUSE_MIDDLE_UP    38
 #define GUIEVENT_MOUSE_RIGHT_DOWN   39
@@ -74,6 +73,7 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_SLIDER_CHANGED     45
 #define GUIEVENT_PAGE_UP            46
 #define GUIEVENT_PAGE_DOWN          47
+//
 
 #define CONTROL_NONE                0
 #define CONTROL_LABEL               4

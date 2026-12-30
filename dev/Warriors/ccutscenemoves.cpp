@@ -21,10 +21,10 @@
 
 #define MOVE_STATE_CIRCLE_LEFT              2
 #define MOVE_STATE_CIRCLE_RIGHT             3
-#define COMBAT_ANIMATION_CUTSCENE_BLOCK     74
+#define COMBAT_ANIMATION_BLOCK              74
 
 // PC 0x00451CE0
-void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptible)
+void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bMoveToTarget)
 {
     CCutsceneStyleMove* pMove = GetCutsceneMove(nIndex);
     if (pMove && pMove->m_pPerformer)
@@ -42,7 +42,7 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptibl
                 if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK && pTarget)
                 {
                     CCombatAnimationElement cElement;
-                    cElement.m_nAnimation = COMBAT_ANIMATION_CUTSCENE_BLOCK;
+                    cElement.m_nAnimation = COMBAT_ANIMATION_BLOCK;
                     cElement.m_nStyle = pTarget->GetCurrentStyle();
                     cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
                     cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
@@ -55,13 +55,13 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptibl
                 {
                     pMove->m_bWaiting = TRUE;
                 }
-                else if (!bInterruptible)
+                else if (!bMoveToTarget)
                 {
                     g_pAppBase->GetCombat()->GetCombatStyles()->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
                 }
                 else
                 {
-                    g_pAppBase->GetCombat()->GetCombatStyles()->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
+                    g_pAppBase->GetCombat()->GetCombatStyles()->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bMoveToTarget);
                 }
             }
         }
@@ -77,7 +77,7 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptibl
 }
 
 // PC 0x00451A50
-void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts)
+void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bMoveToTarget, BOOL bTargetReorients)
 {
     CCutsceneStyleMove cMove;
     cMove.m_pPerformer = pPerformer;
@@ -89,15 +89,15 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     cMove.m_fEffectDuration = fEffectDuration;
     cMove.m_nLastAnimation = -1;
     cMove.m_bWaiting = FALSE;
-    cMove.m_bInterruptible = bInterruptible;
-    cMove.m_bInterrupts = bInterrupts;
+    cMove.m_bMoveToTarget = bMoveToTarget;
+    cMove.m_bTargetReorients = bTargetReorients;
     cMove.m_bStarted = FALSE;
     cMove.m_nStartTime = 0;
     cMove.m_bReactionPlayed = FALSE;
     m_lMoves.Add(cMove);
 }
 
-void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts)
+void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bMoveToTarget, BOOL bTargetReorients)
 {
     CCutsceneStyleMove cMove;
     cMove.m_pPerformer = pPerformer;
@@ -109,8 +109,8 @@ void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCre
     cMove.m_fEffectDuration = fEffectDuration;
     cMove.m_nLastAnimation = -1;
     cMove.m_bWaiting = FALSE;
-    cMove.m_bInterruptible = bInterruptible;
-    cMove.m_bInterrupts = bInterrupts;
+    cMove.m_bMoveToTarget = bMoveToTarget;
+    cMove.m_bTargetReorients = bTargetReorients;
     cMove.m_bStarted = FALSE;
     cMove.m_nStartTime = 0;
     cMove.m_bReactionPlayed = FALSE;
@@ -181,7 +181,7 @@ void CCutsceneMoveSystem::ExecuteReactionParameters(CCutsceneStyleMove* pMove)
         {
             if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK)
             {
-                pTarget->GetCombatAnimation()->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK_HOLD, FALSE);
+                pTarget->GetCombatAnimation()->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK_HIT, FALSE);
                 pTarget->GetCombatAnimation()->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, FALSE);
                 pTarget->GetCombatAnimation()->Reset(FALSE, FALSE);
             }

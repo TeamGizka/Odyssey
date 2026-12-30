@@ -15,7 +15,7 @@
 #include "crules.h"
 #include "resgff.h"
 
-#define TWODA_STYLERESISTANCES      92
+#define TWODA_RESISTANCES           92
 #define MODEL_ALL_PARTS             255
 
 //
@@ -294,7 +294,7 @@ void CStyleDescriptor::Release()
 BOOL CStyleDescriptor::Init(unsigned long nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
 {
     CStyleDescriptorSimple::Init(nStyle, nLevel, nType);
-    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
+    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_RESISTANCES);
     int nRow = 0;
     BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
     if (!bFound || nRow < 0)
@@ -1046,7 +1046,7 @@ BOOL CStyleDescriptor::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x0046DD90
 void CStyleDescriptor::ModifyResistanceBasedOnAppearance(int nAppearance)
 {
-    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
+    C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_RESISTANCES);
     int nRow = 0;
     float fAmount;
     BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);

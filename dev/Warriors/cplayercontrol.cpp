@@ -41,21 +41,12 @@ const float COMBAT_FORWARD_ANGLE = 60.0f;
 extern const float COMBAT_FACING_ANGLE = 15.0f;    // nothing in the program reads it any more
 
 static BOOL playerIsEvading = FALSE;
-#define INPUT_CLASS_EXPLORE             5
 #define SAME_INPUT_COSINE               0.985f
 #define STAND_STILL_SPEED               0.25
 
-// The directions of a move in combat
-#define COMBAT_DIRECTION_BACK                1
-#define COMBAT_DIRECTION_LEFT                2
-#define COMBAT_DIRECTION_RIGHT               3
-#define COMBAT_DIRECTION_FORWARD_LEFT        4
-#define COMBAT_DIRECTION_FORWARD_RIGHT       5
-#define COMBAT_DIRECTION_BACK_LEFT           6
-#define COMBAT_DIRECTION_BACK_RIGHT          7
 
 #define WALK_SPEED_FACTOR               0.25f
-#define INPUT_OPTION_RESERVED6          6
+#define INPUT_OPTION_STRAFE_BACKWARDS   6
 #define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
 
 extern float g_fCombatRunDelay;
@@ -319,6 +310,15 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 // Dead code: not in the PC executable
+//
+//
+//
+//
+//
+//
+//
+//
+//
 void CPlayerControl::Initialize()
 {
     m_pPlayer = NULL;
@@ -414,7 +414,7 @@ CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer,
 // PC 0x00464AA0
 BOOL CPlayerControlCamRelative::Control(float fTime)
 {
-    if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE)
+    if (g_pAppBase->m_nInputClass == INPUT_CLASS_PC)
     {
         return ControlExplore(fTime);
     }
@@ -427,7 +427,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
     m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
     if (m_pPlayer && m_pCamera && !m_pPlayer->GetDead())
     {
-        if (g_pAppBase->m_nInputClass != INPUT_CLASS_EXPLORE && g_pAppBase->m_nInputClass != 0)
+        if (g_pAppBase->m_nInputClass != INPUT_CLASS_PC && g_pAppBase->m_nInputClass != INPUT_CLASS_COMBAT)
         {
             m_fLeftRight = 0.0f;
             m_fUpDown = 0.0f;
@@ -734,7 +734,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     {
         vInput.Normalize();
     }
-    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_RESERVED6] && !m_pPlayer->GetCombatState() && vInput.m_fY < 0.0f)
+    if (!g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_STRAFE_BACKWARDS] && !m_pPlayer->GetCombatState() && vInput.m_fY < 0.0f)
     {
         vInput.m_fX = 0.0f;
     }

@@ -43,15 +43,10 @@
 #define COMBAT_ANIMATION_VICTORY        110
 
 // The kinds of a queued animation
-#define COMBAT_ANIM_TYPE_EVASION        4
-#define COMBAT_ANIM_TYPE_KNOCKDOWN      5
-#define COMBAT_ANIM_TYPE_DEATH          7
-#define COMBAT_ANIM_TYPE_GETUP          10
-#define COMBAT_ANIM_TYPE_ATTACK         0
-#define COMBAT_ANIM_TYPE_KNOCKBACK      6
-#define COMBAT_ANIM_TYPE_DYING          8
-#define COMBAT_ANIM_TYPE_CUTSCENE       12
-#define COMBAT_ANIM_TYPE_LANDING        16
+#define COMBAT_ANIM_TYPE_DEATH          4
+#define COMBAT_ANIM_TYPE_SLAMMED_FRONT  7
+#define COMBAT_ANIM_TYPE_SLAMMED_BACK   8
+#define COMBAT_ANIM_TYPE_IDLE           12
 #define COMBAT_ANIM_TYPE_EVADE          17
 #define COMBAT_ANIM_TYPE_NONE           15
 
@@ -63,50 +58,46 @@
 #define META_ANIMATION_IGNORE           4
 
 // The input of a move (CMoveStorage::m_nInput) and what kind of move it is
-#define MOVE_INPUT_ATTACK               1
-#define MOVE_INPUT_EVASION              0x100
-#define MOVE_INPUT_BLOCK                0x101
+#define MOVE_INPUT_LIGHT                1
+#define MOVE_INPUT_HEAVY                0x100
+#define MOVE_INPUT_AREA                 0x101
 #define MOVE_TYPE_NONE                  0
 #define MOVE_TYPE_FIRST                 1
 #define MOVE_TYPE_SECOND                2
 #define MOVE_TYPE_THIRD                 3
-#define MOVE_TYPE_EVASION               4
-#define MOVE_TYPE_BLOCK                 5
+#define MOVE_TYPE_HEAVY                 4
+#define MOVE_TYPE_AREA                  5
 
 // The animations of getting up and dying
 #define GETUP_ANIMATION                 48
-#define GETUP_ANIMATION_INSTANT         59
+#define GETUP_ANIMATION_PRONE           59
 #define DEATH_ANIMATION_FRONT           63
 #define DEATH_ANIMATION_DEFAULT         65
-#define DEATH_ANIMATION_BACK            184
+#define DEATH_ANIMATION_KNEEL           184
 
-#define STATUS_KNOCKED_BACK             24
-#define STATUS_BLOCK_EFFECTS            44
 #define STATUS_DEAD_FRONT               85
 #define STATUS_DEAD_BACK                86
 
-#define STATUS_HELD                     2
-#define STATUS_WOUNDED                  50
-#define STATUS_FACE_PLAYER              53
+#define STATUS_DAZED                    2
+#define STATUS_FEAR                     50
 #define STATUS_QUEUED_ANIMATION         62
-#define STATUS_FOCUS_READY              77
-#define STATUS_PARALYZED_READY          78
-#define STATUS_VICTORY_READY            79
+#define STATUS_ELECTROCUTED             77
+#define STATUS_DRAINED                  78
+#define STATUS_ON_FIRE                  79
 
 // The ways a creature stands ready, rows of the table of ready animations
 #define READY_ANIMATION_DEFAULT         0
-#define READY_ANIMATION_DRUNK           1
-#define READY_ANIMATION_HELD            2
-#define READY_ANIMATION_WOUNDED         3
-#define READY_ANIMATION_FACE_PLAYER     4
-#define READY_ANIMATION_PARALYZED       5
-#define READY_ANIMATION_FOCUS           7
-#define READY_ANIMATION_VICTORY         8
+#define READY_ANIMATION_BURNING         1
+#define READY_ANIMATION_DAZED           2
+#define READY_ANIMATION_FEAR            3
+#define READY_ANIMATION_HENCHMAN_SUPPORT 4
+#define READY_ANIMATION_DRAINED         5
+#define READY_ANIMATION_ELECTROCUTED    7
+#define READY_ANIMATION_ON_FIRE         8
 
-// The one large creature that can be drunk
-#define APPEARANCE_LARGE_DRUNK          55
+// The one large creature with a burning animation
+#define APPEARANCE_TROGRE               55
 
-#define COMBAT_ANIM_TYPE_NEUTRAL        11
 
 // The models of a creature
 // The animation of a style switch, and how long an animation has to play before its end counts
@@ -115,8 +106,8 @@
 #define MAX_ANIMATION_NAME              64
 #define STATUS_SLAM_RECOVERY            28
 #define ANIMATION_RECOVER               32
-#define ANIMATION_VICTORY               260
-#define ANIMATION_RECOVER_START         382
+#define ANIMATION_HENCH_RESURRECT       260
+#define ANIMATION_COMBAT_GET_UP         382
 
 #define MODEL_ALL_PARTS                 255
 #define MODEL_WEAPON                    254
@@ -124,7 +115,7 @@
 // What the player holds down to block
 #define BLOCK_BUTTONS                   0x1111
 #define BLOCK_BUTTON                    0x10
-#define BLOCK_ANIMATION                 74
+#define COMBAT_ANIMATION_BLOCK          74
 
 
 #define READY_ANIMATION_BLEND_TIME      0.04f
@@ -152,6 +143,15 @@ extern const int combatinputstylemaxmoves;      // of the moves the player asks 
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // What a move costs before its row is read
 #define MOVE_COST_NONE                  9999
@@ -159,8 +159,8 @@ extern const int combatinputstylemaxmoves;      // of the moves the player asks 
 // The crusts of a move that cannot be blocked
 #define CRUST_NO_LIMIT                  -1
 
-// How long the crust of a style stays
-#define CRUST_DURATION_PERMANENT        -2
+//
+//
 
 // The focus every move costs when it is more than 0, for tests
 int g_nOverrideFocusCost = 0;
@@ -346,10 +346,10 @@ void CCombatAnimation::Update()
         {
             if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->GetStatus(STATUS_KNOCKED_BACK))
             {
-                m_pCreature->SetAnimation(ANIMATION_RECOVER_START, 1.0f, 0, 0.0f, NULL);
+                m_pCreature->SetAnimation(ANIMATION_COMBAT_GET_UP, 1.0f, 0, 0.0f, NULL);
                 m_pCreature->SetAnimation(ANIMATION_RECOVER, 1.0f, PLAYANIMATION_QUEUE, 0.0f, NULL);
             }
-            else if (m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_VICTORY)
+            else if (m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_HENCH_RESURRECT)
             {
                 m_pCreature->SetPauseAnimation(TRUE);
             }
@@ -409,13 +409,13 @@ void CCombatAnimation::FinishKnockdownAnimation()
     {
         FinishStyleSwitchAnimations(m_nNewStyle, m_nNewStyleLevel);
     }
-    if (!m_pCreature->GetStatus(STATUS_HELPLESS, STATUS_HEALING))
+    if (!m_pCreature->GetStatus(STATUS_PARALYZED, STATUS_HEALING))
     {
         if (m_pCreature->m_pKnockbackInfo->m_nLandAnimation != -1)
         {
             PlayGetUpAnimation(FALSE, m_pCreature->m_pKnockbackInfo->m_nLandAnimation);
         }
-        else if (m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_KNOCKDOWN || m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_DEATH)
+        else if (m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_KNOCKDOWN || m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_SLAMMED_FRONT)
         {
             PlayGetUpAnimation(TRUE, -1);
         }
@@ -447,7 +447,7 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
     {
         g_pAppBase->GetCombat()->GetCombatStyles()->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
     }
-    if (bRemoved || nType == COMBAT_ANIM_TYPE_NEUTRAL || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_TRANSITION)
+    if (bRemoved || nType == COMBAT_ANIM_TYPE_EVASION || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_TRANSITION)
     {
         m_pCreature->SetStatus(STATUS_ATTACK_OPENING, FALSE, 0xFFFFFFFF, 2.0f);
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_pCreature->GetMainCombatTarget());
@@ -467,8 +467,8 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
         }
         if (nButtons == BLOCK_BUTTON)
         {
-            m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
-            g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
+            m_pCreature->m_nBlockAnimation = COMBAT_ANIMATION_BLOCK;
+            g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(COMBAT_ANIMATION_BLOCK, m_pCreature);
             return;
         }
         if (m_pCreature->m_nCutsceneMove != -1)
@@ -551,10 +551,10 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                     FinishKnockdownAnimation();
                 }
                 break;
-            case COMBAT_ANIM_TYPE_DEATH:
-            case COMBAT_ANIM_TYPE_DYING:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_DYING &&
-                    m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_DEATH)
+            case COMBAT_ANIM_TYPE_SLAMMED_FRONT:
+            case COMBAT_ANIM_TYPE_SLAMMED_BACK:
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_SLAMMED_BACK &&
+                    m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_SLAMMED_FRONT)
                 {
                     FinishKnockdownAnimation();
                 }
@@ -563,8 +563,8 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
                 m_pCreature->EndBlockEffects(TRUE);
                 break;
-            case COMBAT_ANIM_TYPE_EVASION:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_EVASION && m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+            case COMBAT_ANIM_TYPE_DEATH:
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_DEATH && m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
                 {
                     m_pCreature->DoDeath();
                 }
@@ -582,8 +582,8 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                     }
                 }
                 break;
-            case COMBAT_ANIM_TYPE_NEUTRAL:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nAnimation != COMBAT_ANIM_TYPE_NEUTRAL)
+            case COMBAT_ANIM_TYPE_EVASION:
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nAnimation != COMBAT_ANIM_TYPE_EVASION)
                 {
                     m_pCreature->SetStatus(STATUS_EVASION, FALSE, -1, 2.0f);
                     bReset = TRUE;
@@ -617,9 +617,9 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 {
                     if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
                     {
-                        if (IsTypeOnQueue(COMBAT_ANIM_TYPE_NEUTRAL))
+                        if (IsTypeOnQueue(COMBAT_ANIM_TYPE_EVASION))
                         {
-                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_NEUTRAL, FALSE, FALSE, TRUE);
+                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_EVASION, FALSE, FALSE, TRUE);
                         }
                         else if (IsTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK))
                         {
@@ -817,7 +817,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             fSpeed = fInverse;
         }
         float fTimeFactor = m_pCreature->m_fTimeFactor;
-        if (fTimeFactor <= 0.000001 && m_pCreature->GetIsStunnedOrKnockedDown() && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_EVASION || m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_KNOCKBACK))
+        if (fTimeFactor <= 0.000001 && m_pCreature->GetIsStunnedOrKnockedDown() && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_DEATH || m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_KNOCKBACK))
         {
             if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_ID)
             {
@@ -980,7 +980,7 @@ void CCombatAnimation::PlayMetaAnimation()
         case META_ANIMATION_BLOCK:
             m_pCreature->m_cAnimationController.SetAnimation(m_cAdvAnimQueue.GetHeadMove(), m_cAdvAnimQueue.GetHeadSpeed(), FALSE, 0.0f, NULL);
             m_pCreature->EndBlockEffects(TRUE);
-            m_pCreature->SetStatus(STATUS_BLOCK_EFFECTS, TRUE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_REORIENTING, TRUE, 0xFFFFFFFF, 2.0f);
             break;
         }
     }
@@ -1044,7 +1044,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
         {
             return FALSE;
         }
-        if (cElement.m_bInputBased && (combatinputstyle & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
+        if (cElement.m_bInputBased && (combatinputstyle & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_EVASION)
         {
             if (m_pCreature->AsCPlayerCreature())
             {
@@ -1147,9 +1147,9 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
                 nBlockAnimation = m_cAdvAnimQueue.m_aQueue[nBlock].m_nAnimation;
                 ResetExcludingMeta(TRUE, FALSE);
             }
-            if (m_pCreature->AsCPlayerCreature() && m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_NEUTRAL) != -1)
+            if (m_pCreature->AsCPlayerCreature() && m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_EVASION) != -1)
             {
-                BOOL bHelpless = m_pCreature->GetStatus(STATUS_HELPLESS);
+                BOOL bHelpless = m_pCreature->GetStatus(STATUS_PARALYZED);
                 BOOL bEvasion = m_pCreature->GetStatus(STATUS_EVASION);
                 int nStyle = cElement.m_nStyle;
                 int nTransformation = 0;
@@ -1224,20 +1224,20 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
     {
         return TRUE;
     }
-    if (m_pCreature->GetStatus(STATUS_HELPLESS) && nType != COMBAT_ANIM_TYPE_EVASION)
+    if (m_pCreature->GetStatus(STATUS_PARALYZED) && nType != COMBAT_ANIM_TYPE_DEATH)
     {
         return FALSE;
     }
-    if (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_CUTSCENE)
+    if (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_IDLE)
     {
-        if (m_pCreature != g_pAppBase->GetCampaign()->GetPlayerCreature() && nType != COMBAT_ANIM_TYPE_EVASION)
+        if (m_pCreature != g_pAppBase->GetCampaign()->GetPlayerCreature() && nType != COMBAT_ANIM_TYPE_DEATH)
         {
             return FALSE;
         }
         ResetExcludingMeta(TRUE, FALSE);
         m_bMovementAllowed = TRUE;
     }
-    if (nType == COMBAT_ANIM_TYPE_CUTSCENE && !m_pCreature->GetIsStunnedOrKnockedDown())
+    if (nType == COMBAT_ANIM_TYPE_IDLE && !m_pCreature->GetIsStunnedOrKnockedDown())
     {
         ResetExcludingMeta(TRUE, FALSE);
         return TRUE;
@@ -1246,11 +1246,11 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
     {
         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
     }
-    if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && nType != COMBAT_ANIM_TYPE_KNOCKBACK && nType != COMBAT_ANIM_TYPE_KNOCKDOWN && nType != COMBAT_ANIM_TYPE_DYING && nType != COMBAT_ANIM_TYPE_DEATH && nType != COMBAT_ANIM_TYPE_LANDING && !IsAnimationPlaying())
+    if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && nType != COMBAT_ANIM_TYPE_KNOCKBACK && nType != COMBAT_ANIM_TYPE_KNOCKDOWN && nType != COMBAT_ANIM_TYPE_SLAMMED_BACK && nType != COMBAT_ANIM_TYPE_SLAMMED_FRONT && nType != COMBAT_ANIM_TYPE_PUSHBACK && !IsAnimationPlaying())
     {
         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
     }
-    if (m_pCreature->GetStatus(STATUS_EVASION) && nType != COMBAT_ANIM_TYPE_NEUTRAL && !IsAnimationPlaying())
+    if (m_pCreature->GetStatus(STATUS_EVASION) && nType != COMBAT_ANIM_TYPE_EVASION && !IsAnimationPlaying())
     {
         m_pCreature->SetStatus(STATUS_EVASION, FALSE, 0xFFFFFFFF, 2.0f);
     }
@@ -1266,7 +1266,7 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
     {
         return FALSE;
     }
-    if (m_pCreature->GetIsStunnedOrKnockedDown() && (nType == COMBAT_ANIM_TYPE_EVASION || nType == COMBAT_ANIM_TYPE_KNOCKBACK || nType == COMBAT_ANIM_TYPE_KNOCKDOWN || nType == COMBAT_ANIM_TYPE_DEATH || nType == COMBAT_ANIM_TYPE_DYING))
+    if (m_pCreature->GetIsStunnedOrKnockedDown() && (nType == COMBAT_ANIM_TYPE_DEATH || nType == COMBAT_ANIM_TYPE_KNOCKBACK || nType == COMBAT_ANIM_TYPE_KNOCKDOWN || nType == COMBAT_ANIM_TYPE_SLAMMED_FRONT || nType == COMBAT_ANIM_TYPE_SLAMMED_BACK))
     {
         m_bMovementAllowed = FALSE;
         return TRUE;
@@ -1275,7 +1275,7 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
     {
         return FALSE;
     }
-    if (nType == COMBAT_ANIM_TYPE_NEUTRAL)
+    if (nType == COMBAT_ANIM_TYPE_EVASION)
     {
         if (m_pCreature->GetStatus(STATUS_EVADING) && m_cAdvAnimQueue.GetHeadType() != nType)
         {
@@ -1294,17 +1294,17 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
             return TRUE;
         }
     }
-    else if ((nType == COMBAT_ANIM_TYPE_KNOCKBACK || nType == COMBAT_ANIM_TYPE_KNOCKDOWN || nType == COMBAT_ANIM_TYPE_LANDING) && m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+    else if ((nType == COMBAT_ANIM_TYPE_KNOCKBACK || nType == COMBAT_ANIM_TYPE_KNOCKDOWN || nType == COMBAT_ANIM_TYPE_PUSHBACK) && m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
     {
     }
     else if (m_pCreature->GetStatus(STATUS_EVASION))
     {
         return FALSE;
     }
-    else if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && (nType == COMBAT_ANIM_TYPE_DAMAGE || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_EVASION || nType == COMBAT_ANIM_TYPE_DYING || nType == COMBAT_ANIM_TYPE_DEATH))
+    else if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && (nType == COMBAT_ANIM_TYPE_DAMAGE || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_DEATH || nType == COMBAT_ANIM_TYPE_SLAMMED_BACK || nType == COMBAT_ANIM_TYPE_SLAMMED_FRONT))
     {
     }
-    else if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && (nType == COMBAT_ANIM_TYPE_DYING || nType == COMBAT_ANIM_TYPE_DEATH))
+    else if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && (nType == COMBAT_ANIM_TYPE_SLAMMED_BACK || nType == COMBAT_ANIM_TYPE_SLAMMED_FRONT))
     {
     }
     else if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) || m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
@@ -1457,10 +1457,10 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
             unsigned int nButtons = g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons;
             if ((nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
             {
-                m_pCreature->SetBlockAnimation(BLOCK_ANIMATION);
+                m_pCreature->SetBlockAnimation(COMBAT_ANIMATION_BLOCK);
                 CCombat* pCombat = g_pAppBase->GetCombat();
                 CCreature* pCreature = m_pCreature;
-                pCombat->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, pCreature);
+                pCombat->m_pCombatStyles->ActivateBlocking(COMBAT_ANIMATION_BLOCK, pCreature);
             }
         }
         else if (!(g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTON))
@@ -1469,7 +1469,7 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
             g_pAppBase->GetCombat()->GetCombatStyles()->DeactivateBlocking(0, pCreature, FALSE);
         }
     }
-    if (!m_pCreature->GetIsStunnedOrKnockedDown() && (!m_pCreature->GetStatus(STATUS_HELPLESS) || m_pCreature->GetStatus(STATUS_PARALYZED_READY) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
+    if (!m_pCreature->GetIsStunnedOrKnockedDown() && (!m_pCreature->GetStatus(STATUS_PARALYZED) || m_pCreature->GetStatus(STATUS_DRAINED) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
     {
         float fSpeed = 1.0f;
         m_pCreature->ToggleWeaponStreak(FALSE);
@@ -1525,13 +1525,13 @@ void CCombatAnimation::PlayDeathAnimation(int nAnimation)
     {
         m_pCreature->SetStatus(STATUS_DEAD_FRONT, TRUE, 0xFFFFFFFF, 2.0f);
     }
-    else if (cElement.m_nAnimation == DEATH_ANIMATION_BACK)
+    else if (cElement.m_nAnimation == DEATH_ANIMATION_KNEEL)
     {
         m_pCreature->SetStatus(STATUS_DEAD_BACK, TRUE, 0xFFFFFFFF, 2.0f);
     }
     cElement.m_nStyle = m_pCreature->GetCurrentStyle();
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
-    cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
+    cElement.m_nType = COMBAT_ANIM_TYPE_DEATH;
     QueueCombatAnimation(cElement, FALSE);
 }
 
@@ -1590,9 +1590,9 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInst
     {
         m_pCreature->RemoveSlamVisualEffect();
     }
-    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nRow == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_HELPLESS))
+    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nRow == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_PARALYZED))
     {
-        if (!bBlocking || nType == COMBAT_ANIM_TYPE_BLOCK_HOLD)
+        if (!bBlocking || nType == COMBAT_ANIM_TYPE_BLOCK_HIT)
         {
             CCombatAnimationElement cElement;
             if (!m_pCreature->GetStatus(STATUS_EVASION))
@@ -1610,7 +1610,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, BOOL bInst
             cElement.m_bCombo = TRUE;
             cElement.m_nType = nType;
             QueueCombatAnimation(cElement, FALSE);
-            if (bBlocking && nType == COMBAT_ANIM_TYPE_BLOCK_HOLD)
+            if (bBlocking && nType == COMBAT_ANIM_TYPE_BLOCK_HIT)
             {
                 g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(nBlockAnimation, m_pCreature);
                 bLoop = TRUE;
@@ -1706,7 +1706,7 @@ void CCombatAnimation::PlayGetUpAnimation(BOOL bInstant, int nAnimation)
     }
     else if (bInstant)
     {
-        cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION_INSTANT + 1 : GETUP_ANIMATION_INSTANT;
+        cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION_PRONE + 1 : GETUP_ANIMATION_PRONE;
     }
     else if (!m_pCreature->m_pAppearance->m_nSkeletonType && !(m_pCreature->GetPersonalSpace() >= 1.0f))
     {
@@ -1782,8 +1782,8 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned long nStyle, unsigned
     }
     Reset(FALSE, FALSE);
     CCombatAnimationElement cElement;
-    m_pCreature->SetBlockAnimation(BLOCK_ANIMATION);
-    cElement.m_nAnimation = BLOCK_ANIMATION;
+    m_pCreature->SetBlockAnimation(COMBAT_ANIMATION_BLOCK);
+    cElement.m_nAnimation = COMBAT_ANIMATION_BLOCK;
     cElement.m_nStyle = m_pCreature->GetCurrentStyle();
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
     cElement.m_nType = COMBAT_ANIM_TYPE_STYLE_SWITCH;
@@ -1860,7 +1860,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
         g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
         if (nStyleCost > 0)
         {
-            pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_STYLECOST, nStyleCost);
+            pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_TRANSFORMED, nStyleCost);
             pEffect->SetCreator(m_pCreature->m_oidSelf);
             pEffect->m_fDelay = 4.0f;
             pEffect->m_bScripted = TRUE;
@@ -1954,7 +1954,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
             m_pCreature->SetStatus(STATUS_TRANSFORMATION, FALSE, 0xFFFFFFFF, 2.0f);
         }
     }
-    if (!m_pCreature->GetStatus(STATUS_FACE_PLAYER))
+    if (!m_pCreature->GetStatus(STATUS_HENCHMAN_SUPPORT))
     {
         m_pCreature->EquipWeapons(TRUE);
     }
@@ -2136,11 +2136,11 @@ void CCombatAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
     if (NumberOfAnimsPlaying() != 0)
     {
         m_nEndOfQueue = GetValidComboValue(++m_nEndOfQueue);
-        if (cElement.m_nAnimation == BLOCK_ANIMATION)
+        if (cElement.m_nAnimation == COMBAT_ANIMATION_BLOCK)
         {
             for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
             {
-                if (m_aQueue[i].m_nAnimation == BLOCK_ANIMATION)
+                if (m_aQueue[i].m_nAnimation == COMBAT_ANIMATION_BLOCK)
                 {
                     return;
                 }
@@ -2605,33 +2605,33 @@ void CCombatAnimation::GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, 
 {
     int nNextRow;
     CCombat* pCombat = g_pAppBase->GetCombat();
-    if (m_pCreature->GetStatus(STATUS_DRUNK) && (!m_pCreature->IsLarge() || m_pCreature->GetAppearanceType() == APPEARANCE_LARGE_DRUNK))
+    if (m_pCreature->GetStatus(STATUS_BURNING) && (!m_pCreature->IsLarge() || m_pCreature->GetAppearanceType() == APPEARANCE_TROGRE))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_DRUNK, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_BURNING, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_HELD))
+    else if (m_pCreature->GetStatus(STATUS_DAZED))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_HELD, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_DAZED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_WOUNDED))
+    else if (m_pCreature->GetStatus(STATUS_FEAR))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_WOUNDED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_FEAR, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_FACE_PLAYER))
+    else if (m_pCreature->GetStatus(STATUS_HENCHMAN_SUPPORT))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_FACE_PLAYER, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_HENCHMAN_SUPPORT, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_PARALYZED_READY))
+    else if (m_pCreature->GetStatus(STATUS_DRAINED))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_PARALYZED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_DRAINED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_FOCUS_READY))
+    else if (m_pCreature->GetStatus(STATUS_ELECTROCUTED))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_FOCUS, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_ELECTROCUTED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
-    else if (m_pCreature->GetStatus(STATUS_VICTORY_READY))
+    else if (m_pCreature->GetStatus(STATUS_ON_FIRE))
     {
-        pCombat->GetReadyAnimInfo(READY_ANIMATION_VICTORY, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_ON_FIRE, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
     else
     {
@@ -2707,7 +2707,7 @@ int CCombatAnimation::GetMoveType(int nMove, int nAnimation, int nStyle)
     int nType = MOVE_TYPE_NONE;
     CStyleStorage* pStyleStorage = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(nStyle);
     int nInput = pStyleStorage->GetMove(nMove)->m_nInput;
-    if (nInput == MOVE_INPUT_ATTACK)
+    if (nInput == MOVE_INPUT_LIGHT)
     {
         const char* szName = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
         if (strcmp(szName, "m2") == 0 || strcmp(szName, "m1") == 0)
@@ -2723,13 +2723,13 @@ int CCombatAnimation::GetMoveType(int nMove, int nAnimation, int nStyle)
             nType = MOVE_TYPE_THIRD;
         }
     }
-    else if (nInput == MOVE_INPUT_EVASION)
+    else if (nInput == MOVE_INPUT_HEAVY)
     {
-        nType = MOVE_TYPE_EVASION;
+        nType = MOVE_TYPE_HEAVY;
     }
-    else if (nInput == MOVE_INPUT_BLOCK)
+    else if (nInput == MOVE_INPUT_AREA)
     {
-        nType = MOVE_TYPE_BLOCK;
+        nType = MOVE_TYPE_AREA;
     }
     return nType;
 }

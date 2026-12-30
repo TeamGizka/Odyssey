@@ -39,8 +39,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 #define ATTACH_FLAGS                (ATTACH_FLAG_REFERENCE | ATTACH_FLAG_LOOP)
 #define ANIMATION_FLAGS_ONCE        65
 #define ANIMATION_FLAGS_LOOP        64
-#define SOUND_CUE_LOOP              1
-#define SOUND_CUE_ONE_SHOT          2
 #define SOUND_CUE_CESSATION         3
 #define RUMBLE_PATTERN_NONE         -1
 #define EFFECT_NONE                 -1
@@ -79,6 +77,8 @@ CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPendingEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;
 
+//
+//
 //
 //
 //
@@ -672,7 +672,7 @@ void CCrustEffect::InitializeColumnIndexLUTs()
     m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_ORIENT_WITH_GROUND] = p2DA->GetColumnIndex("OrientWithGround");
     m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_LOW_GORE_MODEL] = p2DA->GetColumnIndex("LowGoreModel");
 
-    p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
+    p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECT);
     m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_FILE] = p2DA->GetColumnIndex("File");
     m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_BLEND_TIME] = p2DA->GetColumnIndex("BlendTime");
 }
@@ -741,7 +741,7 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     p2DA->GetINTEntry(nRow, m_pVisualEffectColumnIndexLUT[VISUALEFFECTS_COLUMN_AMP_EFFECT], &nAmpEffect);
     if (nAmpEffect > 0)
     {
-        C2DA* pAmpEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
+        C2DA* pAmpEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECT);
         CExoString sFile;
         pAmpEffects->GetCExoStringEntry(nAmpEffect, m_pAmpEffectColumnIndexLUT[AMPEFFECTS_COLUMN_FILE], &sFile);
         if (!sFile.IsEmpty())

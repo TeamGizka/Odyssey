@@ -37,8 +37,8 @@
 #define PATHFINDING_WAIT_SEMAPHORES         0x7FFFFFFF
 
 #define MOVE_TO_POINT_RUN               1
-#define MOVE_TO_POINT_WALK_FAST         2
-#define MOVE_TO_POINT_SLOW_RUN          3
+#define MOVE_TO_POINT_SNEAK             2
+#define MOVE_TO_POINT_JOG               3
 #define MOVE_TO_POINT_FLAGS                 3
 
 #define OBJECT_INVALID                      0xFFFFFFFF
@@ -67,7 +67,7 @@ extern char* g_sConsoleBuffer;
 #define PATH_MAX_NODES_HENCHMAN             200
 #define MOVE_TO_POINT_JUMP_RANGE            1000.0f
 #define MOVE_TO_POINT_NEIGHBOUR_RANGE       0.25f
-#define ANIMATION_WALK_FAST                 12
+#define ANIMATION_SNEAK                     12
 #define FOLLOW_TIMEOUT                      15.0f
 
 // PC 0x004D0EA0
@@ -215,7 +215,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
         pNode->m_pParameter[2] = NULL;
         return ACTION_IN_PROGRESS;
     }
-    if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
+    if (GetStatus(STATUS_REORIENTING))
     {
         if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
@@ -255,7 +255,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
         pNode->m_pParameter[3] = NULL;
         return ACTION_IN_PROGRESS;
     }
-    if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
+    if (GetStatus(STATUS_REORIENTING))
     {
         if (m_nTurnAnimation != TURN_ANIMATION_NONE)
         {
@@ -650,7 +650,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
 {
     int nResult = ACTION_COMPLETE;
-    BOOL bKnockedDown = GetIsStunnedOrKnockedDown() && GetKnockbackInfo()->m_nGetUpType != GETUP_TYPE_BACK && GetKnockbackInfo()->m_nGetUpType != GETUP_TYPE_FRONT;
+    BOOL bKnockedDown = GetIsStunnedOrKnockedDown() && GetKnockbackInfo()->m_nGetUpType != COMBAT_ANIM_TYPE_KNOCKBACK && GetKnockbackInfo()->m_nGetUpType != COMBAT_ANIM_TYPE_KNOCKDOWN;
     if (bKnockedDown)
     {
         return nResult;
@@ -688,7 +688,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
                 fDistance = GetTimeFactor() * fScale * fDistance;
             }
         }
-        if (GetStatus(STATUS_HELPLESS))
+        if (GetStatus(STATUS_PARALYZED))
         {
             if (g_pAppBase->GetFocusCreature() == CObjectId::INVALID_OID)
             {
@@ -729,7 +729,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     }
     if (nResult == ACTION_COMPLETE || nResult == ACTION_FAILED)
     {
-        if (nResult == ACTION_FAILED && GetKnockbackInfo()->m_nGetUpType == GETUP_TYPE_BACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
+        if (nResult == ACTION_FAILED && GetKnockbackInfo()->m_nGetUpType == COMBAT_ANIM_TYPE_KNOCKBACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
         {
             CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
             m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
@@ -746,7 +746,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
         }
         SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
         SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
-        if (GetKnockbackInfo()->m_nGetUpType == GETUP_TYPE_NONE)
+        if (GetKnockbackInfo()->m_nGetUpType == COMBAT_ANIM_TYPE_PUSHBACK)
         {
             CCrustEffect::Finish(m_oidSelf, PUSHBACK_CRUST_EFFECT, FALSE);
         }
@@ -1673,11 +1673,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                         default:
                                             SetWalkAnimation();
                                             break;
-                                        case MOVE_TO_POINT_SLOW_RUN:
-                                            SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
+                                        case MOVE_TO_POINT_JOG:
+                                            SetAnimation(ANIMATION_JOG, 1.0f, 0, 0.0f, NULL);
                                             break;
-                                        case MOVE_TO_POINT_WALK_FAST:
-                                            SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
+                                        case MOVE_TO_POINT_SNEAK:
+                                            SetAnimation(ANIMATION_SNEAK, 1.0f, 0, 0.0f, NULL);
                                             break;
                                         case MOVE_TO_POINT_RUN:
                                             SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
@@ -1714,11 +1714,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                 default:
                                     SetWalkAnimation();
                                     break;
-                                case MOVE_TO_POINT_SLOW_RUN:
-                                    SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
+                                case MOVE_TO_POINT_JOG:
+                                    SetAnimation(ANIMATION_JOG, 1.0f, 0, 0.0f, NULL);
                                     break;
-                                case MOVE_TO_POINT_WALK_FAST:
-                                    SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
+                                case MOVE_TO_POINT_SNEAK:
+                                    SetAnimation(ANIMATION_SNEAK, 1.0f, 0, 0.0f, NULL);
                                     break;
                                 case MOVE_TO_POINT_RUN:
                                     SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
@@ -1779,7 +1779,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             }
             nResult = ACTION_COMPLETE;
         }
-        else if (m_nCombatState && nResult == ACTION_FAILED && fTimeout == 0.0f && !GetStatus(STATUS_REFLEXIVE_MOVE) && !GetIsNeutral() &&
+        else if (m_nCombatState && nResult == ACTION_FAILED && fTimeout == 0.0f && !GetStatus(STATUS_FLEE) && !GetIsNeutral() &&
                  (m_pCombatAI->GetIsMoving(TRUE) || m_nCutsceneMove != -1))
         {
             int nFlags = 0;

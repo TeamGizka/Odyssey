@@ -40,57 +40,57 @@
 #define MOVE_INPUT_CHARGE               0x1000
 #define MOVE_INPUT_ALL                  0x1111
 
-#define COMBAT_BUTTON_LIGHT             0
-#define COMBAT_BUTTON_HEAVY             1
-#define COMBAT_BUTTON_BLOCK             2
-#define COMBAT_BUTTON_CHARGE            3
-#define COMBAT_BUTTON_POWER             11
-#define COMBAT_BUTTON_AREA              12
-#define COMBAT_BUTTON_HEAVY_RELEASE     14
-#define COMBAT_BUTTON_LEFT_TRIGGER      15
-#define COMBAT_BUTTON_LIGHT_RELEASE     17
-#define COMBAT_BUTTON_RIGHT_TRIGGER     19
+#define ACTION_COMBAT_PUNCH             0
+#define ACTION_COMBAT_KICK              1
+#define ACTION_COMBAT_BLOCK             2
+#define ACTION_COMBAT_SLAM              11
+#define ACTION_COMBAT_CLEAR             12
 
-#define MONITORED_NONE                  -1
-#define MONITORED_LIGHT_COMBO2          15
-#define MONITORED_LIGHT_COMBO3          16
-#define MONITORED_LIGHT_COMBO4          17
-#define MONITORED_HEAVY_COMBO2          18
-#define MONITORED_HEAVY_COMBO3          19
-#define MONITORED_HEAVY_COMBO4          20
+#define ACTION_COMBAT_NONE              -1
+#define ACTION_COMBAT_DOUBLEPUNCH       15
+#define ACTION_COMBAT_TRIPLEPUNCH       16
+#define ACTION_COMBAT_QUADPUNCH         17
+#define ACTION_COMBAT_DOUBLEKICK        18
+#define ACTION_COMBAT_TRIPLEKICK        19
+#define ACTION_COMBAT_QUADKICK          20
 
-#define COMBAT_EVENT_LIGHT              1040
-#define COMBAT_EVENT_LIGHT_COMBO2       1041
-#define COMBAT_EVENT_LIGHT_COMBO3       1042
-#define COMBAT_EVENT_LIGHT_COMBO4       1043
-#define COMBAT_EVENT_HEAVY              1044
-#define COMBAT_EVENT_HEAVY_COMBO2       1045
-#define COMBAT_EVENT_HEAVY_COMBO3       1046
-#define COMBAT_EVENT_HEAVY_COMBO4       1047
-#define COMBAT_EVENT_BLOCK              1050
-#define COMBAT_EVENT_BLOCK_RELEASED     1051
-#define COMBAT_EVENT_POWER              1062
-#define COMBAT_EVENT_AREA               1063
-#define COMBAT_EVENT_WRONG_BUTTON       1065
+#define EVENT_TUTORIAL_PUNCH            1040
+#define EVENT_TUTORIAL_DOUBLE_PUNCH     1041
+#define EVENT_TUTORIAL_TRIPLE_PUNCH     1042
+#define EVENT_TUTORIAL_QUAD_PUNCH       1043
+#define EVENT_TUTORIAL_KICK             1044
+#define EVENT_TUTORIAL_DOUBLE_KICK      1045
+#define EVENT_TUTORIAL_TRIPLE_KICK      1046
+#define EVENT_TUTORIAL_QUAD_KICK        1047
+#define EVENT_TUTORIAL_BLOCK_ON         1050
+#define EVENT_TUTORIAL_BLOCK_OFF        1051
+#define EVENT_TUTORIAL_SLAM             1062
+#define EVENT_TUTORIAL_CLEAR            1063
 
-#define STATUS_HELD                     2
-#define STATUS_CUTSCENE_HOLD            50
+#define STATUS_DAZED                    2
+#define STATUS_FEAR                     50
 
-#define ANIMATION_BLOCK                 74
-#define ANIMATION_EVADE_FIRST           194
-#define ANIMATION_EVADE_SECOND          195
-#define ANIMATION_EVADE_THIRD           196
+#define COMBAT_ANIMATION_BLOCK          74
+#define COMBAT_ANIMATION_GUN_ATTACK     194
+#define COMBAT_ANIMATION_GUN_SLAM_CHARGE 195
+#define COMBAT_ANIMATION_GUN_SLAM       196
 #define BLOCK_BLEND_TIME                0.5f
 #define EVADE_INPUT_DEAD_ZONE           0.1
 #define CRUSTEFFECT_NO_CHI              180
-#define TWODA_STYLES                    77
-#define STYLE_FREE_EVASION              76
+#define STYLE_OUTLANDER_GUN             76
 #define AREA_ARENA                      81
 
 #define STYLESUPERLIST_COLUMN_STYLEDATA 4
-#define CUTSCENEMOVES_COLUMN_NEXTMOVE   5
-#define CUTSCENEMOVES_COLUMN_ANIMATION  7
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -1170,8 +1170,8 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
 
     int nAnimation = pCreature->GetCurrentAnimation();
     int nStyle = pCreature->GetCurrentStyle();
-    bool bEvading = nStyle == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
-    BOOL bEvasionAllowed = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetEvasionAllowed(pCreature->GetCurrentStyle()) || (nStyle == STYLE_FREE_EVASION && !bEvading);
+    bool bEvading = nStyle == STYLE_OUTLANDER_GUN && (nAnimation == COMBAT_ANIMATION_GUN_ATTACK || nAnimation == COMBAT_ANIMATION_GUN_SLAM_CHARGE || nAnimation == COMBAT_ANIMATION_GUN_SLAM);
+    BOOL bEvasionAllowed = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetEvasionAllowed(pCreature->GetCurrentStyle()) || (nStyle == STYLE_OUTLANDER_GUN && !bEvading);
     if (GetCombat()->m_pCombatInput->m_nButtons == MOVE_INPUT_BLOCK && bEvasionAllowed)
     {
         int nControlScheme = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD];
@@ -1250,12 +1250,12 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
         pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
     }
 
-    if (!GetCombat()->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_POWER) && (nInput & MOVE_INPUT_HEAVY))
+    if (!GetCombat()->m_pCombatInput->GetButtonActiveState(ACTION_COMBAT_SLAM) && (nInput & MOVE_INPUT_HEAVY))
     {
         m_cMove.m_nInput = MOVE_INPUT_LIGHT;
         m_nInput = MOVE_INPUT_LIGHT;
     }
-    else if (!GetCombat()->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_AREA) && (nInput & MOVE_INPUT_AREA) == MOVE_INPUT_AREA)
+    else if (!GetCombat()->m_pCombatInput->GetButtonActiveState(ACTION_COMBAT_CLEAR) && (nInput & MOVE_INPUT_AREA) == MOVE_INPUT_AREA)
     {
         m_cMove.m_nInput = MOVE_INPUT_LIGHT;
         m_nInput = MOVE_INPUT_LIGHT;
@@ -1275,21 +1275,21 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
     if (nType == MOVE_INPUT_BLOCK)
     {
         nMove = MOVE_BLOCK;
-        pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
-        nAnimation = ANIMATION_BLOCK;
+        pCreature->m_nBlockAnimation = COMBAT_ANIMATION_BLOCK;
+        nAnimation = COMBAT_ANIMATION_BLOCK;
     }
     else if (nType == MOVE_INPUT_CHARGE)
     {
         nMove = MOVE_CHARGE;
-        pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
-        nAnimation = ANIMATION_BLOCK;
+        pCreature->m_nBlockAnimation = COMBAT_ANIMATION_BLOCK;
+        nAnimation = COMBAT_ANIMATION_BLOCK;
     }
     else
     {
         nMove = DoMoveResolution(&m_cMove, &nAnimation, pCreature, FALSE);
     }
 
-    BOOL bHeld = (pCreature->GetStatus(STATUS_HELD) && nMove != MOVE_BLOCK) || pCreature->GetStatus(STATUS_HELPLESS) || pCreature->GetStatus(STATUS_CUTSCENE_HOLD) || nMove == MOVE_NONE;
+    BOOL bHeld = (pCreature->GetStatus(STATUS_DAZED) && nMove != MOVE_BLOCK) || pCreature->GetStatus(STATUS_PARALYZED) || pCreature->GetStatus(STATUS_FEAR) || nMove == MOVE_NONE;
     if (bHeld)
     {
         m_nInput &= ~nInput;
@@ -1334,15 +1334,15 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
     case MOVE_BLOCK:
         m_cMove.m_nPreviousMove = MOVE_ANY;
         ActivateBlocking(nAnimation, pCreature);
-        if (GetCombat()->m_bSignalBlockBroken && GetCombat()->m_nMonitoredButton != MONITORED_NONE)
+        if (GetCombat()->m_bSignalBlockBroken && GetCombat()->m_nMonitoredButton != ACTION_COMBAT_NONE)
         {
-            if (GetCombat()->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
+            if (GetCombat()->m_nMonitoredButton == ACTION_COMBAT_BLOCK)
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_BLOCK);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_BLOCK_ON);
             }
             else
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_BAD_EVENT);
             }
         }
         pCreature->m_nRepeatedMoves = 0;
@@ -1473,15 +1473,15 @@ int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCre
         if (nMove == MOVE_BLOCK)
         {
             DeactivateBlocking(nAnimation, pCreature, FALSE);
-            if (m_pCombat->m_bSignalBlockBroken && m_pCombat->m_nMonitoredButton != MONITORED_NONE)
+            if (m_pCombat->m_bSignalBlockBroken && m_pCombat->m_nMonitoredButton != ACTION_COMBAT_NONE)
             {
-                if (m_pCombat->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
+                if (m_pCombat->m_nMonitoredButton == ACTION_COMBAT_BLOCK)
                 {
-                    FireMonitoredButtonEvent(COMBAT_EVENT_BLOCK_RELEASED);
+                    FireMonitoredButtonEvent(EVENT_TUTORIAL_BLOCK_OFF);
                 }
                 else
                 {
-                    FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
+                    FireMonitoredButtonEvent(EVENT_TUTORIAL_BAD_EVENT);
                 }
             }
         }
@@ -1669,7 +1669,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
 }
 
 // PC 0x0044C4A0
-int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bInterruptible)
+int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bMoveToTarget)
 {
     int nCutsceneMove = pPerformer->m_nCutsceneMove;
     CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nCutsceneMove);
@@ -1683,7 +1683,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
     int nStyleData = 0;
     C2DA* pStyleList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
     pStyleList->GetINTEntry(nStyle, STYLESUPERLIST_COLUMN_STYLEDATA, &nStyleData);
-    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLES);
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     BOOL bUseExcel = FALSE;
     pStyles->GetINTEntry(nStyleData, "UseExcel", &bUseExcel);
     C2DA* pMoves = new C2DA();
@@ -1721,17 +1721,17 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
             pPerformer->SetMainCombatTarget(pTarget->GetId(), TRUE);
         }
         pPerformer->ReorientToCombatTarget(pTarget, TRUE, TRUE);
-        if (!pCutsceneMove->m_bInterrupts)
+        if (!pCutsceneMove->m_bTargetReorients)
         {
             pTarget->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
         }
     }
 
     BOOL bInRange = TRUE;
-    if (bInterruptible && pTarget)
+    if (bMoveToTarget && pTarget)
     {
         float fDistance = fastmag(pPerformer->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition);
-        pMoves->GetINTEntry(nLineNumber, CUTSCENEMOVES_COLUMN_ANIMATION, &nAnimation);
+        pMoves->GetINTEntry(nLineNumber, STYLEMOVE_COLUMN_ANIM_NUMBER, &nAnimation);
         if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
         {
             nAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
@@ -1753,7 +1753,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
                 pPerformer->m_bCombatAITargetted = TRUE;
                 pPerformer->GetCombatAI()->MoveCloser(fMoveDistance);
                 pCutsceneMove->m_bWaiting = TRUE;
-                pCutsceneMove->m_bInterruptible = FALSE;
+                pCutsceneMove->m_bMoveToTarget = FALSE;
             }
             bInRange = FALSE;
         }
@@ -1764,7 +1764,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         int anMoves[MOVE_MAX_CHAIN];
         int nNumMoves = 0;
         anMoves[0] = nLineNumber;
-        pMoves->GetINTEntry(nLineNumber, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
+        pMoves->GetINTEntry(nLineNumber, STYLEMOVE_COLUMN_PRE_MOVE, &nNextMove);
         while (nNextMove != MOVE_ANY && nNextMove != -1)
         {
             nNumMoves++;
@@ -1773,7 +1773,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
                 break;
             }
             anMoves[nNumMoves] = nNextMove;
-            pMoves->GetINTEntry(nNextMove, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
+            pMoves->GetINTEntry(nNextMove, STYLEMOVE_COLUMN_PRE_MOVE, &nNextMove);
         }
 
         BOOL bCombo = FALSE;
@@ -1784,7 +1784,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         CCombatAnimationElement cElement;
         for (; nNumMoves >= 0; nNumMoves--)
         {
-            pMoves->GetINTEntry(anMoves[nNumMoves], CUTSCENEMOVES_COLUMN_ANIMATION, &nAnimation);
+            pMoves->GetINTEntry(anMoves[nNumMoves], STYLEMOVE_COLUMN_ANIM_NUMBER, &nAnimation);
             if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
             {
                 nAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
@@ -1832,22 +1832,22 @@ void CCombatStyles::UpdateCombo(int nButton)
 {
     switch (nButton)
     {
-    case COMBAT_BUTTON_LIGHT_RELEASE:
+    case COMBATACTION_ATTACK:
         m_nInput &= ~MOVE_INPUT_LIGHT;
         break;
-    case COMBAT_BUTTON_LIGHT:
+    case COMBATACTION_BLOCK:
         m_nInput &= ~MOVE_INPUT_BLOCK;
         break;
-    case COMBAT_BUTTON_HEAVY_RELEASE:
+    case COMBATACTION_STRONG_ATTACK:
         m_nInput &= ~MOVE_INPUT_HEAVY;
         break;
-    case COMBAT_BUTTON_CHARGE:
+    case COMBATACTION_CHI_STRIKE:
         m_nInput &= ~MOVE_INPUT_CHARGE;
         break;
-    case COMBAT_BUTTON_RIGHT_TRIGGER:
+    case COMBATACTION_MOVE_X:
         m_nInput &= 0x11001111;
         break;
-    case COMBAT_BUTTON_LEFT_TRIGGER:
+    case COMBATACTION_MOVE_Y:
         m_nInput &= 0x00111111;
         break;
     }
@@ -1867,7 +1867,7 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 
         CCombatAnimationElement cElement;
         EXOASSERTMSG(pCreature != NULL, "Activate Blocking on a NULL creature");
-        if (!pCreature->GetStatus(STATUS_EVASION) && !pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && !pCreature->GetStatus(STATUS_CUTSCENE_HOLD))
+        if (!pCreature->GetStatus(STATUS_EVASION) && !pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && !pCreature->GetStatus(STATUS_FEAR))
         {
             if (pCreature->GetCombatAnimation()->IsDelayed())
             {
@@ -1905,7 +1905,7 @@ void CCombatStyles::CheckMonitoredCombo(int nMove)
     int nMonitored = m_pCombat->m_nMonitoredButton;
     int nCombo = 0;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (!m_pCombat->m_bSignalBlockBroken || nMonitored == MONITORED_NONE)
+    if (!m_pCombat->m_bSignalBlockBroken || nMonitored == ACTION_COMBAT_NONE)
     {
         return;
     }
@@ -1915,17 +1915,17 @@ void CCombatStyles::CheckMonitoredCombo(int nMove)
     int nInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
     switch (nMonitored)
     {
-    case COMBAT_BUTTON_AREA:
+    case ACTION_COMBAT_CLEAR:
         if ((nInput & MOVE_INPUT_AREA) == MOVE_INPUT_AREA)
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_AREA);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_CLEAR);
             return;
         }
         break;
-    case COMBAT_BUTTON_POWER:
+    case ACTION_COMBAT_SLAM:
         if (nInput & MOVE_INPUT_HEAVY)
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_POWER);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_SLAM);
             return;
         }
         break;
@@ -1940,74 +1940,74 @@ void CCombatStyles::CheckMonitoredCombo(int nMove)
     switch (nCombo)
     {
     case 0:
-        if (nMonitored == COMBAT_BUTTON_LIGHT)
+        if (nMonitored == ACTION_COMBAT_PUNCH)
         {
             if (nInput & MOVE_INPUT_LIGHT)
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_LIGHT);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_PUNCH);
                 return;
             }
         }
-        else if (nMonitored == COMBAT_BUTTON_HEAVY && (nInput & MOVE_INPUT_HEAVY))
+        else if (nMonitored == ACTION_COMBAT_KICK && (nInput & MOVE_INPUT_HEAVY))
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_HEAVY);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_KICK);
             return;
         }
         break;
     case 1:
-        if (nMonitored == MONITORED_LIGHT_COMBO2)
+        if (nMonitored == ACTION_COMBAT_DOUBLEPUNCH)
         {
             if (nInput & MOVE_INPUT_LIGHT)
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_LIGHT_COMBO2);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_DOUBLE_PUNCH);
                 return;
             }
         }
-        else if (nMonitored == MONITORED_HEAVY_COMBO2 && (nInput & MOVE_INPUT_HEAVY))
+        else if (nMonitored == ACTION_COMBAT_DOUBLEKICK && (nInput & MOVE_INPUT_HEAVY))
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_HEAVY_COMBO2);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_DOUBLE_KICK);
             return;
         }
         break;
     case 2:
-        if (nMonitored == MONITORED_LIGHT_COMBO3)
+        if (nMonitored == ACTION_COMBAT_TRIPLEPUNCH)
         {
             if (nInput & MOVE_INPUT_LIGHT)
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_LIGHT_COMBO3);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_TRIPLE_PUNCH);
                 return;
             }
         }
-        else if (nMonitored == MONITORED_HEAVY_COMBO3 && (nInput & MOVE_INPUT_HEAVY))
+        else if (nMonitored == ACTION_COMBAT_TRIPLEKICK && (nInput & MOVE_INPUT_HEAVY))
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_HEAVY_COMBO3);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_TRIPLE_KICK);
             return;
         }
         break;
     case 3:
-        if (nMonitored == MONITORED_LIGHT_COMBO4)
+        if (nMonitored == ACTION_COMBAT_QUADPUNCH)
         {
             if (nInput & MOVE_INPUT_LIGHT)
             {
-                FireMonitoredButtonEvent(COMBAT_EVENT_LIGHT_COMBO4);
+                FireMonitoredButtonEvent(EVENT_TUTORIAL_QUAD_PUNCH);
                 return;
             }
         }
-        else if (nMonitored == MONITORED_HEAVY_COMBO4 && (nInput & MOVE_INPUT_HEAVY))
+        else if (nMonitored == ACTION_COMBAT_QUADKICK && (nInput & MOVE_INPUT_HEAVY))
         {
-            FireMonitoredButtonEvent(COMBAT_EVENT_HEAVY_COMBO4);
+            FireMonitoredButtonEvent(EVENT_TUTORIAL_QUAD_KICK);
             return;
         }
         break;
     }
-    FireMonitoredButtonEvent(COMBAT_EVENT_WRONG_BUTTON);
+    FireMonitoredButtonEvent(EVENT_TUTORIAL_BAD_EVENT);
 }
 
 // PC 0x0044B7E0
 void CCombatStyles::FireMonitoredButtonEvent(int nEvent)
 {
     CScriptEvent* pScriptEvent = new CScriptEvent();
-    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
     pScriptEvent->SetInteger(0, nEvent);
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }

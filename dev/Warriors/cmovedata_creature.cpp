@@ -566,7 +566,7 @@ BOOL CMoveDataCreature::UseTurnAnim()
     if (radiandifference_fast(GetOrientation(), GetDesiredOrientation()) > HALF_PI)
     {
         unsigned short nAnimation;
-        m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_REORIENTING, FALSE, -1, 2.0f);
         float fRunSpeed = m_pCreature->GetAppearance()->GetDriveAnimRun();
         if (magnitude(m_vVelocity) > fRunSpeed)
         {

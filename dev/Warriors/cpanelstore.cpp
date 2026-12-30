@@ -21,13 +21,12 @@
 #include "cwartlktable.h"
 #include "cpanelhelpbar.h"
 // The columns of items.2da
-#define ITEMS_COLUMN_CATEGORY       2
+#define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
 // An item count that stands for all of them
 #define ITEM_COUNT_ALL              0xFF
 // The table of the styles
-#define TWODA_STYLES                43
 #define STRREF_CONFIRM_BUY          3857
 #define STRREF_CONFIRM_SELL         3993
 #define STRREF_BACK                 43017
@@ -50,6 +49,7 @@
 #define STRREF_HELP_SELL            130266
 #define STRREF_HELP_BACK            130267
 
+//
 //
 //
 //
@@ -362,7 +362,7 @@ void CPanelStore::SetStore(CStore* pStore)
 {
     BOOL bHasStyle1 = FALSE;
     BOOL bHasStyle2 = FALSE;
-    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLES);
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
@@ -563,7 +563,7 @@ CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
     C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
-    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ID, &nCategory);
     pItems->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_ICON, &sIcon);
     int nNameStrRef;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);
@@ -588,7 +588,7 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlo
     C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
-    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ID, &nCategory);
     pItems->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_ICON, &sIcon);
     int nNameStrRef;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);
@@ -613,7 +613,7 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nI
     C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
-    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetINTEntry(nItemId, ITEMS_COLUMN_ID, &nCategory);
     pItems->GetCExoStringEntry(nItemId, ITEMS_COLUMN_ICON, &sIcon);
     int nNameStrRef;
     pItems->GetINTEntry(nItemId, ITEMS_COLUMN_NAME, &nNameStrRef);

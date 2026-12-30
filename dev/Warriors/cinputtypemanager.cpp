@@ -74,22 +74,22 @@ void CInputTypeManager::SetInputClass()
             nInputClass = INPUT_CLASS_GUI;
             break;
         case INPUT_TYPE_COMBAT:
-            nInputClass = INPUT_CLASS_GAME;
+            nInputClass = INPUT_CLASS_COMBAT;
             break;
         case INPUT_TYPE_MINI:
             nInputClass = INPUT_CLASS_MINIGAME;
             break;
         case INPUT_TYPE_MOVIE:
-            nInputClass = INPUT_CLASS_RESERVED3;
+            nInputClass = INPUT_CLASS_MOVIE;
             break;
         case INPUT_TYPE_PLACE:
-            nInputClass = INPUT_CLASS_RESERVED6;
+            nInputClass = INPUT_CLASS_PLACE;
             break;
         case INPUT_TYPE_NONE:
-            nInputClass = INPUT_CLASS_TRANSITION;
+            nInputClass = INPUT_CLASS_NONE;
             break;
         default:
-            nInputClass = INPUT_CLASS_NONE;
+            nInputClass = INPUT_CLASS_PC;
             break;
         }
         g_pAppBase->SetInputClass(nInputClass);

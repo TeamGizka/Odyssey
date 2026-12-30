@@ -28,13 +28,13 @@
 
 // The animations the end of a slam plays, and the status a slam leaves
 #define KNOCKBACK_ANIMATION_SLAM            43
-#define COMBAT_ANIM_TYPE_DEATH              7
-#define COMBAT_ANIM_TYPE_DYING              8
+#define COMBAT_ANIM_TYPE_SLAMMED_FRONT      7
+#define COMBAT_ANIM_TYPE_SLAMMED_BACK       8
 #define STATUS_SLAMMED                      33
 #define PUSHBACK_CRUST_EFFECT               78
 #define SHORT_KNOCKBACK_DISTANCE            1.0f
 #define HEIGHT_INVALID                      -9.0f
-#define EFFECT_2DA_KNOCKBACK                5
+//
 
 // The knockback of every creature in a radius
 #define KNOCKBACK_MAX_IN_RADIUS             10
@@ -44,8 +44,8 @@
 
 #define KNOCKBACK_ANIMATION_DEFAULT         32
 #define KNOCKBACK_ANIMATION_BACK            34
-#define KNOCKBACK_ANIMATION_RIGHT           37
-#define KNOCKBACK_ANIMATION_LEFT            39
+#define KNOCKBACK_ANIMATION_SPIN_LEFT       37
+#define KNOCKBACK_ANIMATION_SPIN_RIGHT      39
 #define KNOCKBACK_ANIMATION_FRONT           41
 #define KNOCKBACK_ANIMATION_SLAM_FRONT      55
 
@@ -124,7 +124,7 @@ void CKnockbackInfo::Clean()
     m_nGetUpAnimation = -1;
     m_nLandAnimation = -1;
     m_nDirection = KNOCKBACK_DIRECTION_BACK;
-    m_nGetUpType = GETUP_TYPE_BACK;
+    m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
     m_nRow = 0;
     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
     m_bMoving = FALSE;
@@ -189,11 +189,11 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
                         if (m_nGetUpAnimation == KNOCKBACK_ANIMATION_SLAM)
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DYING, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_BACK, FALSE, FALSE);
                         }
                         else
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DEATH, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_FRONT, FALSE, FALSE);
                         }
                     }
                     else
@@ -212,7 +212,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                         cElement.m_nStyle = m_pCreature->GetCurrentStyle();
                         cElement.m_nStyleLevel = 1;
                         m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
-                        if (m_nGetUpType == GETUP_TYPE_NONE)
+                        if (m_nGetUpType == COMBAT_ANIM_TYPE_PUSHBACK)
                         {
                             CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->GetId(), EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
                         }
@@ -300,11 +300,11 @@ void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMai
                         {
                             if (pCreature->GetStatus(STATUS_BLOCKING))
                             {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LEFT_STEP_BACK;
                             }
                             else
                             {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN + DAMAGE_ANIMATION_HEAVY;
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_FRONT_LEFT_LOW + DAMAGE_ANIMATION_HEAVY;
                             }
                         }
                         else
@@ -318,11 +318,11 @@ void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMai
                         {
                             if (pCreature->GetStatus(STATUS_BLOCKING))
                             {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS;
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_BLOCK_LEFT_STEP_BACK;
                             }
                             else
                             {
-                                cElement.m_nAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK + DAMAGE_ANIMATION_HEAVY;
+                                cElement.m_nAnimation = DAMAGE_ANIMATION_FRONT_RIGHT_LOW + DAMAGE_ANIMATION_HEAVY;
                             }
                         }
                         else
@@ -373,23 +373,23 @@ void CKnockbackInfo::ResolveKnockbackAnimation(int nDirection)
     {
     case KNOCKBACK_DIRECTION_BACK:
         m_nGetUpAnimation = KNOCKBACK_ANIMATION_BACK;
-        m_nGetUpType = GETUP_TYPE_BACK;
+        m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
         break;
     case KNOCKBACK_DIRECTION_FRONT:
         m_nGetUpAnimation = KNOCKBACK_ANIMATION_FRONT;
-        m_nGetUpType = GETUP_TYPE_FRONT;
+        m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKDOWN;
         break;
     case KNOCKBACK_DIRECTION_RIGHT:
-        m_nGetUpAnimation = KNOCKBACK_ANIMATION_RIGHT;
-        m_nGetUpType = GETUP_TYPE_BACK;
+        m_nGetUpAnimation = KNOCKBACK_ANIMATION_SPIN_LEFT;
+        m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
         break;
     case KNOCKBACK_DIRECTION_LEFT:
-        m_nGetUpAnimation = KNOCKBACK_ANIMATION_LEFT;
-        m_nGetUpType = GETUP_TYPE_BACK;
+        m_nGetUpAnimation = KNOCKBACK_ANIMATION_SPIN_RIGHT;
+        m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
         break;
     default:
         m_nGetUpAnimation = KNOCKBACK_ANIMATION_DEFAULT;
-        m_nGetUpType = GETUP_TYPE_BACK;
+        m_nGetUpType = COMBAT_ANIM_TYPE_KNOCKBACK;
         break;
     }
 }

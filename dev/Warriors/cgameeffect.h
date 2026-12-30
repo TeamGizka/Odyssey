@@ -13,43 +13,43 @@ class CGameObject;
 #define GAMEEFFECT_NUM_STRINGS      6
 #define GAMEEFFECT_NUM_OBJECTS      4
 
-#define EFFECT_TYPE_LINK            1
-#define EFFECT_TYPE_DEATH           4
-#define EFFECT_TYPE_ABILITY_INCREASE    7
-#define EFFECT_TYPE_ABILITY_DECREASE    8
-#define EFFECT_TYPE_MOVEMENT_SPEED_INCREASE 10
-#define EFFECT_TYPE_MOVEMENT_SPEED_DECREASE 11
-#define EFFECT_TYPE_DYING           21
-#define EFFECT_TYPE_TRANSFORMED     23
-#define EFFECT_TYPE_DEATH_ANIMATION 32
-#define EFFECT_TYPE_DEATH_ANIMATION_LOOP 33
-
 // The effect ids of the effect list handler
+#define EFFECT_TYPE_AREAEFFECT          1
+#define EFFECT_TYPE_DEATH               4
 #define EFFECT_TYPE_KNOCKBACK           8
-#define EFFECT_TYPE_STATBATTERY         12
-#define EFFECT_TYPE_STATSHIELD          50
 #define EFFECT_TYPE_RESURRECTION        11
+#define EFFECT_TYPE_STATBATTERY         12
+#define EFFECT_TYPE_DYING               21
+#define EFFECT_TYPE_TRANSFORMED         23
+#define EFFECT_TYPE_CONFUSION           29
 #define EFFECT_TYPE_MODSTATOVERTIME     30
 #define EFFECT_TYPE_MODSTYLETYPEDAMAGE  33
 #define EFFECT_TYPE_RELEASEPOWERUP      34
+#define EFFECT_TYPE_STATSHIELD          50
 
-// Rows of effects.2da the script commands create
-#define EFFECT_2DA_MODIFYHEALTH     9
-#define EFFECT_2DA_MODIFYCHI        10
-#define EFFECT_2DA_MODIFYFOCUS      11
-#define EFFECT_2DA_MODIFYDRUNK      12
-#define EFFECT_2DA_DAMAGEHEALTHNOANIM 21
-#define EFFECT_2DA_DAMAGECHI        23
-#define EFFECT_2DA_DAMAGEFOCUS      24
-#define EFFECT_2DA_DAMAGEDRUNK      25
-#define EFFECT_2DA_STATMODIFY       27
+#define EFFECT_SUBTYPE_MAGICAL          8
+
+// Rows of effects.2da
+#define EFFECT_2DA_KNOCKBACK            5
+#define EFFECT_2DA_MODIFYHEALTH         9
+#define EFFECT_2DA_MODIFYCHI            10
+#define EFFECT_2DA_MODIFYFOCUS          11
+#define EFFECT_2DA_MODIFYDRUNK          12
 #define EFFECT_2DA_RINGOUT              20
+#define EFFECT_2DA_DAMAGEHEALTHNOANIM   21
+#define EFFECT_2DA_DAMAGEHEALTH         22
+#define EFFECT_2DA_DAMAGECHI            23
+#define EFFECT_2DA_DAMAGEFOCUS          24
+#define EFFECT_2DA_DAMAGEDRUNK          25
+#define EFFECT_2DA_STATMODIFY           27
+#define EFFECT_2DA_DYING                32
+#define EFFECT_2DA_DEATH                33
+#define EFFECT_2DA_RESURRECTION         35
 #define EFFECT_2DA_TRANSFORMATION       53
-#define EFFECT_2DA_DEATH            32
-#define EFFECT_2DA_RESURRECTION     35
-#define EFFECT_2DA_EVADE            57
-#define EFFECT_2DA_STYLECOST        55
-#define EFFECT_2DA_PROJECTILE       63
+#define EFFECT_2DA_TRANSFORMED          55
+#define EFFECT_2DA_EVADE                57
+#define EFFECT_2DA_PROJECTILE           63
+#define EFFECT_2DA_TIMESTOP             108
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameEffect
@@ -71,7 +71,7 @@ public:
     {
         DURATION_MASK = 0x07,
         SUBTYPE_MASK = 0x18, SUBTYPE_SUPERNATURAL = 0x10,
-        SUBTYPE_MAGICAL = 0x20,
+        SUBTYPE_UNBLOCKABLE = 0x20,
         SUBTYPE_EXTRAORDINARY = 0x18
     };
 
@@ -89,11 +89,11 @@ public:
     {
         if (bUnblockable)
         {
-            m_nSubType |= SUBTYPE_MAGICAL;
+            m_nSubType |= SUBTYPE_UNBLOCKABLE;
         }
         else
         {
-            m_nSubType &= ~SUBTYPE_MAGICAL;
+            m_nSubType &= ~SUBTYPE_UNBLOCKABLE;
         }
     }
     float GetFloat(int nStorageLocation);

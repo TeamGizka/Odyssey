@@ -15,7 +15,7 @@
 #include "crules.h"
 
 #define ITEMS_COLUMN_TYPE           1
-#define ITEMS_COLUMN_GEMID          2
+#define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
 
@@ -42,7 +42,7 @@ int CGemRecipe::GetGemItem2daRow()
     CExoString sType;
     for (int nRow = 0; nRow < pItems->GetNumRows(); nRow++)
     {
-        pItems->GetINTEntry(nRow, ITEMS_COLUMN_GEMID, &nGemId);
+        pItems->GetINTEntry(nRow, ITEMS_COLUMN_ID, &nGemId);
         if (nGemId == m_nResult)
         {
             pItems->GetCExoStringEntry(nRow, ITEMS_COLUMN_TYPE, &sType);

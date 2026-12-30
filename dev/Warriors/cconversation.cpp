@@ -26,7 +26,7 @@
 
 #define CONVERSATION_ANIMATION_OFFSET   1000
 #define CONVERSATION_ANIMATION_FLAGS    0x800
-#define ANIMATION_CONVERSATION_VO       342
+#define ANIMATION_RESET_DIALOG          342
 #define CONVERSATION_CLICK_DEAD_TIME    500
 #define CONVERSATION_LOOK_AT_RANGE      4.0f
 
@@ -130,7 +130,7 @@ void CConversation::Cleanup()
     {
         float fDuration;
         DisplayFloatingText(m_oidLastObject, CExoLocString(), m_oidLastObject, m_nCurrentPlayerGender, "", FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
-        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_RESET_DIALOG);
     }
 
     if (m_pTags)

@@ -450,7 +450,7 @@ void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)
 {
     switch (nInputClass)
     {
-        case INPUT_CLASS_GAME:
+        case INPUT_CLASS_COMBAT:
             m_cCombatInput.MapControl(nControl, nAction, nMode);
             break;
         case INPUT_CLASS_GUI:
@@ -459,10 +459,10 @@ void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)
         case INPUT_CLASS_MINIGAME:
             m_cMinigameInput.MapControl(nControl, nAction, nMode);
             break;
-        case INPUT_CLASS_RESERVED3:
+        case INPUT_CLASS_MOVIE:
             m_cMovieInput.MapControl(nControl, nAction, nMode);
             break;
-        case INPUT_CLASS_NONE:
+        case INPUT_CLASS_PC:
             m_cPCInput.MapControl(nControl, nAction, nMode);
             break;
     }
@@ -474,7 +474,7 @@ int CXbInput::GetMappedControl(int nInputClass, int nAction)
     int nControl = -1;
     switch (nInputClass)
     {
-        case INPUT_CLASS_GAME:
+        case INPUT_CLASS_COMBAT:
             nControl = m_cCombatInput.GetMappedControl(nAction);
             break;
         case INPUT_CLASS_GUI:
@@ -483,13 +483,13 @@ int CXbInput::GetMappedControl(int nInputClass, int nAction)
         case INPUT_CLASS_MINIGAME:
             nControl = m_cMinigameInput.GetMappedControl(nAction);
             break;
-        case INPUT_CLASS_RESERVED3:
+        case INPUT_CLASS_MOVIE:
             nControl = m_cMovieInput.GetMappedControl(nAction);
             break;
-        case INPUT_CLASS_NONE:
+        case INPUT_CLASS_PC:
             nControl = m_cPCInput.GetMappedControl(nAction);
             break;
-        case INPUT_CLASS_RESERVED6:
+        case INPUT_CLASS_PLACE:
             nControl = m_cPlaceableInput.GetMappedControl(nAction);
             break;
     }
@@ -502,7 +502,7 @@ int CXbInput::GetMappedAction(int nInputClass, int nControl)
     int nAction = -1;
     switch (nInputClass)
     {
-        case INPUT_CLASS_GAME:
+        case INPUT_CLASS_COMBAT:
             if (nControl >= 0 && nControl < NUM_CONTROLS)
                 nAction = m_cCombatInput.m_anActions[nControl];
             break;
@@ -514,15 +514,15 @@ int CXbInput::GetMappedAction(int nInputClass, int nControl)
             if (nControl >= 0 && nControl < NUM_CONTROLS)
                 nAction = m_cMinigameInput.m_anActions[nControl];
             break;
-        case INPUT_CLASS_RESERVED3:
+        case INPUT_CLASS_MOVIE:
             if (nControl >= 0 && nControl < NUM_CONTROLS)
                 nAction = m_cMovieInput.m_anActions[nControl];
             break;
-        case INPUT_CLASS_NONE:
+        case INPUT_CLASS_PC:
             if (nControl >= 0 && nControl < NUM_CONTROLS)
                 nAction = m_cPCInput.m_anActions[nControl];
             break;
-        case INPUT_CLASS_RESERVED6:
+        case INPUT_CLASS_PLACE:
             if (nControl >= 0 && nControl < NUM_CONTROLS)
                 nAction = m_cPlaceableInput.m_anActions[nControl];
             break;

@@ -33,12 +33,12 @@
 #define MGRANDOM_COLUMN_TO              1
 #define MGRANDOM_COLUMN_MISSIONGROUP    3
 #define INGAMELOOP_PAGE_DEMO_END 49
-#define EFFECT_2DA_TIME_STOP 108
 
 // The area that ends the demo, and the waypoint an area transition uses when it names none
 const CExoString CTrigger::WORLDMAP_TRANSITION("worldmap");
 const CExoString CTrigger::DEFAULT_DESTINATION_WAYPOINT("start");
 
+//
 //
 //
 //
@@ -1567,7 +1567,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             // Turn the player back before the script plays
             pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
             m_bSubCombatActive = FALSE;
-            pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE, (unsigned int)-1, 2.0f);
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT;
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -1610,7 +1610,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             return;
         }
-        if (!pPlayer->GetStatus(STATUS_TRANSFORMED) && !pPlayer->GetStatus(STATUS_TRANSFORMATION_PENDING))
+        if (!pPlayer->GetStatus(STATUS_TRANSFORMED) && !pPlayer->GetStatus(STATUS_TRANSFORM_ENDING))
         {
             m_bSubCombatActive = FALSE;
             StopSubCombat();
@@ -1621,7 +1621,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
         }
         m_bSubCombatActive = FALSE;
-        pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
+        pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE, (unsigned int)-1, 2.0f);
         CScriptEvent* pEvent = new CScriptEvent();
         pEvent->m_nType = SCRIPTEVENT_TYPE_STOPSUBCOMBAT;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 4500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -1728,7 +1728,7 @@ void CCombatAreaInfo::TimeStop(CObjectId& oidCreator, float fDuration)
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (pCreature && !pCreature->GetStatus(STATUS_TIME_STOPPED))
         {
-            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_TIME_STOP, 0);
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_TIMESTOP, 0);
             pEffect->SetCreator(oidCreator);
             pEffect->SetDuration(fDuration);
             pEffect->m_bShowFloaties = FALSE;

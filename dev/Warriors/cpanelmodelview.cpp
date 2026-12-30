@@ -529,7 +529,7 @@ void CPanelModelView::SetOffsetOfModel()
         }
         else
         {
-            C2DA* pOffsets = g_pRules->Get2DArrays()->Get2DA(TWODA_MODELOFFSETS);
+            C2DA* pOffsets = g_pRules->Get2DArrays()->Get2DA(TWODA_MODELVIEW);
             EXOASSERT(pOffsets != NULL);
 
             CExoString sRowModel;

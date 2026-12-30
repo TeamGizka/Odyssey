@@ -17,7 +17,7 @@
 #include "cwartlktable.h"
 
 // The columns of items.2da the list reads.
-#define ITEMS_COLUMN_CATEGORY       2
+#define ITEMS_COLUMN_ID             2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
 #define ITEMS_COLUMN_DESCRIPTION    7
@@ -327,7 +327,7 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
-    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
+    pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ID, &nCategory);
     pItems->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_ICON, &sIcon);
     int nNameStrRef;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);

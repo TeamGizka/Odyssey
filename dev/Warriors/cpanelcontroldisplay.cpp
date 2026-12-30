@@ -39,18 +39,11 @@ const STRREF CPanelControllerDisplay::STRREF_PRESS_KEY = 130657;
 const STRREF CPanelControllerDisplay::STRREF_NOT_BOUND = 130652;
 const STRREF CPanelControllerDisplay::STRREF_BOUND = 130653;
 
-// The actions whose keys stay as they are.
-#define ACTION_FIXED_1              13
-#define ACTION_FIXED_2              29
 
 // Only these actions can have a mouse button.
 #define ACTION_FIRST_MOUSE          4
 #define ACTION_LAST_MOUSE           11
 
-// The action that shows the fight styles, only bound with its option.
-#define ACTION_KEY_STYLES           35
-#define ACTION_JOYSTICK_STYLES      19
-#define INPUT_OPTION_STYLES         5
 
 // The mouse buttons follow the 256 keys.
 #define FIRST_MOUSE_KEY             256
@@ -68,6 +61,13 @@ const STRREF CPanelControllerDisplay::STRREF_BOUND = 130653;
 // The size of the panels on the screen, 1 as built.
 extern float g_ScrYScale;
 
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -702,7 +702,7 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
     if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
     {
         int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
-        if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
+        if (nAction == KEYACTION_SCREENSHOT || nAction == KEYACTION_MENU)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
@@ -770,7 +770,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                 {
                     for (int nBound = 0; nBound < NUM_KEY_ACTIONS; nBound++)
                     {
-                        if (nBound == ACTION_KEY_STYLES && !m_cSettings.m_anOptions[INPUT_OPTION_STYLES])
+                        if (nBound == KEYACTION_FREE_LOOK && !m_cSettings.m_anOptions[INPUT_OPTION_FREE_LOOK])
                         {
                             continue;
                         }
@@ -869,7 +869,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                     for (int nSetting = 1; nSetting < NUM_KEY_SETTINGS; nSetting++)
                     {
                         int nBound = m_cSettings.GetMouseSetting(nButton + FIRST_MOUSE_KEY, nSetting);
-                        if (nBound + ACTION_FIRST_MOUSE == ACTION_KEY_STYLES && !m_cSettings.m_anOptions[INPUT_OPTION_STYLES])
+                        if (nBound + ACTION_FIRST_MOUSE == KEYACTION_FREE_LOOK && !m_cSettings.m_anOptions[INPUT_OPTION_FREE_LOOK])
                         {
                             continue;
                         }
@@ -1573,11 +1573,11 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     m_nNumActions = nNumActions;
     lActions.SetSize(nNumActions);
     lBound.SetSize(nNumActions);
-    for (unsigned int nAction = 0; nAction <= ACTION_JOYSTICK_STYLES; nAction++)
+    for (unsigned int nAction = 0; nAction <= JOYACTION_FREE_LOOK; nAction++)
     {
         CGuiLabelHilight* pLabel = new CGuiLabelHilight();
         pLabel->Initialize(cActionExtent, pActionProto);
-        if (nAction == ACTION_JOYSTICK_STYLES)
+        if (nAction == JOYACTION_FREE_LOOK)
         {
             pLabel->m_cText.m_cParams.SetStrRef(STRREF_STYLES);
         }
@@ -1623,7 +1623,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
                 }
                 pButton->m_cText.m_cParams.SetText(szText);
             }
-            else if (nAction == ACTION_JOYSTICK_STYLES)
+            else if (nAction == JOYACTION_FREE_LOOK)
             {
                 pButton->m_cText.m_cParams.SetStrRef(STRREF_DPAD);
             }
@@ -1653,7 +1653,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
         {
             nAction += NUM_AXIS_ACTIONS;
         }
-        if (nAction != ACTION_JOYSTICK_STYLES && m_bJoystickLoaded)
+        if (nAction != JOYACTION_FREE_LOOK && m_bJoystickLoaded)
         {
             pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSelect);
         }
@@ -2394,7 +2394,7 @@ void CPanelControllerDisplay::Update(float fElapsed)
             {
                 for (int nBound = 0; nBound < NUM_JOYSTICK_ACTIONS; nBound++)
                 {
-                    if (m_cSettings.m_anJoystick[nBound] == DIJOFS_BUTTON(nButton) && (nBound != ACTION_JOYSTICK_STYLES || m_cSettings.m_anOptions[INPUT_OPTION_STYLES]))
+                    if (m_cSettings.m_anJoystick[nBound] == DIJOFS_BUTTON(nButton) && (nBound != JOYACTION_FREE_LOOK || m_cSettings.m_anOptions[INPUT_OPTION_FREE_LOOK]))
                     {
                         if (nBound == nAction)
                         {

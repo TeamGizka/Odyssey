@@ -20,8 +20,8 @@
 #define ANIMBASE_ATTACH_FLAGS       3
 #define ANIMBASE_HEAD_NODE          "SPINBONE3"
 #define ANIMATION_FLAGS_VISEMES     6
-#define ANIMATION_FLAG_RESERVED20   0x0020
-#define ANIMATION_FLAG_RESERVED4000 0x4000
+#define ANIMATION_FLAG_QUEUE        0x0020
+#define ANIMATION_FLAG_NO_PART_GOB_RESET 0x4000
 #define MATERIAL_PROPERTY_TINT      1
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
@@ -133,9 +133,9 @@ void CAnimBaseHead::SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct)
                 return;
             }
             m_pHeadModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fSpeed);
-            if (!(nFlags & ANIMATION_FLAG_RESERVED20))
+            if (!(nFlags & ANIMATION_FLAG_QUEUE))
             {
-                nFlags |= ANIMATION_FLAG_RESERVED4000;
+                nFlags |= ANIMATION_FLAG_NO_PART_GOB_RESET;
             }
             pRes->WriteFieldCResRef(&cAnim, sName, "Name", "");
             pRes->WriteFieldFLOAT(&cAnim, fTime, "Time", 0.0f);
@@ -160,9 +160,9 @@ void CAnimBaseHead::SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct)
                 return;
             }
             m_pWeaponModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fSpeed);
-            if (!(nFlags & ANIMATION_FLAG_RESERVED20))
+            if (!(nFlags & ANIMATION_FLAG_QUEUE))
             {
-                nFlags |= ANIMATION_FLAG_RESERVED4000;
+                nFlags |= ANIMATION_FLAG_NO_PART_GOB_RESET;
             }
             pRes->WriteFieldCResRef(&cAnim, sName, "Name", "");
             pRes->WriteFieldFLOAT(&cAnim, fTime, "Time", 0.0f);
@@ -187,9 +187,9 @@ void CAnimBaseHead::SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct)
                 return;
             }
             m_pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fSpeed);
-            if (!(nFlags & ANIMATION_FLAG_RESERVED20))
+            if (!(nFlags & ANIMATION_FLAG_QUEUE))
             {
-                nFlags |= ANIMATION_FLAG_RESERVED4000;
+                nFlags |= ANIMATION_FLAG_NO_PART_GOB_RESET;
             }
             pRes->WriteFieldCResRef(&cAnim, sName, "Name", "");
             pRes->WriteFieldFLOAT(&cAnim, fTime, "Time", 0.0f);

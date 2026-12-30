@@ -22,13 +22,13 @@ enum eInputType
 // What CAppBase::SetInputClass takes.
 enum eInputClass
 {
-    INPUT_CLASS_GAME = 0,
+    INPUT_CLASS_COMBAT = 0,
     INPUT_CLASS_GUI = 1,
     INPUT_CLASS_MINIGAME = 2,
-    INPUT_CLASS_RESERVED3 = 3,          // not named yet
-    INPUT_CLASS_TRANSITION = 4,
-    INPUT_CLASS_NONE = 5,
-    INPUT_CLASS_RESERVED6 = 6           // not named yet
+    INPUT_CLASS_MOVIE = 3,
+    INPUT_CLASS_NONE = 4,
+    INPUT_CLASS_PC = 5,
+    INPUT_CLASS_PLACE = 6
 };
 
 struct CInputData

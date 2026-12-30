@@ -30,8 +30,8 @@ public:
     float m_fEffectDuration;                // +24
     int m_nLastAnimation;                   // +28, starts as -1
     BOOL m_bWaiting;                         // +32
-    BOOL m_bInterruptible;                   // +36
-    BOOL m_bInterrupts;                      // +40
+    BOOL m_bMoveToTarget;                   // +36
+    BOOL m_bTargetReorients;                      // +40
     BOOL m_bStarted;                         // +44
     unsigned __int64 m_nStartTime;          // +48
     BOOL m_bReactionPlayed;                  // +56
@@ -49,11 +49,11 @@ public:
     // PC 0x004353F0
     CCutsceneMoveSystem() { m_lMoves.Allocate(CUTSCENE_MOVE_LIST_SIZE); }
 
-    void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts);
+    void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bMoveToTarget, BOOL bTargetReorients);
     CCutsceneStyleMove* GetCutsceneMove(int nIndex);
     void CleanCreatures();
     void RemoveCutsceneMove(int nIndex, BOOL bResetCreatures, BOOL bSelectNext);
-    void ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptible);
+    void ExecuteNextCutsceneMove(int nIndex, BOOL bMoveToTarget);
     void ExecuteReactionParameters(CCutsceneStyleMove* pMove);
     void SelectNextMove();
     void PostMessage(int nMessage, CCutsceneStyleMove* pMove);

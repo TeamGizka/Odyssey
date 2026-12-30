@@ -592,7 +592,7 @@ void CTargetingSystem::CheckCombatCookie()
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     if (m_bPlayerTarget && !m_bCombatCookiePassed &&
         (m_pCreature->GetCombatAI()->m_fMinAttackRange + COMBAT_COOKIE_RANGE < m_pCreature->GetCombatAI()->m_fTargetDistance ||
-         m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE))
+         m_pCreature->GetStatus(STATUS_PARALYZED) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE))
     {
         unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
         unsigned long nIndex = 0;
@@ -601,7 +601,7 @@ void CTargetingSystem::CheckCombatCookie()
             if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
             {
                 if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.HasLockedPlayer()) &&
-                    !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+                    !pCreature->GetStatus(STATUS_PARALYZED) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
                 {
                     if (fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition) < m_pCreature->m_pCombatAI->m_fTargetDistance)
                     {
@@ -619,11 +619,11 @@ void CTargetingSystem::CheckCombatCookie()
         CCreature* pTarget = pCampaign->GetCreature(pPlayer->GetMainCombatTarget());
         if (pTarget)
         {
-            if (m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE ||
+            if (m_pCreature->GetStatus(STATUS_PARALYZED) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE ||
                 m_pCreature->GetCombatAI()->m_fTargetDistance > pTarget->GetCombatAI()->m_fTargetDistance ||
                 m_pCreature->GetIsStunnedOrKnockedDown() == TRUE ||
                 (pTarget->GetCombatAI()->m_fMinAttackRange + COMBAT_COOKIE_RANGE > pTarget->GetCombatAI()->m_fTargetDistance &&
-                 !pTarget->GetStatus(STATUS_HELPLESS) && !pTarget->GetStatus(STATUS_POISON_HELPLESS)))
+                 !pTarget->GetStatus(STATUS_PARALYZED) && !pTarget->GetStatus(STATUS_POISON_HELPLESS)))
             {
                 SetHasCombatCookie(CObjectId());
                 pTarget->m_cTargetingSystem.m_bCombatCookiePassed = FALSE;
@@ -637,7 +637,7 @@ void CTargetingSystem::CheckCombatCookie()
             for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
             {
                 if (!pCreature->GetIsStunnedOrKnockedDown() && pCreature != m_pCreature &&
-                    !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+                    !pCreature->GetStatus(STATUS_PARALYZED) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
                 {
                     pCreature->m_cTargetingSystem.SetHasCombatCookie(pPlayer->GetId());
                     return;
@@ -660,7 +660,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
         if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
         {
             if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.HasLockedPlayer()) &&
-                !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+                !pCreature->GetStatus(STATUS_PARALYZED) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
             {
                 float fDistance = fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition);
                 if (fDistance < fClosest)

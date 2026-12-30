@@ -26,30 +26,30 @@ class CCreature;
 #define RINGOUT_FALL_STEP                   0.2f
 #define RINGOUT_FADE_STEP                   0.02f
 
-#define GETUP_TYPE_FRONT                    5
-#define GETUP_TYPE_BACK                     6
-#define GETUP_TYPE_NONE                     16
+#define COMBAT_ANIM_TYPE_KNOCKBACK          6
+#define COMBAT_ANIM_TYPE_PUSHBACK           16
+//
 
 // The knockback that does not stop the damage animation
 #define KNOCKBACK_KEEP_REACTION             27
 
 // The damage animations of a creature (the heavy one follows the light one)
-#define DAMAGE_ANIMATION_TYPE_HIT           1
-#define DAMAGE_ANIMATION_TYPE_BLOCK         13
 #define DAMAGE_ANIMATION_HEAVY              2
-#define DAMAGE_ANIMATION_STAGGER            4
-#define DAMAGE_ANIMATION_FLINCH             10
-#define DAMAGE_ANIMATION_RECOIL             12
-#define DAMAGE_ANIMATION_FRONT              14
-#define DAMAGE_ANIMATION_BACK               18
-#define DAMAGE_ANIMATION_LEFT               22
-#define DAMAGE_ANIMATION_RIGHT              26
-#define DAMAGE_ANIMATION_BLOCK              72
-#define DAMAGE_ANIMATION_BLOCK_FOCUS        73
-#define DAMAGE_ANIMATION_BLOCK_LARGE        75
-#define DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS  76
-#define DAMAGE_ANIMATION_KNOCKDOWN          158
-#define DAMAGE_ANIMATION_KNOCKDOWN_BACK     162
+#define DAMAGE_ANIMATION_FRONT_MID          4
+#define DAMAGE_ANIMATION_BACK_HIGH          10
+#define DAMAGE_ANIMATION_BACK_MID           12
+#define DAMAGE_ANIMATION_LEFT_HIGH          14
+#define DAMAGE_ANIMATION_LEFT_MID           18
+#define DAMAGE_ANIMATION_RIGHT_HIGH         22
+#define DAMAGE_ANIMATION_RIGHT_MID          26
+#define DAMAGE_ANIMATION_BLOCK_RIGHT        72
+#define DAMAGE_ANIMATION_BLOCK_RIGHT_STEP_BACK 73
+#define DAMAGE_ANIMATION_BLOCK_LEFT         75
+#define DAMAGE_ANIMATION_BLOCK_LEFT_STEP_BACK 76
+#define DAMAGE_ANIMATION_FRONT_LEFT_LOW     158
+#define DAMAGE_ANIMATION_FRONT_RIGHT_LOW    162
+//
+//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatDamageInfo
@@ -106,7 +106,7 @@ public:
           m_pCreature(pCreature),
           m_bMove(FALSE),
           m_nGetUpAnimation(-1),
-          m_nGetUpType(GETUP_TYPE_BACK),
+          m_nGetUpType(COMBAT_ANIM_TYPE_KNOCKBACK),
           m_nLandAnimation(-1),
           m_nDirection(KNOCKBACK_DIRECTION_BACK),
           m_bMoving(FALSE),

@@ -164,7 +164,7 @@ void CPanelOptionsController::SetupDefaultControls()
         int nMode = CONTROL_MODE_EXPLORE;
         SetAction(nMode, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
         SetAction(nMode, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
-        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_MINIMAP);
         SetAction(nMode, 3, GAMEOPTIONS_EXPLORE_FOCUS);
         SetAction(nMode, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
         SetAction(nMode, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
@@ -194,7 +194,7 @@ void CPanelOptionsController::SetupAlternateControls()
         int nMode = CONTROL_MODE_EXPLORE;
         SetAction(nMode, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
         SetAction(nMode, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
-        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+        SetAction(nMode, 2, GAMEOPTIONS_EXPLORE_MINIMAP);
         SetAction(nMode, 3, GAMEOPTIONS_EXPLORE_FOCUS);
         SetAction(nMode, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
         SetAction(nMode, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
@@ -309,7 +309,7 @@ STRREF CPanelOptionsController::GetStringForCustomAction(int nAction, int nMode)
             case GAMEOPTIONS_EXPLORE_FOCUS:
                 nStrRef = STRREF_FOCUS_RUN;
                 break;
-            case GAMEOPTIONS_EXPLORE_PAUSE:
+            case GAMEOPTIONS_EXPLORE_MINIMAP:
                 nStrRef = STRREF_MINIMAP;
                 break;
             default:

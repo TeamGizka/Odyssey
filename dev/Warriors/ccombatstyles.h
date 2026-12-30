@@ -24,7 +24,7 @@ public:
     CCombatStyles(CCombat* pCombat);
 
     int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
-    int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bInterruptible);
+    int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bMoveToTarget);
 
     // PC 0x00436740
     int GetMoveAnimation(int nMove, unsigned int nStyle)

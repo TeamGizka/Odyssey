@@ -82,7 +82,7 @@ void CPanelHenchmanMode::SetHenchman(int nHenchman)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     EXOASSERT(pPlayer != NULL);
-    C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
+    C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMENAIDATA);
     EXOASSERT(pModes != NULL);
     int nCurrentMode = pPlayer->GetHenchmanCombatMode(nHenchman);
     CGuiLabelHilight* pProto = m_lbModes.GetProtoItem()->AsLabelHilight();

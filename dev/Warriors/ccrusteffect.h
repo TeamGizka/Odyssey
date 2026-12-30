@@ -62,7 +62,7 @@ public:
     int m_nShakeType;                       // +16
     int m_nShakeDelay;                      // +20
     int m_nShakeDuration;                   // +24
-    int m_nMaterial;                        // +28, a row of effectsmaterials.2da
+    int m_nMaterial;                        // +28, a row of effectsmat.2da
     CResRef m_cAmpEffect;                   // +32
     CResRef m_cModel;                       // +48
     CExoString m_sNode;                     // +64

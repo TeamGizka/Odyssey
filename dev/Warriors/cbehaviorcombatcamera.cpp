@@ -45,8 +45,7 @@
 #define CAMERA_HOOK                         "camerahook"
 #define HALO_HOOK                           "halohook"
 
-#define ACTION_COMBAT_CAMERA                2
-#define COMBAT_BUTTON_CAMERA                0x10
+#define MOVE_INPUT_BLOCK                    0x10
 
 #define CAMERA_GROUND_HEIGHT_INVALID        -9.0f
 
@@ -84,6 +83,7 @@ extern int WindowActive;
 
 // What the camera stick gave the last time
 
+//
 //
 //
 //
@@ -1998,7 +1998,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
 {
     static float fLastYaw = 0.0f;
     Quaternion qRotation;
-    float fInput = pTrigger[ACTION_COMBAT_CAMERA].m_fValue;
+    float fInput = pTrigger[COMBATACTION_LOOK_X].m_fValue;
     g_pAppBase->GetCampaign()->GetPlayerCreature();
     float fAngle = (fLastYaw + fInput) / 2.0f;
     fAngle *= 0.1f;
@@ -2010,7 +2010,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     {
         fAngle = 89.5f;
     }
-    if (g_pAppBase->GetCombat() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & COMBAT_BUTTON_CAMERA) &&
+    if (g_pAppBase->GetCombat() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & MOVE_INPUT_BLOCK) &&
         !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetStatus(STATUS_EVASION) && fAngle != 0.0f)
     {
         m_bOrbiting = 1;

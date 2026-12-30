@@ -14,8 +14,8 @@ class CAnimation;
 #define ANIMATION_COMBAT_WALK   2
 #define ANIMATION_RUN           4
 #define ANIMATION_PAUSE         8
-#define ANIMATION_SLOW_RUN      28
-#define ANIMATION_HELPLESS      98
+#define ANIMATION_JOG           28
+#define ANIMATION_FAINT_PAUSE   98
 #define ANIMATION_SUPERRUN      270
 
 class CAnimationController
