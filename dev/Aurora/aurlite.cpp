@@ -6,30 +6,30 @@
 #include "aurora.h"
 #include "aurlist.h"
 #include "aurrenderdx.h"
+#include "aurinternal.h"
 #include "Lti/RenderSystem.h"
 
-class CAurInternal
-{
-public:
-    virtual ~CAurInternal();
-    virtual int FullScreen();
-    virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned long nWidth, unsigned long nHeight,
-                           unsigned char nBitsPerPixel,
-                           unsigned long nRefreshRate, BOOL bFullScreen,
-                           int nColorDepth, int nDepthBits) = 0;
-    virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
-                              unsigned char* pnBitsPerPixel,
-                              unsigned long* pnRefreshRate, bool bSetMode);
-    virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
-                           unsigned long nWidth, unsigned long nHeight,
-                           unsigned char nBitsPerPixel,
-                           unsigned long nRefreshRate, BOOL bFullScreen) = 0;
-    virtual void Reshape(int nWidth, int nHeight) = 0;
-    virtual void RestoreDesktopDisplayMode();
-    virtual void RestoreAuroraDisplayMode();
-    virtual void ShutDown(BOOL bReleaseRenderer) = 0;
-};
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 CAurInternal* NewCAurora();
 void AurTextureRefreshAll();
