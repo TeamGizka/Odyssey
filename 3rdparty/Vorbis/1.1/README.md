@@ -1,9 +1,13 @@
 # Ogg Vorbis 1.1
 
 `lib/vorbisfile.lib` is the import library the game links for `vorbisfile.dll`. It is made from `vorbisfile.def`, the
-names the DLL beside the game exports, with the library tool of Visual C++ 7.1:
+names the DLL beside the game exports, with the library tool of Visual C++ 7.1. Run in this directory; the tool does not
+create `lib`, and it needs `Vc7\bin` and `Common7\IDE` of the compiler install on `PATH` (the build preset sets them for
+CMake only):
 
 ```
+mkdir lib
+set PATH=%VS2003_ROOT%\Vc7\bin;%VS2003_ROOT%\Common7\IDE;%PATH%
 lib /NOLOGO /MACHINE:X86 /DEF:vorbisfile.def /OUT:lib\vorbisfile.lib
 ```
 

@@ -28,6 +28,8 @@ The folders and file names are those the executable records for its sources (`..
 ## Prerequisites
 
 - Windows, CMake 3.25 or later.
+- For the executable with the SHA-256 given at the top: a checkout whose `dev/` directory has a path of exactly 24
+  characters, `G:/Odyssey/wt/jade_p/dev` for example. Choose the place before cloning; the reason is under Build.
 - Visual Studio .NET 2003 (Visual C++ 7.1, `cl` 13.10.3077) with its Platform SDK. Set the environment variable
   `VS2003_ROOT` to the `Microsoft Visual Studio .NET 2003` directory of that install (the one that holds `Vc7`
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
@@ -56,8 +58,10 @@ cmake --preset vc71
 cmake --build --preset vc71
 ```
 
-The result is `build/dev/Warriors/Ship/JadeEmpire.exe`: the original project wrote to `Warriors\Ship` as well. Without the
-extracted resources or one of the two import libraries the build ends with the libraries of the projects.
+The result is `build/release/JadeEmpire.exe`, the file with the SHA-256 given at the top, made from the linked
+`build/dev/Warriors/Ship/JadeEmpire.exe` (the original project wrote to `Warriors\Ship` as well); what the step between
+the two writes, and when it is left out, is described below. Without the extracted resources or one of the two import
+libraries the build ends with the libraries of the projects.
 
 Each source is compiled in its own directory as `.\file.cpp`, the way the original project build named it, with
 `/O2 /GS /EHsc /ML`; projects built for the Pentium 4 add `/G7`.
