@@ -33,13 +33,14 @@ The folders and file names are those the executable records for its sources (`..
 - Visual Studio .NET 2003 (Visual C++ 7.1, `cl` 13.10.3077) with its Platform SDK. Set the environment variable
   `VS2003_ROOT` to the `Microsoft Visual Studio .NET 2003` directory of that install (the one that holds `Vc7`
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
-- The third-party SDKs (DirectX SDK of February 2006, DbgHelp 6.5.3.8, the Bink and Vorbis import libraries), copied into
-  `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use an SDK from another place, set
-  `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`), `BINKSDK_DIR` to the directory
-  of `binkw32.lib` or `VORBIS_DIR` to that of `vorbisfile.lib`. DbgHelp has no such variable: `dbghelp.h` and
-  `dbghelp.lib` of the Debugging Tools for Windows 6.5.3.8 go into `3rdparty/DbgHelp/6.5.3.8/`, the supported place.
-  Only if they are not there does CMake look in `Vc7/DbgSdk` of the compiler install, where a stock install does not
-  bring them; the configure output says which place was taken (`DbgHelp: ...`).
+- The third-party SDKs (DirectX SDK of February 2006, DbgHelp 6.5.3.8, the headers and import library of Bink, the
+  import library of Vorbis), copied into `3rdparty/` as listed in each `MANIFEST.txt` (see `3rdparty/README.md`). To use
+  an SDK from another place, set `DXSDK_DIR` to the DirectX SDK directory (the one that holds `Include` and `Lib`),
+  `BINKSDK_DIR` to the directory of `binkw32.lib` (`bink.h` and `radbase.h` stand beside it or in `3rdparty/`) or
+  `VORBIS_DIR` to that of `vorbisfile.lib`. DbgHelp has no such variable: `dbghelp.h` and `dbghelp.lib` of the Debugging
+  Tools for Windows 6.5.3.8 go into `3rdparty/DbgHelp/6.5.3.8/`, the supported place. Only if they are not there does
+  CMake look in `Vc7/DbgSdk` of the compiler install, where a stock install does not bring them; the configure output
+  says which place was taken (`DbgHelp: ...`).
 - Python 3 (used by small build steps) and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon,
   its cursors and its signature, extracted once:
 

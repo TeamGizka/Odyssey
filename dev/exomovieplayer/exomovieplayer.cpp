@@ -7,6 +7,7 @@
 
 #include <d3d9.h>
 #include <d3dx9.h>
+#include "bink.h"
 #include "exobase.h"
 #include "exo2da.h"
 #include "exotlktable.h"
@@ -30,37 +31,36 @@
 //
 //
 
-struct BINK
-{
-    unsigned long Width;
-    unsigned long Height;
-    unsigned long Frames;
-    unsigned long FrameNum;
-};
-typedef BINK* HBINK;
-typedef void* (__stdcall *BINKSNDSYSOPEN)(unsigned long nParam);
-
-#define BINKSNDTRACK                    0x4000
-#define BINKSURFACEYUY2                 13
-#define BINKCOPYALL                     0x80000000
-
-extern "C"
-{
-__declspec(dllimport) HBINK __stdcall BinkOpen(const char* szName, unsigned long nFlags);
-__declspec(dllimport) void __stdcall BinkClose(HBINK pBink);
-__declspec(dllimport) char* __stdcall BinkGetError();
-__declspec(dllimport) long __stdcall BinkDoFrame(HBINK pBink);
-__declspec(dllimport) void __stdcall BinkNextFrame(HBINK pBink);
-__declspec(dllimport) long __stdcall BinkWait(HBINK pBink);
-__declspec(dllimport) long __stdcall BinkPause(HBINK pBink, long bPause);
-__declspec(dllimport) long __stdcall BinkCopyToBuffer(HBINK pBink, void* pBuffer, long nPitch, unsigned long nHeight, unsigned long nX, unsigned long nY, unsigned long nFlags);
-__declspec(dllimport) long __stdcall BinkSetSoundSystem(BINKSNDSYSOPEN pOpen, unsigned long nParam);
-__declspec(dllimport) void __stdcall BinkSetSoundTrack(unsigned long nNumTracks, unsigned long* pTracks);
-__declspec(dllimport) void __stdcall BinkSetVolume(HBINK pBink, unsigned long nTrack, long nVolume);
-__declspec(dllimport) void* __stdcall BinkOpenDirectSound(unsigned long nParam);
-__declspec(dllimport) long __stdcall BinkDX9SurfaceType(void* pSurface);
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 extern bool g_ShuttingDown;
 
@@ -758,7 +758,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     Sleep(MOVIE_SOUND_DELAY);
     g_pExoSound->SetListenerVolume(MOVIE_LISTENER_VOLUME);
     D3DRender::SetFrameBufferTexturesLoaded(false);
-    BinkSetSoundSystem(BinkOpenDirectSound, SOUNDAPI_GetDirectSound());
+    BinkSoundUseDirectSound(SOUNDAPI_GetDirectSound());
     if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
     {
         BinkSetSoundTrack(0, NULL);

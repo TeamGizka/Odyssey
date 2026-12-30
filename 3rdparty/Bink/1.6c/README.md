@@ -15,6 +15,13 @@ bytes, the size since 1.6c, where 1.6b and the Xbox release of Knights of the Ol
 evidence for the Bink version the team had in 2005, not for this file itself, and a release between 1.6c and 1.8d is
 not excluded.
 
-No Bink header is needed: `dev/exomovieplayer/exomovieplayer.cpp` declares the functions it uses.
+`include/` holds the headers `dev/exomovieplayer/exomovieplayer.cpp` compiles against:
 
-With the environment variable `BINKSDK_DIR` set, the build takes `binkw32.lib` from that directory instead.
+- `bink.h` is that of the Bink 1.6c SDK (`BINKVERSION "1.6c"`, `BINKDATE "2004-01-20"`), the same file as on the branch
+  `1.6c`. That branch has no `radbase.h`, which `bink.h` includes.
+- `radbase.h` is that of the Bink 1.6b SDK (BinkSDK, branch `1.6b`, `sdk/radbase.h`). It is not shown to be the 1.6c
+  file, but it fits: the branch `1.8d` has the same text, and `bink.h` of 1.6c uses nothing from it that `bink.h` of
+  1.6b does not use.
+
+With the environment variable `BINKSDK_DIR` set, the build takes `binkw32.lib` from that directory instead, and the two
+headers too if they stand beside it; otherwise the headers come from `include/` here.

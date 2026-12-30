@@ -80,5 +80,5 @@ bool SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _S
 void SOUNDAPI_Set3DListenerPos(float fX, float fY, float fZ);
 void SOUNDAPI_Set3DParam(unsigned long nSound, SOUNDAPI_3DPARAMS nParam, float fX, float fY, float fZ, long nValue);
 void SOUNDAPI_Init(HWND hWindow, bool bPriority);
-unsigned long SOUNDAPI_GetDirectSound();
+void* SOUNDAPI_GetDirectSound();
 #endif

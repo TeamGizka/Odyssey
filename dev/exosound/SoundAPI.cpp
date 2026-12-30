@@ -1195,9 +1195,9 @@ void SOUNDAPI_Shutdown()
 }
 
 // PC 0x00670F10
-unsigned long SOUNDAPI_GetDirectSound()
+void* SOUNDAPI_GetDirectSound()
 {
-    return (unsigned long)s_pDirectSound;
+    return s_pDirectSound;
 }
 
 // PC 0x00670F20

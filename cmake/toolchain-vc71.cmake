@@ -37,7 +37,14 @@ if(NOT EXISTS "${DBGHELP_DIR}/include/dbghelp.h")
   message(FATAL_ERROR "${DBGHELP_DIR}/include/dbghelp.h does not exist (Debugging Tools for Windows 6.5.3.8, see "
                       "3rdparty/DbgHelp/6.5.3.8/README.md).")
 endif()
-set(VC71_INCLUDES "${DIRECTX_DIR}/Include" "${VC71_ROOT}/include" "${DBGHELP_DIR}/Include" "${VC71_ROOT}/PlatformSDK/Include")
+foreach(header bink.h radbase.h)
+  if(NOT EXISTS "${BINK_INCLUDE_DIR}/${header}")
+    message(FATAL_ERROR "${BINK_INCLUDE_DIR}/${header} does not exist: copy bink.h and radbase.h to 3rdparty/Bink/1.6c/include "
+                        "(see its README.md) or beside binkw32.lib in the directory BINKSDK_DIR names.")
+  endif()
+endforeach()
+set(VC71_INCLUDES "${DIRECTX_DIR}/Include" "${VC71_ROOT}/include" "${DBGHELP_DIR}/Include" "${VC71_ROOT}/PlatformSDK/Include"
+  "${BINK_INCLUDE_DIR}")
 set(CMAKE_C_STANDARD_INCLUDE_DIRECTORIES   ${VC71_INCLUDES})
 set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${VC71_INCLUDES})
 set(CMAKE_RC_STANDARD_INCLUDE_DIRECTORIES  ${VC71_INCLUDES})

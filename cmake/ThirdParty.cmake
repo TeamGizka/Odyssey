@@ -14,6 +14,12 @@ endfunction()
 
 jade_sdk_directory(DIRECTX_DIR DXSDK_DIR "DirectX/9.0c-feb2006")
 jade_sdk_directory(BINK_LIB_DIR BINKSDK_DIR "Bink/1.6c/lib")
+# bink.h and radbase.h stand in include/ of 3rdparty/Bink/1.6c; a directory named by BINKSDK_DIR may hold them beside
+# binkw32.lib. One that holds the library alone takes them from 3rdparty.
+set(BINK_INCLUDE_DIR "${THIRDPARTY}/Bink/1.6c/include")
+if(EXISTS "${BINK_LIB_DIR}/bink.h" AND EXISTS "${BINK_LIB_DIR}/radbase.h")
+  set(BINK_INCLUDE_DIR "${BINK_LIB_DIR}")
+endif()
 jade_sdk_directory(VORBIS_LIB_DIR VORBIS_DIR "Vorbis/1.1/lib")
 
 # dbghelp.h and dbghelp.lib belong in 3rdparty/DbgHelp/6.5.3.8. Without them there, a compiler folder that someone gave a
