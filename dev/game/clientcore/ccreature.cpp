@@ -13,6 +13,8 @@
 
 int CCCreature::s_nGlobalMaxTimeBeforeDecay = 60000;
 
+static BOOL s_bUseAttach = TRUE;
+
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
 {
@@ -55,6 +57,23 @@ void CCCreature::ReleaseSelectionFloaty()
         FloatyManager::GetInstance()->RemoveFloaty(m_pSelectionFloaty);
         m_pSelectionFloaty = NULL;
     }
+}
+
+// PC 0x0069E5B0
+bool CCCreature::HandleAttachPointEvent(AnimationEvent* pEvent)
+{
+    if (m_NodeAttachSystem.m_oidAttachTo != INVALID_OBJECT_ID && s_bUseAttach)
+    {
+        bool bUseNodeRotation = pEvent->m_nType == ANIMATION_EVENT_ATTACH_POINT_ROTATION;
+        ECBase::ECString sAttachSpeed(pEvent->m_szParameter);
+        float fAttachSpeed = sAttachSpeed.AsFLOAT();
+        if (fAttachSpeed > 0.0f)
+        {
+            m_NodeAttachSystem.AttachToTarget(bUseNodeRotation);
+        }
+        m_NodeAttachSystem.SetAttachSpeed(fAttachSpeed);
+    }
+    return true;
 }
 
 // PC 0x0069E690
@@ -670,6 +689,18 @@ void CCCreature::GetEquippedWeaponIds(unsigned int& a_oidMainHand, unsigned int&
     a_oidOffHand = m_attrEquipment.GetValue()->GetItemIdInSlot(INVENTORY_SLOT_OFFHAND);
 }
 
+// PC 0x006A2B80
+BOOL CCCreature::IsHostileTo(unsigned int a_nTarget) const
+{
+    BOOL bHostile = FALSE;
+    CGroupManager* pGroupManager = g_pAppManager->m_pGroupManager;
+    if (pGroupManager != NULL)
+    {
+        bHostile = pGroupManager->IsObjectHostile(GetId(), a_nTarget);
+    }
+    return bHostile;
+}
+
 // PC 0x006A2CC0
 CCParty* CCCreature::GetParty() const
 {
@@ -838,6 +869,12 @@ int CCCreature::GetMapPinFlags() const
     return nFlags + (m_attrShowAsAllyOnMap.GetValue() ? MAP_PIN_FLAG_ALLY : 0) +
         (m_attrIsInParty.GetValue() ? MAP_PIN_FLAG_PARTY : 0) +
         (m_attrIsHostile.GetValue() ? MAP_PIN_FLAG_HOSTILE : 0);
+}
+
+// PC 0x006A44D0
+BOOL CCCreature::IsStealthedHostile(unsigned int a_nTarget) const
+{
+    return m_nStealthMode != 0 && IsHostileTo(a_nTarget);
 }
 
 // PC 0x006A53D0

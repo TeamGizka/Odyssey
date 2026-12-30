@@ -4,6 +4,7 @@
 #include "ccreature.h"
 #include "cclientexoapp.h"
 #include "SSubActionHandler.h"
+#include "ceffect.h"
 
 // PC 0x00740CC0
 unsigned int ThreatTable::GetEnemy(unsigned int nIndex)
@@ -484,6 +485,62 @@ BOOL CSCommandHandler::ClearTurnCommand(CSAICommand* pCommand, CCObject* pObject
 // PC 0x00746E70
 BOOL CSCommandHandler::ClearEquipItemCommand(CSAICommand* pCommand, CCObject* pObject)
 {
+    return ClearGenericCommand(pCommand, pObject);
+}
+
+// PC 0x00746E80
+BOOL CSCommandHandler::ClearPlayAnimationCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        CDataArrays* pParameters = pCommand->GetParameters();
+        if (pParameters != NULL)
+        {
+            CCCreature* pCreature = pObject->AsCreature();
+            if (pCreature != NULL)
+            {
+                if (pParameters->GetBool(5) == TRUE)
+                {
+                    pCreature->SetMovementEnabled(true);
+                }
+                pCreature->m_NodeAttachSystem.Detach();
+            }
+        }
+    }
+    bool bDeactivatePending = pObject->m_bDeactivatePending;
+    BOOL bResult = ClearGenericCommand(pCommand, pObject);
+    if (bDeactivatePending)
+    {
+        pObject->SetActive(false);
+    }
+    return bResult;
+}
+
+// PC 0x00747250
+BOOL CSCommandHandler::ClearEffectCommand(CSAICommand* pCommand, CCObject* pObject)
+{
+    if (pObject != NULL)
+    {
+        if (pCommand != NULL && pCommand->GetParameters() != NULL)
+        {
+            CCCreature* pCreature = pObject->AsCreature();
+            if (pCreature != NULL)
+            {
+                pCreature->SetMovementEnabled(true);
+                pCreature->ClearAnimatePosition();
+                pCreature->m_NodeAttachSystem.Detach();
+                pCreature->m_NodeAttachSystem.DetachAttachedCreature();
+            }
+        }
+        if (pObject->m_pEffectsList != NULL)
+        {
+            CGameEffect* pEffect = pObject->m_pEffectsList->GetCurrentEffect();
+            if (pEffect != NULL && pEffect->m_nType == EFFECT_TYPE_PARALYZE)
+            {
+                pObject->SetEffectsVisible(false);
+            }
+        }
+    }
     return ClearGenericCommand(pCommand, pObject);
 }
 

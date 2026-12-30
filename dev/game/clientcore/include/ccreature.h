@@ -10,6 +10,7 @@
 #include "PartyTactics.h"
 #include "ObjectIDLookupPolicies.h"
 #include "MovementController.h"
+#include "NodeAttachSystem.h"
 
 class CCItem;
 class AttachRuneToItemMessage;
@@ -56,6 +57,11 @@ public:
     CreaturePropertyList m_Properties;
     void*         m_pPlayerStats;
     unsigned char m_aStatsTail[8];
+};
+
+enum
+{
+    APR_TYPE_DWARF = 3
 };
 
 class CAppearance
@@ -298,6 +304,8 @@ public:
     bool LoadFromGFF(CResGFF* a_pGFF, CResStruct* a_pStruct, MutableGFFStructInstance* a_pInstance, bool a_bLoadInventory);
     void MoveToLocation(const Math::Vector3f& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
     BOOL IsHostileTo(unsigned int a_nTarget) const;
+    BOOL IsStealthedHostile(unsigned int a_nTarget) const;
+    bool HandleAttachPointEvent(AnimationEvent* pEvent);
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
@@ -445,7 +453,8 @@ public:
     unsigned char m_aActionState[216];
     ShortArrayAttribute m_attrMinimizedSkillHeaders;
     ShortArrayAttribute m_attrMinimizedTalentHeaders;
-    unsigned char m_aHeaderState[32];
+    NodeAttachSystem m_NodeAttachSystem;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityUpkeepCost;
     CDriveController* m_pDriveController;
     PartLookAtController* m_pLookAtController;
     bool          m_bLookAtEnabled;

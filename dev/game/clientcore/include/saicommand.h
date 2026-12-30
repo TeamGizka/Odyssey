@@ -188,6 +188,8 @@ public:
     BOOL ClearMoveToObjectCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearTurnCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearEquipItemCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearPlayAnimationCommand(CSAICommand* pCommand, CCObject* pObject);
+    BOOL ClearEffectCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearInteractCommand(CSAICommand* pCommand, CCObject* pObject);
     BOOL ClearFlyCommand(CSAICommand* pCommand, CCObject* pObject);
 

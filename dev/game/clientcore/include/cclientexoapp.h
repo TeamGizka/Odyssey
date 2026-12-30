@@ -98,6 +98,12 @@ public:
     void AddObject(CCObject* pObject);
 };
 
+class CGroupManager
+{
+public:
+    BOOL IsObjectHostile(unsigned int oidSource, unsigned int oidTarget);
+};
+
 class CClientExoApp
 {
 public:
@@ -150,7 +156,8 @@ public:
     GUI::DragonAgeGUISystem* m_pGUISystem;
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;
-    unsigned char  m_aWorldState[56];
+    CGroupManager* m_pGroupManager;
+    unsigned char  m_aWorldState[52];
     BOOL            m_bApplicationIdsMatch;
     unsigned char  m_aNetworkState[36];
     int            m_nConversationEntryParameter;

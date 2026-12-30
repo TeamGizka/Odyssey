@@ -44,6 +44,8 @@ public:
     CEffectsList();
     ~CEffectsList();
 
+    CGameEffect* GetCurrentEffect();
+
     unsigned char m_aEffectData[20];
 };
 
@@ -364,7 +366,7 @@ public:
     Math::Quaternionf m_qOrientation;
     int              m_nCurrentRoomId;
     AnimBase*        m_pAnimBase;
-    void*            m_pEffectsList;
+    CEffectsList*    m_pEffectsList;
     ECBase::ECLinkedList<unsigned int>* m_pProjectileQueue;
     void*            m_pAttachParent;
     void*            m_pWorldObject;

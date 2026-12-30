@@ -136,6 +136,7 @@ public:
     float GetFloat(int nIndex) const;
     unsigned int GetObjectID(int nIndex) const;
     int GetInteger(int nIndex) const;
+    BOOL GetBool(int nIndex) const;
     const Math::Vector3f& GetVector(int nIndex) const;
     const ECBase::ECString& GetString(int nIndex) const;
 
