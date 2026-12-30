@@ -347,14 +347,14 @@ void CCParty::ClearMemberQuickbars()
 }
 
 // PC 0x00630120
-bool CCParty::GetMemberNear(const Vector3& a_vPosition, float a_fRangeSquared, unsigned int& a_nId) const
+bool CCParty::GetMemberNear(const Math::Vector3f& a_vPosition, float a_fRangeSquared, unsigned int& a_nId) const
 {
     for (unsigned int i = 0; i < m_aMembers.GetSize(); i++)
     {
         CCCreature* pCreature = g_pAppManager->GetCreatureById(m_aMembers[i]);
         if (pCreature != 0)
         {
-            Vector3 vDelta = a_vPosition - pCreature->m_vPosition;
+            Math::Vector3f vDelta = a_vPosition - pCreature->m_vPosition;
             vDelta.z = 0.0f;
             float fDistanceSquared = vDelta.x * vDelta.x + vDelta.y * vDelta.y + vDelta.z * vDelta.z;
             if (fDistanceSquared < a_fRangeSquared)
@@ -796,7 +796,7 @@ void CCParty::UpdateSurvival()
 }
 
 // PC 0x00632640
-bool CCParty::GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition)
+bool CCParty::GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Math::Vector3f& a_vPosition)
 {
     if (a_nLeader == a_nFollower)
     {
@@ -833,7 +833,7 @@ void CCParty::MoveFollowersToLeader()
         bool bReachable;
         if (!pCreature->CanReachObject(nPlayer, 0, true, pCreature->GetArea(), pRoom, pCreature->m_vPosition, bReachable))
         {
-            Vector3 vPosition(0.0f, 0.0f, 0.0f);
+            Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
             if (GetFormationPosition(nId, g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1, vPosition))
             {
                 pCreature->SetPos(vPosition, false);
@@ -911,7 +911,7 @@ bool CCParty::GetFollowPartyLeader(unsigned int a_nId)
 }
 
 // PC 0x00632BB0
-bool CCParty::GetPlayerFormationPosition(unsigned int a_nLeader, Vector3& a_vPosition)
+bool CCParty::GetPlayerFormationPosition(unsigned int a_nLeader, Math::Vector3f& a_vPosition)
 {
     return GetFormationPosition(a_nLeader, g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1, a_vPosition);
 }
@@ -2153,7 +2153,7 @@ void CCParty::PopulatePartyPicker()
 }
 
 // PC 0x006389F0
-void CCParty::MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun)
+void CCParty::MoveSelectedToLocation(const Math::Vector3f& a_vTarget, bool a_bRun)
 {
     unsigned int nCount = 0;
     ECBase::ECDynArray<CCCreature*> aCreatures;
@@ -2164,15 +2164,15 @@ void CCParty::MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun)
     }
     CCCreature* pLeader = g_pAppManager->GetPlayerCreature();
     pLeader->MoveToLocation(a_vTarget, a_bRun, 0.0f, true, 0);
-    Vector3 vFacing;
-    Vector3 vDirection = a_vTarget - pLeader->m_vPosition;
+    Math::Vector3f vFacing;
+    Math::Vector3f vDirection = a_vTarget - pLeader->m_vPosition;
     if (vDirection.x == 0.0f && vDirection.y == 0.0f && vDirection.z == 0.0f)
     {
         vFacing = pLeader->m_vOrientation;
     }
     else
     {
-        vFacing = Vector3::Normalize(vDirection);
+        vFacing = Math::Vector3f::Normalize(vDirection);
     }
     float fDot = pLeader->m_vOrientation.x * vFacing.x + pLeader->m_vOrientation.y * vFacing.y + pLeader->m_vOrientation.z * vFacing.z;
     if (fDot < 0.0f)
@@ -2181,10 +2181,10 @@ void CCParty::MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun)
     }
     unsigned int nLeader = pLeader->GetId();
     nCount = aCreatures.size();
-    Vector3 vLeaderDelta = pLeader->m_vPosition - a_vTarget;
+    Math::Vector3f vLeaderDelta = pLeader->m_vPosition - a_vTarget;
     vLeaderDelta.z = 0.0f;
     float fLeaderDistance = vLeaderDelta.x * vLeaderDelta.x + vLeaderDelta.y * vLeaderDelta.y + vLeaderDelta.z * vLeaderDelta.z;
-    Vector3 vLastDelta = aCreatures[nCount - 1]->m_vPosition - a_vTarget;
+    Math::Vector3f vLastDelta = aCreatures[nCount - 1]->m_vPosition - a_vTarget;
     vLastDelta.z = 0.0f;
     float fLastDistance = vLastDelta.x * vLastDelta.x + vLastDelta.y * vLastDelta.y + vLastDelta.z * vLastDelta.z;
     int nBaseDelay = MOVE_FOLLOWER_DELAY;
@@ -2200,7 +2200,7 @@ void CCParty::MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun)
         {
             continue;
         }
-        Vector3 vPosition(0.0f, 0.0f, 0.0f);
+        Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
         int nIndex = GetFollowerIndex(pCreature->GetId(), nLeader);
         CCPartyFollowing::ComputeFormationPosition(nLeader, a_vTarget, vFacing, nIndex, pCreature, pCreature->GetArea(), vPosition, 0);
         int nOrder = nIndex + 1;

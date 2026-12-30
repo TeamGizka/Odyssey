@@ -266,8 +266,8 @@ public:
     MutableGFFList<unsigned int> GetIntList(unsigned int a_nLabel) const;
     bool IsFieldUnset(unsigned int a_nLabel) const;
 
-    void WriteVector3(unsigned int nLabel, const Vector3& vValue);
-    void WriteQuaternion(unsigned int nLabel, const Quaternion& qValue);
+    void WriteVector3(unsigned int nLabel, const Math::Vector3f& vValue);
+    void WriteQuaternion(unsigned int nLabel, const Math::Quaternionf& qValue);
     void WriteByte(unsigned int nLabel, const unsigned char& nValue);
     void WriteInt(unsigned int nLabel, const int& nValue);
     void WriteUInt(unsigned int nLabel, const unsigned int& nValue);
@@ -307,8 +307,8 @@ class MutableGFFStruct
 public:
     MutableGFFStruct(MutableGFFStructInstance& gff);
 
-    Vector3 GetVector3(unsigned int nLabel, const Vector3& vDefault) const;
-    Quaternion GetQuaternion(unsigned int nLabel, const Quaternion& qDefault) const;
+    Math::Vector3f GetVector3(unsigned int nLabel, const Math::Vector3f& vDefault) const;
+    Math::Quaternionf GetQuaternion(unsigned int nLabel, const Math::Quaternionf& qDefault) const;
 
     void* m_pStruct;
     void* m_pDefinition;

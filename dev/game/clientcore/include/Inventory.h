@@ -166,8 +166,8 @@ public:
     virtual void OnItemAdded(CCItem* a_pItem) {}
     virtual void OnItemRemoved(CCItem* a_pItem) {}
     virtual ItemIteratorImpl* CreateIterator() const = 0;
-    virtual ItemPosition GetPositionFromPoint(const Vector3& a_vPoint) const;
-    virtual Vector3 GetPointFromPosition(const ItemPosition& a_Position) const;
+    virtual ItemPosition GetPositionFromPoint(const Math::Vector3f& a_vPoint) const;
+    virtual Math::Vector3f GetPointFromPosition(const ItemPosition& a_Position) const;
 
     ItemLocationResult AddItem(CCItem* a_pItem);
     unsigned int GetItemCount() const;

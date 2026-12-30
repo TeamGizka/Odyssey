@@ -110,10 +110,10 @@ public:
     bool IsLoaded() const;
     virtual void GetDebugString(ECBase::ECString& sDebug);
     virtual int ApplyVisualEffect(CGameEffect* pEffect);
-    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Math::Vector3f* pSource, const Math::Vector3f* pTarget);
     CResRef GetResRef() const { return m_cResRef; }
-    float ComputeZValue(const Vector3& vPosition, int nFlags, Vector3& vNormal);
-    CCRoom* GetRoomAt(const Vector3& vPosition);
+    float ComputeZValue(const Math::Vector3f& vPosition, int nFlags, Math::Vector3f& vNormal);
+    CCRoom* GetRoomAt(const Math::Vector3f& vPosition);
     int UpdatePositionInObjectsArray(CGameObject* pObject);
     typedef ECBase::ECMap<int, ECBase::ECDynArray<unsigned int>*> TeamMap;
 
@@ -131,7 +131,7 @@ public:
     static Messages::MessageType* GetStaticType();
     virtual void RegisterMessageHandlers();
     CCRoom* GetRoomWithID(int a_nRoomId);
-    int GetRoomIdAt(const Vector3& vPosition);
+    int GetRoomIdAt(const Math::Vector3f& vPosition);
     CCRoom* GetRoom(int a_nIndex);
     int GetRoomCount();
     bool IsChunked() const;

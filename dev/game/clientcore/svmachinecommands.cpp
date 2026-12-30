@@ -966,7 +966,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
 // PC 0x0064E1F0
 int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     BOOL bPrintToLog;
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
@@ -1179,7 +1179,7 @@ int CVirtualMachineCommands::ExecuteCommandSqrt(int nCommandId, int nParameters)
 // PC 0x0064F010
 int CVirtualMachineCommands::ExecuteCommandIsVectorEmpty(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -1199,7 +1199,7 @@ int CVirtualMachineCommands::ExecuteCommandIsVectorEmpty(int nCommandId, int nPa
 // PC 0x0064F0A0
 int CVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopFloat(&vValue.x))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -1222,7 +1222,7 @@ int CVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nParameter
 // PC 0x0064F120
 int CVirtualMachineCommands::ExecuteCommandGetVectorMagnitude(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -1332,15 +1332,15 @@ int CVirtualMachineCommands::ExecuteCommandPow(int nCommandId, int nParameters)
 // PC 0x0064F1B0
 int CVirtualMachineCommands::ExecuteCommandGetVectorNormalize(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
-    Vector3 vResult(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vResult(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
     if (vValue.x != 0.0f && vValue.y != 0.0f && vValue.z != 0.0f)
     {
-        vResult = Vector3::Normalize(vValue);
+        vResult = Math::Vector3f::Normalize(vValue);
     }
     if (!g_pVirtualMachine->StackPushVector(vResult))
     {
@@ -1352,7 +1352,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVectorNormalize(int nCommandId, in
 // PC 0x0064F260
 int CVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, int nParameters)
 {
-    Vector3 vResult(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vResult(0.0f, 0.0f, 0.0f);
     float fAngle;
     if (!g_pVirtualMachine->StackPopFloat(&fAngle))
     {
@@ -1361,7 +1361,7 @@ int CVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, int nPa
     float fSin;
     float fCos;
     SinCos(-fAngle * (PI / 180.0f), &fSin, &fCos);
-    vResult = Vector3(fSin, fCos, 0.0f);
+    vResult = Math::Vector3f(fSin, fCos, 0.0f);
     if (!g_pVirtualMachine->StackPushVector(vResult))
     {
         return VM_ERROR_STACK_OVERFLOW;
@@ -1372,13 +1372,13 @@ int CVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, int nPa
 // PC 0x0064F310
 int CVirtualMachineCommands::ExecuteCommandVectorToAngle(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    vValue = Vector3::Normalize(vValue);
-    float fAngle = Vector3::GetFacing(vValue);
+    vValue = Math::Vector3f::Normalize(vValue);
+    float fAngle = Math::Vector3f::GetFacing(vValue);
     if (!g_pVirtualMachine->StackPushFloat(fAngle))
     {
         return VM_ERROR_STACK_OVERFLOW;
@@ -1454,7 +1454,7 @@ int CVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, int nP
 // PC 0x0064F9D0
 int CVirtualMachineCommands::ExecuteCommandVectorToString(int nCommandId, int nParameters)
 {
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     ECBase::ECString sResult;
     if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
@@ -1472,7 +1472,7 @@ int CVirtualMachineCommands::ExecuteCommandVectorToString(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandStringToVector(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
-    Vector3 vResult(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vResult(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopString(&sValue))
     {
         return VM_ERROR_STACK_UNDERFLOW;
@@ -4398,7 +4398,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommandId, int n
 // PC 0x00655400
 int CVirtualMachineCommands::ExecuteCommandGetPosition(int nCommandId, int nParameters)
 {
-    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
     unsigned long oidTarget;
     if (!g_pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -4423,7 +4423,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPosition(int nCommandId, int nPara
 // PC 0x00655290
 int CVirtualMachineCommands::ExecuteCommandGetOrientation(int nCommandId, int nParameters)
 {
-    Vector3 vOrientation(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vOrientation(0.0f, 0.0f, 0.0f);
     unsigned long oidTarget;
     if (!g_pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -4448,7 +4448,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOrientation(int nCommandId, int nP
 // PC 0x00655340
 int CVirtualMachineCommands::ExecuteCommandSetOrientation(int nCommandId, int nParameters)
 {
-    Vector3 vOrientation(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vOrientation(0.0f, 0.0f, 0.0f);
     unsigned long oidTarget;
     if (!g_pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -4464,7 +4464,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOrientation(int nCommandId, int nP
         CCObject* pObject = pGameObject->AsObject();
         if (pObject != NULL && pObject->AsObject() != NULL)
         {
-            vOrientation = Vector3::Normalize(vOrientation);
+            vOrientation = Math::Vector3f::Normalize(vOrientation);
             pObject->SetOrientation(vOrientation);
         }
     }
@@ -4474,7 +4474,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOrientation(int nCommandId, int nP
 // PC 0x0065B580
 int CVirtualMachineCommands::ExecuteCommandSetLocationPosition(int nCommandId, int nParameters)
 {
-    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation = NULL;
     if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
     {
@@ -4499,13 +4499,13 @@ int CVirtualMachineCommands::ExecuteCommandSetLocationPosition(int nCommandId, i
 // PC 0x0065B4D0
 int CVirtualMachineCommands::ExecuteCommandGetPositionFromLocation(int nCommandId, int nParameters)
 {
-    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation = NULL;
     if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    vPosition = Vector3(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
+    vPosition = Math::Vector3f(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
     if (!g_pVirtualMachine->StackPushVector(vPosition))
     {
         return VM_ERROR_STACK_OVERFLOW;
@@ -4520,13 +4520,13 @@ int CVirtualMachineCommands::ExecuteCommandGetPositionFromLocation(int nCommandI
 // PC 0x0065B7B0
 int CVirtualMachineCommands::ExecuteCommandGetOrientationFromLocation(int nCommandId, int nParameters)
 {
-    Vector3 vOrientation(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vOrientation(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation = NULL;
     if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    vOrientation = Vector3(pLocation->m_vOrientation.x, pLocation->m_vOrientation.y, pLocation->m_vOrientation.z);
+    vOrientation = Math::Vector3f(pLocation->m_vOrientation.x, pLocation->m_vOrientation.y, pLocation->m_vOrientation.z);
     if (!g_pVirtualMachine->StackPushVector(vOrientation))
     {
         return VM_ERROR_STACK_OVERFLOW;
@@ -4541,7 +4541,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOrientationFromLocation(int nComma
 // PC 0x0065B860
 int CVirtualMachineCommands::ExecuteCommandSetLocationOrientation(int nCommandId, int nParameters)
 {
-    Vector3 vOrientation(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vOrientation(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation = NULL;
     if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
     {
@@ -4551,7 +4551,7 @@ int CVirtualMachineCommands::ExecuteCommandSetLocationOrientation(int nCommandId
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    vOrientation = Vector3::Normalize(vOrientation);
+    vOrientation = Math::Vector3f::Normalize(vOrientation);
     pLocation->m_vOrientation = vOrientation;
     if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
     {
@@ -6405,12 +6405,12 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToLocation(int nCommandId,
         CDataArrays* pParameters = new CDataArrays();
         pParameters->SetBool(1, bRunToLocation);
         pParameters->SetBool(10, bDeactivateAtEnd);
-        Vector3 vPosition;
+        Math::Vector3f vPosition;
         vPosition.x = pLocation->m_vPosition.x;
         vPosition.y = pLocation->m_vPosition.y;
         vPosition.z = pLocation->m_vPosition.z;
         pParameters->SetVector(0, vPosition);
-        Vector3 vOrientation;
+        Math::Vector3f vOrientation;
         vOrientation.x = pLocation->m_vOrientation.x;
         vOrientation.y = pLocation->m_vOrientation.y;
         vOrientation.z = pLocation->m_vOrientation.z;
@@ -6545,12 +6545,12 @@ int CVirtualMachineCommands::ExecuteCommandCommandFly(int nCommandId, int nParam
     pCommand->SetCommandId(COMMAND_TYPE_FLY);
     pCommand->m_bStatic = TRUE;
     CDataArrays* pParameters = new CDataArrays();
-    Vector3 vPosition;
+    Math::Vector3f vPosition;
     vPosition.x = pLocation->m_vPosition.x;
     vPosition.y = pLocation->m_vPosition.y;
     vPosition.z = pLocation->m_vPosition.z;
     pParameters->SetVector(0, vPosition);
-    Vector3 vOrientation;
+    Math::Vector3f vOrientation;
     vOrientation.x = pLocation->m_vOrientation.x;
     vOrientation.y = pLocation->m_vOrientation.y;
     vOrientation.z = pLocation->m_vOrientation.z;
@@ -6784,12 +6784,12 @@ int CVirtualMachineCommands::ExecuteCommandCommandJumpToLocation(int nCommandId,
     {
         pCommand = pCommandHandler->NewCommand();
         CDataArrays* pParameters = new CDataArrays();
-        Vector3 vPosition;
+        Math::Vector3f vPosition;
         vPosition.x = pLocation->m_vPosition.x;
         vPosition.y = pLocation->m_vPosition.y;
         vPosition.z = pLocation->m_vPosition.z;
         pParameters->SetVector(0, vPosition);
-        Vector3 vOrientation;
+        Math::Vector3f vOrientation;
         vOrientation.x = pLocation->m_vOrientation.x;
         vOrientation.y = pLocation->m_vOrientation.y;
         vOrientation.z = pLocation->m_vOrientation.z;
@@ -6815,7 +6815,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandJumpToLocation(int nCommandId,
 // PC 0x006701B0
 int CVirtualMachineCommands::ExecuteCommandCommandUseAbility(int nCommandId, int nParameters)
 {
-    Vector3 vTarget(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vTarget(0.0f, 0.0f, 0.0f);
     int nAbilityId = 0;
     unsigned long oidTarget = VM_OBJECT_INVALID;
     CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
@@ -6911,7 +6911,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandTurn(int nCommandId, int nPara
         if (pCommand != NULL)
         {
             CDataArrays* pParameters = new CDataArrays();
-            Vector3 vFacing = AngleToVector(fFacingDirection);
+            Math::Vector3f vFacing = Math::AngleToVector(fFacingDirection);
             vFacing.y = vFacing.y * -1.0;
             pParameters->SetVector(0, vFacing);
             pCommand->m_pParameters = pParameters;
@@ -6995,7 +6995,7 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations(int nComm
             CScriptLocation* pLocation = (CScriptLocation*)pStructures->GetAt(nLocation);
             if (pLocation != NULL)
             {
-                pParameters->SetVector(nLocation + 5, Vector3(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z));
+                pParameters->SetVector(nLocation + 5, Math::Vector3f(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z));
             }
         }
         pParameters->SetInteger(4, nLocations);
@@ -7313,7 +7313,7 @@ int CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter(int nCommand
         return VM_ERROR_STACK_UNDERFLOW;
     }
     float fValue = 0.0f;
-    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
     int nValue = 0;
     unsigned long oidValue = VM_OBJECT_INVALID;
     switch (nCommandId)
@@ -8163,8 +8163,8 @@ int CVirtualMachineCommands::ExecuteCommandGetRoamLocation(int nCommandId, int n
     if (pCreature != NULL)
     {
         pLocation->m_oidArea = pCreature->m_nAreaId;
-        pLocation->m_vPosition = Vector3(pCreature->m_vRoamLocation.x, pCreature->m_vRoamLocation.y, pCreature->m_vRoamLocation.z);
-        pLocation->m_vOrientation = Vector3(0.0f, 0.0f, 0.0f);
+        pLocation->m_vPosition = Math::Vector3f(pCreature->m_vRoamLocation.x, pCreature->m_vRoamLocation.y, pCreature->m_vRoamLocation.z);
+        pLocation->m_vOrientation = Math::Vector3f(0.0f, 0.0f, 0.0f);
     }
     if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
     {
@@ -8193,7 +8193,7 @@ int CVirtualMachineCommands::ExecuteCommandSetRoamLocation(int nCommandId, int n
     CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
     if (pCreature != NULL)
     {
-        pCreature->m_vRoamLocation = Vector3(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
+        pCreature->m_vRoamLocation = Math::Vector3f(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z);
     }
     if (pLocation != NULL)
     {
@@ -8317,8 +8317,8 @@ int CVirtualMachineCommands::ExecuteCommandGetDistanceBetweenLocations(int nComm
     float fDistance = -1.0f;
     if (pLocationA->m_oidArea == pLocationB->m_oidArea)
     {
-        Vector3 vDelta = Vector3(pLocationB->m_vPosition.x, pLocationB->m_vPosition.y, pLocationB->m_vPosition.z) -
-                         Vector3(pLocationA->m_vPosition.x, pLocationA->m_vPosition.y, pLocationA->m_vPosition.z);
+        Math::Vector3f vDelta = Math::Vector3f(pLocationB->m_vPosition.x, pLocationB->m_vPosition.y, pLocationB->m_vPosition.z) -
+                         Math::Vector3f(pLocationA->m_vPosition.x, pLocationA->m_vPosition.y, pLocationA->m_vPosition.z);
         fDistance = sqrtf(vDelta.x * vDelta.x + vDelta.y * vDelta.y + vDelta.z * vDelta.z);
     }
     if (!g_pVirtualMachine->StackPushFloat(fDistance))
@@ -8378,19 +8378,19 @@ int CVirtualMachineCommands::ExecuteCommandSetLocation(int nCommandId, int nPara
             CCArea* pArea = g_pAppManager->GetAreaById(pLocation->m_oidArea);
             if (pArea != NULL)
             {
-                Vector3 vPosition;
+                Math::Vector3f vPosition;
                 vPosition.x = pLocation->m_vPosition.x;
                 vPosition.y = pLocation->m_vPosition.y;
                 vPosition.z = pLocation->m_vPosition.z;
                 pObject->AddToArea(pArea, vPosition, 0);
             }
         }
-        Vector3 vPosition;
+        Math::Vector3f vPosition;
         vPosition.x = pLocation->m_vPosition.x;
         vPosition.y = pLocation->m_vPosition.y;
         vPosition.z = pLocation->m_vPosition.z;
         pObject->SetPos(vPosition, false);
-        Vector3 vOrientation;
+        Math::Vector3f vOrientation;
         vOrientation.x = pLocation->m_vOrientation.x;
         vOrientation.y = pLocation->m_vOrientation.y;
         vOrientation.z = pLocation->m_vOrientation.z;
@@ -8777,7 +8777,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFollowerWouldBeLocation(int nComma
     {
         return VM_ERROR_STACK_UNDERFLOW;
     }
-    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
     bool bFound = g_pAppManager->GetParty()->GetPlayerFormationPosition(oidFollower, vPosition);
     CScriptLocation* pLocation = new CScriptLocation();
     if (bFound)

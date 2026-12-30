@@ -284,10 +284,10 @@ public:
     virtual void OnItemAdded(CCItem* a_pItem);
     virtual void OnItemRemoved(CCItem* a_pItem);
     bool LoadFromGFF(CResGFF* a_pGFF, CResStruct* a_pStruct, MutableGFFStructInstance* a_pInstance, bool a_bLoadInventory);
-    void MoveToLocation(const Vector3& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
+    void MoveToLocation(const Math::Vector3f& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
     int IsHostileTo(unsigned int a_nTarget) const;
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
-    bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
+    bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Math::Vector3f& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
     virtual CCCreature* Clone() const;
     virtual void RegisterType();
@@ -491,7 +491,7 @@ public:
     unsigned char m_aHeartbeatState[20];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
     unsigned char m_aCreatureTail[12];
-    Vector3       m_vRoamLocation;
+    Math::Vector3f m_vRoamLocation;
     float         m_fRoamRadius;
     unsigned char m_aRoamState[24];
     bool          m_bSelectionPending;

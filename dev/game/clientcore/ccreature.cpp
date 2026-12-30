@@ -524,7 +524,7 @@ void CCCreature::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1
         CCArea* pArea = GetCurrentArea();
         if (pCreature != NULL && pArea != NULL)
         {
-            Vector3 vPosition(fX, fY, fZ);
+            Math::Vector3f vPosition(fX, fY, fZ);
             pCreature->AddToArea(pArea, vPosition, 0);
         }
         if (pEvent != NULL)

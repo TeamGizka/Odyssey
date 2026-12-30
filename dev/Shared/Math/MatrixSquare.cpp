@@ -35,7 +35,7 @@ const Matrix4x4f& Matrix4x4f::GetZero()
 }
 
 // PC 0x004D33F0
-Quaternion* Matrix4x4f::GetQuaternion(Quaternion* pOut, float fScale) const
+Quaternionf* Matrix4x4f::GetQuaternion(Quaternionf* pOut, float fScale) const
 {
     float afMatrix[4][4];
     int anNext[3] = {1, 2, 0};
@@ -115,7 +115,7 @@ Matrix4x4f* Matrix4x4f::MakeOrthographic(Matrix4x4f* pOut, float fLeft, float fR
 }
 
 // PC 0x004D36E0
-void Matrix4x4f::SetRow(int nRow, const Vector4& vRow)
+void Matrix4x4f::SetRow(int nRow, const Vector4f& vRow)
 {
     m_aafValues[nRow][0] = vRow.x;
     m_aafValues[nRow][1] = vRow.y;
@@ -124,13 +124,13 @@ void Matrix4x4f::SetRow(int nRow, const Vector4& vRow)
 }
 
 // PC 0x004D3730
-Vector4* Transform(Vector4* pOut, const Matrix4x4f* pMatrix, const Vector4* pVector)
+Vector4f* Transform(Vector4f* pOut, const Matrix4x4f* pMatrix, const Vector4f* pVector)
 {
     pOut->x = 0.0f;
     pOut->y = 0.0f;
     pOut->z = 0.0f;
     pOut->w = 1.0f;
-    Vector4 vProduct;
+    Vector4f vProduct;
     _mm_store_ps(&vProduct.x, _mm_mul_ps(_mm_load_ps(pMatrix->m_aafValues[0]), _mm_load_ps(&pVector->x)));
     pOut->x = vProduct.x + vProduct.y + vProduct.z + vProduct.w;
     _mm_store_ps(&vProduct.x, _mm_mul_ps(_mm_load_ps(pMatrix->m_aafValues[1]), _mm_load_ps(&pVector->x)));
@@ -159,13 +159,13 @@ Matrix4x4f Matrix4x4f::GetTranspose() const
 // PC 0x004D3830
 Matrix4x4f Matrix4x4f::GetInverse() const
 {
-    Vector4 vTranslation;
+    Vector4f vTranslation;
     vTranslation.x = -m_aafValues[0][3];
     vTranslation.y = -m_aafValues[1][3];
     vTranslation.z = -m_aafValues[2][3];
     vTranslation.w = 1.0f;
     Matrix4x4f mResult = GetTranspose();
-    Vector4 vProduct;
+    Vector4f vProduct;
     _mm_store_ps(&vProduct.x, _mm_mul_ps(_mm_load_ps(&vTranslation.x), _mm_load_ps(mResult.m_aafValues[0])));
     mResult.m_aafValues[0][3] = vProduct.x + vProduct.y + vProduct.z + vProduct.w;
     _mm_store_ps(&vProduct.x, _mm_mul_ps(_mm_load_ps(mResult.m_aafValues[1]), _mm_load_ps(&vTranslation.x)));
@@ -192,7 +192,7 @@ const Matrix4x4f& Matrix4x4f::GetIdentity()
 }
 
 // PC 0x004D3940
-Matrix4x4f* Matrix4x4f::MakeRotation(Matrix4x4f* pOut, const Quaternion* pRotation)
+Matrix4x4f* Matrix4x4f::MakeRotation(Matrix4x4f* pOut, const Quaternionf* pRotation)
 {
     float fX = pRotation->x;
     float fY = pRotation->y;
@@ -235,7 +235,7 @@ Matrix4x4f* Matrix4x4f::MakePerspective(Matrix4x4f* pOut, float fFovY, float fAs
 }
 
 // PC 0x004D3AE0
-Matrix4x4f* Matrix4x4f::MakeScale(Matrix4x4f* pOut, const Vector3* pScale)
+Matrix4x4f* Matrix4x4f::MakeScale(Matrix4x4f* pOut, const Vector3f* pScale)
 {
     *pOut = Matrix4x4f::GetIdentity();
     pOut->m_aafValues[0][0] = pScale->x;
@@ -245,7 +245,7 @@ Matrix4x4f* Matrix4x4f::MakeScale(Matrix4x4f* pOut, const Vector3* pScale)
 }
 
 // PC 0x004D3B30
-Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector3* pTranslation)
+Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector3f* pTranslation)
 {
     *pOut = Matrix4x4f::GetIdentity();
     pOut->m_aafValues[0][3] = pTranslation->x;
@@ -255,7 +255,7 @@ Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector3* pTransl
 }
 
 // PC 0x004D3B80
-Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector4* pTranslation)
+Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector4f* pTranslation)
 {
     *pOut = Matrix4x4f::GetIdentity();
     pOut->m_aafValues[0][3] = pTranslation->x / pTranslation->w;
@@ -265,7 +265,7 @@ Matrix4x4f* Matrix4x4f::MakeTranslation(Matrix4x4f* pOut, const Vector4* pTransl
 }
 
 // PC 0x004D3BD0
-Matrix4x4f* Matrix4x4f::MakeRotation(Matrix4x4f* pOut, const Vector3* pAxis, float fAngle)
+Matrix4x4f* Matrix4x4f::MakeRotation(Matrix4x4f* pOut, const Vector3f* pAxis, float fAngle)
 {
     float fSin;
     float fCos;
@@ -297,7 +297,7 @@ Matrix4x4f* Matrix4x4f::MakeRotation(Matrix4x4f* pOut, const Vector3* pAxis, flo
 }
 
 // PC 0x004D3D00
-Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation)
+Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternionf* pRotation, const Vector3f* pTranslation)
 {
     float fX = pRotation->x;
     float fY = pRotation->y;
@@ -327,7 +327,7 @@ Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotat
 }
 
 // PC 0x004D3E30
-Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation, const Vector3* pScale)
+Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternionf* pRotation, const Vector3f* pTranslation, const Vector3f* pScale)
 {
     float fX = pRotation->x;
     float fY = pRotation->y;
@@ -357,7 +357,7 @@ Matrix4x4f* Matrix4x4f::MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotat
 }
 
 // PC 0x004D3F80
-Matrix4x4f Matrix4x4f::GetInverse(const Vector3& vScale) const
+Matrix4x4f Matrix4x4f::GetInverse(const Vector3f& vScale) const
 {
     EC_ASSERT(vScale.x != 0.0f && vScale.y != 0.0f && vScale.z != 0.0f, L"Scale cannot be 0!");
     float afInverseScale[3];

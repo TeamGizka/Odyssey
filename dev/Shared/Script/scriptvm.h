@@ -15,7 +15,10 @@ typedef int BOOL;
 #define FALSE 0
 #endif
 
-class Vector3;
+namespace Math
+{
+class Vector3f;
+}
 class CVirtualMachine;
 class CVirtualMachineCache;
 class CVirtualMachineArray;
@@ -530,7 +533,7 @@ public:
     ECBase::ECIndexedStringTable* GetIndexedStringTable();
     BOOL StackPushInteger(int nValue);
     BOOL StackPushFloat(float fValue);
-    BOOL StackPushVector(const Vector3& vValue);
+    BOOL StackPushVector(const Math::Vector3f& vValue);
     BOOL StackPushString(const ECBase::ECString& sValue);
     BOOL StackPushArray(CVirtualMachineArray* pArray);
     BOOL StackPushNewArray(int nType);
@@ -539,7 +542,7 @@ public:
     BOOL StackPushObject(unsigned long nValue);
     BOOL StackPopInteger(int* pnValue);
     BOOL StackPopFloat(float* pfValue);
-    BOOL StackPopVector(Vector3* pvValue);
+    BOOL StackPopVector(Math::Vector3f* pvValue);
     BOOL StackPopString(ECBase::ECString* psValue);
     BOOL StackPopArray(CVirtualMachineArray** ppArray);
     BOOL StackPopResource(ECBase::ECString* psValue);

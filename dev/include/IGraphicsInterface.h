@@ -144,9 +144,9 @@ public:
     virtual void LineOfSightInRoom() = 0;
     virtual void Intersect() = 0;
     virtual void IntersectInRoom() = 0;
-    virtual void SnapPoint(Vector4& vPoint, int nSearchType, int nFlags, bool& bFound) = 0;
+    virtual void SnapPoint(Math::Vector4f& vPoint, int nSearchType, int nFlags, bool& bFound) = 0;
     virtual void GetRoomCount() = 0;
-    virtual void GetBounds(Vector3* pCorners) = 0;
+    virtual void GetBounds(Math::Vector3f* pCorners) = 0;
 };
 
 class ICamera
@@ -164,8 +164,8 @@ public:
     virtual void GetNearPlane() = 0;
     virtual void SetFarPlane() = 0;
     virtual void GetFarPlane() = 0;
-    virtual Vector3* GetTarget(Vector3& vTarget) = 0;
-    virtual Vector3* GetEye(Vector3& vEye) = 0;
+    virtual Math::Vector3f* GetTarget(Math::Vector3f& vTarget) = 0;
+    virtual Math::Vector3f* GetEye(Math::Vector3f& vEye) = 0;
 };
 
 class IScene

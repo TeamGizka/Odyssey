@@ -22,7 +22,7 @@ public:
 class MotionController
 {
 public:
-    bool Update(Vector3& vPosition, Vector3& vOrientation, int nMilliseconds);
+    bool Update(Math::Vector3f& vPosition, Math::Vector3f& vOrientation, int nMilliseconds);
 
     unsigned char m_aState[60];
 };
@@ -39,8 +39,8 @@ public:
     virtual void Hide();
     virtual bool IsVisible() const;
     virtual bool SetAnimationSpeed(float fSpeed, bool bPaused);
-    virtual void SetPosition(const Vector3& vPosition);
-    virtual void SetOrientation(const Quaternion& qOrientation);
+    virtual void SetPosition(const Math::Vector3f& vPosition);
+    virtual void SetOrientation(const Math::Quaternionf& qOrientation);
     virtual void SetScale(float fScale);
     virtual void SetTint(int nTint);
     virtual void SetHighlight(int nHighlight);
@@ -74,14 +74,14 @@ public:
     int GetWeaponSet() const;
     int GetVisualState() const;
     bool StartAnimation(int nAnimation, float fSpeed, float fBlendIn, float fWeight, ECBase::ECString sBlendTree, ECBase::ECString sOverlay, bool bAttach);
-    void SetPosition(const Vector3& vPosition, const Vector3& vOrientation);
+    void SetPosition(const Math::Vector3f& vPosition, const Math::Vector3f& vOrientation);
     void SetEffectsVisible(bool bVisible);
     bool IsLooping(int nAnimation) const;
-    void SetGroundNormal(const Vector3& vPosition);
-    void SetFacingSmooth(const Vector3& vOrientation, bool bSmooth);
+    void SetGroundNormal(const Math::Vector3f& vPosition);
+    void SetFacingSmooth(const Math::Vector3f& vOrientation, bool bSmooth);
     void SetFadeAlpha(float fAlpha);
     void* GetLighting() const;
-    Quaternion GetOrientation() const;
+    Math::Quaternionf GetOrientation() const;
 
     unsigned char        m_nAnimBaseFlags;
     void*                m_pSkeleton;
@@ -90,7 +90,7 @@ public:
     MotionController     m_MotionController;
     int                  m_nCurrentAnimation;
     void*                m_pAnimationTree;
-    Vector3              m_vTargetPosition;
+    Math::Vector3f       m_vTargetPosition;
     float                m_fTargetFacing;
     int                  m_nMotionType;
     bool                 m_bHasTargetPosition;

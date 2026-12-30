@@ -141,9 +141,9 @@ public:
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
 
-    virtual Vector3 GetPosition(int nSpace) const;
+    virtual Math::Vector3f GetPosition(int nSpace) const;
     virtual void SetFacing(float fFacing);
-    virtual void OnPositionChanged(const Vector3& vOldPosition, bool bTeleport);
+    virtual void OnPositionChanged(const Math::Vector3f& vOldPosition, bool bTeleport);
     virtual void OnOrientationChanged();
     virtual bool CanBeAddedToArea(CCArea* pArea, int nReason) { return true; }
     virtual bool LoadDataFromGFF(MutableGFFStructInstance& gff);
@@ -151,7 +151,7 @@ public:
     void ClearObjectEffects(int nType, int nReason);
     virtual void OnRemovedFromWorld(int nReason) {}
     virtual bool IsLootable() const { return false; }
-    virtual bool GetAttachmentPosition(int nAttachment, Vector3& vPosition, int nBone, int nFlags, int nSpace) const;
+    virtual bool GetAttachmentPosition(int nAttachment, Math::Vector3f& vPosition, int nBone, int nFlags, int nSpace) const;
     virtual float GetPersonalSpace() const { return 0.0f; }
     virtual CCArea* GetArea() const;
     virtual void UpdateAreaPosition(int nReason);
@@ -175,7 +175,7 @@ public:
     virtual void OnCommandStarted(int nCommandType) {}
     virtual void HandleImpactEvent() {}
     virtual void OnProjectileFired() {}
-    virtual void AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason);
+    virtual void AddToArea(CCArea* pArea, const Math::Vector3f& vPosition, int nReason);
     virtual void RemoveFromArea();
     virtual unsigned short GetSoundSetEntry(int nEntry) const;
     virtual void SetAreaLighting(void* pLighting);
@@ -184,7 +184,7 @@ public:
     virtual void AnimationUpdate(float fDeltaTime);
     virtual void ClearPositionUpdate();
     virtual void AnimatePositionAndOrientation(float fDeltaTime);
-    virtual void OnAnimatedMove(float fDeltaTime, const Vector3& vPosition, void* pMotion) {}
+    virtual void OnAnimatedMove(float fDeltaTime, const Math::Vector3f& vPosition, void* pMotion) {}
     virtual int GetCurrentHealth() const { return -1; }
     virtual void SetCurrentHealth(int nHealth, bool bNotify) {}
     virtual int GetMaxHealth() const { return -1; }
@@ -236,7 +236,7 @@ public:
     virtual void* GetEffectContext() const;
     virtual void PlayEffectAnimation(int nAnimation);
     virtual int ApplyVisualEffect(CGameEffect* pEffect);
-    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Math::Vector3f* pSource, const Math::Vector3f* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
     virtual void RemoveVisualEffects(CGameEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);
@@ -246,7 +246,7 @@ public:
     virtual bool CanReceiveEffects() const;
     virtual bool IsActive() const;
 
-    void SetOrientation(const Vector3& vOrientation);
+    void SetOrientation(const Math::Vector3f& vOrientation);
     CCArea* GetCurrentArea() const;
     int GetAppearanceClass() const;
     bool HasAnimationTree() const;
@@ -292,18 +292,18 @@ public:
     void InsertSubAction(CSAISubAction* pSubAction, BOOL bAddToFront);
     BOOL AddCommand(unsigned char nCommandId, CDataArrays* pParameters, BOOL bAddToFront, BOOL bStatic, BOOL bPlayerIssued, int nAddBehavior, bool bCommandComplete);
     BOOL AddCommand(unsigned char nCommandId, CDataArrays* pParameters, BOOL bAddToFront);
-    BOOL AddJumpToLocationCommand(const Vector3& vPosition, unsigned int oidArea, BOOL bInstant, BOOL bAddToFront, BOOL bStatic);
+    BOOL AddJumpToLocationCommand(const Math::Vector3f& vPosition, unsigned int oidArea, BOOL bInstant, BOOL bAddToFront, BOOL bStatic);
     void AIUpdate(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void AddSubAction(int nSubActionId, CDataArrays* pParameters, BOOL bAddToFront, bool bCore, int nDuration);
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;
     void UpdateGroundData();
-    void SetPos(const Vector3& vPosition, bool bForce);
+    void SetPos(const Math::Vector3f& vPosition, bool bForce);
     void SetAnimationPosition();
     int GetIdleAnimation() const;
     void SetLoopingAnimation(int nAnimation);
     int GetLoopingAnimation() const;
-    void SetTargetPosition(const Vector3& vPosition);
+    void SetTargetPosition(const Math::Vector3f& vPosition);
     void SetTargetFacing(float fFacing);
     void SetMotionType(int nMotionType);
     int GetAnimationSequenceLength(int nAnimation);
@@ -359,9 +359,9 @@ public:
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrName;
     ECBase::ECDynArray<unsigned int> m_aAttachedObjects;
     unsigned int     m_nAttachParent;
-    Vector3          m_vPosition;
-    Vector3          m_vOrientation;
-    Quaternion       m_qOrientation;
+    Math::Vector3f   m_vPosition;
+    Math::Vector3f   m_vOrientation;
+    Math::Quaternionf m_qOrientation;
     int              m_nCurrentRoomId;
     AnimBase*        m_pAnimBase;
     void*            m_pEffectsList;
@@ -382,7 +382,7 @@ public:
     bool             m_bAppliedAnimationsPaused;
     int              m_nFadeFlags;
     bool             m_bInteractive;
-    Vector3          m_vGroundNormal;
+    Math::Vector3f   m_vGroundNormal;
     float            m_fGroundZ;
     bool             m_bGroundDataValid;
     int              m_nFadeMode;

@@ -26,7 +26,7 @@ void CCObject::SetId(unsigned int nId)
 }
 
 // PC 0x00694CE0
-void CCObject::SetOrientation(const Vector3& vOrientation)
+void CCObject::SetOrientation(const Math::Vector3f& vOrientation)
 {
     m_vOrientation = vOrientation;
     OnOrientationChanged();
@@ -375,7 +375,7 @@ void CCObject::UpdateGroundData()
 {
     if (!m_bGroundDataValid)
     {
-        m_vGroundNormal = Vector3(0.0f, 0.0f, 1.0f);
+        m_vGroundNormal = Math::Vector3f(0.0f, 0.0f, 1.0f);
         m_fGroundZ = m_vPosition.z;
         CCArea* pArea = GetArea();
         if (pArea)
@@ -387,11 +387,11 @@ void CCObject::UpdateGroundData()
 }
 
 // PC 0x00695540
-void CCObject::SetPos(const Vector3& vPosition, bool bForce)
+void CCObject::SetPos(const Math::Vector3f& vPosition, bool bForce)
 {
     if (bForce || !vPosition.IsEqual(m_vPosition))
     {
-        Vector3 vOldPosition;
+        Math::Vector3f vOldPosition;
         vOldPosition.x = m_vPosition.x;
         vOldPosition.y = m_vPosition.y;
         vOldPosition.z = m_vPosition.z;
@@ -409,7 +409,7 @@ void CCObject::OnOrientationChanged()
     {
         pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == CGameObject::OBJECT_TYPE_VFX);
     }
-    m_attrFacing.Set(Vector3::GetFacing(m_vOrientation));
+    m_attrFacing.Set(Math::Vector3f::GetFacing(m_vOrientation));
 }
 
 // PC 0x00695640
@@ -480,7 +480,7 @@ int CCObject::GetLoopingAnimation() const
 }
 
 // PC 0x00695720
-void CCObject::SetTargetPosition(const Vector3& vPosition)
+void CCObject::SetTargetPosition(const Math::Vector3f& vPosition)
 {
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
@@ -598,8 +598,8 @@ void CCObject::AnimatePositionAndOrientation(float fDeltaTime)
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
-        Vector3 vPosition = m_vPosition;
-        Vector3 vOrientation;
+        Math::Vector3f vPosition = m_vPosition;
+        Math::Vector3f vOrientation;
         vOrientation.x = m_vOrientation.x;
         vOrientation.y = m_vOrientation.y;
         vOrientation.z = m_vOrientation.z;
@@ -774,8 +774,8 @@ void CCObject::UpdateCurrentRoom()
     CCArea* pArea = GetArea();
     if (pArea)
     {
-        Vector3 vOffset(0.0f, 0.0f, GetHeightOffset(0));
-        Vector3 vPosition = m_vPosition + vOffset;
+        Math::Vector3f vOffset(0.0f, 0.0f, GetHeightOffset(0));
+        Math::Vector3f vPosition = m_vPosition + vOffset;
         pRoom = pArea->GetRoomAt(vPosition);
     }
     SetCurrentRoom(pRoom);
@@ -876,7 +876,7 @@ void CCObject::SnapToWalkmesh(int nSearchType, int nFlags)
     {
         return;
     }
-    Vector4 vPoint;
+    Math::Vector4f vPoint;
     vPoint.x = m_vPosition.x;
     vPoint.y = m_vPosition.y;
     vPoint.z = m_vPosition.z;
@@ -895,28 +895,28 @@ void CCObject::SnapToWalkmesh(int nSearchType, int nFlags)
         return;
     }
     Graphics::ICamera* pCamera = (Graphics::ICamera*)pController->m_pCamera;
-    Vector3 vCamera(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vCamera(0.0f, 0.0f, 0.0f);
     if (pCamera)
     {
-        Vector3 vTarget;
-        Vector3 vEye;
+        Math::Vector3f vTarget;
+        Math::Vector3f vEye;
         vCamera = *pCamera->GetEye(vEye) + *pCamera->GetTarget(vTarget);
     }
-    Plane aPlanes[4];
-    Vector3 aCorners[8];
+    Math::Plane aPlanes[4];
+    Math::Vector3f aCorners[8];
     pWalkmesh->GetBounds(aCorners);
-    aPlanes[0].Set(aCorners[0], Vector3::Cross(aCorners[1] - aCorners[3], aCorners[5] - aCorners[3]));
-    aPlanes[1].Set(aCorners[0], Vector3::Cross(aCorners[2] - aCorners[0], aCorners[4] - aCorners[0]));
-    aPlanes[2].Set(aCorners[0], Vector3::Cross(aCorners[1] - aCorners[0], aCorners[4] - aCorners[0]));
-    aPlanes[3].Set(aCorners[3], Vector3::Cross(aCorners[2] - aCorners[3], aCorners[5] - aCorners[3]));
+    aPlanes[0].Set(aCorners[0], Math::Vector3f::Cross(aCorners[1] - aCorners[3], aCorners[5] - aCorners[3]));
+    aPlanes[1].Set(aCorners[0], Math::Vector3f::Cross(aCorners[2] - aCorners[0], aCorners[4] - aCorners[0]));
+    aPlanes[2].Set(aCorners[0], Math::Vector3f::Cross(aCorners[1] - aCorners[0], aCorners[4] - aCorners[0]));
+    aPlanes[3].Set(aCorners[3], Math::Vector3f::Cross(aCorners[2] - aCorners[3], aCorners[5] - aCorners[3]));
     float fNearest = FLT_MAX;
-    Vector3 vNearest(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vNearest(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 4; ++i)
     {
-        Vector3 vHit(0.0f, 0.0f, 0.0f);
-        if (aPlanes[i].Intersect(vCamera, Vector3(vPoint.x, vPoint.y, vPoint.z), vHit, true))
+        Math::Vector3f vHit(0.0f, 0.0f, 0.0f);
+        if (aPlanes[i].Intersect(vCamera, Math::Vector3f(vPoint.x, vPoint.y, vPoint.z), vHit, true))
         {
-            float fDistance = Vector3::Distance(vCamera, vHit);
+            float fDistance = Math::Vector3f::Distance(vCamera, vHit);
             if (fNearest > fDistance)
             {
                 fNearest = fDistance;
@@ -926,7 +926,7 @@ void CCObject::SnapToWalkmesh(int nSearchType, int nFlags)
     }
     if (fNearest < FLT_MAX)
     {
-        Vector4 vSnap;
+        Math::Vector4f vSnap;
         vSnap.x = vNearest.x;
         vSnap.y = vNearest.y;
         vSnap.z = vNearest.z;
@@ -1174,7 +1174,7 @@ void CCObject::RefreshInWorld()
 }
 
 // PC 0x00696F90
-void CCObject::AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason)
+void CCObject::AddToArea(CCArea* pArea, const Math::Vector3f& vPosition, int nReason)
 {
     CCArea* pModule = GetCurrentArea();
     BOOL bNewArea = FALSE;
@@ -1317,7 +1317,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
     {
         return (unsigned int)-1;
     }
-    Vector3 vPosition = m_vPosition;
+    Math::Vector3f vPosition = m_vPosition;
     if (pFound)
     {
         *pFound = false;
@@ -1330,7 +1330,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
             CCObject* pObject;
             if (g_pAppManager->m_pObjectArray->GetGameObject(nId, (CGameObject**)&pObject) == GameObjectArray::SUCCESS)
             {
-                Vector3 vObject = pObject->m_vPosition;
+                Math::Vector3f vObject = pObject->m_vPosition;
                 BOOL bActive = pObject->IsActive();
                 if (bActive || bInactive)
                 {
@@ -1408,7 +1408,7 @@ void CCObject::OnEffectApplied(CGameEffect* pEffect)
 }
 
 // PC 0x00697830
-int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget)
+int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Math::Vector3f* pSource, const Math::Vector3f* pTarget)
 {
     CCArea* pArea = GetArea();
     bool bVisible = HasSkeleton() || AsPlaceable();
@@ -1486,7 +1486,7 @@ void CCObject::UpdatePlotIcon()
 }
 
 // PC 0x00697AE0
-void CCObject::OnPositionChanged(const Vector3& vOldPosition, bool bTeleport)
+void CCObject::OnPositionChanged(const Math::Vector3f& vOldPosition, bool bTeleport)
 {
     UpdateAttachedObjects();
     if (m_pAnimBase)
@@ -1588,14 +1588,14 @@ void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
     gff.WriteVector3(GFF_FIELD_POSITION, m_vPosition);
     if (gff.HasField(GFF_FIELD_ORIENTATION))
     {
-        Quaternion qOrientation;
+        Math::Quaternionf qOrientation;
         if (GetAnimBase())
         {
             qOrientation = GetAnimBase()->GetOrientation();
         }
         else
         {
-            qOrientation = Quaternion::FromAngles(Vector3::GetFacing(m_vOrientation), Vector3::GetPitch(m_vOrientation), 0.0f);
+            qOrientation = Math::Quaternionf::FromAngles(Math::Vector3f::GetFacing(m_vOrientation), Math::Vector3f::GetPitch(m_vOrientation), 0.0f);
         }
         gff.WriteQuaternion(GFF_FIELD_ORIENTATION, qOrientation);
     }
@@ -2230,16 +2230,16 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     ECBase::ECString sEmpty;
     m_attrTag.SetDataPointer(&m_sTag);
     m_nAttachParent = (unsigned int)-1;
-    m_vPosition = Vector3(0.0f, 0.0f, 0.0f);
-    m_vOrientation = Vector3(0.0f, 0.0f, 0.0f);
-    m_qOrientation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+    m_vPosition = Math::Vector3f(0.0f, 0.0f, 0.0f);
+    m_vOrientation = Math::Vector3f(0.0f, 0.0f, 0.0f);
+    m_qOrientation = Math::Quaternionf(0.0f, 0.0f, 0.0f, 1.0f);
     m_fAppliedFadeAlpha = 0.0f;
     m_bAnimationsPaused = false;
     m_bAppliedAnimationsPaused = false;
     m_fAnimationSpeedScale = 1.0f;
     m_bInteractive = false;
     m_fAppliedAnimationSpeedScale = 0.0f;
-    m_vGroundNormal = Vector3(0.0f, 0.0f, 0.0f);
+    m_vGroundNormal = Math::Vector3f(0.0f, 0.0f, 0.0f);
     m_nFadeMode = 0;
     m_fSelectionRadius = 0.0f;
     m_bSelectable = false;
@@ -2262,14 +2262,14 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_bHovered = false;
     m_bForceHighlight = false;
     m_bRegisteredWithAI = false;
-    m_vPosition = Vector3(0.0f, 0.0f, 0.0f);
-    m_vOrientation = Vector3(0.0f, 1.0f, 0.0f);
+    m_vPosition = Math::Vector3f(0.0f, 0.0f, 0.0f);
+    m_vOrientation = Math::Vector3f(0.0f, 1.0f, 0.0f);
     m_pEffectsList = new CEffectsList();
     m_pProjectileQueue = 0;
     m_nFadeState = FADE_STATE_HIDDEN;
     m_nTargetFadeState = FADE_STATE_HIDDEN;
     m_fFadeTime = 0.0f;
-    m_vGroundNormal = Vector3(0.0f, 0.0f, 1.0f);
+    m_vGroundNormal = Math::Vector3f(0.0f, 0.0f, 1.0f);
     m_fGroundZ = 0.0f;
     m_bGroundDataValid = false;
     m_nOverlayCount = 0;
@@ -2317,7 +2317,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
 void CCObject::SetFacing(float fFacing)
 {
     float fAngle = -fFacing * 0.017453292;
-    Vector3 vOrientation;
+    Math::Vector3f vOrientation;
     vOrientation.x = sinf(fAngle);
     vOrientation.y = cosf(fAngle);
     vOrientation.z = 0.0f;
@@ -2409,9 +2409,9 @@ float CCObject::GetHeightOffset(int nSpace) const
 }
 
 // PC 0x0069A090
-Vector3 CCObject::GetPosition(int nSpace) const
+Math::Vector3f CCObject::GetPosition(int nSpace) const
 {
-    return Vector3(m_vPosition.x, m_vPosition.y, m_vPosition.z);
+    return Math::Vector3f(m_vPosition.x, m_vPosition.y, m_vPosition.z);
 }
 
 // PC 0x0069A0C0
@@ -2427,7 +2427,7 @@ void* CCObject::GetEffectsList() const
 }
 
 // PC 0x0069A0E0
-bool CCObject::GetAttachmentPosition(int nAttachment, Vector3& vPosition, int nBone, int nFlags, int nSpace) const
+bool CCObject::GetAttachmentPosition(int nAttachment, Math::Vector3f& vPosition, int nBone, int nFlags, int nSpace) const
 {
     vPosition = m_vPosition;
     return true;
@@ -2703,7 +2703,7 @@ void CCObject::SetInteractive(bool bInteractive)
 bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
 {
     BOOL bSuccess;
-    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    Math::Vector3f vPosition(0.0f, 0.0f, 0.0f);
     vPosition.x = pGFF->ReadFieldFLOAT(pStruct, "XPosition", bSuccess, m_vPosition.x);
     BOOL bResult = bSuccess & 1;
     vPosition.y = pGFF->ReadFieldFLOAT(pStruct, "YPosition", bSuccess, m_vPosition.y);

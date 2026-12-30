@@ -67,13 +67,13 @@ void SwapBaseTypeData(unsigned int a_nBaseType, void* a_pData, int a_nCount)
         ByteSwap((double*)a_pData, a_nCount);
         break;
     case GFF_TYPE_VECTOR3:
-        ByteSwap((Vector3*)a_pData, a_nCount);
+        ByteSwap((Math::Vector3f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_VECTOR4:
-        ByteSwap((Vector4*)a_pData, a_nCount);
+        ByteSwap((Math::Vector4f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_QUATERNION:
-        ByteSwap((Quaternion*)a_pData, a_nCount);
+        ByteSwap((Math::Quaternionf*)a_pData, a_nCount);
         break;
     case GFF_TYPE_COLOR:
         ByteSwap((Math::Color4f*)a_pData, a_nCount);

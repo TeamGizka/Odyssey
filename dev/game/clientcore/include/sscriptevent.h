@@ -89,7 +89,7 @@ public:
         m_nTarget = -1;
         m_nTargetObject = 0x80000000;
         m_bValid = TRUE;
-        m_vPosition = Vector3(0.0f, 0.0f, 0.0f);
+        m_vPosition = Math::Vector3f(0.0f, 0.0f, 0.0f);
         m_sTarget = L"";
         m_nTargetId = -1;
         m_nFlags = 0;
@@ -99,7 +99,7 @@ public:
     int              m_nTarget;
     unsigned int     m_nTargetObject;
     BOOL             m_bValid;
-    Vector3          m_vPosition;
+    Math::Vector3f   m_vPosition;
     ECBase::ECString m_sTarget;
     int              m_nTargetId;
     int              m_nFlags;
@@ -132,11 +132,11 @@ public:
     void SetBool(unsigned int nIndex, BOOL bValue);
     void SetObjectID(unsigned int nIndex, unsigned int oidObject);
     void SetString(unsigned int nIndex, const ECBase::ECString& sValue);
-    void SetVector(unsigned int nIndex, const Vector3& vValue);
+    void SetVector(unsigned int nIndex, const Math::Vector3f& vValue);
     float GetFloat(int nIndex) const;
     unsigned int GetObjectID(int nIndex) const;
     int GetInteger(int nIndex) const;
-    const Vector3& GetVector(int nIndex) const;
+    const Math::Vector3f& GetVector(int nIndex) const;
     const ECBase::ECString& GetString(int nIndex) const;
 
     ECBase::ECDynArray<int>*              m_pParamInteger;
@@ -157,8 +157,8 @@ public:
     int LoadLocation(CResGFF* pRes, CResStruct* pStruct);
     int SaveLocation(CResGFF* pRes, CResStruct* pStruct);
 
-    Vector3       m_vPosition;
-    Vector3       m_vOrientation;
+    Math::Vector3f m_vPosition;
+    Math::Vector3f m_vOrientation;
     unsigned long m_oidArea;
 };
 

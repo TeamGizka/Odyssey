@@ -460,7 +460,7 @@ BOOL CVirtualMachine::StackPushFloat(float fValue)
 }
 
 // PC 0x00A2D6D0
-BOOL CVirtualMachine::StackPushVector(const Vector3& vValue)
+BOOL CVirtualMachine::StackPushVector(const Math::Vector3f& vValue)
 {
     float fValue;
 
@@ -1078,7 +1078,7 @@ BOOL CVirtualMachine::StackPopFloat(float* pfValue)
 }
 
 // PC 0x00A2F460
-BOOL CVirtualMachine::StackPopVector(Vector3* pvValue)
+BOOL CVirtualMachine::StackPopVector(Math::Vector3f* pvValue)
 {
     float fValue;
     BOOL bResult = StackPopFloat(&fValue);
@@ -2009,12 +2009,12 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             }
             else if (nAuxCode == VM_OPERAND_VECTOR_VECTOR)
             {
-                Vector3 vRight(0.0f, 0.0f, 0.0f);
+                Math::Vector3f vRight(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&vRight))
                 {
                     return VM_ERROR_STACK_UNDERFLOW;
                 }
-                Vector3 vLeft(0.0f, 0.0f, 0.0f);
+                Math::Vector3f vLeft(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&vLeft))
                 {
                     return VM_ERROR_STACK_UNDERFLOW;
@@ -2356,12 +2356,12 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             }
             else if (nAuxCode == VM_OPERAND_VECTOR_VECTOR)
             {
-                Vector3 vRight(0.0f, 0.0f, 0.0f);
+                Math::Vector3f vRight(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&vRight))
                 {
                     return VM_ERROR_STACK_UNDERFLOW;
                 }
-                Vector3 vLeft(0.0f, 0.0f, 0.0f);
+                Math::Vector3f vLeft(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&vLeft))
                 {
                     return VM_ERROR_STACK_UNDERFLOW;
@@ -2375,7 +2375,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             else if (nAuxCode == VM_OPERAND_VECTOR_FLOAT || nAuxCode == VM_OPERAND_FLOAT_VECTOR)
             {
                 float fValue = 0.0f;
-                Vector3 vValue(0.0f, 0.0f, 0.0f);
+                Math::Vector3f vValue(0.0f, 0.0f, 0.0f);
                 if (nAuxCode == VM_OPERAND_VECTOR_FLOAT)
                 {
                     if (!StackPopFloat(&fValue) || !StackPopVector(&vValue))

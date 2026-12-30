@@ -345,7 +345,7 @@ public:
 class CCPartyFollowing
 {
 public:
-    static void ComputeFormationPosition(unsigned int a_nLeader, const Vector3& a_vTarget, const Vector3& a_vFacing, int a_nIndex, CCCreature* a_pFollower, CCArea* a_pArea, Vector3& a_vPosition, int a_nFlags);
+    static void ComputeFormationPosition(unsigned int a_nLeader, const Math::Vector3f& a_vTarget, const Math::Vector3f& a_vFacing, int a_nIndex, CCCreature* a_pFollower, CCArea* a_pArea, Math::Vector3f& a_vPosition, int a_nFlags);
 };
 
 class PartyFormation
@@ -353,7 +353,7 @@ class PartyFormation
 public:
     PartyFormation();
     void Update(CCParty* a_pParty);
-    Vector3 GetFollowerPosition(CCCreature* a_pLeader, CCCreature* a_pFollower, int a_nFollowerIndex, int a_nFlags);
+    Math::Vector3f GetFollowerPosition(CCCreature* a_pLeader, CCCreature* a_pFollower, int a_nFollowerIndex, int a_nFlags);
 
     float m_aFormationData[11];
 };
@@ -407,7 +407,7 @@ public:
     int GetSelectedMask() const;
     void ApplyMemberQuickbars();
     void ClearMemberQuickbars();
-    bool GetMemberNear(const Vector3& a_vPosition, float a_fRangeSquared, unsigned int& a_nId) const;
+    bool GetMemberNear(const Math::Vector3f& a_vPosition, float a_fRangeSquared, unsigned int& a_nId) const;
     void SetHero(CCCreature* a_pHero);
     void SetInventoryOwner(unsigned int a_nId);
     int GetApprovalLevel() const;
@@ -426,7 +426,7 @@ public:
     int RemoveNonPartyMember(unsigned int a_nId);
     void UpdateCampState();
     void UpdateSurvival();
-    bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
+    bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Math::Vector3f& a_vPosition);
     void MoveFollowersToLeader();
     unsigned int GetFollowerState(unsigned int a_nId);
     void SetFollowerSubState(unsigned int a_nId, int a_nSubState);
@@ -435,7 +435,7 @@ public:
     bool IsFollowerLocked(unsigned int a_nId);
     void SetFollowPartyLeader(unsigned int a_nId, bool a_bFollowPartyLeader);
     bool GetFollowPartyLeader(unsigned int a_nId);
-    bool GetPlayerFormationPosition(unsigned int a_nLeader, Vector3& a_vPosition);
+    bool GetPlayerFormationPosition(unsigned int a_nLeader, Math::Vector3f& a_vPosition);
     void UpdateTrackedCreatures(float a_fDeltaTime);
     int GetApproval(unsigned int a_nId);
     static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures);
@@ -471,7 +471,7 @@ public:
     void RetrievePartyItems(CCPlaceable* a_pStorage);
     void RetrieveMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStorage);
     bool IsInCamp() const;
-    void MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun);
+    void MoveSelectedToLocation(const Math::Vector3f& a_vTarget, bool a_bRun);
     void PopulatePartyPicker();
     static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
     void LoadFromSaveGame();
@@ -531,7 +531,7 @@ public:
     BoolAttribute m_attrInCamp;
     ECBase::ECDynArray<unsigned int> m_aCampMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrApproval;
-    Vector3 m_vLastLeaderPosition;
+    Math::Vector3f m_vLastLeaderPosition;
     Notifications m_Notifications;
     int m_nSurvivalLevel;
     ObjectIDSet m_SurvivalTargets;

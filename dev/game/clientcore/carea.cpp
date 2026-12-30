@@ -114,7 +114,7 @@ void CCArea::GetDebugString(ECBase::ECString& sDebug)
 }
 
 // PC 0x0067B3A0
-CCRoom* CCArea::GetRoomAt(const Vector3& vPosition)
+CCRoom* CCArea::GetRoomAt(const Math::Vector3f& vPosition)
 {
     IAreaLayout* pLayout = m_pAreaLayout;
     if (pLayout != 0)
@@ -125,7 +125,7 @@ CCRoom* CCArea::GetRoomAt(const Vector3& vPosition)
 }
 
 // PC 0x0067B3D0
-int CCArea::GetRoomIdAt(const Vector3& vPosition)
+int CCArea::GetRoomIdAt(const Math::Vector3f& vPosition)
 {
     CCRoom* pRoom = GetRoomAt(vPosition);
     if (pRoom != 0)
@@ -437,7 +437,7 @@ void CCArea::RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript)
 }
 
 // PC 0x0067C070
-int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget)
+int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Math::Vector3f* pSource, const Math::Vector3f* pTarget)
 {
     if (g_pAppManager->GetModule() == 0)
     {

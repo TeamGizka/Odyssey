@@ -8,8 +8,6 @@
 
 const float VECTOR_EPSILON = 0.000001f;
 
-class Vector4;
-
 inline void SinCos(float fAngle, float* pfSin, float* pfCos)
 {
     __asm
@@ -23,58 +21,63 @@ inline void SinCos(float fAngle, float* pfSin, float* pfCos)
     }
 }
 
-__declspec(align(16)) class Vector3
+namespace Math
+{
+
+class Vector4f;
+
+__declspec(align(16)) class Vector3f
 {
 public:
-    Vector3() {}
-    Vector3(float fX, float fY, float fZ)
+    Vector3f() {}
+    Vector3f(float fX, float fY, float fZ)
     {
         x = fX;
         y = fY;
         z = fZ;
     }
-    Vector3(const Vector4& vOther);
+    Vector3f(const Vector4f& vOther);
 
-    Vector3& operator=(const Vector3& vOther)
+    Vector3f& operator=(const Vector3f& vOther)
     {
         _mm_store_ps(&x, _mm_load_ps(&vOther.x));
         return *this;
     }
 
-    Vector3 operator+(const Vector3& vOther) const
+    Vector3f operator+(const Vector3f& vOther) const
     {
-        Vector3 vResult;
+        Vector3f vResult;
         _mm_store_ps(&vResult.x, _mm_add_ps(_mm_load_ps(&x), _mm_load_ps(&vOther.x)));
         return vResult;
     }
 
-    Vector3 operator-(const Vector3& vOther) const
+    Vector3f operator-(const Vector3f& vOther) const
     {
-        Vector3 vResult;
+        Vector3f vResult;
         _mm_store_ps(&vResult.x, _mm_sub_ps(_mm_load_ps(&x), _mm_load_ps(&vOther.x)));
         return vResult;
     }
     float Length() const;
-    Vector3 Normalize() const;
-    static float GetFacing(const Vector3& vVector);
-    static float GetPitch(const Vector3& vVector);
-    static Vector3 Cross(const Vector3& vFirst, const Vector3& vSecond);
+    Vector3f Normalize() const;
+    static float GetFacing(const Vector3f& vVector);
+    static float GetPitch(const Vector3f& vVector);
+    static Vector3f Cross(const Vector3f& vFirst, const Vector3f& vSecond);
 
     // PC 0x00451A30
-    static Vector3 Normalize(const Vector3& vVector)
+    static Vector3f Normalize(const Vector3f& vVector)
     {
         float fLength = vVector.x * vVector.x + vVector.y * vVector.y + vVector.z * vVector.z;
         if (fLength <= VECTOR_EPSILON)
         {
-            static const Vector3 s_vDefault(1.0f, 0.0f, 0.0f);
-            return Vector3(s_vDefault.x, s_vDefault.y, s_vDefault.z);
+            static const Vector3f s_vDefault(1.0f, 0.0f, 0.0f);
+            return Vector3f(s_vDefault.x, s_vDefault.y, s_vDefault.z);
         }
         fLength = 1.0f / sqrtf(fLength);
-        return Vector3(vVector.x * fLength, fLength * vVector.y, fLength * vVector.z);
+        return Vector3f(vVector.x * fLength, fLength * vVector.y, fLength * vVector.z);
     }
 
-    static float Distance(const Vector3& vFirst, const Vector3& vSecond);
-    bool IsEqual(const Vector3& vOther) const;
+    static float Distance(const Vector3f& vFirst, const Vector3f& vSecond);
+    bool IsEqual(const Vector3f& vOther) const;
     void ByteSwap();
 
     float x;
@@ -83,30 +86,30 @@ public:
     float w;
 };
 
-Vector3 operator*(const Vector3& vVector, float fScale);
-Vector3 operator/(const Vector3& vVector, float fScale);
-bool operator==(const Vector3& vFirst, const Vector3& vSecond);
-bool operator!=(const Vector3& vFirst, const Vector3& vSecond);
-Vector3 AngleToVector(float fAngle);
-Vector3 SphericalToCartesian(float fRadius, float fTheta, float fPhi);
-Vector3 SphericalToCartesian(const Vector3& vSpherical);
-Vector3 CartesianToSpherical(const Vector3& vVector);
-float AngleBetween(const Vector3& vFirst, const Vector3& vSecond);
-float AngleBetweenDegrees(const Vector3& vFirst, const Vector3& vSecond);
-float AngleBetween2D(const Vector3& vFirst, const Vector3& vSecond);
-float AngleBetween2DDegrees(const Vector3& vFirst, const Vector3& vSecond);
-float SignedAngleBetween2D(const Vector3& vFirst, const Vector3& vSecond);
-float SignedAngleBetween2DDegrees(const Vector3& vFirst, const Vector3& vSecond);
-std::wstringstream& operator<<(std::wstringstream& sStream, const Vector3& vVector);
-void ByteSwap(Vector3* a_pValues, int a_nCount);
+Vector3f operator*(const Vector3f& vVector, float fScale);
+Vector3f operator/(const Vector3f& vVector, float fScale);
+bool operator==(const Vector3f& vFirst, const Vector3f& vSecond);
+bool operator!=(const Vector3f& vFirst, const Vector3f& vSecond);
+Vector3f AngleToVector(float fAngle);
+Vector3f SphericalToCartesian(float fRadius, float fTheta, float fPhi);
+Vector3f SphericalToCartesian(const Vector3f& vSpherical);
+Vector3f CartesianToSpherical(const Vector3f& vVector);
+float AngleBetween(const Vector3f& vFirst, const Vector3f& vSecond);
+float AngleBetweenDegrees(const Vector3f& vFirst, const Vector3f& vSecond);
+float AngleBetween2D(const Vector3f& vFirst, const Vector3f& vSecond);
+float AngleBetween2DDegrees(const Vector3f& vFirst, const Vector3f& vSecond);
+float SignedAngleBetween2D(const Vector3f& vFirst, const Vector3f& vSecond);
+float SignedAngleBetween2DDegrees(const Vector3f& vFirst, const Vector3f& vSecond);
+std::wstringstream& operator<<(std::wstringstream& sStream, const Vector3f& vVector);
+void ByteSwap(Vector3f* a_pValues, int a_nCount);
 
-__declspec(align(16)) class Vector4
+__declspec(align(16)) class Vector4f
 {
 public:
-    Vector4() {}
-    Vector4(float fX, float fY, float fZ, float fW);
-    Vector4(const Vector3& vVector, float fW);
-    Vector4(const Vector4& vOther)
+    Vector4f() {}
+    Vector4f(float fX, float fY, float fZ, float fW);
+    Vector4f(const Vector3f& vVector, float fW);
+    Vector4f(const Vector4f& vOther)
     {
         x = vOther.x;
         y = vOther.y;
@@ -115,10 +118,10 @@ public:
     }
 
     void Set(float fX, float fY, float fZ, float fW);
-    Vector4& DivideByW();
-    Vector4& Homogenize();
+    Vector4f& DivideByW();
+    Vector4f& Homogenize();
     void ByteSwap();
-    static const Vector4& GetZero();
+    static const Vector4f& GetZero();
 
     float x;
     float y;
@@ -126,11 +129,11 @@ public:
     float w;
 };
 
-__declspec(align(16)) class Quaternion
+__declspec(align(16)) class Quaternionf
 {
 public:
-    Quaternion() {}
-    Quaternion(float fX, float fY, float fZ, float fW)
+    Quaternionf() {}
+    Quaternionf(float fX, float fY, float fZ, float fW)
     {
         x = fX;
         y = fY;
@@ -140,8 +143,8 @@ public:
 
     float GetFacing() const;
     float GetPitch() const;
-    Vector3 GetDirection() const;
-    static Quaternion FromAngles(float fFacing, float fPitch, float fRoll);
+    Vector3f GetDirection() const;
+    static Quaternionf FromAngles(float fFacing, float fPitch, float fRoll);
     void ByteSwap();
 
     float x;
@@ -150,14 +153,14 @@ public:
     float w;
 };
 
-Vector4 operator+(const Vector4& vFirst, const Vector4& vSecond);
-Vector4 operator-(const Vector4& vFirst, const Vector4& vSecond);
-Vector4 operator/(const Vector4& vVector, float fScale);
-bool operator==(const Vector4& vFirst, const Vector4& vSecond);
-bool operator!=(const Vector4& vFirst, const Vector4& vSecond);
-float Dot(const Vector4& vFirst, const Vector4& vSecond);
-void ByteSwap(Vector4* a_pValues, int a_nCount);
-void ByteSwap(Quaternion* a_pValues, int a_nCount);
+Vector4f operator+(const Vector4f& vFirst, const Vector4f& vSecond);
+Vector4f operator-(const Vector4f& vFirst, const Vector4f& vSecond);
+Vector4f operator/(const Vector4f& vVector, float fScale);
+bool operator==(const Vector4f& vFirst, const Vector4f& vSecond);
+bool operator!=(const Vector4f& vFirst, const Vector4f& vSecond);
+float Dot(const Vector4f& vFirst, const Vector4f& vSecond);
+void ByteSwap(Vector4f* a_pValues, int a_nCount);
+void ByteSwap(Quaternionf* a_pValues, int a_nCount);
 
 class Plane
 {
@@ -165,15 +168,12 @@ public:
     Plane();
     ~Plane();
 
-    void Set(const Vector3& vPoint, const Vector3& vNormal);
-    bool Intersect(const Vector3& vStart, const Vector3& vEnd, Vector3& vHit, bool bSegment) const;
+    void Set(const Vector3f& vPoint, const Vector3f& vNormal);
+    bool Intersect(const Vector3f& vStart, const Vector3f& vEnd, Vector3f& vHit, bool bSegment) const;
 
-    Vector3 m_vNormal;
-    float   m_fDistance;
+    Vector3f m_vNormal;
+    float    m_fDistance;
 };
-
-namespace Math
-{
 
 class Color4f
 {
@@ -224,28 +224,28 @@ public:
     }
 
     void ByteSwap();
-    Quaternion* GetQuaternion(Quaternion* pOut, float fScale) const;
-    void SetRow(int nRow, const Vector4& vRow);
+    Quaternionf* GetQuaternion(Quaternionf* pOut, float fScale) const;
+    void SetRow(int nRow, const Vector4f& vRow);
     Matrix4x4f GetTranspose() const;
     Matrix4x4f GetInverse() const;
-    Matrix4x4f GetInverse(const Vector3& vScale) const;
+    Matrix4x4f GetInverse(const Vector3f& vScale) const;
 
     static const Matrix4x4f& GetZero();
     static const Matrix4x4f& GetIdentity();
 
     static Matrix4x4f* MakeOrthographic(Matrix4x4f* pOut, float fLeft, float fRight, float fBottom, float fTop, float fNear, float fFar);
-    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Quaternion* pRotation);
+    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Quaternionf* pRotation);
     static Matrix4x4f* MakePerspective(Matrix4x4f* pOut, float fFovY, float fAspect, float fNear, float fFar);
-    static Matrix4x4f* MakeScale(Matrix4x4f* pOut, const Vector3* pScale);
-    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector3* pTranslation);
-    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector4* pTranslation);
-    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Vector3* pAxis, float fAngle);
-    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation);
-    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternion* pRotation, const Vector3* pTranslation, const Vector3* pScale);
+    static Matrix4x4f* MakeScale(Matrix4x4f* pOut, const Vector3f* pScale);
+    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector3f* pTranslation);
+    static Matrix4x4f* MakeTranslation(Matrix4x4f* pOut, const Vector4f* pTranslation);
+    static Matrix4x4f* MakeRotation(Matrix4x4f* pOut, const Vector3f* pAxis, float fAngle);
+    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternionf* pRotation, const Vector3f* pTranslation);
+    static Matrix4x4f* MakeTransform(Matrix4x4f* pOut, const Quaternionf* pRotation, const Vector3f* pTranslation, const Vector3f* pScale);
     float m_aafValues[4][4];
 };
 
-Vector4* Transform(Vector4* pOut, const Matrix4x4f* pMatrix, const Vector4* pVector);
+Vector4f* Transform(Vector4f* pOut, const Matrix4x4f* pMatrix, const Vector4f* pVector);
 void ByteSwap(Matrix4x4f* a_pValues, int a_nCount);
 } // namespace Math
 

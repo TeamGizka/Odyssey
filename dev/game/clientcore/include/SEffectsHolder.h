@@ -2,7 +2,10 @@
 #define SEFFECTSHOLDER_H
 
 class AnimBase;
-class Vector3;
+namespace Math
+{
+class Vector3f;
+}
 class CGameEffect;
 class CScriptEvent;
 class MutableGFFStructInstance;
@@ -62,7 +65,7 @@ public:
     virtual void OnEffectsChanged();
     virtual void EnableMovement(bool bEnable);
     virtual int ApplyVisualEffect(CGameEffect* pEffect);
-    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Math::Vector3f* pSource, const Math::Vector3f* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
     virtual void RemoveVisualEffects(CGameEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);

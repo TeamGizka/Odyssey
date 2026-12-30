@@ -338,7 +338,7 @@ BOOL CCObject::AddCommand(unsigned char nCommandId, CDataArrays* pParameters, BO
 }
 
 // PC 0x0073D080
-BOOL CCObject::AddJumpToLocationCommand(const Vector3& vPosition, unsigned int oidArea, BOOL bInstant, BOOL bAddToFront, BOOL bStatic)
+BOOL CCObject::AddJumpToLocationCommand(const Math::Vector3f& vPosition, unsigned int oidArea, BOOL bInstant, BOOL bAddToFront, BOOL bStatic)
 {
     CDataArrays* pParameters = new CDataArrays();
     pParameters->SetVector(0, vPosition);
