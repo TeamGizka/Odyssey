@@ -190,19 +190,85 @@ public:
     virtual void EndRender(int a_nPass) = 0;
 };
 
+}
+
+namespace Renderer
+{
+class Renderer;
+}
+
+namespace Eclipse
+{
+
 class IGraphics
 {
 public:
+    virtual void StartRendering() = 0;
+    virtual bool Initialize(void* a_pWindowHandle, int a_nWidth, int a_nHeight, bool a_bFullScreen, bool a_bVerticalSync, int a_nAdapter) = 0;
+    virtual bool ChangeDisplayMode(int a_nWidth, int a_nHeight, int a_nRefreshRate, bool a_bWindowed) = 0;
+    virtual bool Shutdown() = 0;
+    virtual bool RemoveAllObjects() = 0;
+    virtual void UpdateScenes() = 0;
+    virtual void AddRenderObject(void* a_pObject) = 0;
+    virtual void RemoveRenderObject(void* a_pObject) = 0;
+    virtual void SetScene(Graphics::IScene* a_pScene) = 0;
+    virtual Graphics::IScene* GetScene() = 0;
+    virtual void SetFocusPosition(const Math::Vector4f& a_vPosition) = 0;
+    virtual Graphics::IScene* CreateScene(int a_nSceneType) = 0;
+    virtual void DestroyScene(Graphics::IScene* a_pScene) = 0;
+    virtual void* CreateObject() = 0;
+    virtual void DestroyObject(void* a_pObject) = 0;
+    virtual int GetScreenHeight() = 0;
+    virtual int GetScreenWidth() = 0;
+    virtual void SetScreenSize(int a_nWidth, int a_nHeight) = 0;
+    virtual bool IsRenderSuspended() = 0;
+    virtual void RequestDeviceReset() = 0;
+    virtual void Update(float a_fDeltaTime) = 0;
+    virtual void Render(float a_fDeltaTime) = 0;
+    virtual void PrepareRender(float a_fDeltaTime) = 0;
+    virtual int GetRenderedFrameCount() = 0;
+    virtual Renderer::Renderer* GetRenderer() = 0;
+    virtual void SetFrameTime(float a_fFrameTime) = 0;
+    virtual void SetGameTime(double a_fGameTime) = 0;
+    virtual void SetTimePaused(bool a_bPaused) = 0;
+    virtual void AddFrameListener(void* a_pListener) = 0;
+    virtual void RemoveFrameListener(void* a_pListener) = 0;
+    virtual void* CreateCubePrimitive(const Math::Vector4f& a_vMinimum, const Math::Vector4f& a_vMaximum) = 0;
+    virtual void* CreatePrimitive(const void* a_pPrimitiveData) = 0;
+    virtual Graphics::IModel* CreateModel(const ECBase::ECString& a_sName, int a_nFlags, int a_nLevelOfDetail, void* a_pOwner, bool a_bAsync) = 0;
+    virtual Graphics::IModel* CreateMergedModel(const void* a_pModelNames, int a_nFlags, int a_nLevelOfDetail, void* a_pOwner, bool a_bAsync) = 0;
+    virtual Graphics::IModel* CreateCrustModel(const ECBase::ECString& a_sName, const ECBase::ECString& a_sTargetName, int a_nFlags, int a_nLevelOfDetail, void* a_pOwner, bool a_bAsync) = 0;
+    virtual void TakeScreenshot(const ECBase::ECString& a_sFileName, bool a_bHideGUI, bool a_bUpload) = 0;
+    virtual void SaveScreenshots() = 0;
+    virtual void SetScreenshotPrefix(const ECBase::ECString& a_sPrefix) = 0;
+    virtual void SetRenderScene(bool a_bRenderScene) = 0;
+    virtual void SetShadowsEnabled(bool a_bEnabled) = 0;
+    virtual void SetAnimationEnabled(bool a_bEnabled) = 0;
+    virtual void SetForceLowPixelShaders(bool a_bForceLow) = 0;
+    virtual void SetFrameBufferEffectsEnabled(bool a_bEnabled) = 0;
+    virtual void SetTreesEnabled(bool a_bEnabled) = 0;
+    virtual void SetCharacterLightRigEnabled(bool a_bEnabled) = 0;
+    virtual void SetDefaultPoolTexturesEnabled(bool a_bEnabled) = 0;
+    virtual void SetDefaultSubmissionQueue(const ECBase::ECString& a_sQueueName) = 0;
+    virtual void ApplyDriverSettings() = 0;
+    virtual void ApplyRendererSettings() = 0;
+    virtual void SetSceneQuality(int a_nQuality) = 0;
+    virtual void* GetScaleformRenderer() = 0;
+    virtual void AddScaleformMovie(void* a_pMovie, int a_nLayer, bool a_bTopmost) = 0;
+    virtual void RemoveScaleformMovie(void* a_pMovie) = 0;
+    virtual void SortScaleformMovies() = 0;
+    virtual bool IsPresentSucceeded() = 0;
+    virtual void SetPresentSucceeded(bool a_bSucceeded) = 0;
+    virtual void ReinitializeShaders() = 0;
+    virtual void SetRenderRegion(const Math::Vector4f& a_vRegion) = 0;
+    virtual void AddOverlayObject(void* a_pObject) = 0;
+    virtual void RemoveOverlayObject(void* a_pObject) = 0;
+    virtual void SetLoadingGUIActive(bool a_bActive) = 0;
+    virtual bool IsLoadingGUIActive() = 0;
+    virtual bool IsRenderingStarted() = 0;
+    virtual void BeginCinematicView() = 0;
+    virtual void EndCinematicView() = 0;
     virtual ~IGraphics() {}
-    virtual void Initialize() = 0;
-    virtual void Shutdown() = 0;
-    virtual void BeginFrame() = 0;
-    virtual void EndFrame() = 0;
-    virtual void Present() = 0;
-    virtual void Resize() = 0;
-    virtual void GetDriver() = 0;
-    virtual void GetResourceManager() = 0;
-    virtual IScene* GetScene() = 0;
 };
 
 }
@@ -212,9 +278,9 @@ namespace Eclipse
 void UseThreadedDriver(bool a_bUseThreadedDriver);
 }
 
-extern Graphics::IGraphics* g_pGraphics;
+extern Eclipse::IGraphics* g_pGraphics;
 
-inline Graphics::IGraphics* GetGraphics()
+inline Eclipse::IGraphics* GetGraphics()
 {
     return g_pGraphics;
 }

@@ -1204,7 +1204,7 @@ void CCObject::AddToArea(CCArea* pArea, const Math::Vector3f& vPosition, int nRe
         }
         pArea->AddObject(this, m_nTeamId);
         UpdateVisibility();
-        RemoveEffect(0);
+        ApplyAllEffects(false);
     }
 }
 
@@ -1431,7 +1431,7 @@ void CCObject::DestroyVisualEffects()
 // PC 0x006978F0
 void CCObject::ApplyVisualEffectsOnActivate()
 {
-    RemoveEffect(0);
+    ApplyAllEffects(false);
     PlayIdleAnimation(false);
     if (m_pEffectsList)
     {
@@ -2658,7 +2658,7 @@ void CCObject::SetInteractive(bool bInteractive)
             SetAreaLighting(pArea->m_pAreaLighting);
             if (!g_pAppManager->IsCreatureInParty(m_idSelf.GetValue()))
             {
-                RemoveEffect(0);
+                ApplyAllEffects(false);
             }
             nFadeState = FADE_STATE_VISIBLE;
             if (bImmediate)
