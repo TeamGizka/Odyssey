@@ -86,7 +86,7 @@ unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
     if (cConfig.GetDuration() <= 0.0f)
     {
         cConfig.m_fDuration = -1.0f;
-        cConfig.m_bFade = 0;
+        cConfig.m_bFade = FALSE;
     }
     unsigned int nID = GetNewID(cConfig);
     m_Managed->Add(cConfig, nID);
@@ -173,7 +173,7 @@ void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nTy
         p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
     }
     cText.m_fDuration = fDuration;
-    cText.m_bFade = 1;
+    cText.m_bFade = TRUE;
     CFloatyManager().AddElementFireAndForget(cText);
 }
 
@@ -231,7 +231,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
         p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
     }
     cText.m_fDuration = fDuration;
-    cText.m_bFade = 1;
+    cText.m_bFade = TRUE;
     return cText;
 }
 
@@ -241,7 +241,7 @@ void CFloatyManager::CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObj
     g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE);
     CFloatyText cText = CreateFloatyText(pObject, nType, strRes.m_sString);
     cText.m_fDuration = fDuration;
-    cText.m_bFade = 1;
+    cText.m_bFade = TRUE;
     AddElementFireAndForget(cText);
 }
 

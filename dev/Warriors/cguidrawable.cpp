@@ -1195,7 +1195,7 @@ void CGuiTextParams::SetStrRef(STRREF nStrRef)
     {
         STR_RES strRes;
 
-        g_pExoBase->GetTlkTable()->Fetch(m_nStrRef, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(m_nStrRef, strRes, CTlkTable::GENDER_MALE, TRUE);
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
         {
@@ -2911,16 +2911,16 @@ void CGuiScene::Draw(float fElapsed)
                 }
             }
         }
-        m_pScene->Animate(fElapsed, TRUE);
+        m_pScene->Animate(fElapsed, true);
         m_pScene->SetSceneFocus(vFocus);
     }
     else
     {
-        m_pScene->Animate(fElapsed, TRUE);
+        m_pScene->Animate(fElapsed, true);
     }
 
     if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
-                            m_vColor, TRUE, 1.0f))
+                            m_vColor, true, 1.0f))
     {
         if (AurGUISetupRenderViewport())
         {
@@ -3221,7 +3221,7 @@ BOOL CGuiScene::ActivateCameraParms(CRoom* pRoom)
         if (pTrack != NULL)
         {
             CCameraTrackFollower* pFollower = new CCameraTrackFollower(m_pCamera->AsCAurObject(), pRoomModel, pLookAt);
-            m_pCamera->SetBehavior(pFollower, TRUE);
+            m_pCamera->SetBehavior(pFollower, true);
             pFollower->Activate(pParameters, NULL, NULL);
             pFollower->m_fTargetHeight = 0.0f;
             Vector vPosition(0.0f, 0.0f, 0.0f);

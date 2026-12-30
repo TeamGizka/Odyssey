@@ -15,18 +15,18 @@ class CMoveStorage
 public:
     CMoveStorage();
     int CalculateDescCombo();
-    void SetNameStrRef(int nValue) { m_nNameStrRef = nValue; }
-    void SetDescStrRef(int nValue) { m_nDescStrRef = nValue; }
-    void SetPreviousMove(int nValue) { m_nPreviousMove = nValue; }
-    void SetPrereqChoices(unsigned long nValue) { m_nPrereqChoices = nValue; }
-    void SetInput(int nValue) { m_nInput = nValue; }
-    void SetAnimation(int nValue) { m_nAnimation = nValue; }
-    void SetHealthCost(int nValue) { m_nHealthCost = nValue; }
-    void SetChiCost(int nValue) { m_nChiCost = nValue; }
-    void SetFocusCost(int nValue) { m_nFocusCost = nValue; }
-    void SetDrunkCost(int nValue) { m_nDrunkCost = nValue; }
-    void SetBackupMove(int nValue) { m_nBackupMove = nValue; }
-    void SetChiQuantaCost(int nValue) { m_nChiQuantaCost = nValue; }
+    void SetNameStrRef(int nNameStrRef) { m_nNameStrRef = nNameStrRef; }
+    void SetDescStrRef(int nDescStrRef) { m_nDescStrRef = nDescStrRef; }
+    void SetPreviousMove(int nPreviousMove) { m_nPreviousMove = nPreviousMove; }
+    void SetPrereqChoices(unsigned long nPrereqChoices) { m_nPrereqChoices = nPrereqChoices; }
+    void SetInput(int nInput) { m_nInput = nInput; }
+    void SetAnimation(int nAnimation) { m_nAnimation = nAnimation; }
+    void SetHealthCost(int nHealthCost) { m_nHealthCost = nHealthCost; }
+    void SetChiCost(int nChiCost) { m_nChiCost = nChiCost; }
+    void SetFocusCost(int nFocusCost) { m_nFocusCost = nFocusCost; }
+    void SetDrunkCost(int nDrunkCost) { m_nDrunkCost = nDrunkCost; }
+    void SetBackupMove(int nBackupMove) { m_nBackupMove = nBackupMove; }
+    void SetChiQuantaCost(int nChiQuantaCost) { m_nChiQuantaCost = nChiQuantaCost; }
     int m_nNameStrRef;                      // +0
     int m_nDescStrRef;                      // +4
     int GetAnimation() { return m_nAnimation; }

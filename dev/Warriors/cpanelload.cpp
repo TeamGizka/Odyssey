@@ -409,16 +409,16 @@ void CPanelLoad::DisplayErrorMessage(unsigned long nError, const CExoString& sSa
         switch (nError)
         {
             case SAVE_ERROR_NO_IMAGE_FILE:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, CTlkTable::GENDER_MALE, TRUE);
                 break;
             case 2:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, CTlkTable::GENDER_MALE, TRUE);
                 break;
             case 3:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, CTlkTable::GENDER_MALE, TRUE);
                 break;
             case SAVE_ERROR_WRITE_IMAGE:
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, CTlkTable::GENDER_MALE, TRUE);
                 break;
         }
         pPanel->SetTextLabel(cMessage.m_sString);
@@ -1280,7 +1280,7 @@ void CPanelSave::CreateNewSaveName()
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
     g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevel()));
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, cPlayedTime, 0, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, cPlayedTime, CTlkTable::GENDER_MALE, TRUE);
     m_sNewSaveName = m_sNewSaveName + " " + cPlayedTime.m_sString;
 }
 

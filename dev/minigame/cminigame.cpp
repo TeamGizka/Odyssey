@@ -219,7 +219,7 @@ CMiniGame::CMiniGame()
     m_fTargetPlaneHeight = 0.0f;
     m_sSaveName = "";
     m_bFromMenu = false;
-    m_bEndGame = 0;
+    m_bEndGame = FALSE;
     g_pMiniGame = this;
     m_pCameraTracker = NULL;
     m_nEnemyPoints = 0;
@@ -916,7 +916,7 @@ void CMiniGame::Update()
         if (m_fFreezeTime >= m_fFreezeDuration)
         {
             m_bFrozen = false;
-            g_pScene->SetSceneSpeed(1.0f, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, TRUE);
+            g_pScene->SetSceneSpeed(1.0f, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
         }
         else
         {
@@ -928,7 +928,7 @@ void CMiniGame::Update()
                 m_fFreezeFactor = 0.01f;
             }
 
-            g_pScene->SetSceneSpeed(m_fFreezeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, TRUE);
+            g_pScene->SetSceneSpeed(m_fFreezeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, true);
             fDeltaTime *= m_fFreezeFactor;
         }
     }

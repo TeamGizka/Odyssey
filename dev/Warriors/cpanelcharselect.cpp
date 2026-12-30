@@ -645,7 +645,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_pModel = NULL;
     m_nCurrentPlayer = -1;
     m_pRebootInfo = NULL;
-    m_bCustomPlayer = 0;
+    m_bCustomPlayer = FALSE;
     m_pCustomData = NULL;
 
     StartLoadFromLayout("lti_char_select2");

@@ -34,7 +34,7 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_nImpactVisualVFXId = -1;
     m_nMoveVisualEffectId = -1;
     m_bUnblockable = FALSE;
-    m_bWeaponStreak = 0;
+    m_bWeaponStreak = FALSE;
     m_fTransitionTime = -1.0f;
     m_nBlendType = 0;
     m_nStartFrame = 0;

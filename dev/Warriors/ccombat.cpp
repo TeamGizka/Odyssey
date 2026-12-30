@@ -410,7 +410,7 @@ CCombat::CCombat()
     m_pCombatStyles = new CCombatStyles(this);
     m_pCombatCD = new CCombatCD(this);
     m_pCutsceneMoveSystem = new CCutsceneMoveSystem();
-    m_bFindNewTarget = 0;
+    m_bFindNewTarget = FALSE;
     m_cProbabilityModifiers.LoadProbabilityModifiers();
 }
 
@@ -553,7 +553,7 @@ void CCombat::CombatCameraUpdate()
     if (m_bFindNewTarget)
     {
         bNoTargets = TRUE;
-        m_bFindNewTarget = 0;
+        m_bFindNewTarget = FALSE;
         CObjectId* pList = NULL;
         unsigned int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList);
         for (unsigned int i = 0; i < nCount; i++)

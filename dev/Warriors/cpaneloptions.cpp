@@ -5295,7 +5295,7 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
         CGuiLabelHilight* pLabel = new CGuiLabelHilight();
         pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         STR_RES strRes;
-        g_pExoBase->m_pTlkTable->Fetch(def_options[nIndex].m_nStrRef, strRes, 0, FALSE);
+        g_pExoBase->m_pTlkTable->Fetch(def_options[nIndex].m_nStrRef, strRes, CTlkTable::GENDER_MALE, FALSE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString.CStr());
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
@@ -6114,11 +6114,11 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
         case INPUT_OPTION_INVERT_MOUSE_Y:
             if (m_cInputSettings.m_anOptions[INPUT_OPTION_INVERT_MOUSE_Y])
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_ON, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_ON, strRes, CTlkTable::GENDER_MALE, FALSE);
             }
             else
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_OFF, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_OPTION_OFF, strRes, CTlkTable::GENDER_MALE, FALSE);
             }
             strcpy(pText, strRes.m_sString.CStr());
             break;
@@ -6132,15 +6132,15 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
         {
             if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP)
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_DOUBLE_TAP, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_DOUBLE_TAP, strRes, CTlkTable::GENDER_MALE, FALSE);
             }
             else if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON)
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_BLOCK_BUTTON, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_BLOCK_BUTTON, strRes, CTlkTable::GENDER_MALE, FALSE);
             }
             else
             {
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_BOTH, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_EVADE_BOTH, strRes, CTlkTable::GENDER_MALE, FALSE);
             }
             strcpy(pText, strRes.m_sString.CStr());
             break;

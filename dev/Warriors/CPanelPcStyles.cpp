@@ -139,7 +139,7 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
             if (pList != &m_lbStances[nList])
             {
                 m_lbStances[nList].SetSelectedControl(nSelected, FALSE);
-                m_lbStances[nList].SetTopVisible(pList->m_nTopVisibleItem, TRUE);
+                m_lbStances[nList].SetTopVisible(pList->m_nTopVisibleItem, true);
             }
         }
         if (g_pAppBase->GetCampaign()->GetPlayerCreature())

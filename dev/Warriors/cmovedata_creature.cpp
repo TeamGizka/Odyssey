@@ -471,7 +471,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             {
                 m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->GetTimeFactor() * 0.5f);
             }
-            m_pCreature->PlayAnimationBySpeed(nDirection, FALSE);
+            m_pCreature->PlayAnimationBySpeed(nDirection, 0);
         }
     }
 }

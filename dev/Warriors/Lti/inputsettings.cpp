@@ -386,10 +386,10 @@ void InputSettings::Load()
                 STR_RES strSetting;
                 STR_RES strAction;
                 CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
-                pActionTable->Fetch(keyconfig_names[i][nSetting], strAction, 0, TRUE);
+                pActionTable->Fetch(keyconfig_names[i][nSetting], strAction, CTlkTable::GENDER_MALE, TRUE);
                 STR_RES strKey;
                 CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-                pKeyTable->Fetch(DIK_to_STR[default_keyconfig[i][nSetting]], strKey, 0, TRUE);
+                pKeyTable->Fetch(DIK_to_STR[default_keyconfig[i][nSetting]], strKey, CTlkTable::GENDER_MALE, TRUE);
                 szSetting = SettingsSerializer::GetSetting(config_names[nSetting], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false, false);
             }
             if (strnicmp("SHIFT", szSetting, 5) == 0)
@@ -415,7 +415,7 @@ void InputSettings::Load()
             {
                 STR_RES strRes;
                 CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-                pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE);
+                pTlkTable->Fetch(DIK_to_STR[nKey], strRes, CTlkTable::GENDER_MALE, TRUE);
                 if (szSetting && stricmp(strRes.m_sString.CStr(), szSetting) == 0)
                 {
                     //
@@ -443,7 +443,7 @@ KeyFound:
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(def_options[i].m_nStrRef, strRes, 0, FALSE);
+        pTlkTable->Fetch(def_options[i].m_nStrRef, strRes, CTlkTable::GENDER_MALE, FALSE);
         m_anOptions[i] = SettingsSerializer::GetSetting("InputOptions", strRes.m_sString.CStr(), def_options[i].m_nDefault, false, false);
         m_anOptions[i] = m_anOptions[i] < def_options[i].m_nMin ? def_options[i].m_nMin :
                          m_anOptions[i] > def_options[i].m_nMax ? def_options[i].m_nMax : m_anOptions[i];
@@ -590,7 +590,7 @@ const char* InputSettings::GetKeySettingName(int nAction, int nSetting, char* sz
         }
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE);
+        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, CTlkTable::GENDER_MALE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return strRes.m_sString.CStr();
     }
@@ -604,7 +604,7 @@ char* InputSettings::GetKeyName(int nKey, char* szName)
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, 0, TRUE);
+        pTlkTable->Fetch(DIK_to_STR[nKey], strRes, CTlkTable::GENDER_MALE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return szName;
     }
@@ -623,7 +623,7 @@ void InputSettings::GetActionName(int nAction, char* szName)
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(keyconfig_names[nAction][0], strRes, 0, TRUE);
+        pTlkTable->Fetch(keyconfig_names[nAction][0], strRes, CTlkTable::GENDER_MALE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
     }
 }
@@ -900,10 +900,10 @@ void InputSettings::Save()
             }
             STR_RES strKey;
             CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][1]], strKey, 0, TRUE);
+            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][1]], strKey, CTlkTable::GENDER_MALE, TRUE);
             STR_RES strAction;
             CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
-            pActionTable->Fetch(keyconfig_names[i][1], strAction, 0, TRUE);
+            pActionTable->Fetch(keyconfig_names[i][1], strAction, CTlkTable::GENDER_MALE, TRUE);
             SettingsSerializer::WriteSetting(config_names[1], strAction.m_sString.CStr(), strKey.m_sString.CStr());
         }
         {
@@ -914,10 +914,10 @@ void InputSettings::Save()
             }
             STR_RES strAction;
             CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
-            pActionTable->Fetch(keyconfig_names[i][2], strAction, 0, TRUE);
+            pActionTable->Fetch(keyconfig_names[i][2], strAction, CTlkTable::GENDER_MALE, TRUE);
             STR_RES strKey;
             CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
-            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][2]], strKey, 0, TRUE);
+            pKeyTable->Fetch(DIK_to_STR[m_anKeys[i][2]], strKey, CTlkTable::GENDER_MALE, TRUE);
             SettingsSerializer::WriteSetting(config_names[2], strAction.m_sString.CStr(), strKey.m_sString.CStr());
         }
     }
@@ -925,7 +925,7 @@ void InputSettings::Save()
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(def_options[i].m_nStrRef, strRes, 0, FALSE);
+        pTlkTable->Fetch(def_options[i].m_nStrRef, strRes, CTlkTable::GENDER_MALE, FALSE);
         SettingsSerializer::WriteSetting("InputOptions", strRes.m_sString.CStr(), m_anOptions[i]);
     }
     SaveJoystick();

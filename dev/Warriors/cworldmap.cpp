@@ -1351,7 +1351,7 @@ void CPanelWorldMap::SetCurrentArea(int nArea)
         CGuiExtent cText;
         m_lblText.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
         cText.m_nTop = cSelect.m_nTop + cSelect.m_nHeight;
-        int nWidth = m_lblText.m_cText.GetIdealWidth(TRUE);
+        int nWidth = m_lblText.m_cText.GetIdealWidth(1);
         if (nWidth > 200)
             nWidth = 200;
         cText.m_nWidth = nWidth + 2 * m_lblText.m_cBorder.GetParams().GetBorderDim();
@@ -1416,7 +1416,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         CGuiExtent cText;
         m_lblText.m_cText.m_cParams.SetText(lsName.GetString(0));
         cText.m_nTop = cNote.m_nHeight + cNote.m_nTop;
-        int nWidth = m_lblText.m_cText.GetIdealWidth(TRUE);
+        int nWidth = m_lblText.m_cText.GetIdealWidth(1);
         if (nWidth > 200)
             nWidth = 200;
         cText.m_nWidth = nWidth + 2 * m_lblText.m_cBorder.GetParams().GetBorderDim();

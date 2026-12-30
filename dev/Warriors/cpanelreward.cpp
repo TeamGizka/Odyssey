@@ -33,7 +33,7 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
-    pTlkTable->m_bRemoveActions = 0;
+    pTlkTable->m_bRemoveActions = FALSE;
     pTlkTable->ParseStrInternal(sDone);
     CAurGUIStringInternal* pString = m_btnDone.m_cText.m_pString;
     pString->SetString(sDone.CStr());

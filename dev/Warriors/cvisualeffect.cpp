@@ -272,7 +272,7 @@ void CVisualEffect::Construct()
     m_pEffectModel = NULL;
     m_bVisualEffectStopped = FALSE;
     m_bHardCodedEffectDone = FALSE;
-    m_bHardCodedEffectShadow = 0;
+    m_bHardCodedEffectShadow = FALSE;
     m_nBumpedOutAlpha = 0;
     m_bAttached = FALSE;
     m_nAttachType = 0;

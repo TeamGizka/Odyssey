@@ -116,7 +116,7 @@ int CCombatDamageStack::GetTotalDamage()
 // PC 0x00447940
 void CKnockbackInfo::Clean()
 {
-    m_bKnockbackMove = 0;
+    m_bKnockbackMove = FALSE;
     m_fDistance = 0.0f;
     m_fSpeed = 0.0f;
     m_nTime = 0;

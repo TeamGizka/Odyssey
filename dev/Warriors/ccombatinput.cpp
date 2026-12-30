@@ -175,7 +175,7 @@ void CCombatInput::Reset()
     m_nMoveX = 0;
     m_nMoveY = 0;
     m_nFlushDelay = 0;
-    m_bFlyCamInput = 0;
+    m_bFlyCamInput = FALSE;
     m_nInputDelay = 0;
     SoftReset();
     if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
@@ -200,7 +200,7 @@ void CCombatInput::SoftReset()
         m_pCombat->GetCombatStyles()->ReleaseMove(MOVE_INPUT_BLOCK, NULL);
         m_bReleasePending = FALSE;
     }
-    m_bAcceptHold = 1;
+    m_bAcceptHold = TRUE;
 }
 
 // Not in the PC executable: every call is expanded inline
@@ -442,7 +442,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState == COMBATINPUT_PRESS)
                 {
                     STR_RES cSaveName;
-                    g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, 0, FALSE);
+                    g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, CTlkTable::GENDER_MALE, FALSE);
                     CExoString sImage;
                     CExoString sDirectory(cSaveName.m_sString.CStr());
                     sImage.Format("SAVE:%s\\SaveImage", sDirectory.CStr());
@@ -871,7 +871,7 @@ void CCombatInput::FlushInput()
                 }
                 if (cEvent.m_nEvent == COMBATINPUT_PRESS || (m_bAcceptHold && cEvent.m_nEvent == COMBATINPUT_HOLD))
                 {
-                    m_bAcceptHold = 0;
+                    m_bAcceptHold = FALSE;
                     if (cEvent.m_nButton == COMBATACTION_BLOCK)
                     {
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))

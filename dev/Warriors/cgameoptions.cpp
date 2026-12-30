@@ -54,9 +54,9 @@ void CGameOptions::SetDefaults()
     m_nMusicVolume = 80;
     m_nVoiceVolume = 80;
     m_nMovieVolume = 80;
-    m_bHeadphones = 0;
-    m_bLetterboxMovies = 0;
-    m_bLetterboxConversation = 0;
+    m_bHeadphones = FALSE;
+    m_bLetterboxMovies = FALSE;
+    m_bLetterboxConversation = FALSE;
     m_fGamma = 1.0f;
     m_nCombatDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nIncDifficulty = GAME_DIFFICULTY_NORMAL;
@@ -64,7 +64,7 @@ void CGameOptions::SetDefaults()
     m_nSavedCombatDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nSavedMinigameDifficulty = GAME_DIFFICULTY_NORMAL;
     m_nCombatFeedback = 1;
-    m_bPlotNPC = 1;
+    m_bPlotNPC = TRUE;
     m_nSubtitles = 2;
     if (!Kiosk && !CoverMount)
     {
@@ -84,11 +84,11 @@ void CGameOptions::SetDefaults()
     {
         m_bGore = FALSE;
     }
-    m_bAutoTargetLock = 0;
+    m_bAutoTargetLock = FALSE;
     m_nCombatControlScheme = 0;
     m_nExploreControlScheme = 0;
-    m_bInvertCameraX = 0;
-    m_bInvertCameraY = 0;
+    m_bInvertCameraX = FALSE;
+    m_bInvertCameraY = FALSE;
     for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
     {
         m_anButtonActions0[i] = -1;

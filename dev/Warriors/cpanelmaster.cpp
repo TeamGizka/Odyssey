@@ -197,7 +197,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     if (nAlignment == ALIGNMENT_NEUTRAL)
     {
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, CTlkTable::GENDER_MALE, FALSE);
         sText = cAlignment.m_sString.CStr();
     }
     else if (nAlignment < ALIGNMENT_NEUTRAL)
@@ -210,7 +210,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fEvil = (ALIGNMENT_NEUTRAL - nAlignment) * ALIGNMENT_PER_EVIL_POINT;
         nPercent = (int)(100.0f * fEvil + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, CTlkTable::GENDER_MALE, FALSE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     else if (nAlignment > ALIGNMENT_NEUTRAL)
@@ -223,14 +223,14 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fGood = (nAlignment - ALIGNMENT_NEUTRAL) * ALIGNMENT_PER_GOOD_POINT;
         nPercent = (int)(100.0f * fGood + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, CTlkTable::GENDER_MALE, FALSE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     m_lblAlignment.m_cText.m_cParams.SetText(sText);
 
     unsigned int nGold = pGFF->ReadFieldDWORD(&cStats, "Gold", bSuccess);
     STR_RES cSilver;
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SILVER, cSilver, 0, FALSE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SILVER, cSilver, CTlkTable::GENDER_MALE, FALSE);
     sText.Format(cSilver.m_sString.CStr(), nGold);
     m_lblSilver.m_cText.m_cParams.SetText(sText);
     if (m_pCharacterSelect)
@@ -387,7 +387,7 @@ void CPanelMaster::ShowError(CExoString sError)
 void CPanelMaster::ShowError(STRREF nStrRef)
 {
     STR_RES cError;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, CTlkTable::GENDER_MALE, FALSE);
     ShowError(cError.m_sString);
 }
 

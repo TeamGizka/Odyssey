@@ -4207,7 +4207,7 @@ void CGuiListBox::Draw(float fElapsed)
     m_cBorder.Draw(fElapsed);
     if (AurGUISetupViewport(m_cItemExtent.m_nLeft, m_cItemExtent.m_nTop,
                             m_cItemExtent.m_nWidth, m_cItemExtent.m_nHeight,
-                            m_vColor, FALSE, 1.0f))
+                            m_vColor, false, 1.0f))
     {
         if (m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight && m_lItems.GetSize() > 0 && !m_bUnequalItems)
         {
@@ -4667,7 +4667,7 @@ void CGuiLabelScrolling::Draw(float fElapsed)
     }
     if (AurGUISetupViewport(m_cViewPort.m_nLeft, m_cViewPort.m_nTop,
                             m_cViewPort.m_nWidth, m_cViewPort.m_nHeight,
-                            Vector(-1.0f, -1.0f, -1.0f), FALSE, 1.0f))
+                            Vector(-1.0f, -1.0f, -1.0f), false, 1.0f))
     {
         m_cBorder.Draw(fElapsed);
         m_cText.Draw(fElapsed);
@@ -4960,7 +4960,7 @@ void CGuiTreeView::Draw(float fElapsed)
     {
         if (!AurGUISetupViewport(m_cViewPort.m_nLeft, m_cViewPort.m_nTop,
                                  m_cViewPort.m_nWidth, m_cViewPort.m_nHeight,
-                                 Vector(-1.0f, -1.0f, -1.0f), FALSE, 1.0f))
+                                 Vector(-1.0f, -1.0f, -1.0f), false, 1.0f))
         {
             return;
         }

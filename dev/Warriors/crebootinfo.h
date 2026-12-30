@@ -76,7 +76,7 @@ public:
     {
         m_nType = REBOOT_TYPE_END_GAME;
         m_bFromMiniGame = FALSE;
-        m_bShowCredits = 0;
+        m_bShowCredits = FALSE;
     }
 
     BOOL m_bFromMiniGame;                    // +100

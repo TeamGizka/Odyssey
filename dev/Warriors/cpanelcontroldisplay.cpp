@@ -605,7 +605,7 @@ CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     }
     StopLoadFromLayout();
     STR_RES cText;
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
     m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelControlDisplay::OnSelect);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelControlDisplay::OnOk);
@@ -720,7 +720,7 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
             {
                 char szAction[128];
                 STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, CTlkTable::GENDER_MALE, FALSE);
                 m_cSettings.GetActionName(nAction, szAction);
                 sprintf(szText, cFormat.m_sString.CStr(), szAction);
             }
@@ -728,7 +728,7 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
             {
                 char szAction[128];
                 STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, CTlkTable::GENDER_MALE, FALSE);
                 m_cSettings.GetActionName(nAction, szAction);
                 sprintf(szText, cFormat.m_sString.CStr(), szAction);
             }
@@ -786,7 +786,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                         if (m_cSettings.GetKeySetting(nBound, nSetting) == nKey)
                         {
                             STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, 0, FALSE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, CTlkTable::GENDER_MALE, FALSE);
                             char szBound[128];
                             char szAction[128];
                             char szKey[64];
@@ -892,7 +892,7 @@ void CPanelControlDisplay::Update(float fElapsed)
                             char szAction[128];
                             memset(szKey, 0, sizeof(szKey));
                             STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, 0, FALSE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, CTlkTable::GENDER_MALE, FALSE);
                             m_cSettings.GetActionName(nBound + ACTION_FIRST_MOUSE, szBound);
                             m_cSettings.GetActionName(nAction, szAction);
                             sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetKeyName(nButton + FIRST_MOUSE_KEY, szKey), szBound, szAction);
@@ -1112,7 +1112,7 @@ void CPanelControlDisplay::SetNextShowMode()
         {
             m_nShowMode = CONTROL_MODE_SELECT;
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             break;
         }
@@ -1128,7 +1128,7 @@ void CPanelControlDisplay::SetNextShowMode()
             m_nShowMode = CONTROL_MODE_START;
             SetWaitTimer();
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
             {
@@ -1166,7 +1166,7 @@ void CPanelControlDisplay::SetNextShowMode()
             m_nShowMode = CONTROL_MODE_START;
             SetWaitTimer();
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             for (int nAction = 0; nAction < NUM_KEY_ACTIONS; nAction++)
             {
@@ -1617,7 +1617,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
                 else
                 {
                     STR_RES cFormat;
-                    g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE);
+                    g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, CTlkTable::GENDER_MALE, FALSE);
                     sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
                             m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                 }
@@ -1635,7 +1635,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
         else
         {
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_UNKNOWN_BUTTON, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_UNKNOWN_BUTTON, cText, CTlkTable::GENDER_MALE, FALSE);
             pButton->GetText()->m_cParams.SetText(cText.m_sString.CStr());
         }
         cBoundExtent.m_nHeight = cActionExtent.m_nHeight - nPadding;
@@ -1662,7 +1662,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     if (m_bJoystickLoaded)
     {
         STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     }
     else
@@ -1706,7 +1706,7 @@ void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
     else
     {
         STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     }
 }
@@ -1727,7 +1727,7 @@ void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
     else
     {
         STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     }
 }
@@ -1780,7 +1780,7 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
                 m_btnDefault.SetMouseClicks(TRUE);
                 char szBuffer[128];
                 STR_RES cText;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
                 m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             }
             else if (m_nShowMode == CONTROL_MODE_SELECT && m_bJoystickLoaded)
@@ -2405,13 +2405,13 @@ void CPanelControllerDisplay::Update(float fElapsed)
                             return;
                         }
                         STR_RES cFormat;
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, 0, FALSE);
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALREADY_BOUND, cFormat, CTlkTable::GENDER_MALE, FALSE);
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                         CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
                         EXOASSERT(pConfirm);
                         STRREF nButtonStrRef = m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nBound));
                         STR_RES cButton;
-                        g_pExoBase->GetTlkTable()->Fetch(nButtonStrRef, cButton, 0, TRUE);
+                        g_pExoBase->GetTlkTable()->Fetch(nButtonStrRef, cButton, CTlkTable::GENDER_MALE, TRUE);
                         sprintf(szText, cFormat.m_sString.CStr(), cButton.m_sString.CStr(), m_cSettings.GetJoystickActionName(nBound), m_cSettings.GetJoystickActionName(nAction));
                         m_nConflictAction = nBound;
                         m_nNewButton = DIJOFS_BUTTON(nButton);
@@ -2511,7 +2511,7 @@ void CPanelControllerDisplay::OnUp(CGuiControl* pControl, long nParam)
     else
     {
         STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     }
 }
@@ -2563,7 +2563,7 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
     else
     {
         STR_RES cText;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
         m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
     }
 }
@@ -2585,7 +2585,7 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
             else
             {
                 STR_RES cText;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
                 m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             }
             if (pControl == &m_lbBound)
@@ -3149,7 +3149,7 @@ void CPanelControllerDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
             else
             {
                 STR_RES cFormat;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, CTlkTable::GENDER_MALE, FALSE);
                 sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
                         m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
             }
@@ -3192,7 +3192,7 @@ void CPanelControllerDisplay::SetNextShowMode()
             else
             {
                 STR_RES cText;
-                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SELECT_ACTION, cText, CTlkTable::GENDER_MALE, FALSE);
                 m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             }
             break;
@@ -3212,7 +3212,7 @@ void CPanelControllerDisplay::SetNextShowMode()
             m_lbBound.SetClickSelectItems(FALSE);
             m_lbBound.SetIgnoreMouse(FALSE);
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
             {
@@ -3231,7 +3231,7 @@ void CPanelControllerDisplay::SetNextShowMode()
                         else
                         {
                             STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, CTlkTable::GENDER_MALE, FALSE);
                             sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
                                     m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                         }
@@ -3258,7 +3258,7 @@ void CPanelControllerDisplay::SetNextShowMode()
             m_lbBound.SetClickSelectItems(FALSE);
             m_lbBound.SetIgnoreMouse(FALSE);
             STR_RES cText;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, CTlkTable::GENDER_MALE, FALSE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
             for (int nRow = 0; nRow < NUM_JOYSTICK_ACTIONS; nRow++)
             {
@@ -3277,7 +3277,7 @@ void CPanelControllerDisplay::SetNextShowMode()
                         else
                         {
                             STR_RES cFormat;
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, CTlkTable::GENDER_MALE, FALSE);
                             sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
                                     m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                         }

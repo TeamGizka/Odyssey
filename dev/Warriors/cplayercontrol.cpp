@@ -676,7 +676,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
                 fSpeed = magnitude(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) / fTime;
                 m_pPlayer->SetAnimationSpeed(fSpeed);
                 m_pPlayer->AsCPlayerCreature()->m_nRepeatedMoves = 0;
-                m_pPlayer->PlayAnimationBySpeed(nAnimation, FALSE);
+                m_pPlayer->PlayAnimationBySpeed(nAnimation, 0);
             }
         }
         else
@@ -684,7 +684,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
             float fTimeFactor = m_pPlayer->GetTimeFactor();
             fSpeed = fastmag(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) * (1.0f / fTime / fTimeFactor);
             m_pPlayer->SetAnimationSpeed(fSpeed);
-            m_pPlayer->PlayAnimationBySpeed(0, FALSE);
+            m_pPlayer->PlayAnimationBySpeed(0, 0);
         }
         return TRUE;
     }
@@ -948,7 +948,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     if (m_fLeftRight == 0.0f && m_fUpDown == 0.0f)
     {
         m_pPlayer->SetAnimationSpeed(0.0f);
-        m_pPlayer->PlayAnimationBySpeed(0, FALSE);
+        m_pPlayer->PlayAnimationBySpeed(0, 0);
     }
     return TRUE;
 }

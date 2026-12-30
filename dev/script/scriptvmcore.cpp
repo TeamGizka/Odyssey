@@ -2310,7 +2310,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
         }
         if (*pnInstructionPtr + 1 >= nCodeSize)
         {
-            return VM_ERROR_INVALID_CODE;
+            return VM_ERROR_IP_OUT_OF_CODE_SEGMENT;
         }
         if (++m_nInstructionCount >= VM_MAX_EXECUTED_INSTRUCTIONS)
         {
@@ -2325,7 +2325,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             if (nType == VM_STACK_INTEGER)
             {
                 int nValue = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
-                if (!StackPushInteger(nValue)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushInteger(nValue)) return VM_ERROR_STACK_OVERFLOW;
                 *pnInstructionPtr += 6;
             }
             else if (nType == VM_STACK_OBJECT)
@@ -2341,14 +2341,14 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 {
                     oidObject = m_aoidObjectRunScript[m_nCurrentScript];
                 }
-                if (!StackPushObject(oidObject)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushObject(oidObject)) return VM_ERROR_STACK_OVERFLOW;
                 *pnInstructionPtr += 6;
             }
             else if (nType == VM_STACK_FLOAT)
             {
                 CVirtualMachineStackValue cValue;
                 cValue.m_nInteger = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
-                if (!StackPushFloat(cValue.m_fFloat)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushFloat(cValue.m_fFloat)) return VM_ERROR_STACK_OVERFLOW;
                 *pnInstructionPtr += 6;
             }
             else if (nType == VM_STACK_STRING)
@@ -2363,12 +2363,12 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 sText[nSize] = 0;
                 sValue.Format("%s", sText);
                 delete[] sText;
-                if (!StackPushString(sValue)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushString(sValue)) return VM_ERROR_STACK_OVERFLOW;
                 *pnInstructionPtr += i + 4;
             }
             else
             {
-                return VM_ERROR_INVALID_OPERAND;
+                return VM_ERROR_INVALID_AUX_CODE;
             }
             break;
         case VM_MOVSP:
@@ -2395,7 +2395,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 nSize >>= 2;
                 if (nDestination < 0)
                 {
-                    return VM_ERROR_STACK_POP;
+                    return VM_ERROR_STACK_UNDERFLOW;
                 }
                 for (i = 0; i < nSize; i++)
                 {
@@ -2408,27 +2408,27 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
         case VM_RSADD:
             if (nType == VM_STACK_INTEGER)
             {
-                if (!StackPushInteger(0)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushInteger(0)) return VM_ERROR_STACK_OVERFLOW;
             }
             else if (nType == VM_STACK_FLOAT)
             {
-                if (!StackPushFloat(0.0f)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushFloat(0.0f)) return VM_ERROR_STACK_OVERFLOW;
             }
             else if (nType == VM_STACK_STRING)
             {
                 CExoString sValue("");
-                if (!StackPushString(sValue)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushString(sValue)) return VM_ERROR_STACK_OVERFLOW;
             }
             else if (nType == VM_STACK_OBJECT)
             {
-                if (!StackPushObject(OBJECT_INVALID)) return VM_ERROR_STACK_PUSH;
+                if (!StackPushObject(OBJECT_INVALID)) return VM_ERROR_STACK_OVERFLOW;
             }
             else
             {
                 if (nType < VM_STACK_ENGINE_STRUCTURE_FIRST || nType > VM_STACK_ENGINE_STRUCTURE_LAST)
-                    return VM_ERROR_INVALID_OPERAND;
+                    return VM_ERROR_INVALID_AUX_CODE;
                 if (!StackPushEngineStructure(nType - VM_STACK_ENGINE_STRUCTURE_FIRST, NULL))
-                    return VM_ERROR_STACK_PUSH;
+                    return VM_ERROR_STACK_OVERFLOW;
             }
             *pnInstructionPtr += 2;
             break;
@@ -2447,7 +2447,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                     nSource = m_cStack.m_nBasePointer - (-nOffset >> 2);
                 }
                 nSize >>= 2;
-                if (nSource < 0) return VM_ERROR_STACK_POP;
+                if (nSource < 0) return VM_ERROR_STACK_UNDERFLOW;
                 int nDestination = m_cStack.m_nStackPointer;
                 for (i = 0; i < nSize; i++)
                 {
@@ -2460,7 +2460,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             {
                 short nCommand = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
                 unsigned char nArguments = pCode[*pnInstructionPtr + 4];
-                if (!m_pCommandImplementer) return VM_ERROR_NO_COMMAND_IMPLEMENTER;
+                if (!m_pCommandImplementer) return VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET;
                 int nResult = m_pCommandImplementer->ExecuteCommand(nCommand, nArguments);
                 if (nResult < 0) return nResult;
                 *pnInstructionPtr += 5;
@@ -2478,7 +2478,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
         case VM_JZ:
             {
                 int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nValue == 0)
                 {
                     *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
@@ -2490,13 +2490,13 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
             break;
         case VM_RETN:
-            if (!PopInstructionPtr(pnInstructionPtr)) return VM_ERROR_STACK_POP;
+            if (!PopInstructionPtr(pnInstructionPtr)) return VM_ERROR_STACK_UNDERFLOW;
             break;
         case VM_JSR:
             {
                 int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 *pnInstructionPtr += 6;
-                if (!PushInstructionPtr(*pnInstructionPtr)) return VM_ERROR_STACK_PUSH;
+                if (!PushInstructionPtr(*pnInstructionPtr)) return VM_ERROR_STACK_OVERFLOW;
                 *pnInstructionPtr += nOffset - 6;
             }
             break;
@@ -2507,7 +2507,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                     nType != VM_OPERAND_OBJECT_OBJECT && nType != VM_OPERAND_STRING_STRING &&
                     nType != VM_OPERAND_STRUCTURE_STRUCTURE &&
                     (nType < VM_OPERAND_ENGINE_STRUCTURE_FIRST || nType > VM_OPERAND_ENGINE_STRUCTURE_LAST))
-                    return VM_ERROR_INVALID_OPERAND;
+                    return VM_ERROR_INVALID_AUX_CODE;
                 short nSize = 4;
                 if (nType == VM_OPERAND_STRUCTURE_STRUCTURE)
                 {
@@ -2515,7 +2515,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 }
                 int nTop = m_cStack.m_nStackPointer;
                 BOOL bEqual = TRUE;
-                if (nTop < (nSize >> 1)) return VM_ERROR_STACK_POP;
+                if (nTop < (nSize >> 1)) return VM_ERROR_STACK_UNDERFLOW;
                 nSize >>= 2;
                 for (i = 0; i < nSize; i++)
                 {
@@ -2536,10 +2536,10 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                     else
                     {
                         if (nValueType < VM_STACK_ENGINE_STRUCTURE_FIRST || nValueType > VM_STACK_ENGINE_STRUCTURE_LAST)
-                            return VM_ERROR_INVALID_STACK_TYPE;
+                            return VM_ERROR_UNKNOWN_TYPE_ON_RUN_TIME_STACK;
                         void* pRight = m_cStack.m_pValues[nTop].m_pEngineStructure;
                         void* pLeft = m_cStack.m_pValues[nTop - nSize].m_pEngineStructure;
-                        if (!m_pCommandImplementer) return VM_ERROR_NO_COMMAND_IMPLEMENTER;
+                        if (!m_pCommandImplementer) return VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET;
                         if (!m_pCommandImplementer->GetEqualGameDefinedStructure(
                             nValueType - VM_STACK_ENGINE_STRUCTURE_FIRST, pRight, pLeft)) bEqual = FALSE;
                     }
@@ -2554,27 +2554,27 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             if (nType == VM_OPERAND_INTEGER_INTEGER)
             {
                 int nRight;
-                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_UNDERFLOW;
                 int nLeft;
-                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nLeft + nRight);
                 *pnInstructionPtr += 2;
             }
             else if (nType == VM_OPERAND_STRING_STRING)
             {
                 CExoString sRight;
-                if (!StackPopString(&sRight)) return VM_ERROR_STACK_POP;
+                if (!StackPopString(&sRight)) return VM_ERROR_STACK_UNDERFLOW;
                 CExoString sLeft;
-                if (!StackPopString(&sLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopString(&sLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushString(sLeft + sRight);
                 *pnInstructionPtr += 2;
             }
             else if (nType == VM_OPERAND_VECTOR_VECTOR)
             {
                 Vector vRight;
-                if (!StackPopVector(&vRight)) return VM_ERROR_STACK_POP;
+                if (!StackPopVector(&vRight)) return VM_ERROR_STACK_UNDERFLOW;
                 Vector vLeft;
-                if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushVector(vLeft + vRight);
                 *pnInstructionPtr += 2;
             }
@@ -2585,28 +2585,28 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 if (nType == VM_OPERAND_FLOAT_INTEGER)
                 {
                     int nRight;
-                    if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                    if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_UNDERFLOW;
                     fRight = (float)nRight;
                 }
-                else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_POP;
+                else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_UNDERFLOW;
                 float fLeft;
                 if (nType == VM_OPERAND_INTEGER_FLOAT)
                 {
                     int nLeft;
-                    if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                    if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                     fLeft = (float)nLeft;
                 }
-                else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_POP;
+                else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushFloat(fLeft + fRight);
                 *pnInstructionPtr += 2;
             }
-            else return VM_ERROR_INVALID_OPERAND;
+            else return VM_ERROR_INVALID_AUX_CODE;
             break;
         case VM_LOGAND:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nLeft && nRight) StackPushInteger(TRUE);
                 else StackPushInteger(FALSE);
                 *pnInstructionPtr += 2;
@@ -2614,9 +2614,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             break;
         case VM_LOGOR:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nLeft || nRight) StackPushInteger(TRUE);
                 else StackPushInteger(FALSE);
                 *pnInstructionPtr += 2;
@@ -2633,34 +2633,34 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
         case VM_RESTOREBP:
             {
                 int nBasePointer;
-                if (!StackPopInteger(&nBasePointer)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nBasePointer)) return VM_ERROR_STACK_UNDERFLOW;
                 m_cStack.m_nBasePointer = nBasePointer;
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_INCOR:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nRight | nLeft);
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_EXCOR:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nRight ^ nLeft);
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_BOOLAND:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nRight & nLeft);
                 *pnInstructionPtr += 2;
             }
@@ -2673,7 +2673,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 if (nType == VM_OPERAND_INTEGER_INTEGER)
                 {
                     int nRight, nLeft;
-                    if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                    if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                     if ((nOpcode == VM_GEQ && nLeft >= nRight) ||
                         (nOpcode == VM_LEQ && nLeft <= nRight) ||
                         (nOpcode == VM_GT && nLeft > nRight) ||
@@ -2689,7 +2689,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 else if (nType == VM_OPERAND_FLOAT_FLOAT)
                 {
                     float fRight, fLeft;
-                    if (!StackPopFloat(&fRight) || !StackPopFloat(&fLeft)) return VM_ERROR_STACK_POP;
+                    if (!StackPopFloat(&fRight) || !StackPopFloat(&fLeft)) return VM_ERROR_STACK_UNDERFLOW;
                     if ((nOpcode == VM_GEQ && fLeft >= fRight) ||
                         (nOpcode == VM_LEQ && fLeft <= fRight) ||
                         (nOpcode == VM_GT && fLeft > fRight) ||
@@ -2702,24 +2702,24 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                         StackPushInteger(FALSE);
                     }
                 }
-                else return VM_ERROR_INVALID_OPERAND;
+                else return VM_ERROR_INVALID_AUX_CODE;
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_SHLEFT:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nLeft << nRight);
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_SHRIGHT:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nLeft < 0)
                     StackPushInteger(-(-nLeft >> nRight));
                 else
@@ -2729,9 +2729,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             break;
         case VM_USHRIGHT:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nLeft >> nRight);
                 *pnInstructionPtr += 2;
             }
@@ -2742,9 +2742,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             if (nType == VM_OPERAND_INTEGER_INTEGER)
             {
                 int nRight;
-                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_UNDERFLOW;
                 int nLeft;
-                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nOpcode == VM_SUB)
                 {
                     StackPushInteger(nLeft - nRight);
@@ -2767,18 +2767,18 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 if (nType == VM_OPERAND_FLOAT_INTEGER)
                 {
                     int nRight;
-                    if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                    if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_UNDERFLOW;
                     fRight = (float)nRight;
                 }
-                else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_POP;
+                else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_UNDERFLOW;
                 float fLeft;
                 if (nType == VM_OPERAND_INTEGER_FLOAT)
                 {
                     int nLeft;
-                    if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                    if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                     fLeft = (float)nLeft;
                 }
-                else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_POP;
+                else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nOpcode == VM_SUB)
                 {
                     StackPushFloat(fLeft - fRight);
@@ -2797,9 +2797,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             else if (nType == VM_OPERAND_VECTOR_VECTOR)
             {
                 Vector vRight;
-                if (!StackPopVector(&vRight)) return VM_ERROR_STACK_POP;
+                if (!StackPopVector(&vRight)) return VM_ERROR_STACK_UNDERFLOW;
                 Vector vLeft;
-                if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nOpcode == VM_SUB) StackPushVector(vLeft - vRight);
                 *pnInstructionPtr += 2;
             }
@@ -2809,11 +2809,11 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 Vector vValue;
                 if (nType == VM_OPERAND_VECTOR_FLOAT)
                 {
-                    if (!StackPopFloat(&fValue) || !StackPopVector(&vValue)) return VM_ERROR_STACK_POP;
+                    if (!StackPopFloat(&fValue) || !StackPopVector(&vValue)) return VM_ERROR_STACK_UNDERFLOW;
                 }
                 else if (nType == VM_OPERAND_FLOAT_VECTOR)
                 {
-                    if (!StackPopVector(&vValue) || !StackPopFloat(&fValue)) return VM_ERROR_STACK_POP;
+                    if (!StackPopVector(&vValue) || !StackPopFloat(&fValue)) return VM_ERROR_STACK_UNDERFLOW;
                 }
                 if (nOpcode == VM_MUL) StackPushVector(vValue * fValue);
                 else if (nOpcode == VM_DIV)
@@ -2823,13 +2823,13 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 }
                 *pnInstructionPtr += 2;
             }
-            else return VM_ERROR_INVALID_OPERAND;
+            else return VM_ERROR_INVALID_AUX_CODE;
             break;
         case VM_MOD:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nRight == 0) return VM_ERROR_DIVIDE_BY_ZERO;
                 StackPushInteger(nLeft % nRight);
                 *pnInstructionPtr += 2;
@@ -2839,32 +2839,32 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             if (nType == VM_STACK_INTEGER)
             {
                 int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(-nValue);
             }
             else if (nType == VM_STACK_FLOAT)
             {
                 float fValue;
-                if (!StackPopFloat(&fValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopFloat(&fValue)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushFloat(-fValue);
             }
-            else return VM_ERROR_INVALID_OPERAND;
+            else return VM_ERROR_INVALID_AUX_CODE;
             *pnInstructionPtr += 2;
             break;
         case VM_COMP:
             {
-                if (nType != VM_STACK_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_STACK_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(~nValue);
                 *pnInstructionPtr += 2;
             }
             break;
         case VM_NOT:
             {
-                if (nType != VM_STACK_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                if (nType != VM_STACK_INTEGER) return VM_ERROR_INVALID_AUX_CODE;
                 int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_UNDERFLOW;
                 StackPushInteger(nValue == 0);
                 *pnInstructionPtr += 2;
             }
@@ -2891,7 +2891,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
         case VM_JNZ:
             {
                 int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_UNDERFLOW;
                 if (nValue != 0)
                 {
                     *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
@@ -2938,7 +2938,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                 {
                     nLocation = m_cStack.m_nBasePointer - (-nOffset >> 2);
                 }
-                if (nLocation < 0) return VM_ERROR_STACK_POP;
+                if (nLocation < 0) return VM_ERROR_STACK_UNDERFLOW;
                 if (nOpcode == VM_INCISP || nOpcode == VM_INCIBP)
                 {
                     m_cStack.ModifyIntegerAtLocation(nLocation, 1);
@@ -2951,7 +2951,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             *pnInstructionPtr += 6;
             break;
         default:
-            return VM_ERROR_INVALID_INSTRUCTION;
+            return VM_ERROR_INVALID_OP_CODE;
         }
     }
     return 0;

@@ -46,9 +46,9 @@ CTargetingSystem::CTargetingSystem()
     m_oidTarget = CObjectId::INVALID_OID;
     m_oidLastTarget = CObjectId::INVALID_OID;
     m_nTargetType = TARGET_TYPE_NONE;
-    m_bPlayerTarget = 0;
+    m_bPlayerTarget = FALSE;
     m_bCombatCookie = FALSE;
-    m_bCombatCookiePassed = 0;
+    m_bCombatCookiePassed = FALSE;
     m_pCreature = NULL;
     m_nFavoredTargetClass = TARGET_CLASS_NONE;
     m_nTargetChangeDelay = 0;
@@ -67,9 +67,9 @@ void CTargetingSystem::Init(CCreature* pCreature)
     m_oidLastTarget = CObjectId::INVALID_OID;
     m_nTargetType = TARGET_TYPE_NONE;
     m_pCreature = pCreature;
-    m_bPlayerTarget = 0;
+    m_bPlayerTarget = FALSE;
     m_bCombatCookie = FALSE;
-    m_bCombatCookiePassed = 0;
+    m_bCombatCookiePassed = FALSE;
     m_nFavoredTargetClass = TARGET_CLASS_NONE;
     m_nTargetChangeDelay = 0;
     m_nHenchmanTargetUpdates = 0;
@@ -411,7 +411,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, BOOL bForce)
                 pPrevious->VisualEffect_Destroy(VFX_PAUSED_SELECTION);
                 if (pTarget && !pTarget->AsCCreature() && pPrevious->AsCCreature())
                 {
-                    if (pPrevious->AsCCreature()->GetTargetingSystem()->m_bCombatCookiePassed == 0)
+                    if (pPrevious->AsCCreature()->GetTargetingSystem()->m_bCombatCookiePassed == FALSE)
                     {
                         pPrevious->AsCCreature()->GetTargetingSystem()->SetHasCombatCookie(m_pCreature->GetId());
                     }
@@ -441,7 +441,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, BOOL bForce)
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
         if (pTarget)
         {
-            pTarget->GetTargetingSystem()->m_bPlayerTarget = 0;
+            pTarget->GetTargetingSystem()->m_bPlayerTarget = FALSE;
             m_pCreature->ReorientToCombatTarget(pTarget, TRUE, FALSE);
         }
     }
@@ -456,7 +456,7 @@ void CTargetingSystem::SetIsPlayerTarget(BOOL bIsPlayerTarget)
     if (bIsPlayerTarget)
     {
         CheckForChangesInStatus();
-        m_bCombatCookiePassed = 0;
+        m_bCombatCookiePassed = FALSE;
     }
     m_bPlayerTarget = bIsPlayerTarget;
 }
@@ -546,7 +546,7 @@ void CTargetingSystem::CheckForChangesInStatus()
         }
         if (pCreature != m_pCreature && pCreature->GetTargetingSystem()->m_bPlayerTarget)
         {
-            pCreature->GetTargetingSystem()->m_bPlayerTarget = 0;
+            pCreature->GetTargetingSystem()->m_bPlayerTarget = FALSE;
         }
         if (pCreature->GetTargetingSystem()->m_nFavoredTargetClass)
         {

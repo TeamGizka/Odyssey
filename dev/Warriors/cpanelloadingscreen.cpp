@@ -260,7 +260,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned lo
         InitControl(m_lblHint, "lLoadHint", TRUE);
         InitControl(m_lblSkip, "LabelSkip", TRUE);
         STR_RES strSkip;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, CTlkTable::GENDER_MALE, FALSE);
         CAurGUIStringInternal* pString = m_lblSkip.m_cText.m_pString;
         pString->SetString(strSkip.m_sString.CStr());
         InitControl(m_lblLoading, "lLoading", TRUE);

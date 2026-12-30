@@ -500,7 +500,7 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 STR_RES strText;
 
-                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
+                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, CTlkTable::GENDER_MALE, FALSE, FALSE);
                 g_pMiniGame->PlayVO(CExoString(strText.m_nSound));
 
                 if ((int)m_aEvents[m_nCurrentEvent].m_afParameters[0] == TLK_STRREF_MG_SUCCESS)
@@ -523,7 +523,7 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 STR_RES strText;
 
-                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, 0, FALSE, FALSE);
+                g_pAppBase->GetTlkTable()->Fetch((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0], strText, CTlkTable::GENDER_MALE, FALSE, FALSE);
                 g_pMiniGame->PlayVO(CExoString(strText.m_nSound));
             }
         }

@@ -66,7 +66,7 @@ public:
     void UnpauseWorldTimer();
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);
-    void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void GetWorldTime(unsigned long* pnCalendarDay, unsigned long* pnTimeOfDay);
     unsigned long SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1, unsigned long nDay2, unsigned long nTime2, unsigned long* pnDay, unsigned long* pnTime);
     void PauseWorldTimer();
     unsigned long GetWorldTimeHour();

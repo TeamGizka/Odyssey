@@ -237,7 +237,7 @@ CCombatAI::CCombatAI()
     m_bCheckChi = FALSE;
     m_nChiThreshold = 0;
     m_fReactionDelay = (rand() % 60 + 60.0f) * 0.01f;
-    m_bAvoidObstacle = 0;
+    m_bAvoidObstacle = FALSE;
     m_nCombatSpeed = MOVESPEED_DEFAULT;
     m_nBlockTime = 0;
     m_bFastBlockDisabled = FALSE;
@@ -285,7 +285,7 @@ void CCombatAI::Init()
     m_fMaxAttackRange = 0.0f;
     m_bStatusChanged = FALSE;
     m_fTargetDistance = 0.0f;
-    m_bAvoidObstacle = 0;
+    m_bAvoidObstacle = FALSE;
     m_nAttackPatternCount = 0;
     m_nAttackPatternIndex = 0;
     m_bCheckChi = FALSE;
@@ -2698,7 +2698,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
                 }
                 m_pCreature->SetAnimationSpeed(fMoved);
                 m_pCreature->m_bMovedByAction = FALSE;
-                m_pCreature->PlayAnimationBySpeed(m_nMoveState, FALSE);
+                m_pCreature->PlayAnimationBySpeed(m_nMoveState, 0);
                 m_bMoving = TRUE;
             }
         }
@@ -2773,7 +2773,7 @@ void CCombatAI::AvoidObstacle()
         if (m_bAvoidObstacle)
         {
             CCombatAIElement cElement;
-            if (m_pCreature->IsPointInActiveCombatAreas(m_vMovePosition) && m_pCreature->SafePoint(m_vMovePosition, TRUE, (unsigned long)-1))
+            if (m_pCreature->IsPointInActiveCombatAreas(m_vMovePosition) && m_pCreature->SafePoint(m_vMovePosition, TRUE, OBJECT_INVALID))
             {
                 cElement.m_nMove = COMBATAI_MOVE_TO_POSITION;
                 cElement.m_nType = COMBATAI_ELEMENT_MOVE;

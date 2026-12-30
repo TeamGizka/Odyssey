@@ -43,7 +43,7 @@ CWorldTimer::CWorldTimer()
     m_nSnapshotTime = 0;
     m_nPreviousSnapshotTime = 0;
     m_bFixedSnapshotRate = FALSE;
-    m_nFixedSnapshotRate = FALSE;
+    m_nFixedSnapshotRate = 0;
     m_nMinutesPerHour = 60;
     m_nSecondsPerDay = (MAX_HOUR * SECONDS_IN_MINUTE) * m_nMinutesPerHour;
     m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_IN_SECOND;
@@ -214,17 +214,17 @@ unsigned long CWorldTimer::GetTimeDifferenceFromWorldTime(unsigned long nCalenda
 }
 
 // PC 0x004A5B40
-void CWorldTimer::GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+void CWorldTimer::GetWorldTime(unsigned long* pnCalendarDay, unsigned long* pnTimeOfDay)
 {
     unsigned __int64 nSnapshotTime = GetSnapshotTime();
     if (m_bPaused == TRUE)
     {
-        *pCalendarDay = m_nPausedCalendarDay;
-        *pTimeOfDay = m_nPausedTimeOfDay;
+        *pnCalendarDay = m_nPausedCalendarDay;
+        *pnTimeOfDay = m_nPausedTimeOfDay;
     }
     else
     {
-        GetWorldTimeFromSnapshotTime(nSnapshotTime, pCalendarDay, pTimeOfDay);
+        GetWorldTimeFromSnapshotTime(nSnapshotTime, pnCalendarDay, pnTimeOfDay);
     }
 }
 

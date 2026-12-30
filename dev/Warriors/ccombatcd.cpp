@@ -347,8 +347,8 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
             {
                 if (m_aOtherElements[i].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[i].m_oidTarget == CObjectId::INVALID_ID)
                 {
-                    m_aOtherElements[i].m_oidAttacker.m_nId = oidAttacker.GetId();
-                    m_aOtherElements[i].m_oidTarget.m_nId = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+                    m_aOtherElements[i].m_oidAttacker = oidAttacker;
+                    m_aOtherElements[i].m_oidTarget = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId();
                     m_aOtherElements[i].m_nAnimation = nAnimation;
                     m_aOtherElements[i].m_nMove = nMove;
                     m_aOtherElements[i].m_nStyle = nStyle;
@@ -410,8 +410,8 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned long nTargets, 
                     {
                         if (oidAttacker != oidTarget)
                         {
-                            m_aOtherElements[nElement].m_oidAttacker.m_nId = oidAttacker.GetId();
-                            m_aOtherElements[nElement].m_oidTarget.m_nId = pTargets[i].GetId();
+                            m_aOtherElements[nElement].m_oidAttacker = oidAttacker;
+                            m_aOtherElements[nElement].m_oidTarget = pTargets[i];
                             m_aOtherElements[nElement].m_nAnimation = nAnimation;
                             m_aOtherElements[nElement].m_nMove = nMove;
                             m_aOtherElements[nElement].m_nStyle = nStyle;
@@ -706,7 +706,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
             pTarget->ClearEffect(EFFECT_TYPE_CONFUSION);
         }
         ApplyAllDamageEffects(nIndex, pElements, vPosition, bFacing, nPart);
-        if (pAttacker->m_bTemporaryStyle == 1 && !pAttacker->GetStatus(STATUS_EVASION))
+        if (pAttacker->m_bTemporaryStyle == TRUE && !pAttacker->GetStatus(STATUS_EVASION))
         {
             pAttacker->DecrementTemporaryStyleDuration();
         }
@@ -924,7 +924,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
 
             if (bHealthDamage)
             {
-                pTarget->m_oidLastTarget.m_nId = pAttacker->GetId().GetId();
+                pTarget->m_oidLastTarget = pAttacker->GetId();
                 pTarget->m_nLastHitStyle = pAttacker->GetCurrentStyle();
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_DAMAGEHEALTH, 0);
                 pEffect->SetCreator(oidAttacker);

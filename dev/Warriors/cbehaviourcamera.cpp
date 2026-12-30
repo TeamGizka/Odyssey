@@ -665,7 +665,7 @@ void CCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
     {
         Vector vDirection;
         Quaternion qOrientation = YawPitchRoll(0.0f, m_fPitch, 0.0f);
-        m_bHasLastPosition = 0;
+        m_bHasLastPosition = FALSE;
         m_pObject->SetOrientation(qOrientation);
         vDirection = qOrientation.zdir();
         vDirection.m_fZ = 0.0f;
@@ -923,10 +923,10 @@ CCameraKingdom::CCameraKingdom(CAurObject* pCamera, CAurObject* pTarget, float f
     m_bTargetMoving = FALSE;
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
     m_bClipped = FALSE;
-    m_bReset = 0;
+    m_bReset = FALSE;
     m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_fOrbitDirection = 0.0f;
-    m_bPlayerIdle = 0;
+    m_bPlayerIdle = FALSE;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
     m_nOrbitTarget = 0;
     Reset();
@@ -951,7 +951,7 @@ void CCameraKingdom::Reset()
     m_fDistance = m_fDesiredDistance;
     m_fHeight = m_fDesiredHeight;
     m_fYaw = 0.0f;
-    m_bFirstUpdate = 1;
+    m_bFirstUpdate = TRUE;
     m_bFixedHeight = TRUE;
     m_pParameters = NULL;
     Vector vPosition = m_pTarget->GetPosition();
@@ -963,9 +963,9 @@ void CCameraKingdom::Reset()
     m_bClipped = FALSE;
     m_bTargetStrafing = FALSE;
     m_vNearWallPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_bPlayerIdle = 0;
+    m_bPlayerIdle = FALSE;
     m_fClipDistance = KINGDOM_CAMERA_CLIP_DISTANCE;
-    m_bReset = 1;
+    m_bReset = TRUE;
     m_fOrbitSpeed = KINGDOM_CAMERA_MIN_ORBIT_SPEED;
     m_vOrbitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
@@ -1244,7 +1244,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         }
         else if (KingdomHandleInputWasCalled)
         {
-            m_bAutoPitch = 0;
+            m_bAutoPitch = FALSE;
             m_fPitch -= fTilt;
         }
         if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
@@ -1480,7 +1480,7 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, BOOL bInstant)
     }
     float fGround = GetCameraGroundHeight(m_pTarget->GetPosition());
     vCamera.m_fZ = fGround + KINGDOM_CAMERA_MAX_HEIGHT;
-    m_bReset = 0;
+    m_bReset = FALSE;
     vCamera = ClipCamera(vCamera);
     m_fHeight = m_fGroundHeight - vCamera.m_fZ;
     return vCamera;

@@ -1115,7 +1115,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
             {
                 if (GetLockOnTarget() != CObjectId::INVALID_ID)
                 {
-                    EXOLOG("ORIENTATION LOCK: RunActions unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
+                    EXOLOG("ORIENTATION LOCK: RunActions unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().GetId());
                     SetLockOrientationToObject(CObjectId::INVALID_ID);
                 }
                 delete pNode;
@@ -1240,7 +1240,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, BOOL bForceClear)
     }
     if (GetLockOnTarget() != CObjectId::INVALID_ID)
     {
-        EXOLOG("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().m_nId);
+        EXOLOG("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->GetId().GetId(), GetLockOnTarget().GetId());
         SetLockOrientationToObject(CObjectId::INVALID_ID);
     }
     if (bForceClear == TRUE)
@@ -2647,7 +2647,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->SetAnimation(ANIMATION_PAUSE, 100000.0f, ANIMATION_PLAY_RESTART, 0.0f);
     }
 
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (!pTarget || !pTarget->GetCGameObject_AI())
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);

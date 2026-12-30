@@ -552,9 +552,9 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_nSelectionNth = 0;
     m_bSelectHostile = FALSE;
     m_bSelectionCycled = FALSE;
-    m_bFocusModeBlur = 0;
+    m_bFocusModeBlur = FALSE;
     m_vFarPosition = Vector();
-    m_bCameraTransition = 0;
+    m_bCameraTransition = FALSE;
     m_bTargetLock = TRUE;
     m_nMoney = 0;
     m_fRewardDelay = 0.0f;
@@ -589,10 +589,10 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_bSelectionChanged = FALSE;
     m_nStuckFrames = 0;
     m_bStuckWarped = FALSE;
-    m_bIgnoreCreatures = 0;
-    m_bReadyToPause = 0;
+    m_bIgnoreCreatures = FALSE;
+    m_bReadyToPause = FALSE;
     m_bIgnoreCombatEndTransition = FALSE;
-    m_bWalking = 0;
+    m_bWalking = FALSE;
     m_fPreviousLookInput = 0.0f;
     m_fPreviousTurnInput = 0.0f;
     m_fLookInput = 0.0f;
@@ -638,8 +638,8 @@ void CPlayerCreature::Clean()
     m_pJournal = NULL;
     m_nExploreCombatState = 0;
     m_nTargetFloaty = (unsigned int)-1;
-    m_bCameraTransition = 0;
-    m_bReadyToPause = 0;
+    m_bCameraTransition = FALSE;
+    m_bReadyToPause = FALSE;
     m_bIgnoreCombatEndTransition = FALSE;
     m_nIdleEffect = -1;
     m_nIdleAnimation = ANIMATION_PAUSE;
@@ -655,8 +655,8 @@ void CPlayerCreature::Init()
         m_pJournal = new CJournal(this);
     }
     m_nDriveState = PLAYER_DRIVE_NONE;
-    m_bCameraTransition = 0;
-    m_bWalking = 0;
+    m_bCameraTransition = FALSE;
+    m_bWalking = FALSE;
     m_fPreviousLookInput = 0.0f;
     m_fPreviousTurnInput = 0.0f;
     m_fLookInput = 0.0f;
@@ -1803,7 +1803,7 @@ void CPlayerCreature::Update()
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 0.0f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_bFade = 1;
+        cFloaty.m_bFade = TRUE;
         CFloatyManager().AddElementFireAndForget(cFloaty);
         m_bLevelUpFeedback = FALSE;
         CPanelInGameLoop::SetCurrentTab(0);
@@ -2443,9 +2443,9 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         g_pAppBase->SetPlaceablesNonTransparent();
         CleanHenchmenCombatMode(m_nCurrentHenchman, FALSE);
         g_pAppBase->GetCampaign()->GetActiveArea()->StartAllRoomAnimations();
-        m_bReadyToPause = 0;
+        m_bReadyToPause = FALSE;
         m_pCamTransitionManager->CleanCombatCameraShake();
-        m_pCamTransitionManager->m_bKeepInput = 0;
+        m_pCamTransitionManager->m_bKeepInput = FALSE;
         DeactivateProjectiles();
         if (m_pCamTransitionManager->m_bInvulnerable)
         {
@@ -2705,7 +2705,7 @@ void CPlayerCreature::DisplayRewards()
             STR_RES strRes;
             CExoString sExperience(m_cRewardFeedback.GetExperienceEarned());
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sExperience);
-            g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_FLOATY_EXPERIENCE, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_FLOATY_EXPERIENCE, strRes, CTlkTable::GENDER_MALE, TRUE);
             CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
         }
         if (m_cRewardFeedback.GetMoneyEarned() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
@@ -2772,13 +2772,13 @@ void CPlayerCreature::DisplayRewards()
     if (m_cRewardFeedback.GetMoneyEarned() > 0)
     {
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.GetMoneyEarned()));
-        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_MONEY_EARNED, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_MONEY_EARNED, strRes, CTlkTable::GENDER_MALE, TRUE);
         sText = strRes.m_sString;
     }
     if (m_cRewardFeedback.GetExperienceEarned() > 0)
     {
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.GetExperienceEarned()));
-        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_EARNED, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_EARNED, strRes, CTlkTable::GENDER_MALE, TRUE);
         if (!sText.IsEmpty())
         {
             sText = sText + ", ";
@@ -2918,7 +2918,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
             case PCACTION_QUICK_LOAD:
             {
                 STR_RES cSaveName;
-                g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, CTlkTable::GENDER_MALE, FALSE);
                 CExoString sImage;
                 CExoString sDirectory(cSaveName.m_sString.CStr());
                 sImage.Format("SAVE:%s\\SaveImage", sDirectory.CStr());
@@ -7919,7 +7919,7 @@ void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_bFade = 1;
+        cFloaty.m_bFade = TRUE;
         CFloatyManager().AddElementFireAndForget(cFloaty);
     }
 }
@@ -8904,11 +8904,11 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
         m_pTransitionInput = NULL;
         m_bInstant = false;
         m_bSetPosition = false;
-        m_bRestorePosition = 1;
+        m_bRestorePosition = TRUE;
         m_nCameraType = 0;
         m_bInvulnerable = FALSE;
         m_bLockCamera = FALSE;
-        m_bKeepInput = 0;
+        m_bKeepInput = FALSE;
     }
 }
 
@@ -9460,7 +9460,7 @@ CCamTransitionManager::~CCamTransitionManager()
             pBehavior == m_pFirstPersonCamera ||
             pBehavior == m_pFixedCamera)
         {
-            g_pAppBase->GetCampaign()->GetCamera()->SetBehavior(NULL, TRUE);
+            g_pAppBase->GetCampaign()->GetCamera()->SetBehavior(NULL, true);
         }
     }
 
@@ -9508,7 +9508,7 @@ void CPlayerCreature::CheckLevelUp()
         cFloaty.m_fStartHeight = 0.0f;
         cFloaty.m_fEndHeight = 1.5f;
         cFloaty.SetText(TLK_STRREF_LEVEL_UP);
-        cFloaty.m_bFade = 1;
+        cFloaty.m_bFade = TRUE;
         CFloatyManager().AddElementFireAndForget(cFloaty);
         m_bLevelUpFeedback = FALSE;
         CPanelInGameLoop::SetCurrentTab(0);
@@ -9578,7 +9578,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     switch (m_nCameraType)
     {
     case BEHAVIOUR_TYPE_FIXED_CAMERA:
-        g_pAppBase->GetCombat()->m_pCombatInput->m_bFlyCamInput = 0;
+        g_pAppBase->GetCombat()->m_pCombatInput->m_bFlyCamInput = FALSE;
         pBehavior = m_pFixedCamera;
         bTransition = FALSE;
         break;
@@ -9625,7 +9625,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             {
                 m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_NONE);
             }
-            m_bKeepInput = 0;
+            m_bKeepInput = FALSE;
             pPlayer->StartCombatCameraTransition();
             m_pCombatCamera->Activate(FALSE);
             m_pCombatCamera->m_fMaxHeight = m_pParameters->m_fMaxHeight;
@@ -9646,7 +9646,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     default:
         if (m_pParameters)
         {
-            if (m_nPreviousCameraType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !pPlayer->GetCombatState() && m_bRestorePosition == 1)
+            if (m_nPreviousCameraType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !pPlayer->GetCombatState() && m_bRestorePosition == TRUE)
             {
                 SetPreviousPosition();
                 bTransition = FALSE;
@@ -9657,7 +9657,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             }
             else if (!pPlayer->GetTargetLock())
             {
-                m_bKeepInput = 1;
+                m_bKeepInput = TRUE;
             }
             m_pExploreCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart(), TRUE);
             if (m_pParameters->m_fViewAngle > 0.0f)
@@ -9698,7 +9698,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     }
     m_bInstant = false;
     m_bSetPosition = false;
-    m_bRestorePosition = 1;
+    m_bRestorePosition = TRUE;
 }
 
 //
@@ -10013,7 +10013,7 @@ void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
         STR_RES strRes;
         CExoString sAmount(m_nAmount);
         g_pExoBase->GetTlkTable()->SetCustomToken(0, sAmount);
-        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_GAINED, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_GAINED, strRes, CTlkTable::GENDER_MALE, TRUE);
         CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
         m_nAmount = 0;
     }

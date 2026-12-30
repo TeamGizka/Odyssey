@@ -62,7 +62,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -84,7 +84,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -106,7 +106,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -128,7 +128,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -150,7 +150,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -172,7 +172,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else
@@ -194,7 +194,7 @@ int CMoveStorage::CalculateDescCombo()
         {
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sResult);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sPart);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, 0, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_THEN, strRes, CTlkTable::GENDER_MALE, TRUE);
             sResult = strRes.m_sString;
         }
         else

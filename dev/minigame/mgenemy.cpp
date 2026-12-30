@@ -1069,7 +1069,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             pPanel->m_lblAreaTrans.SetExtent(cLabelExtent);
 
             STR_RES strRes;
-            g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
+            g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, CTlkTable::GENDER_MALE, FALSE, FALSE);
             g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
             g_pExoSound->Play2DOneShotCue("mg_success");
             g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);

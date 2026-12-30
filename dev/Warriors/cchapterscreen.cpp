@@ -77,7 +77,7 @@ CGuiChapterScreen::CGuiChapterScreen(CManagerWarriors* pManager, CResRef& cLayou
     InitControl(m_lblText, "LabelText", TRUE);
     StopLoadFromLayout();
     m_lblText.SetVisible(FALSE);
-    m_bFinished = 0;
+    m_bFinished = FALSE;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
 }
 
@@ -160,7 +160,7 @@ void CGuiChapterScreen::Display(STRREF nTitle, STRREF nText, const CExoString& s
     }
     else
     {
-        g_pExoBase->GetTlkTable()->Fetch(nText, strText, 0, TRUE, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(nText, strText, CTlkTable::GENDER_MALE, TRUE, FALSE);
     }
     m_lblText.m_cText.m_cParams.SetText(strText.m_sString);
     CGuiExtent cExtent = m_lbText.m_cExtent;

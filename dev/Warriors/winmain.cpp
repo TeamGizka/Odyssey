@@ -583,7 +583,7 @@ Failed:
         }
         else
         {
-            g_pAppBase->m_bRunning = 1;
+            g_pAppBase->m_bRunning = TRUE;
             unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             if (nTime - g_pAppBase->GetFadeEndTime() >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
                 g_pAppBase->ActivateAttractMode();
@@ -668,7 +668,7 @@ Failed:
                     if (g_ltiQuickSave)
                     {
                         STR_RES strRes;
-                        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, strRes, 0, FALSE);
+                        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, strRes, CTlkTable::GENDER_MALE, FALSE);
                         WCHAR wszName[522];
                         MultiByteToWideChar(CP_UTF8, 0, strRes.m_sString.CStr(), strlen(strRes.m_sString.CStr()) + 1, wszName, 522);
                         g_pAppBase->GetCampaign()->Delete(wszName);
@@ -753,7 +753,7 @@ Failed:
         {
             if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP);
-            g_pAppBase->m_bInGameMenuRequested = 0;
+            g_pAppBase->m_bInGameMenuRequested = FALSE;
         }
     }
     exit(0);

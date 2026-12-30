@@ -68,7 +68,7 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_nHeadAppearance = CREATURE_APPEARANCE_INVALID_WORD;
     m_fAnimationScale = 1.0f;
     m_fVisualEffectScale = 1.0f;
-    m_bBodyChanged = 0;
+    m_bBodyChanged = FALSE;
     m_fDriveAcceleration = 0.0f;
     m_fDriveMaxSpeed = 0.0f;
     m_fBaseDriveMaxSpeed = 0.0f;

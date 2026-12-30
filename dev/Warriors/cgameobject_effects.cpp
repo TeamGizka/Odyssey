@@ -577,7 +577,7 @@ BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
 // PC 0x004E0800
 void CGameObject_Effects::RemoveEffectTarget(OBJECT_ID oidTarget)
 {
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pTarget && pTarget->GetCGameObject_Effects() && m_lEffectTargets.num > 0)
     {
         CExoArrayList<CGameEffect*>& lEffects = pTarget->GetCGameObject_Effects()->m_lEffects;

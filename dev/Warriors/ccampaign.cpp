@@ -1776,7 +1776,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
         g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
         g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->GetLevel()));
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, CTlkTable::GENDER_MALE, TRUE);
         sSaveName = sSaveName + " " + strRes.m_sString;
         MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
         if (SaveGameExists(sWideName) == TRUE)
@@ -1950,7 +1950,7 @@ BOOL CCampaign::SaveJadeMaster()
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
     g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->GetLevel()));
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, CTlkTable::GENDER_MALE, TRUE);
     sSaveName = sSaveName + " " + strRes.m_sString;
 
     WCHAR sWideName[MAX_PATH + 1];
@@ -2070,7 +2070,7 @@ BOOL CCampaign::SaveJadeMaster()
         {
             CExoString sText;
             STR_RES strFormat;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_JADE_MASTER_SAVED, strFormat, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_JADE_MASTER_SAVED, strFormat, CTlkTable::GENDER_MALE, FALSE);
             sText.Format(strFormat.m_sString.CStr(), sSaveName.CStr());
             pConfirmation->SetTextLabel(sText);
         }
@@ -4708,7 +4708,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     CFloatyManager().ShowAllElements(TRUE, CUTSCENE_HIDE_REASON);
     if (!bKeepCamera)
     {
-        GetPlayerCreature()->GetCamTransitionManager()->m_bRestorePosition = 0;
+        GetPlayerCreature()->GetCamTransitionManager()->m_bRestorePosition = FALSE;
     }
     GetPlayerCreature()->RestoreDefRoomCameraBehavior();
     m_pCamera->SetViewAngle(m_fViewAngle);
@@ -6206,7 +6206,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     //
     vPosition = GetPlayerCreature()->m_cPositional.GetPosition();
     vOrientation = GetPlayerCreature()->m_cPositional.GetOrientation();
-    oidPlayer.m_nId = GetPlayerCreature()->GetId().GetId();
+    oidPlayer = GetPlayerCreature()->GetId();
     unsigned long nExperience = GetPlayerCreature()->m_nExperience;
     unsigned char nLevel = GetPlayerCreature()->GetLevel();
     for (int nSlot = 0; nSlot < g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetMaxNumOpenSlots(); nSlot++)

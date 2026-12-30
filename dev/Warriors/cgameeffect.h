@@ -125,8 +125,8 @@ public:
     unsigned short GetType() const { return m_nType; }
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
     unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
-    void SetSubType(unsigned short nSubType) { m_nSubType = nSubType | (m_nSubType & ~SUBTYPE_MASK); }
-    void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
+    void SetSubType(unsigned short nSubType) { m_nSubType = (m_nSubType & ~SUBTYPE_MASK) | nSubType; }
+    void SetDurationType(unsigned short nDurationType) { m_nSubType = (m_nSubType & ~DURATION_MASK) | nDurationType; }
     // PC 0x00479B10
     BOOL IsTemporaryDuration() const
     {

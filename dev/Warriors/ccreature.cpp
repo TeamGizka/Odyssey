@@ -810,8 +810,8 @@ CCreature::CCreature()
     m_pCombatAnimation = NULL;
     m_fDespawnTime = 0.0f;
     m_pDeathCallBack = NULL;
-    m_bFadeBody = 0;
-    m_bScriptFade = 0;
+    m_bFadeBody = FALSE;
+    m_bScriptFade = FALSE;
     m_nFadeStartTime = 0;
     m_nFadeEndTime = 0;
     m_fSizeScale = 1.0f;
@@ -830,7 +830,7 @@ CCreature::CCreature()
     m_bUseDefaultDeath = TRUE;
     m_bPlotGiver = FALSE;
     m_bTravelGiver = FALSE;
-    m_bFirstUpdate = 1;
+    m_bFirstUpdate = TRUE;
     m_fStateTimer = 0.0f;
     m_fStateTime = 0.0f;
     m_bCombatAITargetted = FALSE;
@@ -905,7 +905,7 @@ void CCreature::Clean()
     m_fChiCharge = 0.0f;
     m_fHealth = 0.0f;
     m_nAlignment = ALIGNMENT_NEUTRAL;
-    m_bTemporaryStyle = 0;
+    m_bTemporaryStyle = FALSE;
     if (m_pCombatAI)
     {
         delete m_pCombatAI;
@@ -929,7 +929,7 @@ void CCreature::Clean()
     m_nCombatModeRound = 0;
     m_nCombatRound = 0;
     m_nCombatState = 0;
-    m_bAlwaysPacking = 0;
+    m_bAlwaysPacking = FALSE;
     m_nPowerUpCount = 0;
     m_bDisableCombatAI = FALSE;
     m_bDisableCombatAIFromScripting = FALSE;
@@ -1004,7 +1004,7 @@ void CCreature::Init()
     m_nCombatModeRound = 0;
     m_fChiCharge = 0.0f;
     m_nChiPulse = 1;
-    m_bTemporaryStyle = 0;
+    m_bTemporaryStyle = FALSE;
 
     m_pAnimBase = NULL;
     m_pAppearance = NULL;
@@ -1017,7 +1017,7 @@ void CCreature::Init()
     m_fAnimationSpeed = 0.0f;
     m_fAnimationSpeedRate = 0.0f;
     m_fAnimationStrafe = 0.0f;
-    m_bResistanceOverridden = 0;
+    m_bResistanceOverridden = FALSE;
     m_fDamageScale = 1.0f;
     m_nAlignment = ALIGNMENT_NEUTRAL;
     m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
@@ -1891,7 +1891,7 @@ void CCreature::Activate()
         DeleteReplayModelAnimState();
     }
 
-    m_oidLookAtTarget.m_nId = CObjectId::INVALID_OID.GetId();
+    m_oidLookAtTarget = CObjectId::INVALID_OID;
     if (!g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_pAppearance->GetAppearance(), "HEADTRACK", &m_bLookAtAllowed))
     {
         m_bLookAtAllowed = FALSE;
@@ -3036,7 +3036,7 @@ void CCreature::UnEquipWeapons()
                 pWeapon->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, 3);
             }
         }
-        if (m_bAlwaysPacking == 0)
+        if (m_bAlwaysPacking == FALSE)
         {
             m_lStyles[m_nCurrentStyleIndex]->FreeWeapon();
             if (m_pCdFighter)
@@ -3667,7 +3667,7 @@ void CCreature::Update()
             pEffect->SetCreator(m_oidSelf);
             ApplyEffect(pEffect, TRUE);
         }
-        m_bFirstUpdate = 0;
+        m_bFirstUpdate = FALSE;
     }
 
     if (m_bIsHenchman)
@@ -3947,7 +3947,7 @@ void CCreature::Update()
             }
             if (nTime > m_nFadeEndTime + CORPSE_DEACTIVATE_DELAY)
             {
-                m_bFadeBody = 0;
+                m_bFadeBody = FALSE;
                 Deactivate();
             }
         }
@@ -4884,7 +4884,7 @@ void CCreature::EvasionCallBack(CAurObject* pObject, char* szEvent, void* pData,
                 {
                     pCreature->AsCPlayerCreature()->SetCombatCameraBehavior(0);
                 }
-                pCreature->GetCombatAnimation()->m_bCameraBehaviorChanged = 0;
+                pCreature->GetCombatAnimation()->m_bCameraBehaviorChanged = FALSE;
             }
         }
     }
@@ -6634,7 +6634,7 @@ BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, OBJECT_ID o
 // PC 0x004BC330
 BOOL CCreature::GetIsInUseRange(OBJECT_ID oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight)
 {
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     Vector vUsePosition;
     float fUseRange = 0.0f;
     if (pObject && pObject->GetArea())
@@ -7536,7 +7536,7 @@ void CCreature::StartCombatMode()
             }
         }
         m_pCombatAnimation->Reset();
-        GetCombatAnimation()->m_bKeepStuntModel = 1;
+        GetCombatAnimation()->m_bKeepStuntModel = TRUE;
         m_pCombatAnimation->PlayReadyAnimation(-1.0f);
     }
     CCombatAnimation* pCombatAnimation;
@@ -7629,14 +7629,14 @@ void CCreature::EndCombatMode(BOOL bKeepEffects)
                 Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
                 pBody->DeregisterStringCallback(m_pCombatSpellAnimationCallBack);
                 m_pCombatSpellAnimationCallBack = NULL;
-                pBody->EnableControllingFrom("headbone", TRUE);
+                pBody->EnableControllingFrom("headbone", true);
                 if (!GetIsStunnedOrKnockedDown())
                 {
-                    pBody->SetForceAnimate(FALSE);
+                    pBody->SetForceAnimate(false);
                     if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
                     {
-                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(FALSE);
-                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", TRUE);
+                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
+                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
                     }
                 }
             }
@@ -9197,7 +9197,7 @@ BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
     }
     if (oidTarget != CObjectId::INVALID_OID.GetId())
     {
-        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (!pTarget || !IsTargetInYawRange(pTarget, bHalfRange))
         {
             EndLookAt();
@@ -9209,7 +9209,7 @@ BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
         EndLookAt();
         return FALSE;
     }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (!pObject) { EndLookAt(); return FALSE; } if (!pObject->GetPositional())
     {
         EndLookAt();
@@ -11353,7 +11353,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
             if (nStrRef != 0)
             {
                 STR_RES strRes;
-                g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, FALSE);
+                g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE, FALSE);
                 CExoString sText = strRes.m_sString;
                 if (m_bDisplayStatusFloaties)
                 {
@@ -14589,7 +14589,7 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
         }
 
         m_lStyles[nIndex]->Invalidate();
-        m_bTemporaryStyle = 0;
+        m_bTemporaryStyle = FALSE;
     }
 }
 
@@ -16134,7 +16134,7 @@ void CCreature::ControlCreatureAlpha()
         //
         if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() == m_fDestAlpha)
         {
-            m_bScriptFade = 0;
+            m_bScriptFade = FALSE;
         }
         return;
     }
@@ -16396,7 +16396,7 @@ char* SetCreatureIllumination(char* sArguments)
     }
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     EXOASSERTMSG(pCampaign, "SetCreatureIllumination : g_pAppBase->GetCampaign() returns NULL");
-    CCreature* pCreature = pCampaign->GetCreature(CObjectId(oidCreature));
+    CCreature* pCreature = pCampaign->GetCreature(oidCreature);
     if (!pCreature && pCampaign->GetPlayerCreature()->GetId() == oidCreature)
     {
         pCreature = pCampaign->GetPlayerCreature();
@@ -16441,7 +16441,7 @@ char* RestoreCreatureIllumination(char* sArguments)
     }
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     EXOASSERTMSG(pCampaign, "RestoreCreatureIllumination : g_pAppBase->GetCampaign() returns NULL");
-    CCreature* pCreature = pCampaign->GetCreature(CObjectId(oidCreature));
+    CCreature* pCreature = pCampaign->GetCreature(oidCreature);
     if (!pCreature && pCampaign->GetPlayerCreature()->GetId() == oidCreature)
     {
         pCreature = pCampaign->GetPlayerCreature();

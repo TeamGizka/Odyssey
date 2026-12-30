@@ -240,7 +240,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                     sText.Format("%d", (int)fModified);
                     if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
                     {
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, 0, TRUE);
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, CTlkTable::GENDER_MALE, TRUE);
                         sText = strRes.m_sString;
                         nFloaty = FLOATY_TYPE_IMMUNE;
                     }
@@ -251,7 +251,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                             if (pEffect->GetInteger(5) == 0)
                             {
                                 g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                                g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, 0, TRUE);
+                                g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, CTlkTable::GENDER_MALE, TRUE);
                                 sText = strRes.m_sString;
                                 nFloaty = FLOATY_TYPE_UNBLOCKABLE;
                             }
@@ -259,20 +259,20 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                         else if (fModified > 0.0f)
                         {
                             g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, 0, TRUE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, CTlkTable::GENDER_MALE, TRUE);
                             sText = strRes.m_sString;
                         }
                         else
                         {
                             g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, 0, TRUE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, CTlkTable::GENDER_MALE, TRUE);
                             sText = strRes.m_sString;
                         }
                     }
                     else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE)))
                     {
                         g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE);
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, CTlkTable::GENDER_MALE, TRUE);
                         sText = strRes.m_sString;
                     }
                     if (g_nShowFloaties > 0)
@@ -815,7 +815,7 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
     pDebilitation->GetINTEntry(nRow, "TextureReplace", &bTextureReplace);
     if (bTextureReplace > 0)
     {
-        pCreature->ResolveTextureReplace(FALSE);
+        pCreature->ResolveTextureReplace(0);
     }
 
     if (pCreature->GetIsSelectedHenchman())
@@ -3063,7 +3063,7 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
                     pTable->GetFLOATEntry(nRow, "Duration", &fDuration);
                 }
                 cFloaty.m_fDuration = fDuration;
-                cFloaty.m_bFade = 1;
+                cFloaty.m_bFade = TRUE;
                 CFloatyManager().AddElementFireAndForget(cFloaty);
             }
             else
@@ -3214,11 +3214,11 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                 pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("deadbck2", &fLength, NULL);
                 if (fLength < 0.0f)
                 {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(TRUE);
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
                     pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
                     if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
                     {
-                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(TRUE);
+                        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
                         pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation("deadbck2", 1.0f, 0, 0.0f);
                     }
                 }
@@ -3447,7 +3447,7 @@ int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEff
     }
     pCreature->RemoveDyingEffect();
     pCreature->RemoveDeathEffect();
-    pCreature->m_bFadeBody = 0;
+    pCreature->m_bFadeBody = FALSE;
     pCreature->m_cStatusList.ClearAllStatuses();
     if (pEffect->GetInteger(0) != 0)
     {

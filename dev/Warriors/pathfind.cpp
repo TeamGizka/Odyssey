@@ -1197,7 +1197,7 @@ CPathInfo::CPathInfo()
     m_nStartCell = GRID_CELL_INVALID;
     m_nEndCell = GRID_CELL_INVALID;
     m_nMaxNodes = (unsigned long)-1;
-    m_nTimeLimit = (unsigned long)-1;
+    m_nTimeLimit = PATHFIND_NO_TIME_LIMIT;
     m_bInitialised = FALSE;
     m_bPathFound = FALSE;
     m_bKeepOrientation = FALSE;
@@ -1807,7 +1807,7 @@ void CPathEngine::ClearPathInfo(CPathInfo* pPathInfo)
     }
     pPathInfo->m_pPath->ClearList();
     pPathInfo->m_nMaxNodes = (unsigned long)-1;
-    pPathInfo->m_nTimeLimit = (unsigned long)-1;
+    pPathInfo->m_nTimeLimit = PATHFIND_NO_TIME_LIMIT;
     pPathInfo->m_bInitialised = FALSE;
     pPathInfo->m_bPathFound = FALSE;
     pPathInfo->m_bSearching = TRUE;

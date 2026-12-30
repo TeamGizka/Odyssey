@@ -828,7 +828,7 @@ CAppBase::CAppBase()
     m_bPauseRequested = FALSE;
     m_bUnpauseRequested = FALSE;
     m_bCombatPaused = FALSE;
-    m_bRunning = 1;
+    m_bRunning = TRUE;
     m_nPauseTime = 0;
     m_nPausedTime = 0;
     m_nPauseCount = 0;
@@ -847,7 +847,7 @@ CAppBase::CAppBase()
     m_pCombatInput = NULL;
     m_bRestoreCombatState = FALSE;
     m_pAnimationSystem = NULL;
-    m_bEnvironmentAnimated = 1;
+    m_bEnvironmentAnimated = TRUE;
     m_fEnvironmentSpeed = 1.0f;
     m_bCombatInputEnabled = TRUE;
     m_bThreadedMovie = FALSE;
@@ -863,7 +863,7 @@ CAppBase::CAppBase()
     vSaturation.m_fY = 1.0f;
     vSaturation.m_fZ = 1.0f;
     m_fSaturation = 1.0f;
-    m_bInGameMenuRequested = 0;
+    m_bInGameMenuRequested = FALSE;
     m_nStyleSortMode = 0;
     m_szLastWorldMapDestination[0] = 0;
     m_nMainMenuSelection = -1;
@@ -3085,7 +3085,7 @@ void CAppBase::UpdateCombatPaused()
         if (pPlayer->m_bCameraTransition && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
         {
             pPlayer->GetCamTransitionManager()->EndTransition();
-            pPlayer->m_bCameraTransition = 0;
+            pPlayer->m_bCameraTransition = FALSE;
         }
 
         CObjectStorage* pStorage = GetCampaign();
@@ -3121,7 +3121,7 @@ void CAppBase::UpdateCombatPaused()
 // PC 0x0040C3B0
 void CAppBase::UpdateGamePaused()
 {
-    m_bRunning = 0;
+    m_bRunning = FALSE;
     if (RenderSystem::CheckDevice())
     {
         CAurCamera* pCamera = GetCampaign()->GetCamera();

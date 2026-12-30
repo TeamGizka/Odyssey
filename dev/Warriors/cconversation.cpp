@@ -56,7 +56,7 @@ CConversation::CConversation()
     m_oidPlayer = OBJECT_INVALID;
     m_oidConversationOwner = OBJECT_INVALID;
     m_oidLastObject = OBJECT_INVALID;
-    m_nCurrentPlayerGender = 0;
+    m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
     m_oidLastEntrySpeaker = OBJECT_INVALID;
     m_oidLastReplySpeaker = OBJECT_INVALID;
     m_pTags = NULL;
@@ -178,7 +178,7 @@ void CConversation::Cleanup()
     m_nCurrentEntry = 0;
     m_oidConversationOwner = OBJECT_INVALID;
     m_oidLastObject = OBJECT_INVALID;
-    m_nCurrentPlayerGender = 0;
+    m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
 }
 
 //
@@ -682,7 +682,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, OBJECT_I
         pTlkTable->m_pObject = pSpeaker;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;
-        pTlkTable->m_bRemoveActions = 0;
+        pTlkTable->m_bRemoveActions = FALSE;
         pTlkTable->ParseStrInternal(sText);
     }
 

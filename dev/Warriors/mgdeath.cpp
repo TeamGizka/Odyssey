@@ -54,8 +54,8 @@ CPanelMGDeath::CPanelMGDeath(CManagerWarriors* pManager)
     InitControl(m_btnRetry, "ButtonRetry", TRUE);
     InitControl(m_btnReturn, "ButtonReturn", TRUE);
 
-    int nRetryWidth = m_btnRetry.m_cText.GetIdealWidth(TRUE) + MGDEATH_BUTTON_MARGIN;
-    int nReturnWidth = m_btnReturn.m_cText.GetIdealWidth(TRUE) + MGDEATH_BUTTON_MARGIN;
+    int nRetryWidth = m_btnRetry.m_cText.GetIdealWidth(1) + MGDEATH_BUTTON_MARGIN;
+    int nReturnWidth = m_btnReturn.m_cText.GetIdealWidth(1) + MGDEATH_BUTTON_MARGIN;
     int nLeft = (MGDEATH_PANEL_WIDTH - nReturnWidth - nRetryWidth) / 2;
     CGuiExtent cRetry = m_btnRetry.m_cExtent;
     CGuiExtent cReturn = m_btnReturn.m_cExtent;

@@ -50,7 +50,7 @@ public:
     BOOL SetAttackPattern(int nPattern);
     void SetCreature(OBJECT_ID oidCreature, CCreature* pCreature)
     {
-        m_oidCreature.m_nId = oidCreature;
+        m_oidCreature = oidCreature;
         m_pCreature = pCreature;
     }
     BOOL SetAvoidState(int nState, BOOL bAvoid);

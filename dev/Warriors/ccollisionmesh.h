@@ -64,7 +64,7 @@ public:
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
         m_pRoom = NULL;
-        m_bCheckTriggers = 0;
+        m_bCheckTriggers = FALSE;
     }
 
     int m_nFailureReason;                   // +0
@@ -92,7 +92,7 @@ public:
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
         m_pRoom = NULL;
-        m_bCheckTriggers = 0;
+        m_bCheckTriggers = FALSE;
     }
 };
 

@@ -57,52 +57,52 @@ class CAnimMoveStorage
 {
 public:
     CAnimMoveStorage();
-    void SetAnim(const CExoString& sValue) { m_sAnim = sValue; }
-    void SetAnimSpeed(float fValue) { m_fAnimSpeed = fValue; }
-    void SetMinRange(float fValue) { m_fMinRange = fValue; }
-    void SetMaxRange(float fValue) { m_fMaxRange = fValue; }
-    void SetHealthDamage(int nValue) { m_nHealthDamage = nValue; }
-    void SetChiDamage(int nValue) { m_nChiDamage = nValue; }
-    void SetFocusDamage(int nValue) { m_nFocusDamage = nValue; }
-    void SetDrunkDamage(int nValue) { m_nDrunkDamage = nValue; }
-    void SetEnergyDamage(int nValue) { m_nEnergyDamage = nValue; }
-    void SetSwingSound(const CExoString& sValue) { m_sSwingSound = sValue; }
+    void SetAnim(const CExoString& sAnim) { m_sAnim = sAnim; }
+    void SetAnimSpeed(float fAnimSpeed) { m_fAnimSpeed = fAnimSpeed; }
+    void SetMinRange(float fMinRange) { m_fMinRange = fMinRange; }
+    void SetMaxRange(float fMaxRange) { m_fMaxRange = fMaxRange; }
+    void SetHealthDamage(int nHealthDamage) { m_nHealthDamage = nHealthDamage; }
+    void SetChiDamage(int nChiDamage) { m_nChiDamage = nChiDamage; }
+    void SetFocusDamage(int nFocusDamage) { m_nFocusDamage = nFocusDamage; }
+    void SetDrunkDamage(int nDrunkDamage) { m_nDrunkDamage = nDrunkDamage; }
+    void SetEnergyDamage(int nEnergyDamage) { m_nEnergyDamage = nEnergyDamage; }
+    void SetSwingSound(const CExoString& sSwingSound) { m_sSwingSound = sSwingSound; }
     const char* GetSwingSound() { return m_sSwingSound.CStr(); }
-    void SetHitSound(int nValue) { m_nHitSound = nValue; }
-    void SetActiveParts(int nValue) { m_nActiveParts = nValue; }
-    void SetAIMoveType(int nValue) { m_nAIMoveType = nValue; }
+    void SetHitSound(int nHitSound) { m_nHitSound = nHitSound; }
+    void SetActiveParts(int nActiveParts) { m_nActiveParts = nActiveParts; }
+    void SetAIMoveType(int nAIMoveType) { m_nAIMoveType = nAIMoveType; }
     int GetAIMoveType() { return m_nAIMoveType; }
-    void SetContinueAnim(int nValue) { m_nContinueAnim = nValue; }
-    void SetRefractTime(int nValue) { m_nRefractTime = nValue; }
-    void SetTimeBuffer(int nValue) { m_nTimeBuffer = nValue; }
-    void SetSpellId(int nValue) { m_nSpellId = nValue; }
-    void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; }
+    void SetContinueAnim(int nContinueAnim) { m_nContinueAnim = nContinueAnim; }
+    void SetRefractTime(int nRefractTime) { m_nRefractTime = nRefractTime; }
+    void SetTimeBuffer(int nTimeBuffer) { m_nTimeBuffer = nTimeBuffer; }
+    void SetSpellId(int nSpellId) { m_nSpellId = nSpellId; }
+    void SetImpactScript(const CExoString& sImpactScript) { m_cImpactScript = sImpactScript; }
     const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
-    void SetImpactScriptText(const CExoString& sValue) { m_sImpactScript = sValue; }
-    void SetEffectId(int nValue) { m_nEffectId = nValue; }
+    void SetImpactScriptText(const CExoString& sImpactScript) { m_sImpactScript = sImpactScript; }
+    void SetEffectId(int nEffectId) { m_nEffectId = nEffectId; }
     int GetEffectId() { return m_nEffectId; }
-    void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
-    void SetEffectParameter(int nValue) { m_nEffectParameter = nValue; }
-    void SetImpactVisualEffectId(int nValue) { m_nImpactVisualEffectId = nValue; }
-    void SetImpactVisualVFXId(int nValue) { m_nImpactVisualVFXId = nValue; }
-    void SetMoveVisualEffectId(int nValue) { m_nMoveVisualEffectId = nValue; }
-    void SetUnblockable(BOOL bValue) { m_bUnblockable = bValue; }
-    void SetWeaponStreak(BOOL bValue) { m_bWeaponStreak = bValue; }
-    void SetTransitionTime(float fValue) { m_fTransitionTime = fValue; }
-    void SetBlendType(int nValue) { m_nBlendType = nValue; }
-    void SetStartFrame(int nValue) { m_nStartFrame = nValue; }
-    void SetGrabSuccess(BOOL bValue) { m_bGrabSuccess = bValue; }
-    void SetGrabFail(BOOL bValue) { m_bGrabFail = bValue; }
-    void SetGrabMonster(int nValue) { m_nGrabMonster = nValue; }
-    void SetThrownAnimation(int nValue) { m_nThrownAnimation = nValue; }
-    void SetSynergyPrestate(int nValue) { m_nSynergyPrestate = nValue; }
-    void SetSynergyStart(int nValue) { m_nSynergyStart = nValue; }
-    void SetSynergyDuration(float fValue) { m_fSynergyDuration = fValue; }
-    void SetSynergyEffect(int nValue) { m_nSynergyEffect = nValue; }
-    void SetPlayFullSpeed(int nValue) { m_bPlayFullSpeed = nValue; }
-    void SetCameraBehavior(int nValue) { m_nCameraBehavior = nValue; }
-    void SetKnockdownAvailable(int nValue) { m_nKnockdownAvailable = nValue; }
-    void SetKnockbackEffect(int nValue) { m_nKnockbackEffect = nValue; }
+    void SetEffectDuration(float fEffectDuration) { m_fEffectDuration = fEffectDuration; }
+    void SetEffectParameter(int nEffectParameter) { m_nEffectParameter = nEffectParameter; }
+    void SetImpactVisualEffectId(int nImpactVisualEffectId) { m_nImpactVisualEffectId = nImpactVisualEffectId; }
+    void SetImpactVisualVFXId(int nImpactVisualVFXId) { m_nImpactVisualVFXId = nImpactVisualVFXId; }
+    void SetMoveVisualEffectId(int nMoveVisualEffectId) { m_nMoveVisualEffectId = nMoveVisualEffectId; }
+    void SetUnblockable(BOOL bUnblockable) { m_bUnblockable = bUnblockable; }
+    void SetWeaponStreak(BOOL bWeaponStreak) { m_bWeaponStreak = bWeaponStreak; }
+    void SetTransitionTime(float fTransitionTime) { m_fTransitionTime = fTransitionTime; }
+    void SetBlendType(int nBlendType) { m_nBlendType = nBlendType; }
+    void SetStartFrame(int nStartFrame) { m_nStartFrame = nStartFrame; }
+    void SetGrabSuccess(BOOL bGrabSuccess) { m_bGrabSuccess = bGrabSuccess; }
+    void SetGrabFail(BOOL bGrabFail) { m_bGrabFail = bGrabFail; }
+    void SetGrabMonster(int nGrabMonster) { m_nGrabMonster = nGrabMonster; }
+    void SetThrownAnimation(int nThrownAnimation) { m_nThrownAnimation = nThrownAnimation; }
+    void SetSynergyPrestate(int nSynergyPrestate) { m_nSynergyPrestate = nSynergyPrestate; }
+    void SetSynergyStart(int nSynergyStart) { m_nSynergyStart = nSynergyStart; }
+    void SetSynergyDuration(float fSynergyDuration) { m_fSynergyDuration = fSynergyDuration; }
+    void SetSynergyEffect(int nSynergyEffect) { m_nSynergyEffect = nSynergyEffect; }
+    void SetPlayFullSpeed(BOOL bPlayFullSpeed) { m_bPlayFullSpeed = bPlayFullSpeed; }
+    void SetCameraBehavior(int nCameraBehavior) { m_nCameraBehavior = nCameraBehavior; }
+    void SetKnockdownAvailable(int nKnockdownAvailable) { m_nKnockdownAvailable = nKnockdownAvailable; }
+    void SetKnockbackEffect(int nKnockbackEffect) { m_nKnockbackEffect = nKnockbackEffect; }
     int GetKnockbackEffect() { return m_nKnockbackEffect; }
     //
 

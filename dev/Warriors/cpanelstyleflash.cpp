@@ -62,7 +62,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
 
     if (bVisible)
     {
-        vPosition = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, TRUE);
+        vPosition = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
         vPosition.m_fX *= GUI_SCREEN_WIDTH;
         vPosition.m_fY *= GUI_SCREEN_HEIGHT;
         CGuiExtent cTarget;

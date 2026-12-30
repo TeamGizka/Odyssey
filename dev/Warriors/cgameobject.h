@@ -138,7 +138,7 @@ public:
     virtual void CreateStaticCResObject() = 0;
     virtual BOOL IsUpdateable() { return IsActive(); }
     virtual BOOL IsActive() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ACTIVE) & 1; }
-    virtual void SetId(const CObjectId& oidSelf) { m_oidSelf.m_nId = oidSelf.GetId(); }
+    virtual void SetId(const CObjectId& oidSelf) { m_oidSelf = oidSelf; }
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay) {}
     virtual void DetermineRoom();
     virtual BOOL GetDead() { return FALSE; }

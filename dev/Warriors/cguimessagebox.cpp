@@ -156,7 +156,7 @@ void CPanelConfirmation::SetTextLabel(STRREF nStrRef)
     m_lblConfirmation.m_cText.m_cParams.SetStrRef(nStrRef);
     InitSize();
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE, TRUE);
 }
 
 // PC 0x00533BA0

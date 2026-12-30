@@ -315,7 +315,7 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, OBJECT_ID oi
     pTlkTable->m_pObject = pSpeaker;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = FALSE;
-    pTlkTable->m_bRemoveActions = 0;
+    pTlkTable->m_bRemoveActions = FALSE;
     pTlkTable->ParseStrInternal(sText);
 
     CGuiControl* pProto = m_lbEntry.m_pProtoItem;
@@ -606,7 +606,7 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
             pTlkTable->m_pObject = pPlayer;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = FALSE;
-            pTlkTable->m_bRemoveActions = 0;
+            pTlkTable->m_bRemoveActions = FALSE;
             pTlkTable->ParseStrInternal(sText);
             pLabel->GetText()->m_cParams.SetText(sText);
         }
@@ -806,7 +806,7 @@ CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
-    pTlkTable->m_bRemoveActions = 0;
+    pTlkTable->m_bRemoveActions = FALSE;
     pTlkTable->ParseStrInternal(sClose);
     CAurGUIStringInternal* pString = m_lblClose.GetText()->m_pString;
     pString->SetString(sClose.CStr());
@@ -2330,12 +2330,12 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
         pButton->Initialize(cExtent, pProto);
         sValue.Format("%d", pPlayer->GetPlayerStats()->m_nKills);
         g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, CTlkTable::GENDER_MALE, FALSE);
         CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         pTlkTable->m_pObject = NULL;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
         pTlkTable->m_bUseObject = TRUE;
-        pTlkTable->m_bRemoveActions = 0;
+        pTlkTable->m_bRemoveActions = FALSE;
         pTlkTable->ParseStrInternal(strText.m_sString);
         pButton->m_cText.m_cParams.SetText(strText.m_sString);
         cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
@@ -2348,12 +2348,12 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             pButton->Initialize(cExtent, pProto);
             sValue.Format("%d", pPlayer->GetPlayerStats()->m_lStatEntries[nEntry]->m_nValue);
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-            g_pExoBase->GetTlkTable()->Fetch(pPlayer->GetPlayerStats()->m_lStatEntries[nEntry]->m_nRef, strText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(pPlayer->GetPlayerStats()->m_lStatEntries[nEntry]->m_nRef, strText, CTlkTable::GENDER_MALE, FALSE);
             CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_bRemoveActions = 0;
+            pTlkTable->m_bRemoveActions = FALSE;
             pTlkTable->ParseStrInternal(strText.m_sString);
             pButton->m_cText.m_cParams.SetText(strText.m_sString);
             cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
@@ -2386,12 +2386,12 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
 
             CGuiButton* pButton = new CGuiButton;
             pButton->Initialize(cExtent, pProto);
-            g_pExoBase->GetTlkTable()->Fetch(nTypeStrRef, strText, 0, FALSE);
+            g_pExoBase->GetTlkTable()->Fetch(nTypeStrRef, strText, CTlkTable::GENDER_MALE, FALSE);
             CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
             pTlkTable->m_bUseObject = TRUE;
-            pTlkTable->m_bRemoveActions = 0;
+            pTlkTable->m_bRemoveActions = FALSE;
             pTlkTable->ParseStrInternal(strText.m_sString);
             sValue = strText.m_sString;
             pButton->m_cText.m_cParams.SetText(sValue);

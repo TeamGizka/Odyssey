@@ -321,7 +321,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     StopLoadFromLayout();
 
     STR_RES cPoints;
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_AVAILABLE_POINTS, cPoints, 0, FALSE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_AVAILABLE_POINTS, cPoints, CTlkTable::GENDER_MALE, FALSE);
     m_sPointsLeft = cPoints.m_sString;
     m_cRoomView.SetExtent(m_lMoves[CHAR_MODEL_MOVE_ROOM].m_cExtent);
     m_lblLeftArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_LEFT_ARROW].m_cExtent);

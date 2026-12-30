@@ -324,7 +324,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
         nMoveAnimation = (int)pNode->m_pParameter[4];
     }
     CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) == CObjectStorage::RC_SUCCESS)
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS)
     {
         Vector vFleeFrom = pObject->GetPosition();
         CArea* pArea = pObject->GetArea();
@@ -405,7 +405,7 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
     Vector vUsePosition(0.0f, 0.0f, 0.0f);
     float fUseRange;
     CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) != CObjectStorage::RC_SUCCESS || !pObject)
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) != CObjectStorage::RC_SUCCESS || !pObject)
     {
         return ACTION_FAILED;
     }
@@ -464,7 +464,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     {
         bTestCreatures = (BOOL)pNode->m_pParameter[1];
     }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (!pObject)
     {
         return ACTION_FAILED;
@@ -1996,7 +1996,7 @@ int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
     {
         nMoveAnimation = (int)pNode->m_pParameter[3];
     }
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pTarget && pTarget->AsCCreature())
     {
         Vector vTarget = pTarget->AsCCreature()->m_cPositional.GetPosition();
