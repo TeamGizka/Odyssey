@@ -99,9 +99,9 @@ BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
         {
             return TRUE;
         }
-        CCrustEffect::Finish(m_pAnimBase->GetOwner(), m_nSpawnCrust, FALSE);
+        CCrustEffect::Finish(m_pAnimBase->GetOwner(), m_nSpawnCrust);
         m_nSpawnCrust = nSpawnCrust;
-        if (CCrustEffect::Create(m_nSpawnCrust, m_pAnimBase->GetOwner(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, TRUE, TRUE))
+        if (CCrustEffect::Create(m_nSpawnCrust, m_pAnimBase->GetOwner(), EFFECT_LOD_NEVER, CRUST_DURATION_PERMANENT, TRUE, TRUE))
         {
             return TRUE;
         }

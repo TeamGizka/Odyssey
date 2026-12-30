@@ -1053,7 +1053,7 @@ BOOL CCrowdGoal::LoadActionList(CResGFF* pRes, CResStruct* pStruct)
         {
             return FALSE;
         }
-        m_nActions[i] = pRes->ReadFieldBYTE(&cAction, "Action", bSuccess, 0);
+        m_nActions[i] = pRes->ReadFieldBYTE(&cAction, "Action", bSuccess);
     }
     return TRUE;
 }
@@ -1212,15 +1212,15 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     CWalkHitInfo cHitInfo;
     BOOL bBlocked = TRUE;
-    if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
+    if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid())
     {
         Vector vNext = m_vVelocity + m_vPosition;
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
+        unsigned long nCell = pArea->GetGrid()->GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
         if (nCell != GRID_CELL_INVALID)
         {
             pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-            int nCost = pArea->m_cGrid.m_pCosts[nCell];
+            int nCost = pArea->GetGrid()->m_pCosts[nCell];
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
             {
                 bBlocked = FALSE;
@@ -1315,7 +1315,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
         m_vPosition.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vPosition, TRUE, FALSE);
         m_fDistanceMoved = 0.0f;
     }
-    m_pAnimBase->SetPosition(m_vPosition, TRUE);
+    m_pAnimBase->SetPosition(m_vPosition);
 
     if (m_nState == STATE_STOP &&
         m_nAnimation >= CROWD_ANIMATION_STAND && m_nAnimation <= CROWD_ANIMATION_LAST_STAND &&
@@ -1343,7 +1343,7 @@ void CCrowdVehicle::SetPosition(Vector vPosition)
     }
     if (m_pAnimBase)
     {
-        m_pAnimBase->SetPosition(m_vPosition, TRUE);
+        m_pAnimBase->SetPosition(m_vPosition);
         m_pAnimBase->SetOrientation(m_vOrientation);
     }
 }
@@ -1388,26 +1388,26 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
         return Vector(0.0f, 0.0f, 0.0f);
     }
 
-    if (&pArea->m_cGrid)
+    if (pArea->GetGrid())
     {
         Vector vAhead;
         vAhead = m_vPosition + RADIUS * m_vOrientation * fSign;
-        nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+        nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
         if (nCell != GRID_CELL_INVALID)
         {
-            nCost = pArea->m_cGrid.m_pCosts[nCell];
+            nCost = pArea->GetGrid()->m_pCosts[nCell];
         }
     }
     if (nCost == GRID_COST_NOT_WALKABLE || nCost == GRID_COST_BLOCKED)
     {
-        if (&pArea->m_cGrid)
+        if (pArea->GetGrid())
         {
             Vector vAhead;
             vAhead = m_vPosition + (m_vOrientation + m_vSide * 1.0f * fSign);
-            nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+            nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
             if (nCell != GRID_CELL_INVALID)
             {
-                nCost = pArea->m_cGrid.m_pCosts[nCell];
+                nCost = pArea->GetGrid()->m_pCosts[nCell];
             }
         }
         if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
@@ -1416,14 +1416,14 @@ Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
         }
         else
         {
-            if (&pArea->m_cGrid)
+            if (pArea->GetGrid())
             {
                 Vector vAhead;
                 vAhead = m_vPosition + (m_vOrientation + m_vSide * -1.0f * fSign);
-                nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
+                nCell = pArea->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
                 if (nCell != GRID_CELL_INVALID)
                 {
-                    nCost = pArea->m_cGrid.m_pCosts[nCell];
+                    nCost = pArea->GetGrid()->m_pCosts[nCell];
                 }
             }
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
@@ -1551,7 +1551,7 @@ Vector CCrowdVehicle::SteerSeek()
         m_fStateTime -= g_pAppBase->GetElapsed();
     }
 
-    if (magnitude(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_vPosition) < RADIUS)
+    if (magnitude(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition() - m_vPosition) < RADIUS)
     {
         m_nState = STATE_NONE;
     }
@@ -1668,8 +1668,8 @@ void CCrowdObject::LoadAppearance()
             {
                 CCrowdAttribute cAttribute;
                 pRes->GetListElement(&cCharacterType, &cCharacterTypes, nType);
-                cAttribute.m_fMixRatio = pRes->ReadFieldFLOAT(&cCharacterType, "MixRatio", bSuccess, 0.0f);
-                cAttribute.m_nAppearance = pRes->ReadFieldINT(&cCharacterType, "AppearanceRow", bSuccess, 0);
+                cAttribute.m_fMixRatio = pRes->ReadFieldFLOAT(&cCharacterType, "MixRatio", bSuccess);
+                cAttribute.m_nAppearance = pRes->ReadFieldINT(&cCharacterType, "AppearanceRow", bSuccess);
 
                 CResList cPalette;
                 CResStruct cColor;
@@ -1734,7 +1734,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     m_nActivityLevel = pRes->ReadFieldBYTE(pStruct, "ActivityLevel", bSuccess, ACTIVITY_LEVEL_DEFAULT);
-    int nVehicles = pRes->ReadFieldBYTE(pStruct, "NumVehicles", bSuccess, 0);
+    int nVehicles = pRes->ReadFieldBYTE(pStruct, "NumVehicles", bSuccess);
     if (!bSuccess)
     {
         return FALSE;
@@ -1824,12 +1824,12 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
         {
             return FALSE;
         }
-        m_cGoals[nGoal].m_nType = pRes->ReadFieldBYTE(&cGoal, "Type", bSuccess, 0);
+        m_cGoals[nGoal].m_nType = pRes->ReadFieldBYTE(&cGoal, "Type", bSuccess);
         m_cGoals[nGoal].SetPosition(pRes->ReadFieldVector(&cGoal, "Position", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
-        m_cGoals[nGoal].m_fRadius = pRes->ReadFieldFLOAT(&cGoal, "Radius", bSuccess, 0.0f);
-        m_cGoals[nGoal].m_fLoiter = (float)pRes->ReadFieldDWORD(&cGoal, "Loiter", bSuccess, 0);
+        m_cGoals[nGoal].m_fRadius = pRes->ReadFieldFLOAT(&cGoal, "Radius", bSuccess);
+        m_cGoals[nGoal].m_fLoiter = (float)pRes->ReadFieldDWORD(&cGoal, "Loiter", bSuccess);
         m_cGoals[nGoal].LoadActionList(pRes, &cGoal);
-        if (m_cGoals[nGoal].m_fRadius <= 0.0f)
+        if (m_cGoals[nGoal].GetRadius() <= 0.0f)
         {
             m_cGoals[nGoal].m_fRadius = 1.0f;
         }
@@ -2057,10 +2057,10 @@ void CCrowdObject::SetRandomSpawnPoint()
             }
 
             EXOWARNING(GetArea(), "Couldn't find an area!");
-            CRoom* pRoom = GetArea()->GetRoom(vPoint, NULL, NULL);
+            CRoom* pRoom = GetArea()->GetRoom(vPoint, NULL);
             if (pRoom)
             {
-                vPoint.m_fZ = pRoom->ComputeHeight(vPoint, FALSE, FALSE);
+                vPoint.m_fZ = pRoom->ComputeHeight(vPoint);
                 int nCost = GRID_COST_NOT_WALKABLE;
                 if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid())
                 {
@@ -2132,7 +2132,7 @@ void CCrowdObject::SetRandomSpawnPoint()
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         if (pArea)
         {
-            m_cVehicles[i].m_vPosition.m_fZ = pArea->ComputeHeight(m_cVehicles[i].m_vPosition, FALSE, FALSE);
+            m_cVehicles[i].m_vPosition.m_fZ = pArea->ComputeHeight(m_cVehicles[i].GetPosition(), FALSE, FALSE);
         }
         if (m_cVehicles[i].m_pAnimBase)
         {
@@ -2266,7 +2266,7 @@ void CCrowdObject::SpawnAndKill()
                 {
                     if (m_cGoals[nGoal].m_nType == CROWDGOAL_TYPE_SPAWN)
                     {
-                        m_cVehicles[i].SetPosition(m_cGoals[nGoal].m_vPosition);
+                        m_cVehicles[i].SetPosition(m_cGoals[nGoal].GetPosition());
                         m_cVehicles[i].SetOrientation(Vector(1.0f, 0.0f, 0.0f));
                         m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;
                         int nNewGoal = nGoal;
@@ -2294,7 +2294,7 @@ void CCrowdObject::UpdateVehicles(bool bThink)
     for (int i = 0; i < m_nVehicles; i++)
     {
         m_cVehicles[i].Steer(m_vCentre, m_fRadius, m_vPlayerPosition, m_cVehicles, m_nVehicles, bThink,
-                             (CResCrowdObject*)m_pStaticCResObject, this, pFollower ? pFollower->m_cPositional.m_vPosition : m_vPlayerPosition);
+                             (CResCrowdObject*)m_pStaticCResObject, this, pFollower ? pFollower->m_cPositional.GetPosition() : m_vPlayerPosition);
         if (m_cVehicles[i].m_nState == CCrowdVehicle::STATE_NONE)
         {
             m_cVehicles[i].m_nState = CCrowdVehicle::STATE_SEEK;

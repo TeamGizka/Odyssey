@@ -1131,7 +1131,7 @@ void CScriptCompiler::Test_CompileAllScriptsInDirectory(CExoString& sSourceAlias
     {
         CExoString sTargetFile;
         sTargetFile.Format("%s:nw_ut_scripttgt", sTargetAlias.CStr());
-        CExoFile* pTargetFile = new CExoFile(sTargetFile, RESTYPE_NSS, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+        CExoFile* pTargetFile = new CExoFile(sTargetFile, RESTYPE_NSS, CExoFile::ACCESSMODE_WRITE);
         if (pTargetFile->FileOpened())
         {
             CExoString sText = "void main() { } // This is the target directory. ";
@@ -1165,7 +1165,7 @@ void CScriptCompiler::Test_CompileAllScriptsInDirectory(CExoString& sSourceAlias
                 {
                     CExoString sErrorFile;
                     sErrorFile.Format("%s:%s", sTargetAlias.CStr(), sFileName.CStr());
-                    CExoFile* pErrorFile = new CExoFile(sErrorFile, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+                    CExoFile* pErrorFile = new CExoFile(sErrorFile, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE);
                     if (pErrorFile->FileOpened())
                     {
                         pErrorFile->Write(m_sLastErrorText.CStr(), 1, m_sLastErrorText.GetLength());
@@ -1284,10 +1284,10 @@ BOOL CScriptCompiler::Test_CompareFileInclusion(CExoString& sFirstAlias, CExoStr
             sSecondFile.Format("%s:%s", sSecondAlias.CStr(), pFileName->CStr());
 
             CExoString sUnused;
-            CExoFile* pFirstFile = new CExoFile(sFirstFile, nResType, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+            CExoFile* pFirstFile = new CExoFile(sFirstFile, nResType, CExoFile::ACCESSMODE_READ);
             if (pFirstFile->FileOpened())
             {
-                CExoFile* pSecondFile = new CExoFile(sSecondFile, nResType, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+                CExoFile* pSecondFile = new CExoFile(sSecondFile, nResType, CExoFile::ACCESSMODE_READ);
                 if (!pSecondFile->FileOpened())
                 {
                     sMessage.Format("%s: file is missing\n", sSecondFile.CStr());

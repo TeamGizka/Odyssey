@@ -531,7 +531,7 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
     {
         m_pGob->AttachToScene(currentscene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         m_pGob->SetObjectScale(fScale, true);
-        m_pGob->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+        m_pGob->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
         m_pGob->SetPosition(m_vPosition);
         m_pGob->SetOrientation(Quaternion(m_vHeading, m_fRotation) * m_qOrientation);
     }
@@ -629,7 +629,7 @@ void PartEmitter::OnGobCreated()
         safesprintf(sEvent, sizeof(sEvent), "Detonate%d", pNode->m_nDetonateCode);
     else
         safesprintf(sEvent, sizeof(sEvent), "Detonate");
-    m_pAurObject->RegisterStringCallBack(Detonate, sEvent, this, 10.0f, true);
+    m_pAurObject->RegisterStringCallBack(Detonate, sEvent, this);
     Initialize();
 }
 // PC 0x006307C0
@@ -1224,7 +1224,7 @@ void PartEmitter::RenderStandard()
         int i;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
-            Particle* pParticle = m_lstActive.m_pList[i];
+            Particle* pParticle = m_lstActive[i];
             float fAlpha;
             float fXSize;
             float fYSize;
@@ -1383,7 +1383,7 @@ void PartEmitter::RenderLinked()
     int i;
     for (i = 0; i < m_lstActive.m_nCount; i++)
     {
-        Particle* pParticle = m_lstActive.m_pList[i];
+        Particle* pParticle = m_lstActive[i];
         float fAlpha;
         float fXSize;
         float fYSize;
@@ -1391,10 +1391,10 @@ void PartEmitter::RenderLinked()
 
         float fLength;
         if (i < m_lstActive.m_nCount - 1)
-            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, pParticle->m_vPosition, m_lstActive.m_pList[i + 1]->m_vPosition, vCameraX, vCameraY,
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, pParticle->m_vPosition, m_lstActive[i + 1]->m_vPosition, vCameraX, vCameraY,
                                             vCameraZ, fNearClip, vCameraPosition);
         else
-            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, m_lstActive.m_pList[i - 1]->m_vPosition, pParticle->m_vPosition, vCameraX, vCameraY,
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, m_lstActive[i - 1]->m_vPosition, pParticle->m_vPosition, vCameraX, vCameraY,
                                             vCameraZ, fNearClip, vCameraPosition);
         vXAxis *= fXSize * 0.5f;
         vYAxis *= fLength * 0.5f;
@@ -1419,9 +1419,9 @@ void PartEmitter::RenderLinked()
         else if (i > 0)
         {
             if (i < m_lstActive.m_nCount - 1)
-                vTravel = m_lstActive.m_pList[i]->m_vPosition - m_lstActive.m_pList[i + 1]->m_vPosition;
+                vTravel = m_lstActive[i]->m_vPosition - m_lstActive[i + 1]->m_vPosition;
             else
-                vTravel = m_lstActive.m_pList[i - 1]->m_vPosition - m_lstActive.m_pList[i]->m_vPosition;
+                vTravel = m_lstActive[i - 1]->m_vPosition - m_lstActive[i]->m_vPosition;
             vCorner = pParticle->m_vPosition - vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
         }
         else
@@ -1543,7 +1543,7 @@ void PartEmitter::RenderMotionBlurred()
     int i;
     for (i = 0; i < m_lstActive.m_nCount; i++)
     {
-        Particle* pParticle = m_lstActive.m_pList[i];
+        Particle* pParticle = m_lstActive[i];
         float fAlpha;
         float fXSize;
         float fYSize;
@@ -3036,8 +3036,8 @@ void LightningEmitter::UpdateControlPoints()
     int nControlPoints = (int)(fDistance * m_fNumControlPoints + 0.5f) + 2;
     for (i = 0; i < nPrevious; i++)
     {
-        m_lstPreviousPoints.m_pList[i] = m_lstControlPoints.m_pList[i];
-        m_lstPreviousTangents.m_pList[i] = m_lstTangents.m_pList[i];
+        m_lstPreviousPoints[i] = m_lstControlPoints[i];
+        m_lstPreviousTangents[i] = m_lstTangents[i];
     }
     m_lstControlPoints.SetSize(nControlPoints);
     m_lstPreviousPoints.SetSize(nControlPoints);
@@ -3046,9 +3046,9 @@ void LightningEmitter::UpdateControlPoints()
     UpdateEndControlPoints();
 
     // The points between the ends lie on the curve that leaves the emitter and enters the target
-    Vector& vFirst = m_lstControlPoints.m_pList[0];
+    Vector& vFirst = m_lstControlPoints[0];
     Vector vTangent(0.0f, 0.0f, 0.0f);
-    Vector& vLast = m_lstControlPoints.m_pList[m_lstControlPoints.m_nCount - 1];
+    Vector& vLast = m_lstControlPoints[m_lstControlPoints.m_nCount - 1];
     int nLast;
     for (i = 1, nLast = nControlPoints - 1; i < nLast; i++)
     {
@@ -3058,7 +3058,7 @@ void LightningEmitter::UpdateControlPoints()
         float fStartControlWeight = fOther * fOther * fTime * 3.0f;
         float fEndControlWeight = fOther * fTime * fTime * 3.0f;
         float fEndWeight = fTime * fTime * fTime;
-        Vector& vPoint = m_lstControlPoints.m_pList[i];
+        Vector& vPoint = m_lstControlPoints[i];
         vPoint = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
                                         (vLast + vTargetForward * m_fTangentLength) * fEndControlWeight + vLast * fEndWeight;
         fStartWeight = fOther * fOther * -3.0f;
@@ -3068,7 +3068,7 @@ void LightningEmitter::UpdateControlPoints()
         vTangent = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
                    (vLast + vTargetForward * m_fTangentLength) * fEndControlWeight + vLast * fEndWeight;
         vTangent.Normalize();
-        m_lstTangents.m_pList[i] = vTangent * m_fTangentLength;
+        m_lstTangents[i] = vTangent * m_fTangentLength;
     }
     for (i = 0; i < nControlPoints; i++)
     {
@@ -3081,29 +3081,29 @@ void LightningEmitter::UpdateControlPoints()
                 float fOffset = 2.0f * fRadius;
                 float fYaw = (float)rand() / 32768.0f;
                 const Vector& vOffset = YawPitchRoll(360.0f * fYaw, 180.0f * ((float)rand() / 32768.0f), 0.0f).zdir();
-                m_lstControlPoints.m_pList[i] += vOffset * fOffset;
+                m_lstControlPoints[i] += vOffset * fOffset;
             }
             if (m_fTangentSpread != 0.0f)
             {
-                Vector vAxis = Orth(m_lstTangents.m_pList[i]);
+                Vector vAxis = Orth(m_lstTangents[i]);
                 Quaternion qSwing(vAxis, (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
                 Quaternion qSpin(m_lstTangents[i], (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
                 const Quaternion& qTurn = qSwing * qSpin;
-                m_lstTangents.m_pList[i] = qTurn * m_lstTangents.m_pList[i];
+                m_lstTangents[i] = qTurn * m_lstTangents[i];
             }
         }
     }
     for (int nPoint = nPrevious; nPoint < nControlPoints; nPoint++)
     {
-        m_lstPreviousPoints.m_pList[nPoint] = m_lstControlPoints.m_pList[nPoint];
-        m_lstPreviousTangents.m_pList[nPoint] = m_lstTangents.m_pList[nPoint];
+        m_lstPreviousPoints[nPoint] = m_lstControlPoints[nPoint];
+        m_lstPreviousTangents[nPoint] = m_lstTangents[nPoint];
     }
 }
 // PC 0x00637EB0
 void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
 {
     int i;
-    int nPoints = m_lstControlPoints.m_nCount;
+    int nPoints = m_lstControlPoints.GetSize();
     float fStart = 0.0f;
     int nPoint = 0;
     float fEnd = fStart + 1.0f / (float)(nPoints - 1);

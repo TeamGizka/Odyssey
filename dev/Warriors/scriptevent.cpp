@@ -11,7 +11,7 @@
 
 // PC 0x00478F90
 CScriptEvent::CScriptEvent() :
-    m_nParamInteger(0), m_fParamFloat(0), m_sParamString(0), m_oidParamObjectID(0)
+    m_nParamInteger(), m_fParamFloat(), m_sParamString(), m_oidParamObjectID()
 {
 }
 
@@ -195,14 +195,14 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
     float fValue;
     unsigned long oidValue;
 
-    m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess, 0);
+    m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess);
 
     if (pRes->GetList(&cList, pStruct, "IntList"))
     {
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            nValue = pRes->ReadFieldINT(&sElement, "Parameter", bSuccess, 0);
+            nValue = pRes->ReadFieldINT(&sElement, "Parameter", bSuccess);
 
             m_nParamInteger.Add(nValue);
         }
@@ -213,7 +213,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            fValue = pRes->ReadFieldFLOAT(&sElement, "Parameter", bSuccess, 0.0f);
+            fValue = pRes->ReadFieldFLOAT(&sElement, "Parameter", bSuccess);
 
             m_fParamFloat.Add(fValue);
         }
@@ -226,7 +226,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            sValue = pRes->ReadFieldCExoString(&sElement, "Parameter", bSuccess, "");
+            sValue = pRes->ReadFieldCExoString(&sElement, "Parameter", bSuccess);
             m_sParamString.Add(sValue);
         }
     }
@@ -236,7 +236,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            oidValue = pRes->ReadFieldDWORD(&sElement, "Parameter", bSuccess, 0);
+            oidValue = pRes->ReadFieldDWORD(&sElement, "Parameter", bSuccess);
 
             m_oidParamObjectID.Add(oidValue);
         }

@@ -43,19 +43,19 @@ BOOL CResTrigger::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_bOneShot = ReadFieldBYTE(&cTopLevel, "IsOneShot", bSuccess, 0);
-    m_bTrap = ReadFieldBYTE(&cTopLevel, "IsTrap", bSuccess, 0);
-    m_bAreaTransition = ReadFieldBYTE(&cTopLevel, "IsAreaTrans", bSuccess, 0);
-    m_bDetectable = ReadFieldBYTE(&cTopLevel, "IsDetectable", bSuccess, 0);
-    m_bDisarmable = ReadFieldBYTE(&cTopLevel, "IsDisarmable", bSuccess, 0);
-    m_bFlagged = ReadFieldBYTE(&cTopLevel, "IsFlagged", bSuccess, 0);
-    m_bAutoRemoveKey = ReadFieldBYTE(&cTopLevel, "AutoRemoveKey", bSuccess, 0);
-    m_nLoadScreen = ReadFieldWORD(&cTopLevel, "LoadScreen", bSuccess, 0);
-    m_bHenchmanData = ReadFieldBYTE(&cTopLevel, "IsHenchmanData", bSuccess, 0);
-    m_nLinkedToFlags = ReadFieldBYTE(&cTopLevel, "LinkedToFlags", bSuccess, 0);
-    m_sLinkedToTag = ReadFieldCExoString(&cTopLevel, "LinkedToTag", bSuccess, "");
-    m_sLinkedToArea = ReadFieldCExoString(&cTopLevel, "LinkedToArea", bSuccess, "");
-    m_lsTransitionText = ReadFieldCExoLocString(&cTopLevel, "TransitionText", bSuccess, CExoLocString());
+    m_bOneShot = ReadFieldBYTE(&cTopLevel, "IsOneShot", bSuccess);
+    m_bTrap = ReadFieldBYTE(&cTopLevel, "IsTrap", bSuccess);
+    m_bAreaTransition = ReadFieldBYTE(&cTopLevel, "IsAreaTrans", bSuccess);
+    m_bDetectable = ReadFieldBYTE(&cTopLevel, "IsDetectable", bSuccess);
+    m_bDisarmable = ReadFieldBYTE(&cTopLevel, "IsDisarmable", bSuccess);
+    m_bFlagged = ReadFieldBYTE(&cTopLevel, "IsFlagged", bSuccess);
+    m_bAutoRemoveKey = ReadFieldBYTE(&cTopLevel, "AutoRemoveKey", bSuccess);
+    m_nLoadScreen = ReadFieldWORD(&cTopLevel, "LoadScreen", bSuccess);
+    m_bHenchmanData = ReadFieldBYTE(&cTopLevel, "IsHenchmanData", bSuccess);
+    m_nLinkedToFlags = ReadFieldBYTE(&cTopLevel, "LinkedToFlags", bSuccess);
+    m_sLinkedToTag = ReadFieldCExoString(&cTopLevel, "LinkedToTag", bSuccess);
+    m_sLinkedToArea = ReadFieldCExoString(&cTopLevel, "LinkedToArea", bSuccess);
+    m_lsTransitionText = ReadFieldCExoLocString(&cTopLevel, "TransitionText", bSuccess);
     m_lsTransitionText.SetTlkFlags(TRUE);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {

@@ -490,7 +490,7 @@ void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL);
         }
     }
 }
@@ -512,7 +512,7 @@ void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
         if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
             !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL);
         }
     }
 }

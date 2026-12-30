@@ -16,7 +16,7 @@ CPanelLabelAndIcon::CPanelLabelAndIcon(CManagerWarriors* pManager)
     StartLoadFromLayout("onelabel");
     InitControl(cProto, "Label1", TRUE);
     StopLoadFromLayout();
-    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, FALSE);
+    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1);
     m_btnText.m_cIconImage.m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
     RemoveControl(&cProto);
     AddControl(&m_btnText);
@@ -64,14 +64,14 @@ void CPanelLabelAndIcon::SetText(const CExoString& sText, Vector vColor, BOOL bR
     {
         CGuiExtent cExtent = m_cExtent;
         Resize(m_btnText.m_cText.GetIdealWidth(nWidth) + cExtent.m_nHeight, cExtent.m_nHeight);
-        int nGrowth = m_btnText.m_cText.GetIdealHeight(-1) - cExtent.m_nHeight;
+        int nGrowth = m_btnText.m_cText.GetIdealHeight() - cExtent.m_nHeight;
         cExtent = m_cExtent;
-        Resize(cExtent.m_nWidth + nGrowth, m_btnText.m_cText.GetIdealHeight(-1));
+        Resize(cExtent.m_nWidth + nGrowth, m_btnText.m_cText.GetIdealHeight());
     }
 }
 
 // PC 0x005559F0
 void CPanelLabelAndIcon::SetIcon(const CResRef& cIcon)
 {
-    m_btnText.InitializeIcon((const char*)cIcon.GetResRef(), (const char*)cIcon.GetResRef(), FALSE);
+    m_btnText.InitializeIcon((const char*)cIcon.GetResRef(), (const char*)cIcon.GetResRef());
 }

@@ -180,7 +180,7 @@ void CCombatInput::Reset()
     SoftReset();
     if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE, 0xFFFFFFFF, 2.0f);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE);
         g_pAppBase->GetCampaign()->GetPlayerCreature()->StopCharging();
     }
 }
@@ -197,7 +197,7 @@ void CCombatInput::SoftReset()
     }
     if (m_bReleasePending)
     {
-        m_pCombat->m_pCombatStyles->ReleaseMove(MOVE_INPUT_BLOCK, NULL);
+        m_pCombat->GetCombatStyles()->ReleaseMove(MOVE_INPUT_BLOCK, NULL);
         m_bReleasePending = FALSE;
     }
     m_bAcceptHold = 1;
@@ -224,7 +224,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     int nStyle = pPlayerCreature->GetCurrentStyle();
     bool bEvading = nStyle == STYLE_OUTLANDER_GUN && (nAnimation == COMBAT_ANIMATION_GUN_ATTACK || nAnimation == COMBAT_ANIMATION_GUN_SLAM_CHARGE || nAnimation == COMBAT_ANIMATION_GUN_SLAM);
     BOOL bCanEvade;
-    if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_bEvasionAllowed || (nStyle == STYLE_OUTLANDER_GUN && !bEvading))
+    if (g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pStyleGroups[nStyle].m_bEvasionAllowed || (nStyle == STYLE_OUTLANDER_GUN && !bEvading))
     {
         bCanEvade = TRUE;
     }
@@ -306,15 +306,15 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
-                            pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY, 0);
+                            pPlayerCreature->DoEvasion(vEvade.GetX(), vEvade.m_fY);
                         }
                         else if (nControlTurned)
                         {
-                            pPlayerCreature->DoEvasion(fValue, 0.0f, 0);
+                            pPlayerCreature->DoEvasion(fValue, 0.0f);
                         }
                         else
                         {
-                            pPlayerCreature->DoEvasion(-fValue, 0.0f, 0);
+                            pPlayerCreature->DoEvasion(-fValue, 0.0f);
                         }
                         pTrigger[nAction].m_nNumTaps = 0;
                         pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
@@ -322,7 +322,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else
                     {
-                        pPlayerCreature->DoEvasion(pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE, 0.0f, 0);
+                        pPlayerCreature->DoEvasion(pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE, 0.0f);
                         pTrigger[nAction].m_nNumTaps = 0;
                         pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
                         pPlayerCreature->GetPlayerControl()->LeftRight(0.0f);
@@ -351,20 +351,20 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             Quaternion qTurn = YawPitchRoll(fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
-                            pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
+                            pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY);
                         }
                         else if (nControlTurned)
                         {
-                            pPlayerCreature->DoEvasion(0.0f, -fValue, 0);
+                            pPlayerCreature->DoEvasion(0.0f, -fValue);
                         }
                         else
                         {
-                            pPlayerCreature->DoEvasion(0.0f, fValue, 0);
+                            pPlayerCreature->DoEvasion(0.0f, fValue);
                         }
                     }
                     else
                     {
-                        pPlayerCreature->DoEvasion(0.0f, pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE, 0);
+                        pPlayerCreature->DoEvasion(0.0f, pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE);
                     }
                     pTrigger[nAction].m_nNumTaps = 0;
                     pPlayerCreature->GetPlayerControl()->UpDown(0.0f);
@@ -410,13 +410,13 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 pEffect->SetSubType(CGameEffect::SUBTYPE_SUPERNATURAL);
                                 pEffect->SetInteger(0, nFocus);
                                 pEffect->SetUnblockable(TRUE);
-                                pFocusPlayer->ApplyEffect(pEffect, FALSE, FALSE);
+                                pFocusPlayer->ApplyEffect(pEffect);
                             }
                             else
                             {
                                 if (!CCrustEffect::IsEffectActive(pFocusPlayer->GetId(), CRUST_EFFECT_FOCUS_EMPTY, FALSE))
                                 {
-                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                                    CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, pFocusPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION);
                                 }
                                 break;
                             }
@@ -442,18 +442,18 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState == COMBATINPUT_PRESS)
                 {
                     STR_RES cSaveName;
-                    g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, 0, FALSE, TRUE);
+                    g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, 0, FALSE);
                     CExoString sImage;
                     CExoString sDirectory(cSaveName.m_sString.CStr());
                     sImage.Format("SAVE:%s\\SaveImage", sDirectory.CStr());
-                    sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+                    sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA);
                     if (CPanelSave::ValidateFile(sImage, FALSE) == 0 && CCampaign::CopyToInProgress(sDirectory, FALSE) == 0)
                     {
                         g_pAppBase->GetGameOptions()->SaveToDisk();
                         g_pExoSound->SetMusicState(0, FALSE, TRUE);
                         g_pExoSound->ActivateUpdateThread();
                         BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
-                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
@@ -469,7 +469,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
                         pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
                         pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
-                        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+                        g_pAppBase->SetRebootInfo(pRebootInfo);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
                         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
@@ -495,7 +495,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                                 {
-                                    pPlayer->SetStatus(STATUS_HEALING, TRUE, -1, 2.0f);
+                                    pPlayer->SetStatus(STATUS_HEALING, TRUE);
                                     FireMonitoredButtonEvent(ACTION_COMBAT_HEAL, EVENT_TUTORIAL_HEALING_ON);
                                 }
                             }
@@ -510,9 +510,9 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (pPlayer->GetChi() <= 0)
                                 {
-                                    if (!CCrustEffect::IsEffectActive(pPlayer->GetId(), CRUST_EFFECT_NO_CHI, TRUE))
+                                    if (!CCrustEffect::IsEffectActive(pPlayer->GetId(), CRUST_EFFECT_NO_CHI))
                                     {
-                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                                        CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION);
                                         CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                                     }
                                 }
@@ -526,7 +526,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     }
                     else
                     {
-                        pPlayer->SetStatus(STATUS_HEALING, FALSE, -1, 2.0f);
+                        pPlayer->SetStatus(STATUS_HEALING, FALSE);
                         FireMonitoredButtonEvent(ACTION_COMBAT_HEAL, EVENT_TUTORIAL_HEALING_OFF);
                     }
                 }
@@ -626,7 +626,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             if (g_pAppBase->m_nInputClass == 0)
                             {
                                 g_pAppBase->SetGamePaused(TRUE, FALSE);
-                                g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE_SWITCH_BIG, 0);
+                                g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE_SWITCH_BIG);
                             }
                         }
                     }
@@ -685,7 +685,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState > 0 && !g_pAppBase->m_bCombatPaused && E3 != 1 && !pPlayer->GetStatus(STATUS_EVASION) && !pPlayer->m_pCamTransitionManager->m_bLockCamera)
                 {
                     pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA, NULL);
-                    g_pAppBase->SetCombatPaused(TRUE, FALSE);
+                    g_pAppBase->SetCombatPaused(TRUE);
                     bFirstPerson = true;
                 }
                 break;
@@ -714,18 +714,18 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             if (pPlayer->GetStatus(STATUS_CHI_MODE))
                             {
-                                pPlayer->SetStatus(STATUS_CHI_MODE, FALSE, -1, 2.0f);
+                                pPlayer->SetStatus(STATUS_CHI_MODE, FALSE);
                                 FireMonitoredButtonEvent(ACTION_COMBAT_CHI, EVENT_TUTORIAL_CHI_ON);
                             }
                             else if (pPlayer->GetChi() > 0)
                             {
-                                pPlayer->SetStatus(STATUS_CHI_MODE, TRUE, -1, 2.0f);
+                                pPlayer->SetStatus(STATUS_CHI_MODE, TRUE);
                                 pPlayer->SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CHI);
                                 FireMonitoredButtonEvent(ACTION_COMBAT_CHI, EVENT_TUTORIAL_CHI_OFF);
                             }
                             else
                             {
-                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                                CCrustEffect::Create(CRUST_EFFECT_NO_CHI, pPlayer->GetId(), EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION);
                                 CFloatyManager().CreateFloatyTextFireAndForget(pPlayer, FLOATY_TYPE_CHI, TLK_STRREF_NO_CHI);
                             }
                         }
@@ -738,8 +738,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (pPlayer->GetChi() >= nQuanta * 2)
                                 {
-                                    pPlayer->SetStatus(STATUS_FOCUS_START, FALSE, -1, 2.0f);
-                                    pPlayer->SetStatus(STATUS_FOCUS_LOOP, TRUE, -1, 2.0f);
+                                    pPlayer->SetStatus(STATUS_FOCUS_START, FALSE);
+                                    pPlayer->SetStatus(STATUS_FOCUS_LOOP, TRUE);
                                     pPlayer->m_fChiCharge = (float)pPlayer->GetChiCharge() + nQuanta;
                                 }
                             }
@@ -747,8 +747,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (pPlayer->GetChi() >= nQuanta * 3)
                                 {
-                                    pPlayer->SetStatus(STATUS_FOCUS_LOOP, FALSE, -1, 2.0f);
-                                    pPlayer->SetStatus(STATUS_FOCUS_END, TRUE, -1, 2.0f);
+                                    pPlayer->SetStatus(STATUS_FOCUS_LOOP, FALSE);
+                                    pPlayer->SetStatus(STATUS_FOCUS_END, TRUE);
                                     pPlayer->m_fChiCharge = (float)pPlayer->GetChiCharge() + nQuanta;
                                 }
                             }
@@ -756,7 +756,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                             {
                                 if (pPlayer->GetChi() >= nQuanta)
                                 {
-                                    pPlayer->SetStatus(STATUS_FOCUS_START, TRUE, -1, 2.0f);
+                                    pPlayer->SetStatus(STATUS_FOCUS_START, TRUE);
                                     pPlayer->m_fChiCharge = (float)nQuanta;
                                 }
                             }
@@ -825,7 +825,7 @@ void CCombatInput::Update()
     {
         m_nInputDelay--;
     }
-    m_pCombat->m_pCombatStyles->ExecuteMovement(*(float*)&m_nMoveX, *(float*)&m_nMoveY, NULL);
+    m_pCombat->GetCombatStyles()->ExecuteMovement(*(float*)&m_nMoveX, *(float*)&m_nMoveY, NULL);
 }
 
 // PC 0x00448BD0
@@ -890,7 +890,7 @@ void CCombatInput::FlushInput()
         m_nButtons |= nMoves;
         if (nMoves)
         {
-            m_pCombat->m_pCombatStyles->ExecuteMove(nMoves, NULL);
+            m_pCombat->GetCombatStyles()->ExecuteMove(nMoves, NULL);
         }
         nMoves = 0;
         for (i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
@@ -934,12 +934,12 @@ void CCombatInput::FlushInput()
                     break;
                 }
             }
-            m_pCombat->m_pCombatStyles->UpdateCombo(m_aReleaseEvents[i].m_nButton);
+            m_pCombat->GetCombatStyles()->UpdateCombo(m_aReleaseEvents[i].m_nButton);
             m_aReleaseEvents[i].Reset();
         }
         if (nMoves)
         {
-            m_pCombat->m_pCombatStyles->ReleaseMove(nMoves, NULL);
+            m_pCombat->GetCombatStyles()->ReleaseMove(nMoves, NULL);
         }
         m_nMoves = nMoves = 0;
     }

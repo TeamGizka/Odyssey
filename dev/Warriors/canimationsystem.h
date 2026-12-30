@@ -61,7 +61,7 @@ class CAnimation
 {
 public:
     CAnimation();
-    CAnimation(unsigned long nAnimation, CObjectId oidObject, eAnimationMode nMode);
+    CAnimation(unsigned long nAnimation, CObjectId oidObject, eAnimationMode nMode = ANIMATION_MODE_CONVERSATION);
     ~CAnimation();
 
     // The copy is in no list yet

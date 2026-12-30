@@ -77,8 +77,8 @@ BOOL CStatEntry::Save(CResGFF* pRes, CResStruct* pStruct)
 BOOL CStatEntry::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
-    m_nRef = pRes->ReadFieldINT(pStruct, "Ref", bSuccess, 0);
-    m_nValue = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    m_nRef = pRes->ReadFieldINT(pStruct, "Ref", bSuccess);
+    m_nValue = pRes->ReadFieldINT(pStruct, "Data", bSuccess);
     return TRUE;
 }
 
@@ -92,8 +92,8 @@ BOOL CDefeatedCreature::Save(CResGFF* pRes, CResStruct* pStruct)
 BOOL CDefeatedCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
-    m_nAppearance = pRes->ReadFieldINT(pStruct, "App", bSuccess, 0);
-    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    m_nAppearance = pRes->ReadFieldINT(pStruct, "App", bSuccess);
+    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess);
     return TRUE;
 }
 
@@ -107,8 +107,8 @@ BOOL CSynergyStorage::Save(CResGFF* pRes, CResStruct* pStruct)
 BOOL CSynergyStorage::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
-    m_nSynergy = pRes->ReadFieldINT(pStruct, "Syn", bSuccess, 0);
-    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess, 0);
+    m_nSynergy = pRes->ReadFieldINT(pStruct, "Syn", bSuccess);
+    m_nCount = pRes->ReadFieldINT(pStruct, "Data", bSuccess);
     return TRUE;
 }
 
@@ -272,13 +272,13 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nCount;
     unsigned int i;
 
-    m_nKills = pRes->ReadFieldINT(pStruct, "Kills", bSuccess, 0);
-    m_nRomance = pRes->ReadFieldINT(pStruct, "Romance", bSuccess, 0);
-    m_nHits = pRes->ReadFieldINT(pStruct, "Hits", bSuccess, 0);
-    m_nHitChances = pRes->ReadFieldINT(pStruct, "HitChances", bSuccess, 0);
-    m_nSuccess = pRes->ReadFieldINT(pStruct, "Success", bSuccess, 0);
-    m_nSuccessChances = pRes->ReadFieldINT(pStruct, "SuccessChances", bSuccess, 0);
-    m_nHighScore = pRes->ReadFieldINT(pStruct, "HighScore", bSuccess, 0);
+    m_nKills = pRes->ReadFieldINT(pStruct, "Kills", bSuccess);
+    m_nRomance = pRes->ReadFieldINT(pStruct, "Romance", bSuccess);
+    m_nHits = pRes->ReadFieldINT(pStruct, "Hits", bSuccess);
+    m_nHitChances = pRes->ReadFieldINT(pStruct, "HitChances", bSuccess);
+    m_nSuccess = pRes->ReadFieldINT(pStruct, "Success", bSuccess);
+    m_nSuccessChances = pRes->ReadFieldINT(pStruct, "SuccessChances", bSuccess);
+    m_nHighScore = pRes->ReadFieldINT(pStruct, "HighScore", bSuccess);
 
     if (pRes->GetList(&cList, pStruct, "KillList"))
     {
@@ -289,8 +289,8 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
             {
                 BOOL bFound;
                 CDefeatedCreature* pDefeated = new CDefeatedCreature;
-                pDefeated->m_nAppearance = pRes->ReadFieldINT(&cElement, "App", bFound, 0);
-                pDefeated->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);
+                pDefeated->m_nAppearance = pRes->ReadFieldINT(&cElement, "App", bFound);
+                pDefeated->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound);
                 m_lDefeated.Add(pDefeated);
             }
         }
@@ -305,8 +305,8 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
             {
                 BOOL bFound;
                 CSynergyStorage* pSynergy = new CSynergyStorage;
-                pSynergy->m_nSynergy = pRes->ReadFieldINT(&cElement, "Syn", bFound, 0);
-                pSynergy->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);
+                pSynergy->m_nSynergy = pRes->ReadFieldINT(&cElement, "Syn", bFound);
+                pSynergy->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound);
                 m_lSynergies.Add(pSynergy);
             }
         }
@@ -321,8 +321,8 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
             {
                 BOOL bFound;
                 CStatEntry* pEntry = new CStatEntry;
-                pEntry->m_nRef = pRes->ReadFieldINT(&cElement, "Ref", bFound, 0);
-                pEntry->m_nValue = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);
+                pEntry->m_nRef = pRes->ReadFieldINT(&cElement, "Ref", bFound);
+                pEntry->m_nValue = pRes->ReadFieldINT(&cElement, "Data", bFound);
                 m_lStatEntries.Add(pEntry);
             }
         }

@@ -231,20 +231,20 @@ void CScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
         for (unsigned long i = 0; i < pRes->GetListCount(&lstVars); i++)
         {
             pRes->GetListElement(&sElement, &lstVars, i);
-            unsigned long oidObject = pRes->ReadFieldDWORD(&sElement, "ID", bSuccess, 0);
-            unsigned short nIndex = pRes->ReadFieldWORD(&sElement, "Number", bSuccess, 0);
+            unsigned long oidObject = pRes->ReadFieldDWORD(&sElement, "ID", bSuccess);
+            unsigned short nIndex = pRes->ReadFieldWORD(&sElement, "Number", bSuccess);
 
-            switch (pRes->ReadFieldWORD(&sElement, "Type", bSuccess, 0))
+            switch (pRes->ReadFieldWORD(&sElement, "Type", bSuccess))
             {
             case SCRIPTVAR_TYPE_FLOAT:
             {
-                float fValue = pRes->ReadFieldFLOAT(&sElement, "Value", bSuccess, 0.0f);
+                float fValue = pRes->ReadFieldFLOAT(&sElement, "Value", bSuccess);
                 MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue = fValue;
                 break;
             }
             case SCRIPTVAR_TYPE_INT:
             {
-                int nValue = pRes->ReadFieldINT(&sElement, "Value", bSuccess, 0);
+                int nValue = pRes->ReadFieldINT(&sElement, "Value", bSuccess);
                 MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
                 break;
             }
@@ -257,13 +257,13 @@ void CScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
             }
             case SCRIPTVAR_TYPE_OBJECT:
             {
-                unsigned long oidValue = pRes->ReadFieldDWORD(&sElement, "Value", bSuccess, 0);
+                unsigned long oidValue = pRes->ReadFieldDWORD(&sElement, "Value", bSuccess);
                 MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue;
                 break;
             }
             case SCRIPTVAR_TYPE_STRING:
             {
-                sString = pRes->ReadFieldCExoString(&sElement, "Type", bSuccess, "");
+                sString = pRes->ReadFieldCExoString(&sElement, "Type", bSuccess);
                 break;
             }
             default:

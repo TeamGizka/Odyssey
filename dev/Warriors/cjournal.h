@@ -117,7 +117,7 @@ public:
     CTask* GetTaskByName(CExoLocString&);
     BOOL AddTaskToTaskGroup(int nTaskGroup, int nTask)
     {
-        if (nTaskGroup >= m_lstTaskGroups.num)
+        if (nTaskGroup >= m_lstTaskGroups.GetSize())
         {
             AddNewTaskGroup();
         }

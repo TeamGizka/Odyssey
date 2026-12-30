@@ -188,9 +188,9 @@ void CFactions::LoadOverrideList(CResGFF* pGFF)
         {
             break;
         }
-        int nFaction = pGFF->ReadFieldDWORD(&cFactionStruct, "FactionPC", bSuccess, 0);
-        int nOtherFaction = pGFF->ReadFieldDWORD(&cFactionStruct, "FactionPCA", bSuccess, 0);
-        unsigned char nReputation = pGFF->ReadFieldBYTE(&cFactionStruct, "FactionRep", bSuccess, 0);
+        int nFaction = pGFF->ReadFieldDWORD(&cFactionStruct, "FactionPC", bSuccess);
+        int nOtherFaction = pGFF->ReadFieldDWORD(&cFactionStruct, "FactionPCA", bSuccess);
+        unsigned char nReputation = pGFF->ReadFieldBYTE(&cFactionStruct, "FactionRep", bSuccess);
         SetReputation(nFaction, nOtherFaction, nReputation);
     }
 }

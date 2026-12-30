@@ -138,7 +138,7 @@ public:
 
     CGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
                      const CResRef& cFill, int nFillMode, int nBorderDim,
-                     float fAlpha, const Vector& vColor, int nInnerOffset);
+                     float fAlpha, const Vector& vColor, int nInnerOffset = 0);
     CGuiBorderParams(const CGuiBorderParams& cParams);
     int GetBorderDim() const;
     CGuiBorderParams& operator=(const CGuiBorderParams& cParams);
@@ -304,7 +304,7 @@ public:
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
     void WrapString();
-    int GetIdealHeight(int nWidth);
+    int GetIdealHeight(int nWidth = -1);
     int GetIdealWidth(int nWidth);
     int GetFontHeight();
 
@@ -414,7 +414,7 @@ public:
     int GetNumModels() { return m_lModels.num; }
     CAurObject* GetModel(int nModel)
     {
-        if (nModel >= 0 && nModel < m_lModels.num)
+        if (nModel >= 0 && nModel < m_lModels.GetSize())
         {
             return m_lModels[nModel];
         }

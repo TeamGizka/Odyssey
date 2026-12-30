@@ -70,7 +70,7 @@ void CPanelSplashScreens::DisplayCurrent()
         m_p2DA->GetCExoStringEntry(nRow, SPLASH_COLUMN_IMAGE, &sImage);
         cImage = sImage;
         SetBackground(cImage);
-        g_pAppBase->SetRebootInfo(new CRebootInfoEndGame, FALSE);
+        g_pAppBase->SetRebootInfo(new CRebootInfoEndGame);
         return;
     }
     m_p2DA->GetCExoStringEntry(m_nCurrent, SPLASH_COLUMN_IMAGE, &sImage);

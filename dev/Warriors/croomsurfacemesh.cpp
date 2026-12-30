@@ -93,7 +93,7 @@ BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfac
 // PC 0x00469400
 BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
-    CHitInfo cHitInfo(0, 0);
+    CHitInfo cHitInfo(0);
     cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
     cHitInfo.m_bIgnoreCharacters = TRUE;
     cHitInfo.m_nType = CHitInfo::HIT_STATIC;
@@ -172,7 +172,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL
     Vector vLocal = WorldToLocal(vPosition);
     Vector vTop(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
-    CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo hitInfo;
     if (bWalkable || bDrivable)
     {
         unsigned int nMask = 0;
@@ -296,7 +296,7 @@ void CRoomSurfaceMesh::GetTriangleAdjacency(int nLevel, int nTriangle, int* pnFi
 int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 {
     Vector vLocal = WorldToLocal(vPosition);
-    CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo hitInfo;
     Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
 

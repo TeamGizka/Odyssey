@@ -45,9 +45,9 @@ CInventorySlot::CInventorySlot()
 BOOL CInventorySlot::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess = TRUE;
-    m_nItemId = pRes->ReadFieldWORD(pStruct, "ItemId", bSuccess, 0);
-    m_nCount = pRes->ReadFieldBYTE(pStruct, "Count", bSuccess, 0);
-    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
+    m_nItemId = pRes->ReadFieldWORD(pStruct, "ItemId", bSuccess);
+    m_nCount = pRes->ReadFieldBYTE(pStruct, "Count", bSuccess);
+    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess);
     m_nCondVariable = pRes->ReadFieldINT(pStruct, "CondVariable", bSuccess, -1);
     return TRUE;
 }
@@ -175,7 +175,7 @@ void CGameObject_Inventory::Add(CInventorySlot& cSlot)
 {
     int nItemId = cSlot.GetItemId();
     unsigned char nType = cSlot.GetType();
-    int nNumSlots = m_lSlots.num;
+    int nNumSlots = m_lSlots.GetSize();
     int i;
     for (i = 0; i < nNumSlots; i++)
     {
@@ -230,7 +230,7 @@ BOOL CGameObject_Inventory::Save(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cItem;
 
     BOOL bSuccess = pRes->AddList(&cItemList, pStruct, "ItemList");
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         pRes->AddListElement(&cItem, &cItemList, 0);
         bSuccess = m_lSlots[i].Save(pRes, &cItem);
@@ -242,7 +242,7 @@ BOOL CGameObject_Inventory::Save(CResGFF* pRes, CResStruct* pStruct)
 CInventorySlot* CGameObject_Inventory::GetFirst()
 {
     m_nIterator = 0;
-    if (m_lSlots.num > 0)
+    if (m_lSlots.GetSize() > 0)
     {
         m_nIterator = 1;
         return &m_lSlots[0];
@@ -253,7 +253,7 @@ CInventorySlot* CGameObject_Inventory::GetFirst()
 // PC 0x004E1BE0
 CInventorySlot* CGameObject_Inventory::GetNext()
 {
-    if (m_nIterator >= m_lSlots.num)
+    if (m_nIterator >= m_lSlots.GetSize())
     {
         return NULL;
     }
@@ -263,7 +263,7 @@ CInventorySlot* CGameObject_Inventory::GetNext()
 // PC 0x004E24F0
 void CGameObject_Inventory::MoveAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems)
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         pInventory->AddItem(m_lSlots[i]);
     }
@@ -276,7 +276,7 @@ void CGameObject_Inventory::DisplayInventory()
 
 void CGameObject_Inventory::CopyAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems)
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         pInventory->AddItem(m_lSlots[i]);
     }
@@ -310,7 +310,7 @@ void CGameObject_Inventory::MoveItemTo(CGameObject_Inventory* pInventory, unsign
 // PC 0x004E22B0
 void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         if (m_lSlots[i].GetItemId() == cSlot.GetItemId())
         {
@@ -327,7 +327,7 @@ void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
 void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount, BOOL bSilent)
 {
     BOOL bFound = FALSE;
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         if (m_lSlots[i].GetItemId() == nItemId)
         {
@@ -363,7 +363,7 @@ void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount
 // PC 0x004E1C40
 void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCount)
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         if (m_lSlots[i].GetItemId() == nItemId)
         {
@@ -392,7 +392,7 @@ void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCo
 // PC 0x004E1D70
 BOOL CGameObject_Inventory::FindItem(unsigned short nItemId, int* pIndex)
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         if (m_lSlots[i].GetItemId() == nItemId)
         {
@@ -424,7 +424,7 @@ unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
 int CGameObject_Inventory::GetNumOfType(unsigned char nType)
 {
     int nCount = 0;
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         if (m_lSlots[i].GetType() == nType)
         {

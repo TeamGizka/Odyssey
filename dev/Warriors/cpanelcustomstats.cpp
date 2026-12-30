@@ -262,7 +262,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
 
     m_pCustomData = NULL;
     CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, 0);
+    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS);
 
     StartLoadFromLayout("lti_customstats");
     InitControl(m_btnAccept, "ButtonAccept", TRUE);
@@ -341,7 +341,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     }
     pModelView->AddParentPanel(this);
@@ -357,7 +357,7 @@ void CPanelCustomStats::GrabModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     }
     pModelView->AddParentPanel(this);
@@ -386,14 +386,14 @@ void CPanelCustomStats::OnA(CGuiControl* pControl, long nParam)
                 m_pCustomData->m_nSpirit = m_pbSpirit.m_nCurValue;
             }
             m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_STATS);
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE);
             m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
         }
         else
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
-            pPanel->HideCancelButton(TRUE);
+            pPanel->HideCancelButton();
             pPanel->SetTextLabel(STRREF_SPEND_POINTS);
         }
     }
@@ -746,9 +746,9 @@ void CPanelCustomStats::SetDescription(STRREF nStrRef)
         pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
     }
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    m_lbStatDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbStatDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE);
     if (cExtent.m_nHeight > m_lbStatDesc.m_cExtent.m_nHeight)
     {
         m_lbStatDesc.SetItemsOversized(TRUE);

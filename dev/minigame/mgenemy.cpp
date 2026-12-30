@@ -253,13 +253,13 @@ CMGEnemy::CMGEnemy()
 // PC 0x0068A250
 CMGEnemy::~CMGEnemy()
 {
-    m_cAmbientSound.Stop(TRUE);
+    m_cAmbientSound.Stop();
 }
 
 // PC 0x0068A2C0
 void CMGEnemy::Deactivate()
 {
-    m_cAmbientSound.Stop(TRUE);
+    m_cAmbientSound.Stop();
     CMGObject::Deactivate();
 }
 
@@ -288,11 +288,11 @@ void CMGEnemy::Update(float fDeltaTime)
         Vector vListener = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
         if (magnitude(vListener - vPosition) > MGENEMY_AMBIENT_SOUND_DISTANCE)
         {
-            m_cAmbientSound.Stop(TRUE);
+            m_cAmbientSound.Stop();
         }
         else if (!m_cAmbientSound.IsPlaying() && !m_cAmbientSound.m_bStarting)
         {
-            m_cAmbientSound.Stop(TRUE);
+            m_cAmbientSound.Stop();
             g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
         }
     }
@@ -446,7 +446,7 @@ void CMGEnemy::FireSecondary()
                 float fYaw = (vDirection.m_fY < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.m_fX, vDirection.m_fY) * RAD_TO_DEG;
                 pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             }
-            pProjectile->SetOwner(this, NULL);
+            pProjectile->SetOwner(this);
             pProjectile->m_nTeam = 0;
         }
     }
@@ -468,7 +468,7 @@ int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency
         m_pModel->SetObjectScale(m_pParams->m_fScale, true);
         if (m_pParams->m_sAmbientSound != "")
         {
-            m_cAmbientSound.Stop(TRUE);
+            m_cAmbientSound.Stop();
             g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
         }
         return 1;
@@ -490,7 +490,7 @@ bool CMGEnemy::TakeDamage(int nDamage)
             pObjManager->AddPowerUp(CMGPowerUp::GetModelFromType(m_nPowerUp), vPosition, m_nPowerUp);
         }
         g_pExoSound->Play3DOneShotCue(m_pParams->m_sDeathSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
-        m_cAmbientSound.Stop(TRUE);
+        m_cAmbientSound.Stop();
 
         {
             CExoString sExplosion;
@@ -799,7 +799,7 @@ int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int 
     }
     DoneWaypoints();
 
-    Vector vPosition = Vector(CMGTimeLine::GeneratePosition(pnWaypoints[0], 0.0f));
+    Vector vPosition = Vector(CMGTimeLine::GeneratePosition(pnWaypoints[0]));
     return CMGEnemy::Spawn(nType, vPosition, fSpeed, 1.0f, nPowerUp);
 }
 
@@ -816,19 +816,19 @@ void CMGWaypointEnemy::SetWaypoint(int nIndex, int nPosition)
 {
     if (nIndex == 1)
     {
-        m_pvWaypoints[2] = CMGTimeLine::GeneratePosition(nPosition, 0.0f);
+        m_pvWaypoints[2] = CMGTimeLine::GeneratePosition(nPosition);
         Vector vDelta = m_pvWaypoints[2] - m_pvWaypoints[1];
         m_pvWaypoints[0] = m_pvWaypoints[1] - vDelta;
     }
     if (nIndex == m_nNumWaypoints - 3)
     {
-        m_pvWaypoints[nIndex + 1] = CMGTimeLine::GeneratePosition(nPosition, 0.0f);
+        m_pvWaypoints[nIndex + 1] = CMGTimeLine::GeneratePosition(nPosition);
         Vector vDelta = m_pvWaypoints[nIndex + 1] - m_pvWaypoints[nIndex];
         m_pvWaypoints[nIndex + 2] = m_pvWaypoints[nIndex + 1] + vDelta;
     }
     else
     {
-        m_pvWaypoints[nIndex + 1] = CMGTimeLine::GeneratePosition(nPosition, 0.0f);
+        m_pvWaypoints[nIndex + 1] = CMGTimeLine::GeneratePosition(nPosition);
     }
 }
 
@@ -1052,7 +1052,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
         g_pMiniGame->EndCombatMusic();
         if (g_pMiniGame->m_fScrollSpeed == 0.0f)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION);
             CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
             CGuiExtent cExtent = pPanel->m_cExtent;
             CExoLocString lsText;
@@ -1063,7 +1063,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             pPanel->SetAlpha(0.5f);
 
             int nBorder = pPanel->m_lblAreaTrans.m_cBorder.m_cParams.GetBorderDim() + MGENDBOSS_TEXT_BORDER;
-            cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight(-1) + 2 * nBorder;
+            cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight() + 2 * nBorder;
             pPanel->SetExtent(cExtent);
             CGuiExtent cLabelExtent(nBorder, nBorder, cExtent.m_nWidth - nBorder, cExtent.m_nHeight - nBorder);
             pPanel->m_lblAreaTrans.SetExtent(cLabelExtent);
@@ -1071,7 +1071,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             STR_RES strRes;
             g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
             g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
-            g_pExoSound->Play2DOneShotCue("mg_success", SOUND_CUE_DEFAULT_FLAGS);
+            g_pExoSound->Play2DOneShotCue("mg_success");
             g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);
             g_pMiniGame->m_cTimeLine.Reset();
             g_pMiniGame->SetFreezeDuration(0.0f);
@@ -1190,7 +1190,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
                 CMGSpiritBossBall* pBall = m_apBalls[nBall];
                 if (pBall->CanFire())
                 {
-                    pBall->m_pModel->PlayAnimation("preend", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+                    pBall->m_pModel->PlayAnimation("preend", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
                     m_apBalls[nBall]->FirePrimary();
                 }
             }
@@ -1221,7 +1221,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
                     m_apBalls[nBall]->Activate();
                     m_nNumBalls++;
                     m_fTargetBallSpeed -= 80.0f;
-                    g_pExoSound->Play2DOneShotCue("mg_spiritspawn", SOUND_CUE_DEFAULT_FLAGS);
+                    g_pExoSound->Play2DOneShotCue("mg_spiritspawn");
                     break;
                 }
             }
@@ -1277,7 +1277,7 @@ void CMGSpiritBoss::FirePrimary()
     m_fTargetBallSpeed = 0.0f;
     for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
-        m_apBalls[nBall]->m_pModel->PlayAnimation("pre", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+        m_apBalls[nBall]->m_pModel->PlayAnimation("pre", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
     }
 }
 
@@ -1308,7 +1308,7 @@ int CMGSpiritBossBall::Spawn(char* sModel, Vector& vPosition, float fSpeed, int 
 // PC 0x0068BEE0
 void CMGSpiritBossBall::Activate()
 {
-    m_pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+    m_pModel->PlayAnimation(NULL, 1.0f, 0);
     m_fDistance = 0.0f;
     CMGObject::Activate();
     m_nDamage = 0;
@@ -1397,7 +1397,7 @@ void CMGSpiritBossBall::FireSecondary()
                 float fYaw = (vDirection.m_fY < 0.0f ? 180.0f : 0.0f) - atan2(vDirection.m_fX, vDirection.m_fY) * RAD_TO_DEG;
                 pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             }
-            pProjectile->SetOwner(this, NULL);
+            pProjectile->SetOwner(this);
             pProjectile->m_nTeam = 0;
             if (!pProjectile->IsOnScreen())
             {

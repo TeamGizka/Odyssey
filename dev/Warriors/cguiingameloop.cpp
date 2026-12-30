@@ -461,7 +461,7 @@ void CPanelInGameLoop::CreatePanel()
     m_lblTabName.m_cText.m_cParams.SetStrRef(g_TabButtons[m_iCurrentTab].m_nStrRef);
     SetUpJournalPulse();
     CheckJournalTab();
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR);
 }
 
 // Dead code: not in the PC executable
@@ -603,37 +603,37 @@ void CPanelInGameLoop::CreateCurrentPage()
     switch (g_TabButtons[m_iCurrentTab].m_nStrRef)
     {
     case INGAMELOOP_TAB_LOAD:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD);
         bDisabled = Kiosk;
         nDescription = INGAMELOOP_DISABLED_LOAD;
         break;
     case INGAMELOOP_TAB_SAVE:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE);
         bDisabled = (E3 || Kiosk);
         nDescription = INGAMELOOP_DISABLED_SAVE;
         break;
     case INGAMELOOP_TAB_OPTIONS:
         bDisabled = FALSE;
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
         break;
     case INGAMELOOP_TAB_JOURNAL:
         bDisabled = FALSE;
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL);
         RemoveControl(&m_btnJournalPulse);
         break;
     case INGAMELOOP_TAB_MODULE_LOAD:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD);
         bDisabled = E3;
         break;
     case INGAMELOOP_TAB_CHARACTER:
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_RECORD) == NULL)
         {
             bDisabled = FALSE;
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_RECORD, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_RECORD);
         }
         break;
     case INGAMELOOP_TAB_LEVEL_UP:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP);
         bDisabled = (E3 == BUILDTYPE_E3);
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
@@ -645,7 +645,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         }
         break;
     case INGAMELOOP_TAB_HENCHMEN:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HENCHMEN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HENCHMEN);
         bDisabled = E3;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
@@ -653,7 +653,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         }
         break;
     case INGAMELOOP_TAB_STYLE:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE);
         bDisabled = E3;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
@@ -662,7 +662,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         nDescription = INGAMELOOP_DISABLED_STYLE;
         break;
     case INGAMELOOP_TAB_AMULET:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET);
         bDisabled = Kiosk;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPolymorphed())
         {
@@ -671,7 +671,7 @@ void CPanelInGameLoop::CreateCurrentPage()
         nDescription = INGAMELOOP_DISABLED_AMULET;
         break;
     case INGAMELOOP_TAB_MAP:
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_WORLD_MAP, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_WORLD_MAP);
         bDisabled = E3;
         nDescription = INGAMELOOP_DISABLED_MAP;
         break;
@@ -681,7 +681,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     {
         if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED) == NULL)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_E3_DISABLED, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_E3_DISABLED);
         }
         else
         {

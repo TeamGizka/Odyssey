@@ -803,7 +803,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
                 if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
                     m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
                 else
-                    m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE, 0);
+                    m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE);
                 if (!p2DA->GetINTEntry(cMovie.GetResRefStr(), CExoString("Subtitle") + i + "FrameStart", &m_pSubtitles[nSubtitle].m_nFrameStart) || m_pSubtitles[nSubtitle].m_nFrameStart < 0)
                 {
                     m_nNumSubtitles--;
@@ -821,18 +821,18 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     delete p2DA;
 
     m_bSeenBefore = g_pAppBase->TestAndSetCutscene(cMovie.GetResRefStr());
-    m_sSkipText = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SKIP_MOVIE, FALSE, 0);
+    m_sSkipText = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SKIP_MOVIE, FALSE);
 
     sFileName = sMovie;
     sFileName.Format("LOCALIZEDMOVIES:%s", sFileName.CStr());
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK);
     m_pBink = BinkOpen(sFileName.CStr(), nFlags);
     int nResult = MapBinkError();
     if (!m_pBink && nResult == MOVIE_ERROR_OPENING_FILE)
     {
         sFileName = sMovie;
         sFileName.Format("HD0:MOVIES\\%s", sFileName.CStr());
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK, FALSE);
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_BIK);
         m_pBink = BinkOpen(sFileName.CStr(), 0);
         nResult = MapBinkError();
     }

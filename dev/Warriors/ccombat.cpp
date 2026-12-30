@@ -474,10 +474,10 @@ void CCombat::CombatCameraUpdate()
             switch (nPass)
             {
             case 0:
-                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList, TRUE);
+                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList);
                 break;
             case 1:
-                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_PLACEABLE, TARGET_RANGE_WIDE, &pList, TRUE);
+                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.GetPosition(), OBJECT_TYPE_PLACEABLE, TARGET_RANGE_WIDE, &pList);
                 break;
             }
             if (nCount)
@@ -492,7 +492,7 @@ void CCombat::CombatCameraUpdate()
                         (pObject->AsCArtPlaceable() || (pObject->AsCCreature() && pObject->AsCCreature()->IsValidCombatTarget(pPlayer))))
                     {
                         Vector vDelta;
-                        vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+                        vDelta = pObject->GetPosition() - pPlayer->m_cPositional.GetPosition();
                         float fDistance = vDelta * vDelta;
                         if (fDistance < fNearest)
                         {
@@ -506,12 +506,12 @@ void CCombat::CombatCameraUpdate()
         }
         if (bFound == TRUE)
         {
-            CObjectId oidNearest = pNearest->m_oidSelf;
-            pPlayer->SetMainCombatTarget(oidNearest, FALSE);
+            CObjectId oidNearest = pNearest->GetId();
+            pPlayer->SetMainCombatTarget(oidNearest);
             ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(pNearest);
             if (!g_pAppBase->m_bCombatPaused)
             {
-                pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pNearest->m_oidSelf, TRUE);
+                pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->GetId(), pNearest->GetId());
                 if (!pPlayer->m_pCombatAnimation->IsAnimationPlaying())
                 {
                     pPlayer->ReorientToCombatTarget(NULL, TRUE, FALSE);
@@ -529,13 +529,13 @@ void CCombat::CombatCameraUpdate()
                 {
                     if (pCampaign->GetGameObject(oidMain)->AsCCreature()->GetIsStunnedOrKnockedDown())
                     {
-                        pPlayer->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+                        pPlayer->SetMainCombatTarget(CObjectId::INVALID_OID);
                     }
                 }
                 else
                 {
                     oidTarget = CObjectId::INVALID_OID;
-                    pPlayer->SetMainCombatTarget(oidTarget, FALSE);
+                    pPlayer->SetMainCombatTarget(oidTarget);
                 }
             }
             ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(NULL);
@@ -546,7 +546,7 @@ void CCombat::CombatCameraUpdate()
         CGameObject* pSelected = pCampaign->GetGameObject(pPlayer->GetSelectedObjectId());
         if (pSelected && pSelected->AsCCreature() && pSelected->IsActive() && !g_pAppBase->m_bCombatPaused)
         {
-            pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
+            pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->GetId(), pSelected->GetId());
         }
     }
     BOOL bNoTargets = FALSE;
@@ -555,7 +555,7 @@ void CCombat::CombatCameraUpdate()
         bNoTargets = TRUE;
         m_bFindNewTarget = 0;
         CObjectId* pList = NULL;
-        unsigned int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList, TRUE);
+        unsigned int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList);
         for (unsigned int i = 0; i < nCount; i++)
         {
             CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
@@ -573,7 +573,7 @@ void CCombat::CombatCameraUpdate()
         if (oidTarget != CObjectId::INVALID_OID)
         {
             oidTarget = CObjectId::INVALID_OID;
-            pPlayer->SetMainCombatTarget(oidTarget, FALSE);
+            pPlayer->SetMainCombatTarget(oidTarget);
         }
     }
     if (!g_pAppBase->m_bCombatPaused)
@@ -602,7 +602,7 @@ void CCombat::CombatCameraUpdate()
             {
                 pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }
-            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, CObjectId::INVALID_OID, TRUE);
+            pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->GetId(), CObjectId::INVALID_OID);
             if (AurIsDepthOfFieldEnabled())
             {
                 g_pAppBase->m_oidDepthOfFieldCenter = g_pAppBase->GetFocusCreature();
@@ -624,10 +624,10 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
     {
         for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.GetSize(); i++)
         {
-            CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
+            CTrigger* pTrigger = pPlayer->GetTriggerList()->GetCombatArea(i, TRUE);
             if (pTrigger)
             {
-                int nNumParticipants = pTrigger->GetCombatAreaInfo()->m_lParticipants.num;
+                int nNumParticipants = pTrigger->GetCombatAreaInfo()->m_lParticipants.GetSize();
                 CObjectId oidParticipant;
                 CWalkHitInfo cHitInfo;
                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
@@ -635,15 +635,15 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                 {
                     oidParticipant = pTrigger->GetCombatAreaInfo()->GetParticipant(j);
                     CGameObject* pObject = pCampaign->GetGameObject(oidParticipant);
-                    if (!pObject || pObject->m_oidSelf == pPlayer->m_oidSelf)
+                    if (!pObject || pObject->GetId() == pPlayer->GetId())
                     {
                         continue;
                     }
-                    Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                    Vector vStart = pPlayer->m_cPositional.GetPosition();
                     Vector vEnd = pObject->GetPosition();
                     vStart.m_fZ += pPlayer->GetAppearance()->GetHeight();
                     vEnd.m_fZ += pPlayer->GetAppearance()->GetHeight();
-                    if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
+                    if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->GetId(), TRUE) != TRUE &&
                         cHitInfo.m_oidBlocker != oidParticipant.m_nId)
                     {
                         continue;
@@ -677,7 +677,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                     }
                     if (nNumTargets < MAX_COMBAT_TARGETS)
                     {
-                        if (pObject->m_oidSelf == pPlayer->GetMainCombatTarget())
+                        if (pObject->GetId() == pPlayer->GetMainCombatTarget())
                         {
                             nCurrent = nNumTargets;
                         }
@@ -685,7 +685,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
                         ppTargets[nNumTargets]->m_vPosition = pObject->GetPosition();
                         ppTargets[nNumTargets]->m_oidTarget = oidParticipant.m_nId;
                         nNumTargets++;
-                        Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+                        Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.GetPosition();
                         if (vDelta * vDelta < TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE)
                         {
                             nNumClose++;
@@ -706,7 +706,7 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
             {
                 bWideRange = FALSE;
             }
-            int nNext = GetNextTarget(ppTargets, nNumTargets, nCurrent, pPlayer->m_cPositional.m_vPosition, bLeft == FALSE, bWideRange);
+            int nNext = GetNextTarget(ppTargets, nNumTargets, nCurrent, pPlayer->m_cPositional.GetPosition(), bLeft == FALSE, bWideRange);
             if (nNext == nCurrent && ppTargets[nNext]->GetTarget() == pPlayer->GetMainCombatTarget())
             {
                 ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->Pulse();
@@ -715,8 +715,8 @@ void CCombat::SelectNextCombatTarget(BOOL bLeft)
             {
                 CObjectId oidTarget = ppTargets[nNext]->m_oidTarget;
                 pPlayer->m_cTargetingSystem.m_nTargetChangeDelay = TARGET_CHANGE_DELAY;
-                pPlayer->SetMainCombatTarget(oidTarget, FALSE);
-                pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, oidTarget, FALSE);
+                pPlayer->SetMainCombatTarget(oidTarget);
+                pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->GetId(), oidTarget, FALSE);
                 ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetCurrentSelectedObject())->SetCurrentSelectedObject(pCampaign->GetGameObject(oidTarget));
                 if (!g_pAppBase->m_bCombatPaused && !pPlayer->m_pCombatAnimation->IsAnimationPlaying())
                 {
@@ -944,7 +944,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                         }
                         else
                         {
-                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__);
                             nOrder = -1;
                         }
                     }
@@ -1029,7 +1029,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                 }
                 else
                 {
-                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__);
                 }
             }
             if (nOrder == -1)
@@ -1152,7 +1152,7 @@ unsigned short CCombat::GetCombatState()
             unsigned long nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
             for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
             {
-                if (pTrigger->m_pCombatAreaInfo)
+                if (pTrigger->GetCombatAreaInfo())
                 {
                     nState = COMBAT_STATE_IN_AREA;
                     break;
@@ -1167,15 +1167,15 @@ unsigned short CCombat::GetCombatState()
 void CCombat::DeactivatePlayerCombatAreas(BOOL bStopFight)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->GetCombatAreaCount(TRUE); i++)
+    for (int i = 0; i < pPlayer->GetTriggerList()->GetCombatAreaCount(); i++)
     {
-        CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, FALSE);
-        if (pTrigger && pTrigger->m_pCombatAreaInfo)
+        CTrigger* pTrigger = pPlayer->GetTriggerList()->GetCombatArea(i, FALSE);
+        if (pTrigger && pTrigger->GetCombatAreaInfo())
         {
-            g_pAppBase->DeactivateCombatMode(pPlayer->m_pTriggerList->GetCombatArea(i, FALSE)->GetId());
-            if (bStopFight && pTrigger->m_pCombatAreaInfo->m_bActive)
+            g_pAppBase->DeactivateCombatMode(pPlayer->GetTriggerList()->GetCombatArea(i, FALSE)->GetId());
+            if (bStopFight && pTrigger->GetCombatAreaInfo()->m_bActive)
             {
-                pTrigger->m_pCombatAreaInfo->SetActive(FALSE);
+                pTrigger->GetCombatAreaInfo()->SetActive(FALSE);
             }
         }
     }
@@ -1219,7 +1219,7 @@ BOOL CCombat::CheckSelectNewTarget()
             {
                 if (!pPlayer->GetIsStunnedOrKnockedDown())
                 {
-                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
+                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE);
                 }
                 return TRUE;
             }

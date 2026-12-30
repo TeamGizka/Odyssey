@@ -154,7 +154,7 @@ public:
 
     BOOL OpenGamepad(int nPort);
     void CloseGamepad(int nPort);
-    void SetActiveGamepad(int nGamepad, int nPlayer);
+    void SetActiveGamepad(int nGamepad, int nPlayer = 0);
     int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }  // name inferred: the getter beside SetActiveGamepad
     BOOL UpdateGamepads();
     unsigned char GetControllerType(int nGamepad);

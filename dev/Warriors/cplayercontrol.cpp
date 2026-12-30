@@ -674,7 +674,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
             if (m_pPlayer->GetCombatAnimation()->IsMovementAllowed())
             {
                 fSpeed = magnitude(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) / fTime;
-                m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
+                m_pPlayer->SetAnimationSpeed(fSpeed);
                 m_pPlayer->AsCPlayerCreature()->m_nRepeatedMoves = 0;
                 m_pPlayer->PlayAnimationBySpeed(nAnimation, FALSE);
             }
@@ -683,7 +683,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
         {
             float fTimeFactor = m_pPlayer->GetTimeFactor();
             fSpeed = fastmag(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) * (1.0f / fTime / fTimeFactor);
-            m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
+            m_pPlayer->SetAnimationSpeed(fSpeed);
             m_pPlayer->PlayAnimationBySpeed(0, FALSE);
         }
         return TRUE;
@@ -722,7 +722,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
 
     // the input is turned from the view of the player into the world
     Vector vFacing(0.0f, 0.0f, 0.0f);
-    vFacing = m_pPlayer->m_cPositional.m_vOrientation;
+    vFacing = m_pPlayer->m_cPositional.GetOrientation();
     vFacing.m_fZ = 0.0f;
     if (!vFacing.IsZero())
     {
@@ -757,7 +757,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
         {
             // the player looks at the one he fights
             CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_pPlayer->GetMainCombatTarget());
-            vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
+            vOrientation = pTarget->m_cPositional.GetPosition() - m_pPlayer->m_cPositional.GetPosition();
             if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
             {
                 Vector vHeading;
@@ -947,7 +947,7 @@ BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
     }
     if (m_fLeftRight == 0.0f && m_fUpDown == 0.0f)
     {
-        m_pPlayer->SetAnimationSpeed(0.0f, 0.0f);
+        m_pPlayer->SetAnimationSpeed(0.0f);
         m_pPlayer->PlayAnimationBySpeed(0, FALSE);
     }
     return TRUE;
@@ -958,7 +958,7 @@ float CPlayerControlCamRelative::GetMaxSpeed()
 {
     if (GetPlayer())
     {
-        if (m_pPlayer->m_nCombatState && m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
+        if (m_pPlayer->GetCombatState() && m_pPlayer->GetCombatAnimation()->IsMovementAllowed())
         {
             return g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleGroup(m_pPlayer->GetCurrentStyle())->m_fCombatWalkSpeed * COMBAT_RUN_SPEED_FACTOR;
         }

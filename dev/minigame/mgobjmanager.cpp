@@ -806,7 +806,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
     {
         if (m_pWeaponParams[nWeapon].m_nRapidFire == 1)
         {
-            vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_INSIDE_CENTER, 0.0f);
+            vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_INSIDE_CENTER);
         }
 
         CMGDamageOverTimeAttack* pProjectile = &m_aDamageOverTimes[nSlot];

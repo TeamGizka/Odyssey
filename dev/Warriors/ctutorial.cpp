@@ -190,7 +190,7 @@ void CTutorial::ShowByType(unsigned long nTutorial)
 // PC 0x00470F70
 void CTutorial::ShowTutorial_Image(CExoString sImage)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TUTORIAL, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TUTORIAL);
     CPanelTutorial* pPanel = (CPanelTutorial*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL);
     pPanel->SetImage(sImage);
 }
@@ -364,9 +364,9 @@ void CTutorial::ShowTutorial_Move(STRREF nStrRef)
 // PC 0x00471000
 void CTutorial::ShowTutorial_GUI(STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pPanel->HideCancelButton(TRUE);
+    pPanel->HideCancelButton();
     pPanel->DoAutoPause();
 
     CExoLocString lsText;
@@ -392,7 +392,7 @@ void CTutorial::ShowTutorial_General_Text(STRREF nStrRef)
 // PC 0x00471200
 void CTutorial::ShowTutorial_ImageText(CExoString sImage, STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
@@ -412,7 +412,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, STRREF nStrRef)
 // PC 0x00471340
 void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES);
     CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
@@ -428,9 +428,9 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
 
 void CTutorial::ShowTutorial_FocusMode(STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pPanel->HideCancelButton(TRUE);
+    pPanel->HideCancelButton();
 
     CExoLocString lsText;
     lsText.SetStringRef(nStrRef);
@@ -480,9 +480,9 @@ BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
         if (pGFF->GetListElement(&cElement, &cList, nElement))
         {
             BOOL bSuccess;
-            unsigned long nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
+            unsigned long nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess);
             int nIndex = AddToList(nID, false);
-            int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess, 0);
+            int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess);
             m_Storage[nIndex]->m_nCount = nShown;
         }
     }

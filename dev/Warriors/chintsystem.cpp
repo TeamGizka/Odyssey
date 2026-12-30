@@ -64,7 +64,7 @@ void CHintSystem::Update(float fElapsed)
     }
     if (!pPanel)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HINT, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HINT);
         pPanel = (CPanelHint*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HINT);
         pPanel->Fade(TRUE, HINT_FADE_TIME);
     }

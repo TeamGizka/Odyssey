@@ -32,7 +32,7 @@ void CPanelMGMultiplayer::OnStartButton(CGuiControl* pControl, long nParam)
         SetVisible(FALSE);
         g_pAppBase->GetCampaign()->New();
         g_pAppBase->GetGuiManager()->m_bGameSceneSaved = TRUE;
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT);
         CPanelMGSpecialSelect* pSelect = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
         CExoString sNone;
         pSelect->SetMGData(0, sNone, sNone, false, -1, true);

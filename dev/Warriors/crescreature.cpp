@@ -86,13 +86,13 @@ BOOL CResCreature::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_sSoundSet = ReadFieldCExoString(&cTopLevel, "SoundSet", bSuccess, "");
+    m_sSoundSet = ReadFieldCExoString(&cTopLevel, "SoundSet", bSuccess);
     if (!GetStructFromStruct(&cLooks, &cTopLevel, "Looks"))
     {
         return FALSE;
     }
-    m_nGender = ReadFieldBYTE(&cLooks, "Gender", bSuccess, 0);
-    m_nAppearance = ReadFieldINT(&cLooks, "Appearance", bSuccess, 0);
+    m_nGender = ReadFieldBYTE(&cLooks, "Gender", bSuccess);
+    m_nAppearance = ReadFieldINT(&cLooks, "Appearance", bSuccess);
     m_nHeadType = ReadFieldINT(&cLooks, "HeadType", bSuccess, -1);
     m_vDecalTint = ReadFieldVector(&cLooks, "DecalTint", bSuccess, Vector(0.0f, 0.0f, 0.0f));
     // The file holds the tint between -1 and 1
@@ -106,15 +106,15 @@ BOOL CResCreature::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_lsFullName = ReadFieldCExoLocString(&cStats, "FNameText", bSuccess, CExoLocString());
-    m_cConversation = ReadFieldCResRef(&cStats, "Conversation", bSuccess, "");
+    m_lsFullName = ReadFieldCExoLocString(&cStats, "FNameText", bSuccess);
+    m_cConversation = ReadFieldCResRef(&cStats, "Conversation", bSuccess);
     m_nHealth = ReadFieldDWORD(&cStats, "HealthBase", bSuccess, CREATURE_BASE_STAT);
     m_nChi = ReadFieldDWORD(&cStats, "ChiBase", bSuccess, CREATURE_BASE_STAT);
     m_nFocus = ReadFieldDWORD(&cStats, "FocusBase", bSuccess, CREATURE_BASE_STAT);
     m_nDrunk = ReadFieldDWORD(&cStats, "DrunkBase", bSuccess, CREATURE_BASE_STAT);
-    m_nExperienceValue = ReadFieldDWORD(&cStats, "ExperienceValue", bSuccess, 0);
-    m_nRank = ReadFieldINT(&cStats, "Rank", bSuccess, 0);
-    m_nAutoBalance = ReadFieldBYTE(&cStats, "AutoBalance", bSuccess, 0);
+    m_nExperienceValue = ReadFieldDWORD(&cStats, "ExperienceValue", bSuccess);
+    m_nRank = ReadFieldINT(&cStats, "Rank", bSuccess);
+    m_nAutoBalance = ReadFieldBYTE(&cStats, "AutoBalance", bSuccess);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;

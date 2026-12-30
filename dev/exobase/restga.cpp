@@ -362,7 +362,7 @@ BOOL CResTGA::Write(CExoString& sFileName)
         return FALSE;
     }
 
-    CExoFile file(sFileName, RESTYPE_TGA, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile file(sFileName, RESTYPE_TGA, CExoFile::ACCESSMODE_WRITE);
     if (!file.FileOpened())
     {
         return FALSE;

@@ -359,7 +359,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_ATTACK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_ATTACK)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_ATTACK)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -371,7 +371,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_BLOCK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_BLOCK)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_BLOCK)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -383,7 +383,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_CHI_HEAL:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_HEAL)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_HEAL)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -395,7 +395,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_CHI_STRIKE:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_STRIKE)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_CHI_STRIKE)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -407,7 +407,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_STRONG_ATTACK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_STRONG_ATTACK)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_STRONG_ATTACK)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -419,7 +419,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_MENU:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_MENU)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_MENU)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -431,7 +431,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_COMBAT_PAUSE:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_COMBAT_PAUSE)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_COMBAT_PAUSE)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -475,7 +475,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_NO_TARGET:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_NO_TARGET)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_NO_TARGET)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -487,7 +487,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_TARGET_RIGHT:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -499,7 +499,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_FOCUS:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FOCUS)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FOCUS)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -511,7 +511,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_FREE_LOOK:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FREE_LOOK)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_FREE_LOOK)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -523,7 +523,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_TARGET_LEFT:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_LEFT)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_LEFT)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else
@@ -535,7 +535,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     case TOKEN_ACTION_BUTTON_NEXT_TARGET:
         if (nDevice == INPUT_DEVICE_GAMEPAD)
         {
-            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE, TRUE);
+            Fetch(pSettings->StrToStrRef(pSettings->GetJoystickSettingName(JOYACTION_TARGET_RIGHT)), strKey, 0, TRUE);
             strcpy(szKey, strKey.m_sString.CStr());
         }
         else

@@ -48,7 +48,7 @@ public:
     void RemoveEffectTarget(unsigned long oidTarget);
     void AddEffectTarget(unsigned long oidTarget);
     void RemoveEffect(CGameEffect* pEffect);
-    BOOL RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked);
+    BOOL RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked = FALSE);
     void RemoveEffectByCreator(unsigned long oidCreator);
     void RemoveSomeEffectsOfDurationType(unsigned short nDurationType);
     void ClearSpellEffectsOnOthers();

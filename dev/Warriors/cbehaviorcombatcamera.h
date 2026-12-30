@@ -102,14 +102,14 @@ public:
     void SetMemberVariables(CPlayerCreature* pPlayer);
     float ConstraintAngle(BOOL bInstant);
     void SetBehaviorParameters(BOOL bInstant);
-    void SetCombatCameraBehavior(int nBehavior, BOOL bInstant);
+    void SetCombatCameraBehavior(int nBehavior, BOOL bInstant = FALSE);
     int PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo);
-    void UpdateAngle(int nMethod, BOOL bInstant, BOOL bLimit);
+    void UpdateAngle(int nMethod, BOOL bInstant, BOOL bLimit = FALSE);
     Vector ClipCamera(Vector& vStart, Vector& vEnd);
     BOOL AdjustCameraAngle(float fDistance);
     int AdjustOrbitAngle(const CActionTrigger* pTrigger);
-    void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, BOOL bInstant);
+    void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, BOOL bInstant = TRUE);
     void Activate(BOOL bInstant);
     void GetCameraPosition(Vector& vPosition, Vector& vTarget);
     BOOL SetCameraPosition(float fTimeStep);

@@ -243,7 +243,7 @@ public:
     BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
                    BOOL bValidObjectRunScript);
     BOOL RunScriptSituation(CVirtualMachineScript* pScript,
-                            unsigned long nObjectId, BOOL bOneInstruction);
+                            unsigned long nObjectId, BOOL bOneInstruction = TRUE);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);

@@ -376,7 +376,7 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
 
 static IODispatcher* g_pIODispatcher = NULL;
 
-IODispatcher::IODispatcher() : m_lDispatchEntries(0)
+IODispatcher::IODispatcher() : m_lDispatchEntries()
 {
 }
 
@@ -1288,7 +1288,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     {
         pNode->m_lVertexFaces.m_pList = NULL;
     }
-    for (int i = 0; i < pNode->m_lVertexFaces.m_nCount; i++)
+    for (int i = 0; i < pNode->m_lVertexFaces.GetSize(); i++)
     {
         List<int>& lFaces = pNode->m_lVertexFaces.m_pList[i];
         if (lFaces.GetSize() != 0)
@@ -1318,7 +1318,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     {
         pNode->m_lFaces.m_pList = NULL;
     }
-    if (pNode->m_nIndexCount > 0 && pNode->m_nIndexPool == D3DRender::INVALID_POOL)
+    if (pNode->m_nIndexCount > 0 && pNode->GetIndexPool() == D3DRender::INVALID_POOL)
     {
         if (pNode->m_nPushBufferSize > 0)
         {
@@ -1336,7 +1336,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
             OutputDebugString("!!!!! Invalid index token and NO push buffer either !!!!!\n");
         }
     }
-    else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
+    else if (pNode->GetIndexPool() != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
         D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,
@@ -1394,7 +1394,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
                                                unsigned char* pVertexData)
 {
     ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nIndexCount > 0 && pNode->m_nIndexPool == D3DRender::INVALID_POOL)
+    if (pNode->m_nIndexCount > 0 && pNode->GetIndexPool() == D3DRender::INVALID_POOL)
     {
         if (pNode->m_nPushBufferSize > 0)
         {
@@ -1411,7 +1411,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
             OutputDebugString("!!!!! Invalid index token and NO push buffer either !!!!!\n");
         }
     }
-    else if (pNode->m_nIndexPool != D3DRender::INVALID_POOL)
+    else if (pNode->GetIndexPool() != D3DRender::INVALID_POOL)
     {
         int nOffset = pNode->m_nIndexOffset;
         D3DRender::RequestPool(Aurora::POOL_INDEX, pNode->m_nIndexCount * sizeof(unsigned short), AurDirectX::RequestPoolManager::POOL_COLOR, 0,

@@ -733,7 +733,7 @@ BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDa
 // Dead code: not in the PC executable
 void CAIMaster::ClearEventQueue()
 {
-    while (m_lEvents.m_pHead != NULL)
+    while (m_lEvents.GetHeadPos() != NULL)
     {
         CAIEventNode* pNode = (CAIEventNode*)m_lEvents.RemoveHead();
         ClearDelayedConversation(pNode, pNode->m_cData.GetAsCScriptEvent());
@@ -1367,18 +1367,18 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     m_cData.Free();
     CResStruct cEventData;
     BOOL bSuccess;
-    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
-    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
-    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, 0);
-    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess, 0);
-    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess, 0);
+    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess);
+    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess);
+    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess);
+    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess);
+    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess);
 
     switch (m_nEventId)
     {
     case CAIMaster::EVENT_REMOVE_EFFECT:
         {
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CGameEffect(TRUE);
+            m_cData = new CGameEffect();
             m_cData.GetAsCGameEffect()->LoadGameEffect(pRes, &cEventData);
         }
         break;
@@ -1399,7 +1399,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     case CAIMaster::EVENT_SPAWN_BODY_BAG:
         {
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, ""));
+            m_cData = new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess));
         }
         break;
     case CAIMaster::EVENT_TIMED_EVENT:

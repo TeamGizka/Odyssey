@@ -249,7 +249,7 @@ CGem::CGem()
 CGem::CGem(int nGemId)
 {
     CGemRepository* pRepository = g_pAppBase->m_pGemRepository;
-    if (pRepository == NULL || nGemId >= pRepository->m_lGems.num)
+    if (pRepository == NULL || nGemId >= pRepository->m_lGems.GetSize())
     {
         return;
     }
@@ -374,7 +374,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess, 0);
+    m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess);
 
     CExoString sValue;
     C2DA* pItems = g_pRules->Get2DArrays()->Get2DA(TWODA_ITEMS);
@@ -396,8 +396,8 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     for (unsigned int i = 0; i < nEffects; i++)
     {
         pRes->GetListElement(&cEffectStruct, &cEffectList, i);
-        cEffect.m_nType = pRes->ReadFieldDWORD(&cEffectStruct, "GemsEffectType", bSuccess, 0);
-        cEffect.m_nValue = pRes->ReadFieldDWORD(&cEffectStruct, "GemsEffectValue", bSuccess, 0);
+        cEffect.m_nType = pRes->ReadFieldDWORD(&cEffectStruct, "GemsEffectType", bSuccess);
+        cEffect.m_nValue = pRes->ReadFieldDWORD(&cEffectStruct, "GemsEffectValue", bSuccess);
         cEffect.m_nCurValue = pRes->ReadFieldDWORD(&cEffectStruct, "GemsEffectCurValue", bSuccess, cEffect.m_nValue);
         cEffect.m_fDuration = pRes->ReadFieldFLOAT(&cEffectStruct, "GemsEffectDuration", bSuccess, cEffect.m_fDuration);
         m_EffectList.Add(cEffect);
@@ -464,7 +464,7 @@ void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
         EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
         pEffect->SetCreator(pPlayer->GetId());
         pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
-        pPlayer->ApplyEffect(pEffect, FALSE, FALSE);
+        pPlayer->ApplyEffect(pEffect);
     }
 }
 
@@ -497,7 +497,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
             CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
             EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
             pEffect->SetCreator(pPlayer->GetId());
-            pPlayer->ApplyEffect(pEffect, FALSE, FALSE);
+            pPlayer->ApplyEffect(pEffect);
         }
         // permanent effects are removed
         else if (nDurationType == 2)
@@ -541,7 +541,7 @@ BOOL CGemRepository::GetGemByIndex(int nIndex, CGem* pGem)
     {
         return FALSE;
     }
-    if (nIndex >= m_lGems.num)
+    if (nIndex >= m_lGems.GetSize())
     {
         return FALSE;
     }
@@ -796,7 +796,7 @@ void CGemRepository::LoadGem2DA()
 
 int CGemRepository::GetItemIdByGemId(int nGemId)
 {
-    if (nGemId >= 0 && nGemId < m_lGems.num)
+    if (nGemId >= 0 && nGemId < m_lGems.GetSize())
     {
         return m_lGems[nGemId].m_nItemId;
     }

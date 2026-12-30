@@ -394,14 +394,14 @@ public:
     BOOL HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
     void AddToCombatAreas(BOOL bActiveOnly);
     CTrigger* GetCombatArea(int nIndex, BOOL bActiveOnly);
-    void RemoveFromCombatAreas(BOOL bActiveOnly);
+    void RemoveFromCombatAreas(BOOL bActiveOnly = FALSE);
     void DoCombatAreaRewards(CGameObject* pObject, BOOL bActiveOnly);
     CObjectId GetTriggerAtIndex(int nIndex);
     CTrigger* GetFirstCombatArea(BOOL bActiveOnly);
     BOOL IsInCombatArea(BOOL bActiveOnly);
     BOOL IsInCombatArea(const CObjectId& oidObject);
     BOOL IsInCombatAreaCutsceneMode(BOOL bCheckAll);
-    int GetCombatAreaCount(BOOL bActiveOnly);
+    int GetCombatAreaCount(BOOL bActiveOnly = TRUE);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
     void TimeStopAllCombatAreas(BOOL bStop);
     BOOL IsInCombatAreaSuspended();

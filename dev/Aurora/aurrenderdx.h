@@ -459,7 +459,7 @@ public:
     static void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     static void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);
-    static void EndImmediatePrimitive(unsigned long nFlags);
+    static void EndImmediatePrimitive(unsigned long nFlags = 0xFFFFFFFF);
     static void BeginScene();
     static void EndScene(BOOL bPresent);
     static void* BeginSoftwareSkinning();
@@ -553,7 +553,7 @@ public:
     static void DeletePool(unsigned long nPool);
     static bool ResizePool(unsigned long nPool, unsigned long nSize);
     static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
-    static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount);
+    static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount = 1);
     static void ResetTextureStages();
     static D3DXMATRIX* GetCurrentMatrix();
     static void SaveTextureToFile(CAurTexture* pTexture);

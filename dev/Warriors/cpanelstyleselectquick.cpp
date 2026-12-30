@@ -110,7 +110,7 @@ void CPanelStyleSelectQuick::OnA(CGuiControl* pControl, long nParam)
     if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
     {
         m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
-        pPlayer->StartStyleSwitch(m_lData[m_nCenter]->m_nStyle, FALSE, TRUE);
+        pPlayer->StartStyleSwitch(m_lData[m_nCenter]->m_nStyle);
     }
 }
 
@@ -145,15 +145,15 @@ void CPanelStyleSelectQuick::InitData()
         int nNumData = 0;
         for (int nStyle = 0; nStyle <= nNumStyles; nStyle++)
         {
-            CStyleDescriptor* pStyle = pPlayer->m_lStyles[pPlayer->GetStyleIndexOfStyleID(pPlayer->m_lStyles[nStyle]->m_nStyle)];
+            CStyleDescriptor* pStyle = pPlayer->GetStyleList()[pPlayer->GetStyleIndexOfStyleID(pPlayer->GetStyleList()[nStyle]->m_nStyle)];
             if (pStyle != NULL && pStyle->m_nStyle < 0)
             {
                 continue;
             }
             m_lData.Add(new CQuickChangeData);
             nNumData++;
-            m_lData[nNumData]->m_nStyle = pPlayer->m_lStyles[nStyle]->m_nStyle;
-            m_lData[nNumData]->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+            m_lData[nNumData]->m_nStyle = pPlayer->GetStyleList()[nStyle]->m_nStyle;
+            m_lData[nNumData]->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef);
             m_lData[nNumData]->m_sIcon = pStyle->m_sIcon;
             AddControl(&m_lData[nNumData]->m_lblIcon);
             m_lData[nNumData]->m_lblIcon.m_bVisible = FALSE;
@@ -376,17 +376,17 @@ void CPanelStyleSelectQuick2::InitData()
         C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->GetDuration() <= 0)
+            if (pPlayer->GetStyleList()[nStyle]->IsValid() && pPlayer->GetStyleList()[nStyle]->GetDuration() <= 0)
             {
-                int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
+                int nStyleId = pPlayer->GetStyleList()[nStyle]->m_nStyle;
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
                 BOOL bDisplay;
                 if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     CQuickChangeData* pData = new CQuickChangeData;
                     pData->m_nStyle = nStyleId;
-                    CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-                    pData->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+                    CStyleDescriptor* pStyle = pPlayer->GetStyleList()[nStyle];
+                    pData->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef);
                     pData->m_sIcon = pStyle->m_sIcon;
                     pData->m_nLevel = pStyle->m_nLevel;
                     m_lData.Add(pData);

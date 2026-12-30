@@ -643,7 +643,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         bFound = true;
     }
 
-    if (lstNodes.m_nCount >= 1)
+    if (lstNodes.GetSize() >= 1)
     {
         int nPool = lstNodes[0]->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::UnlockPool(nPool);
@@ -654,7 +654,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
 // PC 0x0061DD70
 void MdlNodeTriMesh::CalculatePlaneValues()
 {
-    for (int i = 0; i < m_lFaces.m_nCount; i++)
+    for (int i = 0; i < m_lFaces.GetSize(); i++)
     {
         int nVertex1 = m_lFaces[i].m_anVertexIndices[0];
         int nVertex2 = m_lFaces[i].m_anVertexIndices[1];
@@ -1067,7 +1067,7 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
 // PC 0x0061DF60
 void MdlNodeTriMesh::InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged)
 {
-    int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+    int nFaces = m_pPostProcess->m_lFaces.GetSize();
     for (int i = 0; i < nFaces; i++)
     {
         MaxFace_PostProcess& face = m_pPostProcess->m_lFaces[i];
@@ -1162,7 +1162,7 @@ void MdlNodeTriMesh::RemoveTemporaryArraysDispatch()
 // PC 0x00625960
 void MdlNodeTriMesh::PostProcessAsciiVertices()
 {
-    int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+    int nFaces = m_pPostProcess->m_lFaces.GetSize();
     List<MaxFace_PostProcess>& lstFaces = m_pPostProcess->m_lFaces;
     m_pPostProcess->ConsolidateAsciiFaces();
     if (!m_pPostProcess->HasTexIndices(1) && IsLightMapped())
@@ -1178,7 +1178,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
     int nFace;
     if (m_nShadow == 0 || IsMdlNodeSkin() || gpushadows == 0)
     {
-        for (nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
+        for (nFace = 0; nFace < m_pPostProcess->m_lFaces.GetSize(); nFace++)
         {
             int nSmoothingGroup = m_pPostProcess->m_lFaces[nFace].m_nSmoothingGroup;
             for (int nCorner = 0; nCorner < 3; nCorner++)
@@ -1205,7 +1205,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
                 else
                 {
                     Vector vNormal;
-                    for (int nOther = nFace; nOther < m_pPostProcess->m_lFaces.m_nCount; nOther++)
+                    for (int nOther = nFace; nOther < m_pPostProcess->m_lFaces.GetSize(); nOther++)
                     {
                         MaxFace_PostProcess& other = m_pPostProcess->m_lFaces[nOther];
                         if ((nSmoothingGroup & other.m_nSmoothingGroup) && FindFaceCorner(other, nPosition) >= 0)
@@ -1333,7 +1333,7 @@ int calculateVertexCacheMisses(const List<MaxFace>& lstFaces, int nCacheSize, Ca
 {
     List<int> lstCache;
     int nMisses = 0;
-    for (int i = 0; i < lstFaces.m_nCount; i++)
+    for (int i = 0; i < lstFaces.GetSize(); i++)
     {
         nMisses += addFaceToSimulatedCache(lstFaces[i], nCacheSize, nType, lstCache);
     }
@@ -1557,7 +1557,7 @@ void MdlNodeTriMesh::AddShadowFins()
         sprintf(sBuffer, "Part %s in Model %s has %d non-manifold edges.", TranslateNodeName(),
                 m_pModel->AsModel()->m_sName, lstEdges.m_nCount);
     }
-    for (int i = 0; i < lstFins.m_nCount; i++)
+    for (int i = 0; i < lstFins.GetSize(); i++)
     {
         m_pPostProcess->m_lFaces.Add(lstFins[i]);
     }
@@ -1571,10 +1571,10 @@ void MdlNodeTriMesh::BuildIndexArrays()
         OptimizeFacesForTriLists();
     }
     int nPrimitiveType = Aurora::PRIMITIVE_TRIANGLES;
-    int nIndices = 3 * m_lFaces.m_nCount;
+    int nIndices = 3 * m_lFaces.GetSize();
     int nSize = nIndices * sizeof(unsigned short);
     unsigned short* pIndices = new unsigned short[nIndices];
-    for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
+    for (int nFace = 0; nFace < m_lFaces.GetSize(); nFace++)
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
@@ -1585,7 +1585,7 @@ void MdlNodeTriMesh::BuildIndexArrays()
     {
         unsigned int nStripIndices;
         unsigned short* pStripIndices;
-        AurStripifyIndices(m_lFaces.m_nCount, pIndices, &nStripIndices, &pStripIndices, 0);
+        AurStripifyIndices(m_lFaces.GetSize(), pIndices, &nStripIndices, &pStripIndices, 0);
         int nListMisses = calculateVertexCacheMisses(pIndices, nIndices, Aurora::PRIMITIVE_TRIANGLES,
                                                      MDL_VERTEX_CACHE_SIZE, CACHE_FIFO);
         if (calculateVertexCacheMisses(pStripIndices, nStripIndices, Aurora::PRIMITIVE_TRIANGLE_STRIP,
@@ -1979,7 +1979,7 @@ bool MdlNodeTriMesh::VerifyValidTriMeshDataDispatch()
 bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
 {
     char sBuffer[256];
-    if (m_pPostProcess != NULL && m_pPostProcess->m_lFaces.m_nCount != 0)
+    if (m_pPostProcess != NULL && m_pPostProcess->m_lFaces.GetSize() != 0)
     {
         int nFaces = m_pPostProcess->m_lFaces.m_nCount;
         const char* sIndices = 0;
@@ -2161,7 +2161,7 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         Vector vCenter;
         MdlNodeTriMesh::InternalPostProcess(0, pRoot);
         Model* pModel = m_pModel->AsModel();
-        unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(pModel->m_nVertexPool, 0, 0,
+        unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(pModel->GetVertexPool(), 0, 0,
                                                                      D3DLOCK_DISCARD);
         int i;
         for (i = 0; i < m_nVertexCount; i++)
@@ -2202,7 +2202,7 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         int nPool = m_pModel->AsModel()->m_nVertexPool;
         D3DRender::UnlockPool(nPool);
 
-        for (i = 0; i < m_lFaces.m_nCount; i++)
+        for (i = 0; i < m_lFaces.GetSize(); i++)
         {
             NormalCalc calc;
             SetNormalCalc(calc, m_lFaces[i].m_anVertexIndices[0], m_lFaces[i].m_anVertexIndices[1],
@@ -2218,7 +2218,7 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         m_lVertexFaces.SetSize(m_nVertexCount);
         for (i = 0; i < m_nVertexCount; i++)
         {
-            for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
+            for (int nFace = 0; nFace < m_lFaces.GetSize(); nFace++)
             {
                 if (m_lFaces[nFace].m_anVertexIndices[0] == i || m_lFaces[nFace].m_anVertexIndices[1] == i ||
                     m_lFaces[nFace].m_anVertexIndices[2] == i)
@@ -2286,7 +2286,7 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
 {
     List<int> lstAsciiVertices;
     List<int> lstRenderVertices;
-    int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+    int nFaces = m_pPostProcess->m_lFaces.GetSize();
     m_lFaces.SetSize(nFaces);
     int i;
     for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
@@ -2372,7 +2372,7 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
 
     if (AsMdlNodeAABB() == NULL)
     {
-        for (i = m_lFaces.m_nCount; i--;)
+        for (i = m_lFaces.GetSize(); i--;)
         {
 
             if (m_lFaces[i].m_anVertexIndices[0] == m_lFaces[i].m_anVertexIndices[1] ||

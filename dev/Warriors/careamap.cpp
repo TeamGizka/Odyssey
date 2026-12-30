@@ -130,8 +130,8 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
     CGuiExtent cExtent;
-    CGuiImageParams cArrow("maparrow", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT, 1.0f, Vector(1.0f, 1.0f, 1.0f));
-    CGuiImageParams cPoint("mappoint", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT, 1.0f, Vector(1.0f, 1.0f, 1.0f));
+    CGuiImageParams cArrow("maparrow", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT);
+    CGuiImageParams cPoint("mappoint", FALSE, 0, 0.0f, CGuiImageParams::ALIGNMENT_DEFAULT);
     m_pToolTip = NULL;
     StartLoadFromLayout("areamap");
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelAreaMap::OnBackButton);
@@ -143,7 +143,7 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
     m_pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     m_nMapWidth = m_pArea->GetMapImageWidth();
     m_nMapHeight = m_pArea->GetMapImageHeight();
-    m_lblMapImage.m_cBorder.m_cParams.SetFillImage(*m_pArea->GetMapImage(), FALSE);
+    m_lblMapImage.m_cBorder.GetParams().SetFillImage(*m_pArea->GetMapImage(), FALSE);
     m_lblMapImage.SetVisible(TRUE);
     m_lblMapImage.m_cBorder.m_bRotateCentered = true;
     cExtent.m_nWidth = cExtent.m_nHeight = 16;
@@ -170,12 +170,12 @@ void CPanelAreaMap::Update()
     CGuiExtent cExtent;
     CGuiExtent cArrow;
     Vector vMap;
-    m_lblMapImage.m_cBorder.m_cParams.SetFillImage(*m_pArea->GetMapImage(), FALSE);
+    m_lblMapImage.m_cBorder.GetParams().SetFillImage(*m_pArea->GetMapImage(), FALSE);
     m_lblMapImage.SetVisible(TRUE);
     WayPointUpdate(FALSE);
 
     // the cells around the player are explored
-    Vector vCell = m_pPlayer->m_cPositional.m_vPosition;
+    Vector vCell = m_pPlayer->m_cPositional.GetPosition();
     vCell.m_fY += AREAMAP_EXPLORE_RADIUS;
     WorldSpaceToMapSpace(vCell, vMap);
     SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
@@ -201,7 +201,7 @@ void CPanelAreaMap::Update()
     WorldSpaceToMapSpace(vCell, vMap);
     SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
 
-    Vector vPosition = m_pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition = m_pPlayer->m_cPositional.GetPosition();
     WorldSpaceToMapSpace(vPosition, vMap);
     SetFOWCell((int)vMap.m_fX, (int)vMap.m_fY);
     if (m_bMiniMap)
@@ -238,9 +238,9 @@ void CPanelAreaMap::Update()
     m_cArrow.SetExtent(cArrow);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     EXOASSERT(pPlayer);
-    float fYaw = Yaw(pPlayer->m_cPositional.m_vOrientation);
+    float fYaw = Yaw(pPlayer->m_cPositional.GetOrientation());
     m_cArrow.m_cParams.m_fRotation = fYaw;
-    m_lblMapImage.m_cBorder.m_cParams.m_fRotation = fYaw;
+    m_lblMapImage.m_cBorder.GetParams().m_fRotation = fYaw;
 }
 
 // Dead code: not in the PC executable
@@ -322,9 +322,9 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
     m_nNumPoints = 0;
     if (bFillList == TRUE)
     {
-        if (m_lbPoints.m_nSelectedItem >= 0)
+        if (m_lbPoints.GetSelectedItem() >= 0)
         {
-            m_acPoints[m_lbPoints.m_nSelectedItem].m_cParams.SetImage("mappoint");
+            m_acPoints[m_lbPoints.GetSelectedItem()].m_cParams.SetImage("mappoint");
         }
         m_lbPoints.ClearItems();
         cItem = m_lbPoints.m_cItemExtent;
@@ -336,7 +336,7 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
         CWaypoint* pWaypoint = (CWaypoint*)pObject;
         if (pWaypoint->GetMapNoteEnabled() && pWaypoint->GetMapNoteDisplay() && !pWaypoint->GetMapNote().IsEmpty())
         {
-            Vector vPosition = pWaypoint->m_cPositional.m_vPosition;
+            Vector vPosition = pWaypoint->m_cPositional.GetPosition();
             WorldSpaceToMapSpace(vPosition, vMap);
             if (GetFOWCell((int)vMap.m_fX, (int)vMap.m_fY))
             {
@@ -369,7 +369,7 @@ void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
         CCreature* pCreature = (CCreature*)pObject;
         if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
         {
-            Vector vPosition = pCreature->m_cPositional.m_vPosition;
+            Vector vPosition = pCreature->m_cPositional.GetPosition();
             WorldSpaceToMapSpace(vPosition, vMap);
             if (GetFOWCell((int)vMap.m_fX, (int)vMap.m_fY))
             {
@@ -448,7 +448,7 @@ void CPanelAreaMap::SelectClosestWaypoint()
             nClosest = i;
         }
     }
-    if (m_lbPoints.m_nSelectedItem != nClosest)
+    if (m_lbPoints.GetSelectedItem() != nClosest)
         m_lbPoints.SetSelectedControl(nClosest, FALSE);
 }
 
@@ -744,7 +744,7 @@ void CPanelAreaMap::ClearFOWCell(int nX, int nY)
 void CPanelAreaMap::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
     BOOL bSuccess;
-    pRes->ReadFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar", bSuccess, NULL);
+    pRes->ReadFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar", bSuccess);
 }
 
 // Dead code: not in the PC executable
@@ -822,8 +822,8 @@ void CPanelAreaMiniMap::Draw(float fElapsed)
 // PC 0x005143C0
 void CPanelAreaMiniMap::DrawBeforeAllControls(float fElapsed)
 {
-    m_lblCompass.m_bVisible = FALSE;
-    m_lblNorth.m_bVisible = FALSE;
+    m_lblCompass.SetVisible(FALSE);
+    m_lblNorth.SetVisible(FALSE);
 }
 
 // PC 0x005143E0
@@ -863,7 +863,7 @@ void CPanelAreaMiniMap::UpdateFogOfWar()
 void CPanelAreaMiniMap::Update()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    Vector vPosition = pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition = pPlayer->m_cPositional.GetPosition();
     CGuiExtent cMap = m_lblMapImage.m_cExtent;
     int nCenterX = m_cExtent.m_nWidth >> 1;
     int nCenterY = m_cExtent.m_nHeight >> 1;
@@ -921,10 +921,10 @@ void CPanelAreaMiniMap::Update()
     float fYaw = Yaw(vOrientation);
     if (m_bFlipped)
         fYaw += 180.0f;
-    m_lblPlayer.m_cBorder.m_cParams.m_fRotation = fYaw;
+    m_lblPlayer.m_cBorder.GetParams().m_fRotation = fYaw;
 
     // the notes of creatures follow them
-    int nNotes = m_lMapNotes.num;
+    int nNotes = m_lMapNotes.GetSize();
     float fWidth = m_lblMapImage.m_cExtent.m_nWidth / m_fScale;
     float fHeight = m_lblMapImage.m_cExtent.m_nHeight / m_fScale;
     for (int i = 0; i < nNotes; i++)
@@ -937,8 +937,8 @@ void CPanelAreaMiniMap::Update()
             CWaypoint* pWaypoint = pObject->AsCWaypoint();
             if (pCreature)
             {
-                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fX = (pCreature->m_cPositional.m_vPosition.m_fX - m_nWorldLeft) / fWidth;
-                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fY = (pCreature->m_cPositional.m_vPosition.m_fY - m_nWorldTop + fHeight) / fHeight;
+                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
+                ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
                 if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
                     m_lMapNotes[i].SetVisible(TRUE);
                 else
@@ -946,7 +946,7 @@ void CPanelAreaMiniMap::Update()
             }
             else if (pWaypoint)
             {
-                BOOL bShow = pWaypoint->m_bMapNoteEnabled && pWaypoint->m_bMapNoteDisplay;
+                BOOL bShow = pWaypoint->GetMapNoteEnabled() && pWaypoint->GetMapNoteDisplay();
                 m_lMapNotes[i].SetVisible(bShow);
             }
         }
@@ -957,7 +957,7 @@ void CPanelAreaMiniMap::Update()
 // PC 0x005147B0
 void CPanelAreaMiniMap::RepositionMapNotes(CGuiExtent cExtent, float fDelay)
 {
-    int nNotes = m_lMapNotes.num;
+    int nNotes = m_lMapNotes.GetSize();
     CGuiExtent cPanel = m_cExtent;
     for (int i = 0; i < nNotes; i++)
     {
@@ -979,11 +979,11 @@ void CPanelAreaMiniMap::RepositionMapNotes(CGuiExtent cExtent, float fDelay)
 // PC 0x00516370
 void CPanelAreaMiniMap::SetImage(CResRef& cImage)
 {
-    m_lblMapImage.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
+    m_lblMapImage.m_cBorder.GetParams().SetFillImage(cImage, FALSE);
     if (!cImage.IsValid())
         SetMapMode(MAP_MODE_OFF);
     else if (m_bFlipped)
-        m_lblMapImage.m_cBorder.m_cParams.m_fRotation = 180.0f;
+        m_lblMapImage.m_cBorder.GetParams().m_fRotation = 180.0f;
 }
 
 //
@@ -1182,7 +1182,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
     CMiniMapNote* pNote;
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CWaypoint* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE)->AsCWaypoint();
+        CWaypoint* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex)->AsCWaypoint();
         if (pWaypoint)
         {
             pNote = new CMiniMapNote;
@@ -1205,7 +1205,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
     nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE)->AsCCreature();
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex)->AsCCreature();
         if (pCreature)
         {
             pNote = new CMiniMapNote;
@@ -1252,7 +1252,7 @@ void CPanelAreaMiniMap::SetArea(CExoString sAreaTag)
 // PC 0x00516500
 void CPanelAreaMiniMap::CycleMode()
 {
-    if (!m_lblMapImage.m_cBorder.m_cParams.m_cFillImage.IsValid())
+    if (!m_lblMapImage.m_cBorder.GetParams().m_cFillImage.IsValid())
     {
         SetMapMode(MAP_MODE_OFF);
     }
@@ -1329,7 +1329,7 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
 // PC 0x00514980
 void CPanelAreaMiniMap::HideMapNotes(BOOL bShow, float fDelay)
 {
-    int nNotes = m_lMapNotes.num;
+    int nNotes = m_lMapNotes.GetSize();
     for (int i = 0; i < nNotes; i++)
     {
         float fFrom;
@@ -1365,7 +1365,7 @@ BOOL CPanelAreaMiniMap::IsOn()
 // PC 0x00517180
 void CPanelAreaMiniMap::CleanMapNotes()
 {
-    for (int i = 0; i < m_lMapNotes.num; i++)
+    for (int i = 0; i < m_lMapNotes.GetSize(); i++)
     {
         delete (CMiniMapNote*)m_lMapNotes[i].m_nUserData;
     }

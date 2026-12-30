@@ -138,7 +138,7 @@ char* SettingsSerializer::GetSetting(const char* sSection, const char* sName, co
     char szDefault[32];
     GetPrivateProfileStringA(sSection, sName, sDefault, ValueStr, SETTING_MAX_LENGTH, IniPath);
     if (stricmp(sSection, "Debug") != 0 && !bReadOnly)
-        WriteSetting(sSection, sName, ValueStr, false);
+        WriteSetting(sSection, sName, ValueStr);
     return ValueStr;
 }
 
@@ -156,7 +156,7 @@ int SettingsSerializer::GetSetting(const char* sSection, const char* sName, int 
     char szValue[32];
     int nValue = GetPrivateProfileIntA(sSection, sName, nDefault, IniPath);
     if (stricmp(sSection, "Debug") != 0 && !bReadOnly)
-        WriteSetting(sSection, sName, nValue, false);
+        WriteSetting(sSection, sName, nValue);
     return nValue;
 }
 

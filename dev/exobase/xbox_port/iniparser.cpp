@@ -1,5 +1,5 @@
-#include "iniparser.h"
 #include "exobase.h"
+#include "iniparser.h"
 #include "exoresman.h"
 #include <ctype.h>
 #include <malloc.h>
@@ -32,7 +32,7 @@ char* CIniParser::LoadFile(const char* szFileName)
 
     if (g_pExoBase != NULL)
     {
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(szFileName, RESTYPE_INI, FALSE);
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(szFileName, RESTYPE_INI);
     }
     if (sFileName.IsEmpty())
     {

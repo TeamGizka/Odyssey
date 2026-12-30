@@ -66,7 +66,7 @@ public:
     BOOL IsLoaded();
     BOOL IsLoading();
     BOOL ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit);
-    float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable = FALSE, BOOL bDrivable = FALSE);
     void CalculateBoundingBox();
     void CalculateBoundingData();
     void OnRoomLoadStateChange(CAurRoom* pAuroraRoom);

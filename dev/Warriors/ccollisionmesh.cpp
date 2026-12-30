@@ -2580,7 +2580,7 @@ void CCollisionMesh::CreateNewMaterialIDs()
         PartAABB* pWalkMesh = GetWalkMesh();
         if (pWalkMesh && pWalkMesh->m_pMdlNode)
         {
-            nSurface = GetWalkMeshNode()->m_lFaces.m_pList[nFace].m_nSurfaceType;
+            nSurface = GetWalkMeshNode()->m_lFaces[nFace].m_nSurfaceType;
         }
         else
         {

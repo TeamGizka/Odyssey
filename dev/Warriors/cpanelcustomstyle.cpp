@@ -380,7 +380,7 @@ void CPanelCustomStyle::GrabModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     }
     pModelView->AddParentPanel(this);
@@ -442,7 +442,7 @@ void CPanelCustomStyle::OnA(CGuiControl* pControl, long nParam)
     {
         if (m_pCustomData->m_nStyle2 >= 0)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
             pPanel->SetTextLabel(STRREF_ACCEPT_CHARACTER);
             pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnAcceptChar);
@@ -462,7 +462,7 @@ void CPanelCustomStyle::OnB(CGuiControl* pControl, long nParam)
             m_pCustomData->ResetStyles();
         }
         CloseDown();
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS);
         m_pManager->AsWarriorsManager()->GetCustomStats()->SetCustomData(m_pCustomData);
     }
 }
@@ -490,10 +490,10 @@ void CPanelCustomStyle::OnPageDown(CGuiControl* pControl, long nParam)
 // PC 0x0054BA10
 void CPanelCustomStyle::ShowMessage(STRREF nStrRef)
 {
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
     pPanel->SetTextLabel(nStrRef);
-    pPanel->HideCancelButton(TRUE);
+    pPanel->HideCancelButton();
 }
 
 // PC 0x0054BA50
@@ -513,9 +513,9 @@ void CPanelCustomStyle::SetDescription(STRREF nStrRef)
         pLabel->m_cText.m_cParams.SetStrRef(nStrRef);
     }
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE);
     if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
     {
         m_lbDesc.SetItemsOversized(TRUE);

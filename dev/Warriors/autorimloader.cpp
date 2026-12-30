@@ -27,7 +27,7 @@ CAutoRimLoader::CAutoRimLoader(CExoString sFileName, BOOL bBackgroundLoad)
 {
     m_bBackgroundLoad = bBackgroundLoad;
     m_sFileName = sFileName;
-    g_pExoResMan->AddResourceImageFile(sFileName, bBackgroundLoad, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile(sFileName, bBackgroundLoad);
 }
 
 //
@@ -42,7 +42,7 @@ void CAutoRimLoader::CompleteLoad()
     if (m_bBackgroundLoad)
     {
         m_bBackgroundLoad = FALSE;
-        g_pExoResMan->AddResourceImageFile(m_sFileName, FALSE, FALSE, TRUE);
+        g_pExoResMan->AddResourceImageFile(m_sFileName, FALSE);
     }
 }
 

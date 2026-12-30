@@ -197,11 +197,11 @@ void CCombatAnimation::ResetExcludingMeta(BOOL bAdvance, BOOL bKeepFollowUps)
 {
     if (!m_pCreature->GetIsStunnedOrKnockedDown())
     {
-        m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_TRANSITION, bAdvance, bKeepFollowUps, TRUE);
+        m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_TRANSITION, bAdvance, bKeepFollowUps);
         SoftReset();
         if (bAdvance && GetCurrentAnimationIndex() != -1)
         {
-            PlayNextAnimationInQueue(FALSE, 0.0f);
+            PlayNextAnimationInQueue();
         }
     }
 }
@@ -215,7 +215,7 @@ void CCombatAnimation::ResetAndRemoveAllOfType(int nType)
         SoftReset();
         if (bHeadRemoved && GetCurrentAnimationIndex() != -1)
         {
-            PlayNextAnimationInQueue(FALSE, 0.0f);
+            PlayNextAnimationInQueue();
         }
     }
 }
@@ -230,7 +230,7 @@ void CCombatAnimation::SoftReset()
     m_nDelayTimeLeft = 0;
     m_bMovementAllowed = FALSE;
     m_bPlayNextAnimation = 0;
-    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
+    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
     if (m_pCreature->AsCPlayerCreature())
     {
         g_pAppBase->GetCombat()->GetCombatStyles()->m_cMove.m_nPreviousMove = MOVE_ANY;
@@ -251,7 +251,7 @@ void CCombatAnimation::Update()
     if (m_bPlayNextAnimation)
     {
         m_bPlayNextAnimation = 0;
-        PlayNextAnimationInQueue(FALSE, 0.0f);
+        PlayNextAnimationInQueue();
     }
     if (m_pCreature->GetStatus(STATUS_STUNT_MODEL_LOADED) && CheckStyleLoadStatus() && !m_pCreature->GetStatus(STATUS_TRANSFORM_START))
     {
@@ -279,13 +279,13 @@ void CCombatAnimation::Update()
                     if (!m_pCreature->GetAnimBase() || (pAnimation = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation(sTransition.CStr(), &fTime, &fLength)) == NULL)
                     {
                         sprintf(szAnimation, "done%s", sTransition.CStr());
-                        NotifyAnimationDone(szAnimation, FALSE);
+                        NotifyAnimationDone(szAnimation);
                     }
                 }
                 else if (!m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation(szMove, &fTime, &fLength))
                 {
                     sprintf(szAnimation, "done%s", szMove);
-                    NotifyAnimationDone(szAnimation, FALSE);
+                    NotifyAnimationDone(szAnimation);
                 }
                 else
                 {
@@ -297,12 +297,12 @@ void CCombatAnimation::Update()
                     {
                         if (!m_pCreature->GetStatus(STATUS_BLOCKING) || (m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons != BLOCK_BUTTON))
                         {
-                            m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                            m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->PlayAnimation(NULL, 1.0f, 0, 0.0f);
                             if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON))
                             {
-                                m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                                m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->PlayAnimation(NULL, 1.0f, 0, 0.0f);
                             }
-                            m_pCreature->EndBlockEffects(TRUE);
+                            m_pCreature->EndBlockEffects();
                             RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, TRUE);
                             m_bPlayNextAnimation = 1;
                         }
@@ -320,12 +320,12 @@ void CCombatAnimation::Update()
                     }
                     else
                     {
-                        PlayNextAnimationInQueue(FALSE, 0.0f);
+                        PlayNextAnimationInQueue();
                     }
                 }
                 else if (m_cAdvAnimQueue.GetHeadAnimation() == META_ANIMATION_SWITCH_STYLE && !m_pCreature->GetStatus(STATUS_STUNT_MODEL_LOADED))
                 {
-                    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, TRUE, -1, 2.0f);
+                    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, TRUE);
                 }
             }
             else
@@ -346,8 +346,8 @@ void CCombatAnimation::Update()
         {
             if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->GetStatus(STATUS_KNOCKED_BACK))
             {
-                m_pCreature->SetAnimation(ANIMATION_COMBAT_GET_UP, 1.0f, 0, 0.0f, NULL);
-                m_pCreature->SetAnimation(ANIMATION_RECOVER, 1.0f, PLAYANIMATION_QUEUE, 0.0f, NULL);
+                m_pCreature->SetAnimation(ANIMATION_COMBAT_GET_UP, 1.0f, 0);
+                m_pCreature->SetAnimation(ANIMATION_RECOVER, 1.0f, PLAYANIMATION_QUEUE);
             }
             else if (m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_HENCH_RESURRECT)
             {
@@ -355,7 +355,7 @@ void CCombatAnimation::Update()
             }
         }
         m_bKeepStuntModel = 1;
-        Reset(FALSE, FALSE);
+        Reset();
         CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
         if (pAnimBase)
         {
@@ -389,9 +389,9 @@ void CCombatAnimation::FinishCurrentCrustEffects()
         if (nEffect > 0)
         {
             m_pCreature->RemoveSlamVisualEffect();
-            if (CCrustEffect::IsEffectActive(m_pCreature->GetId(), nEffect, TRUE))
+            if (CCrustEffect::IsEffectActive(m_pCreature->GetId(), nEffect))
             {
-                CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
+                CCrustEffect::Finish(m_pCreature->GetId(), nEffect);
             }
         }
     }
@@ -415,7 +415,7 @@ void CCombatAnimation::FinishKnockdownAnimation()
         {
             PlayGetUpAnimation(FALSE, m_pCreature->m_pKnockbackInfo->m_nLandAnimation);
         }
-        else if (m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_KNOCKDOWN || m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_SLAMMED_FRONT)
+        else if (m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetType() == COMBAT_ANIM_TYPE_KNOCKDOWN || m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetType() == COMBAT_ANIM_TYPE_SLAMMED_FRONT)
         {
             PlayGetUpAnimation(TRUE, -1);
         }
@@ -430,7 +430,7 @@ void CCombatAnimation::FinishKnockdownAnimation()
 void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransition, BOOL bBlend)
 {
     int nType = m_cAdvAnimQueue.GetHeadType();
-    int nPlayingStyle = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle;
+    int nPlayingStyle = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetStyle();
     unsigned char nStyleLevel = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyleLevel;
     BOOL bRemoved = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition;
     int nHeadAnimation = m_cAdvAnimQueue.GetHeadAnimation();
@@ -449,15 +449,15 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
     }
     if (bRemoved || nType == COMBAT_ANIM_TYPE_EVASION || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_TRANSITION)
     {
-        m_pCreature->SetStatus(STATUS_ATTACK_OPENING, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_ATTACK_OPENING, FALSE);
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_pCreature->GetMainCombatTarget());
         if (pTarget)
         {
-            CCombatAI* pCombatAI = pTarget->m_pCombatAI;
+            CCombatAI* pCombatAI = pTarget->GetCombatAI();
             if (pCombatAI)
             {
                 pCombatAI->m_bFastBlockDisabled = FALSE;
-                pTarget->m_pCombatAI->m_bFastAttackDisabled = FALSE;
+                pTarget->GetCombatAI()->m_bFastAttackDisabled = FALSE;
             }
         }
         unsigned int nButtons = 0;
@@ -467,7 +467,7 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
         }
         if (nButtons == BLOCK_BUTTON)
         {
-            m_pCreature->m_nBlockAnimation = COMBAT_ANIMATION_BLOCK;
+            m_pCreature->SetBlockAnimation(COMBAT_ANIMATION_BLOCK);
             g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(COMBAT_ANIMATION_BLOCK, m_pCreature);
             return;
         }
@@ -476,7 +476,7 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
             CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(m_pCreature->m_nCutsceneMove);
             if (pMove && pMove->m_nLastAnimation == nAnimation)
             {
-                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, FALSE, TRUE);
+                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, FALSE);
             }
         }
         if (bTransition && bBlend)
@@ -491,11 +491,11 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
     else
     {
         AddFakeTransitionAnimationsToQueue(nAnimation, nPlayingStyle, nStyleLevel);
-        PlayNextAnimationInQueue(FALSE, 0.0f);
+        PlayNextAnimationInQueue();
         if (nMove >= 0)
         {
             int nMoveType = GetMoveType(nMove, nHeadAnimation, nPlayingStyle);
-            m_pCreature->SetStatus(STATUS_ATTACK_OPENING, TRUE, nMoveType, 2.0f);
+            m_pCreature->SetStatus(STATUS_ATTACK_OPENING, TRUE, nMoveType);
         }
     }
 }
@@ -503,7 +503,7 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, BOOL bTransiti
 // PC 0x00441A30
 void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
 {
-    int nType = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType;
+    int nType = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetType();
     int nAnimation = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nAnimation;
     if (nType != COMBAT_ANIM_TYPE_TRANSITION)
     {
@@ -523,8 +523,8 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
         // The name of the animation follows the word done
         if (szMove && strlen(szAnimation) >= 4 && strcmp(szAnimation + 4, szMove) == 0)
         {
-            g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->m_oidSelf);
-            int nNextType = m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType;
+            g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
+            int nNextType = m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType();
             if (m_bCameraBehaviorChanged)
             {
                 m_pCreature->AsCPlayerCreature()->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT);
@@ -535,7 +535,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             case COMBAT_ANIM_TYPE_DAMAGE:
                 if (nNextType != COMBAT_ANIM_TYPE_DAMAGE)
                 {
-                    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
+                    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
                     if (m_pCreature->GetStatus(STATUS_STUNT_MODEL_LOADED) && !m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION))
                     {
                         FinishStyleSwitchAnimations(m_nNewStyle, m_nNewStyleLevel);
@@ -553,18 +553,18 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 break;
             case COMBAT_ANIM_TYPE_SLAMMED_FRONT:
             case COMBAT_ANIM_TYPE_SLAMMED_BACK:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_SLAMMED_BACK &&
-                    m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_SLAMMED_FRONT)
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType() != COMBAT_ANIM_TYPE_SLAMMED_BACK &&
+                    m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType() != COMBAT_ANIM_TYPE_SLAMMED_FRONT)
                 {
                     FinishKnockdownAnimation();
                 }
                 break;
             case COMBAT_ANIM_TYPE_BLOCK:
-                m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
-                m_pCreature->EndBlockEffects(TRUE);
+                m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
+                m_pCreature->EndBlockEffects();
                 break;
             case COMBAT_ANIM_TYPE_DEATH:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_DEATH && m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType() != COMBAT_ANIM_TYPE_DEATH && m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
                 {
                     m_pCreature->DoDeath();
                 }
@@ -573,9 +573,9 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 m_bSwitchingStyle = 0;
                 break;
             case COMBAT_ANIM_TYPE_GETUP:
-                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_GETUP)
+                if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType() != COMBAT_ANIM_TYPE_GETUP)
                 {
-                    m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, -1, 2.0f);
+                    m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE);
                     if (!m_pCreature->AsCPlayerCreature())
                     {
                         m_pCreature->GetCombatAI()->AddTauntingAnimation();
@@ -585,9 +585,9 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             case COMBAT_ANIM_TYPE_EVASION:
                 if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nAnimation != COMBAT_ANIM_TYPE_EVASION)
                 {
-                    m_pCreature->SetStatus(STATUS_EVASION, FALSE, -1, 2.0f);
+                    m_pCreature->SetStatus(STATUS_EVASION, FALSE);
                     bReset = TRUE;
-                    m_pCreature->SetStatus(STATUS_FORWARD_RUN, FALSE, -1, 2.0f);
+                    m_pCreature->SetStatus(STATUS_FORWARD_RUN, FALSE);
                     m_pCreature->ReorientToCombatTarget(NULL, TRUE, TRUE);
                 }
                 break;
@@ -596,12 +596,12 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 {
                     m_bMovementAllowed = FALSE;
                 }
-                m_pCreature->SetStatus(STATUS_CHARGE_NEUTRAL, FALSE, -1, 2.0f);
+                m_pCreature->SetStatus(STATUS_CHARGE_NEUTRAL, FALSE);
                 break;
             case COMBAT_ANIM_TYPE_PAUSE:
                 if (m_pCreature->AsCPlayerCreature())
                 {
-                    m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->CleanTransitionInput();
+                    m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->CleanTransitionInput();
                     m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_bInvulnerable = FALSE;
                     if (m_pCreature->m_nCombatState)
                     {
@@ -613,17 +613,17 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             if (strncmp(&szAnimation[strlen(szAnimation) - 4], "tran", 4) != 0)
             {
                 m_nDelayTimeLeft = 1;
-                if (!m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_bCombo)
+                if (!m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetCombo())
                 {
-                    if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+                    if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].GetType() != COMBAT_ANIM_TYPE_TRANSITION)
                     {
                         if (IsTypeOnQueue(COMBAT_ANIM_TYPE_EVASION))
                         {
-                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_EVASION, FALSE, FALSE, TRUE);
+                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_EVASION, FALSE, FALSE);
                         }
                         else if (IsTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK))
                         {
-                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_BLOCK, FALSE, FALSE, TRUE);
+                            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_BLOCK, FALSE, FALSE);
                         }
                         else
                         {
@@ -642,7 +642,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             }
             if (!m_cAdvAnimQueue.GetHeadFollowUp())
             {
-                m_pCreature->SetStatus(STATUS_FORWARD_RUN, FALSE, -1, 2.0f);
+                m_pCreature->SetStatus(STATUS_FORWARD_RUN, FALSE);
                 m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE);
             }
             if (m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 1)
@@ -655,8 +655,8 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 }
                 strncpy(szName, szAnimation + 4, nLength);
                 szName[nLength] = '\0';
-                BOOL bBlend = (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS) && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(szName, NULL, NULL)) ||
-                              (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON) && m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->GetAnimationInfo(szName, NULL, NULL));
+                BOOL bBlend = (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS) && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(szName, NULL)) ||
+                              (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON) && m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->GetAnimationInfo(szName, NULL));
                 HandleLastAnimationOnQueue(nAnimation, bTransition, bBlend);
             }
             else
@@ -664,19 +664,19 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
                 m_cAdvAnimQueue.AdvanceQueue();
                 if (bReset)
                 {
-                    ResetExcludingMeta(FALSE, FALSE);
+                    ResetExcludingMeta(FALSE);
                 }
                 if (!m_cAdvAnimQueue.NumberOfAnimsPlaying())
                 {
                     HandleLastAnimationOnQueue(nAnimation, bTransition, FALSE);
                 }
-                else if (!m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bCombo && bAttack)
+                else if (!m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].GetCombo() && bAttack)
                 {
                     PlayNextAnimationInQueue(TRUE, 0.25f);
                 }
                 else
                 {
-                    PlayNextAnimationInQueue(FALSE, 0.0f);
+                    PlayNextAnimationInQueue();
                 }
             }
         }
@@ -698,7 +698,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, BOOL bTransition)
             else
             {
                 m_cAdvAnimQueue.AdvanceQueue();
-                PlayNextAnimationInQueue(FALSE, 0.0f);
+                PlayNextAnimationInQueue();
             }
             break;
         }
@@ -748,7 +748,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYHEALTH, 0);
                 pEffect->SetInteger(0, -nHealthCost);
                 pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fHealthMod);
-                m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+                m_pCreature->ApplyEffect(pEffect);
             }
             if (nChiCost > 0)
             {
@@ -759,7 +759,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, 0);
                 pEffect->SetInteger(0, -nChiCost);
                 pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
-                m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+                m_pCreature->ApplyEffect(pEffect);
             }
             if (nFocusCost > 0)
             {
@@ -768,14 +768,14 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                     CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                     pEffect->SetInteger(0, -nFocusCost);
                     pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fFocusMod);
-                    m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+                    m_pCreature->ApplyEffect(pEffect);
                 }
             }
             if (nDrunkCost > 0)
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYDRUNK, 0);
                 pEffect->SetInteger(0, -nDrunkCost);
-                m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+                m_pCreature->ApplyEffect(pEffect);
             }
             if (nUsedMove != m_cAdvAnimQueue.GetHeadMove())
             {
@@ -803,7 +803,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
 
         if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && !m_cAdvAnimQueue.GetHeadTransition())
         {
-            g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->m_oidSelf);
+            g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
             g_pAppBase->GetCombat()->CollisionCheckAllInRange(m_pCreature->GetId(), m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadMove(), m_cAdvAnimQueue.GetHeadStyle(), m_cAdvAnimQueue.GetHeadStyleLevel());
         }
 
@@ -868,7 +868,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
                 int nCurrentBehavior = pCamera->m_pMoveCamera->m_nBehavior;
                 if (nBehavior && nBehavior != nCurrentBehavior)
                 {
-                    pCamera->SetCombatCameraBehavior(nBehavior, FALSE);
+                    pCamera->SetCombatCameraBehavior(nBehavior);
                     m_bCameraBehaviorChanged = 1;
                 }
             }
@@ -876,12 +876,12 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             bPlayed = PlayAnimationSafe((char*)szName, m_cAdvAnimQueue.GetHeadSpeed() * fSpeed, m_cAdvAnimQueue.GetHeadHold(), 0.0f, fBlendTime);
             if (m_pCreature->GetStatus(STATUS_CHI_MODE) && m_cAdvAnimQueue.GetHeadType() == 0)
             {
-                m_pCreature->SetStatus(STATUS_CHARGE_NEUTRAL, TRUE, 0xFFFFFFFF, 2.0f);
+                m_pCreature->SetStatus(STATUS_CHARGE_NEUTRAL, TRUE);
             }
         }
         if (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_BLOCK)
         {
-            m_pCreature->SetStatus(STATUS_BLOCKING, TRUE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_BLOCKING, TRUE);
             if (!m_pCreature->AsCPlayerCreature())
             {
                 unsigned int nCombatModeState = m_pCreature->GetCombatAI()->m_nBlockTime;
@@ -899,7 +899,7 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             {
                 sprintf(szDone, "done%s", szName);
             }
-            NotifyAnimationDone(szDone, FALSE);
+            NotifyAnimationDone(szDone);
         }
         else if (!m_cAdvAnimQueue.GetHeadTransition())
         {
@@ -910,19 +910,19 @@ void CCombatAnimation::PlayNextAnimationInQueue(BOOL bTransition, float fBlend)
             }
             if ((m_cAdvAnimQueue.GetHeadType() != COMBAT_ANIM_TYPE_BLOCK || !m_pCreature->GetStatus(STATUS_NO_SLAM_EFFECT)) && nCrustEffect > 0)
             {
-                CCrustEffect::Create(nCrustEffect, m_pCreature->m_oidSelf, (EffectLodability)1, CRUST_NO_LIMIT, TRUE, FALSE, TRUE);
+                CCrustEffect::Create(nCrustEffect, m_pCreature->GetId(), (EffectLodability)1, CRUST_NO_LIMIT);
             }
-            BOOL bUnblockable = CCrustEffect::IsEffectActive(m_pCreature->m_oidSelf, CRUST_EFFECT_GENERIC_UNBLOCKABLE, TRUE) || CCrustEffect::IsEffectActive(m_pCreature->m_oidSelf, CRUST_EFFECT_UNBLOCKABLE_STATUS, TRUE);
+            BOOL bUnblockable = CCrustEffect::IsEffectActive(m_pCreature->GetId(), CRUST_EFFECT_GENERIC_UNBLOCKABLE) || CCrustEffect::IsEffectActive(m_pCreature->GetId(), CRUST_EFFECT_UNBLOCKABLE_STATUS);
             if (g_pAppBase->GetCombat()->GetMoveUnblockable(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()) || m_pCreature->GetStatus(STATUS_UNBLOCKABLE))
             {
                 if (!bUnblockable)
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_GENERIC_UNBLOCKABLE, m_pCreature->m_oidSelf, (EffectLodability)0, CRUST_NO_LIMIT, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_GENERIC_UNBLOCKABLE, m_pCreature->GetId(), (EffectLodability)0, CRUST_NO_LIMIT);
                 }
             }
             else if (bUnblockable)
             {
-                CCrustEffect::Finish(m_pCreature->m_oidSelf, CRUST_EFFECT_GENERIC_UNBLOCKABLE, FALSE);
+                CCrustEffect::Finish(m_pCreature->GetId(), CRUST_EFFECT_GENERIC_UNBLOCKABLE);
             }
         }
     }
@@ -966,21 +966,21 @@ void CCombatAnimation::PlayMetaAnimation()
         switch (m_cAdvAnimQueue.GetHeadAnimation())
         {
         case META_ANIMATION_IGNORE:
-            NotifyAnimationDone("ignore", FALSE);
+            NotifyAnimationDone("ignore");
             break;
         case META_ANIMATION_RESET:
             m_cAdvAnimQueue.Reset();
             break;
         case META_ANIMATION_RESET_IF_ALIVE:
-            Reset(FALSE, FALSE);
+            Reset();
             break;
         case META_ANIMATION_SWITCH_STYLE:
             StartStyleSwitchAnimations(m_cAdvAnimQueue.GetHeadStyle(), m_cAdvAnimQueue.GetHeadStyleLevel(), m_cAdvAnimQueue.GetHeadMove(), FALSE);
             break;
         case META_ANIMATION_BLOCK:
-            m_pCreature->m_cAnimationController.SetAnimation(m_cAdvAnimQueue.GetHeadMove(), m_cAdvAnimQueue.GetHeadSpeed(), FALSE, 0.0f, NULL);
-            m_pCreature->EndBlockEffects(TRUE);
-            m_pCreature->SetStatus(STATUS_REORIENTING, TRUE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->m_cAnimationController.SetAnimation(m_cAdvAnimQueue.GetHeadMove(), m_cAdvAnimQueue.GetHeadSpeed(), FALSE);
+            m_pCreature->EndBlockEffects();
+            m_pCreature->SetStatus(STATUS_REORIENTING, TRUE);
             break;
         }
     }
@@ -1010,7 +1010,7 @@ BOOL CCombatAnimation::RemoveAllOfType(int nType, BOOL bNoAdvance)
                     szName = sName.CStr();
                 }
                 sprintf(szDone, "done%s", szName);
-                NotifyAnimationDone(szDone, FALSE);
+                NotifyAnimationDone(szDone);
             }
             else
             {
@@ -1026,7 +1026,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
 {
     if (m_pCreature->m_nCombatState)
     {
-        if (cElement.m_nType == COMBAT_ANIM_TYPE_TRANSITION)
+        if (cElement.GetType() == COMBAT_ANIM_TYPE_TRANSITION)
         {
             return QueueMetaAnimation(cElement);
         }
@@ -1036,7 +1036,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
         }
         int nFlags = cElement.m_bHold;
         BOOL bShared = FALSE;
-        if (cElement.m_nType == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+        if (cElement.GetType() == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
         {
             m_pCreature->m_pKnockbackInfo->SetMoving(TRUE);
         }
@@ -1044,7 +1044,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
         {
             return FALSE;
         }
-        if (cElement.m_bInputBased && (combatinputstyle & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_EVASION)
+        if (cElement.m_bInputBased && (combatinputstyle & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.GetCombo() && cElement.GetType() != COMBAT_ANIM_TYPE_BLOCK && cElement.GetType() != COMBAT_ANIM_TYPE_EVASION)
         {
             if (m_pCreature->AsCPlayerCreature())
             {
@@ -1052,7 +1052,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
             }
             return FALSE;
         }
-        if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (combatinputstyle & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
+        if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (combatinputstyle & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.GetCombo())
         {
             m_cAdvAnimQueue.RemoveAllButFirstInputBasedMoveAndFollowUp();
         }
@@ -1064,9 +1064,9 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
             }
             RemoveLastInputBasedMoveAndFollowUp();
         }
-        if (cElement.m_bInputBased && !cElement.m_bCombo && (combatinputstyle & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
+        if (cElement.m_bInputBased && !cElement.GetCombo() && (combatinputstyle & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
         {
-            m_cAdvAnimQueue.AddTransitionAnimationsToEndOfQueue(cElement.m_nStyle, cElement.m_nStyleLevel);
+            m_cAdvAnimQueue.AddTransitionAnimationsToEndOfQueue(cElement.GetStyle(), cElement.m_nStyleLevel);
         }
         if (m_cAdvAnimQueue.NumberOfAnimsPlaying() > 0 && !m_cAdvAnimQueue.GetHeadTransition())
         {
@@ -1076,7 +1076,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
             {
                 if (!bValid)
                 {
-                    Reset(FALSE, FALSE);
+                    Reset();
                     return FALSE;
                 }
                 const char* szName = NULL;
@@ -1095,7 +1095,7 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
                 }
             }
         }
-        if (cElement.m_nType == COMBAT_ANIM_TYPE_BLOCK || cElement.m_nType == 3)
+        if (cElement.GetType() == COMBAT_ANIM_TYPE_BLOCK || cElement.GetType() == 3)
         {
             nFlags = 0;
         }
@@ -1103,12 +1103,12 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
         if (!m_cAdvAnimQueue.NumberOfAnimsPlaying())
         {
             m_cAdvAnimQueue.AddToQueue(cElement);
-            if (cElement.m_nAnimation > g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves && g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetStyleStorage(cElement.m_nStyle)->m_bUseDefault)
+            if (cElement.m_nAnimation > g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves() && g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(cElement.GetStyle())->m_bUseDefault)
             {
                 bShared = TRUE;
             }
-            AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nMove);
-            PlayNextAnimationInQueue(FALSE, 0.0f);
+            AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.GetStyle(), cElement.m_nStyleLevel, cElement.GetType(), bShared, cElement.m_nMove);
+            PlayNextAnimationInQueue();
             return TRUE;
         }
         if (m_nDelay && m_nDelayTime)
@@ -1116,16 +1116,16 @@ BOOL CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, B
             return FALSE;
         }
         m_cAdvAnimQueue.AddToQueue(cElement);
-        if (cElement.m_bCombo)
+        if (cElement.GetCombo())
         {
             m_nDelayTime = 0;
             m_nDelay = 0;
         }
-        if (cElement.m_nAnimation > g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves && g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.GetStyleStorage(cElement.m_nStyle)->m_bUseDefault)
+        if (cElement.m_nAnimation > g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves() && g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(cElement.GetStyle())->m_bUseDefault)
         {
             bShared = TRUE;
         }
-        AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nMove);
+        AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.GetStyle(), cElement.m_nStyleLevel, cElement.GetType(), bShared, cElement.m_nMove);
         return TRUE;
     }
     return FALSE;
@@ -1145,19 +1145,19 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
             if (nBlock != -1)
             {
                 nBlockAnimation = m_cAdvAnimQueue.m_aQueue[nBlock].m_nAnimation;
-                ResetExcludingMeta(TRUE, FALSE);
+                ResetExcludingMeta();
             }
             if (m_pCreature->AsCPlayerCreature() && m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_EVASION) != -1)
             {
                 BOOL bHelpless = m_pCreature->GetStatus(STATUS_PARALYZED);
                 BOOL bEvasion = m_pCreature->GetStatus(STATUS_EVASION);
-                int nStyle = cElement.m_nStyle;
+                int nStyle = cElement.GetStyle();
                 int nTransformation = 0;
                 g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(nStyle, "Transformation", &nTransformation);
                 if (nTransformation != -1 && bEvasion && bHelpless)
                 {
                     RenderSystem::Log("****\n*\nQueueMetaAnimation STYLESWITCH RESET during Evade/Paralyzed so we can Transform SWITCH NOW\n*\n****\n");
-                    ResetExcludingMeta(TRUE, FALSE);
+                    ResetExcludingMeta();
                 }
             }
             if (g_pAppBase->GetGamePaused() && !IsAnimationPlaying())
@@ -1166,9 +1166,9 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
             }
             for (i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
             {
-                if (m_cAdvAnimQueue.m_aQueue[i].m_nType == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
+                if (m_cAdvAnimQueue.m_aQueue[i].GetType() == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
                 {
-                    m_cAdvAnimQueue.m_aQueue[i].m_nStyle = cElement.m_nStyle;
+                    m_cAdvAnimQueue.m_aQueue[i].m_nStyle = cElement.GetStyle();
                     m_cAdvAnimQueue.m_aQueue[i].m_nStyleLevel = cElement.m_nStyleLevel;
                     m_cAdvAnimQueue.m_aQueue[i].m_nMove = cElement.m_nMove;
                     bFound = TRUE;
@@ -1184,7 +1184,7 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
                 g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(nBlockAnimation, m_pCreature);
                 if (!m_bPlayNextAnimation && !g_pAppBase->GetGamePaused())
                 {
-                    PlayNextAnimationInQueue(FALSE, 0.0f);
+                    PlayNextAnimationInQueue();
                 }
             }
         }
@@ -1192,7 +1192,7 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
     case META_ANIMATION_BLOCK:
         for (i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
         {
-            if (m_cAdvAnimQueue.m_aQueue[i].m_nType == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_BLOCK)
+            if (m_cAdvAnimQueue.m_aQueue[i].GetType() == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_BLOCK)
             {
                 m_cAdvAnimQueue.m_aQueue[i].m_nMove = cElement.m_nMove;
                 bFound = TRUE;
@@ -1212,7 +1212,7 @@ BOOL CCombatAnimation::QueueMetaAnimation(CCombatAnimationElement& cElement)
     }
     if (!m_bPlayNextAnimation && !g_pAppBase->GetGamePaused() && m_cAdvAnimQueue.NumberOfAnimsPlaying() == 1)
     {
-        PlayNextAnimationInQueue(FALSE, 0.0f);
+        PlayNextAnimationInQueue();
     }
     return TRUE;
 }
@@ -1234,25 +1234,25 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
         {
             return FALSE;
         }
-        ResetExcludingMeta(TRUE, FALSE);
+        ResetExcludingMeta();
         m_bMovementAllowed = TRUE;
     }
     if (nType == COMBAT_ANIM_TYPE_IDLE && !m_pCreature->GetIsStunnedOrKnockedDown())
     {
-        ResetExcludingMeta(TRUE, FALSE);
+        ResetExcludingMeta();
         return TRUE;
     }
     if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && nType != COMBAT_ANIM_TYPE_DAMAGE && !IsAnimationPlaying())
     {
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
     }
     if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && nType != COMBAT_ANIM_TYPE_KNOCKBACK && nType != COMBAT_ANIM_TYPE_KNOCKDOWN && nType != COMBAT_ANIM_TYPE_SLAMMED_BACK && nType != COMBAT_ANIM_TYPE_SLAMMED_FRONT && nType != COMBAT_ANIM_TYPE_PUSHBACK && !IsAnimationPlaying())
     {
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
     }
     if (m_pCreature->GetStatus(STATUS_EVASION) && nType != COMBAT_ANIM_TYPE_EVASION && !IsAnimationPlaying())
     {
-        m_pCreature->SetStatus(STATUS_EVASION, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_EVASION, FALSE);
     }
     if (m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && nType != COMBAT_ANIM_TYPE_GETUP)
     {
@@ -1260,7 +1260,7 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
         {
             return FALSE;
         }
-        m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE);
     }
     if (m_nDelayLeft > 0 && nType == COMBAT_ANIM_TYPE_ATTACK && (!bCombo || !m_nDelayTimeLeft))
     {
@@ -1279,7 +1279,7 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
     {
         if (m_pCreature->GetStatus(STATUS_EVADING) && m_cAdvAnimQueue.GetHeadType() != nType)
         {
-            Reset(FALSE, FALSE);
+            Reset();
             return TRUE;
         }
         if (IsAnimationPlaying())
@@ -1287,7 +1287,7 @@ BOOL CCombatAnimation::CheckEligibleForQueuing(int nType, BOOL bCombo)
             RemoveMetaAnimation(META_ANIMATION_BLOCK);
             if (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_EVADE || m_cAdvAnimQueue.GetHeadTransition())
             {
-                ResetExcludingMeta(TRUE, FALSE);
+                ResetExcludingMeta();
                 return TRUE;
             }
             ResetExcludingMeta(FALSE, TRUE);
@@ -1326,10 +1326,10 @@ BOOL CCombatAnimation::IsStyleEligibleForQueuing(unsigned long nStyle)
     }
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
     {
-        if (m_cAdvAnimQueue.m_aQueue[i].m_nType == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
+        if (m_cAdvAnimQueue.m_aQueue[i].GetType() == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
         {
             bSwitching = TRUE;
-            if (m_cAdvAnimQueue.m_aQueue[i].m_nStyle == nStyle)
+            if (m_cAdvAnimQueue.m_aQueue[i].GetStyle() == nStyle)
             {
                 return FALSE;
             }
@@ -1347,7 +1347,7 @@ void CCombatAnimation::CancelPendingStyleSwitches()
 {
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
     {
-        if (m_cAdvAnimQueue.m_aQueue[i].m_nType == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
+        if (m_cAdvAnimQueue.m_aQueue[i].GetType() == COMBAT_ANIM_TYPE_TRANSITION && m_cAdvAnimQueue.m_aQueue[i].m_nAnimation == META_ANIMATION_SWITCH_STYLE)
         {
             m_cAdvAnimQueue.RemoveElement(i);
             m_cAdvAnimQueue.ResynchAnimQueue();
@@ -1363,19 +1363,19 @@ BOOL CCombatAnimation::IsMovementAllowed()
     {
         if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION) && !IsAnimationPlaying())
         {
-            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
         }
         if (m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) && !IsAnimationPlaying())
         {
-            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
         }
         if (m_pCreature->GetStatus(STATUS_EVASION) && !IsAnimationPlaying())
         {
-            m_pCreature->SetStatus(STATUS_EVASION, FALSE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_EVASION, FALSE);
         }
         if (m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !IsAnimationPlaying())
         {
-            m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE);
         }
         if (m_bMovementAllowed || !IsAnimationPlaying())
         {
@@ -1412,7 +1412,7 @@ void CCombatAnimation::CountDownDelay(BOOL bCancel)
         }
         if (m_nDelayLeft <= 0 && m_nDelay)
         {
-            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_TRANSITION, FALSE, FALSE, TRUE);
+            m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_TRANSITION, FALSE, FALSE);
             m_nDelay = 0;
             if (m_pCreature->AsCPlayerCreature())
             {
@@ -1482,7 +1482,7 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
         {
             if (m_pCreature->GetCurrentAnimation() != m_nNeutralAnimation)
             {
-                m_pCreature->SetAnimation(m_nNeutralAnimation, 1.0f, 0, 0.0f, NULL);
+                m_pCreature->SetAnimation(m_nNeutralAnimation, 1.0f, 0);
             }
         }
         else
@@ -1507,8 +1507,8 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
 void CCombatAnimation::PlayDeathAnimation(int nAnimation)
 {
     CCombatAnimationElement cElement;
-    Reset(TRUE, FALSE);
-    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE, 0xFFFFFFFF, 2.0f);
+    Reset(TRUE);
+    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE);
     if (nAnimation > 0)
     {
         cElement.m_nAnimation = nAnimation;
@@ -1523,16 +1523,16 @@ void CCombatAnimation::PlayDeathAnimation(int nAnimation)
     }
     if (cElement.m_nAnimation == DEATH_ANIMATION_FRONT)
     {
-        m_pCreature->SetStatus(STATUS_DEAD_FRONT, TRUE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DEAD_FRONT, TRUE);
     }
     else if (cElement.m_nAnimation == DEATH_ANIMATION_KNEEL)
     {
-        m_pCreature->SetStatus(STATUS_DEAD_BACK, TRUE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DEAD_BACK, TRUE);
     }
     cElement.m_nStyle = m_pCreature->GetCurrentStyle();
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
     cElement.m_nType = COMBAT_ANIM_TYPE_DEATH;
-    QueueCombatAnimation(cElement, FALSE);
+    QueueCombatAnimation(cElement);
 }
 
 char* PlayDeathAnimation(char* sArguments)
@@ -1550,12 +1550,12 @@ void CCombatAnimation::PlayDeadAnimation()
     if (m_pCreature->GetStatus(STATUS_DEAD_FRONT))
     {
         PlayAnimationSafe("deadfnt2", 1.0f, PLAYANIMATION_LOOP, 0.0f, -1.0f);
-        m_pCreature->SetStatus(STATUS_DEAD_FRONT, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DEAD_FRONT, FALSE);
     }
     else if (m_pCreature->GetStatus(STATUS_DEAD_BACK))
     {
         PlayAnimationSafe("deadfnt3", 1.0f, PLAYANIMATION_LOOP, 0.0f, -1.0f);
-        m_pCreature->SetStatus(STATUS_DEAD_BACK, FALSE, 0xFFFFFFFF, 2.0f);
+        m_pCreature->SetStatus(STATUS_DEAD_BACK, FALSE);
     }
     else
     {
@@ -1568,7 +1568,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamag
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
-    if (m_pCreature->m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bPlayDamageAnimations || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    if (m_pCreature->GetCombatAI()->GetNeutralStatus(NEUTRAL_STATUS_NO_READY) || !m_pCreature->m_pAppearance->m_bPlayDamageAnimations || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
     {
         return;
     }
@@ -1597,19 +1597,19 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamag
             CCombatAnimationElement cElement;
             if (!m_pCreature->GetStatus(STATUS_EVASION))
             {
-                ResetExcludingMeta(TRUE, FALSE);
+                ResetExcludingMeta();
             }
             if (m_pCreature->AsCPlayerCreature())
             {
                 g_pAppBase->GetCombat()->GetCombatStyles()->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
             }
-            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, TRUE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, TRUE);
             cElement.m_nAnimation = nAnimation;
             cElement.m_nStyle = m_pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
             cElement.m_bCombo = TRUE;
             cElement.m_nType = nType;
-            QueueCombatAnimation(cElement, FALSE);
+            QueueCombatAnimation(cElement);
             if (bBlocking && nType == COMBAT_ANIM_TYPE_BLOCK_HIT)
             {
                 g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(nBlockAnimation, m_pCreature);
@@ -1621,7 +1621,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int nDamag
             g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(nBlockAnimation, m_pCreature);
         }
     }
-    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, bLoop == FALSE, 0xFFFFFFFF, 2.0f);
+    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, bLoop == FALSE);
 }
 
 // PC 0x004444D0
@@ -1629,14 +1629,14 @@ void CCombatAnimation::PlayBlockingAnimation(CCombatAnimationElement& cElement)
 {
     if (m_pCreature->GetStatus(STATUS_KNOCKED_BACK))
     {
-        m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_GETUP, FALSE, FALSE, TRUE);
+        m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_GETUP, FALSE, FALSE);
     }
     else
     {
         m_pCreature->ReorientToCombatTarget(NULL, TRUE, TRUE);
         m_cAdvAnimQueue.RemoveAllExceptHeadAndFollowUps(FALSE, FALSE);
     }
-    QueueCombatAnimation(cElement, FALSE);
+    QueueCombatAnimation(cElement);
 }
 
 void CCombatAnimation::PlayVictoryAnimation()
@@ -1644,14 +1644,14 @@ void CCombatAnimation::PlayVictoryAnimation()
     if (!m_pCreature->GetIsStunnedOrKnockedDown())
     {
         CCombatAnimationElement cElement;
-        Reset(FALSE, FALSE);
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
+        Reset();
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
         cElement.m_nAnimation = COMBAT_ANIMATION_VICTORY;
         cElement.m_nStyle = m_pCreature->GetCurrentStyle();
         cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
         cElement.m_bCombo = TRUE;
-        QueueCombatAnimation(cElement, FALSE);
+        QueueCombatAnimation(cElement);
     }
 }
 
@@ -1688,17 +1688,17 @@ void CCombatAnimation::StopBlockingAnimation(int nAnimation)
 void CCombatAnimation::PlayGetUpAnimation(BOOL bInstant, int nAnimation)
 {
     CCombatAnimationElement cElement;
-    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, 0xFFFFFFFF, 2.0f);
-    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
-    m_pCreature->SetStatus(STATUS_KNOCKED_BACK, TRUE, 0xFFFFFFFF, 2.0f);
+    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
+    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
+    m_pCreature->SetStatus(STATUS_KNOCKED_BACK, TRUE);
     int nBlock = m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK);
     if (nBlock != -1)
     {
-        ResetExcludingMeta(TRUE, FALSE);
+        ResetExcludingMeta();
     }
     else
     {
-        ResetExcludingMeta(FALSE, FALSE);
+        ResetExcludingMeta(FALSE);
     }
     if (nAnimation > 0)
     {
@@ -1721,7 +1721,7 @@ void CCombatAnimation::PlayGetUpAnimation(BOOL bInstant, int nAnimation)
     cElement.m_bCombo = TRUE;
     cElement.m_nType = COMBAT_ANIM_TYPE_GETUP;
     cElement.m_fBlendTime = 0.4f;
-    QueueCombatAnimation(cElement, FALSE);
+    QueueCombatAnimation(cElement);
     if (nBlock != -1)
     {
         g_pAppBase->GetCombat()->GetCombatStyles()->ActivateBlocking(nBlock, m_pCreature);
@@ -1759,51 +1759,51 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned long nStyle, unsigned
     m_lStuntModelStyles.AddUnique(nCurrentStyle);
     m_nNewStyle = nStyle;
     m_nNewStyleLevel = nStyleLevel;
-    m_pCreature->SetStatus(STATUS_SLAM_RECOVERY, FALSE, -1, 2.0f);
-    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, TRUE, -1, 2.0f);
+    m_pCreature->SetStatus(STATUS_SLAM_RECOVERY, FALSE);
+    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, TRUE);
     m_pCreature->SetStyleRIMLoaded(FALSE);
-    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
     if (sRim != "")
     {
         sPath = sPath + sRim;
-        g_pExoResMan->AddResourceImageFile(sPath, TRUE, TRUE, TRUE);
+        g_pExoResMan->AddResourceImageFile(sPath, TRUE, TRUE);
     }
-    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     if (sStuntModel != "")
     {
-        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
         if (sRim != "")
         {
             sPath = "HD0:\\Data\\";
             sPath = sPath + sRim;
-            g_pExoResMan->AddResourceImageFile(sPath, TRUE, TRUE, TRUE);
+            g_pExoResMan->AddResourceImageFile(sPath, TRUE, TRUE);
         }
     }
-    Reset(FALSE, FALSE);
+    Reset();
     CCombatAnimationElement cElement;
     m_pCreature->SetBlockAnimation(COMBAT_ANIMATION_BLOCK);
     cElement.m_nAnimation = COMBAT_ANIMATION_BLOCK;
     cElement.m_nStyle = m_pCreature->GetCurrentStyle();
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
     cElement.m_nType = COMBAT_ANIM_TYPE_STYLE_SWITCH;
-    QueueCombatAnimation(cElement, FALSE);
+    QueueCombatAnimation(cElement);
     m_bSwitchingStyle = 1;
     m_pCreature->UnEquipWeapons();
     int nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nReadyVFX;
     if (nEffect > 0)
     {
-        CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
+        CCrustEffect::Finish(m_pCreature->GetId(), nEffect);
     }
     nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nMoveVFX;
     if (nEffect > 0)
     {
-        CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
+        CCrustEffect::Finish(m_pCreature->GetId(), nEffect);
     }
     nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nStyleVFXCrust;
     if (nEffect > 0)
     {
-        CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
+        CCrustEffect::Finish(m_pCreature->GetId(), nEffect);
     }
     m_pCreature->StyleSwitchProgression(nStyleIndex, nStyle, bInstant);
     m_pCreature->SetCurrentStyleIndex(nStyleIndex);
@@ -1813,8 +1813,8 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned long nStyle, unsigned
 // PC 0x00441050
 void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel)
 {
-    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
-    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
     Gob* pModel = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS);
 
@@ -1829,17 +1829,17 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
     if (sRim != "" && !m_pCreature->m_bStyleRIMLoaded)
     {
         sPath = sPath + sRim;
-        g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE, TRUE);
+        g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE);
         m_pCreature->SetStyleRIMLoaded(TRUE);
     }
     if (sStuntModel != "")
     {
-        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
         if (sRim != "")
         {
             sPath = "HD0:\\Data\\";
             sPath = sPath + sRim;
-            g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE, TRUE);
+            g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE);
             if (!pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
             {
                 g_pAppBase->m_pCombat->AddStuntModel(nStyle);
@@ -1861,15 +1861,15 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
         if (nStyleCost > 0)
         {
             pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_TRANSFORMED, nStyleCost);
-            pEffect->SetCreator(m_pCreature->m_oidSelf);
+            pEffect->SetCreator(m_pCreature->GetId());
             pEffect->m_fDelay = 4.0f;
             pEffect->m_bScripted = TRUE;
-            m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+            m_pCreature->ApplyEffect(pEffect);
         }
         if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->m_nBehavior == COMBAT_CAMERA_BEHAVIOR_TRANSFORMATION)
         {
-            CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_pCombatCamera;
-            pCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT, FALSE);
+            CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->GetCombatCamera();
+            pCamera->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_DEFAULT);
         }
     }
 
@@ -1951,7 +1951,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
             pTransformation->m_nTransformation = m_pCreature->GetStatusFlag(STATUS_TRANSFORMATION);
             pTransformation->SetEffectId(pEffect->m_nID);
             m_pCreature->m_cTransformations.AddTransformation(pTransformation, TRUE);
-            m_pCreature->SetStatus(STATUS_TRANSFORMATION, FALSE, 0xFFFFFFFF, 2.0f);
+            m_pCreature->SetStatus(STATUS_TRANSFORMATION, FALSE);
         }
     }
     if (!m_pCreature->GetStatus(STATUS_HENCHMAN_SUPPORT))
@@ -1959,10 +1959,10 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
         m_pCreature->EquipWeapons(TRUE);
     }
     m_pCreature->FinishStyleSwitch(nStyle);
-    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE, 0xFFFFFFFF, 2.0f);
+    m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE);
     if (!m_pCreature->GetIsStunnedOrKnockedDown())
     {
-        Reset(FALSE, FALSE);
+        Reset();
     }
     if (m_pCreature->m_nCombatState)
     {
@@ -1971,17 +1971,17 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned long nStyle, unsigne
     int nCrustEffect = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nStyleVFXCrust;
     if (nCrustEffect > 0)
     {
-        CCrustEffect::Create(nCrustEffect, m_pCreature->m_oidSelf, (EffectLodability)0, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(nCrustEffect, m_pCreature->GetId(), (EffectLodability)0, CRUST_DURATION_PERMANENT);
     }
 }
 
 // PC 0x0043FC10
 BOOL CCombatAnimation::CheckStyleLoadStatus()
 {
-    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[m_nNewStyle].m_cStuntModel.GetResRefStr());
+    CExoString sStuntModel(g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pStyleGroups[m_nNewStyle].m_cStuntModel.GetResRefStr());
     BOOL bModelRim = FALSE;
     int nModelState;
-    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[m_nNewStyle].m_cModelRims.GetResRefStr());
+    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[m_nNewStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
     if (sRim != "")
     {
@@ -1995,7 +1995,7 @@ BOOL CCombatAnimation::CheckStyleLoadStatus()
     }
     if (sStuntModel != "")
     {
-        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[m_nNewStyle].m_cVFXRims.GetResRefStr();
+        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[m_nNewStyle].m_cVFXRims.GetResRefStr();
         if (sRim != "")
         {
             int nEffectState;
@@ -2208,7 +2208,7 @@ void CCombatAnimQueue::DumpState()
     g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Surly programmer in CCombatAnimQueue says:\n");
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE + 1; i++)
     {
-        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].m_nStyle);
+        g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("Element %d -- AnimIndex: %d, StyleNum: %d\n", i, m_aQueue[i].m_nAnimation, m_aQueue[i].GetStyle());
     }
     g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("\nm_nEndOfQueue: %d\nm_nCurrentPlaceInQueue: %d\n", m_nEndOfQueue, m_nCurrentPlaceInQueue);
     g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("))))))))))))))))))))))))))))))))))))))))))))))))))\n\n");
@@ -2231,7 +2231,7 @@ void CCombatAnimQueue::RemoveAllExceptHead(BOOL bTransitions)
         aKept[nKept++] = m_aQueue[m_nCurrentPlaceInQueue];
         for (int nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1); nIndex != m_nCurrentPlaceInQueue; nIndex = GetValidComboValue(nIndex + 1))
         {
-            if (m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION)
+            if (m_aQueue[nIndex].GetType() == COMBAT_ANIM_TYPE_TRANSITION)
             {
                 aKept[nKept++] = m_aQueue[nIndex];
             }
@@ -2276,8 +2276,8 @@ void CCombatAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL b
     int nIndex = GetValidComboValue(m_nCurrentPlaceInQueue + 1);
     while (m_aQueue[nIndex].m_nAnimation != -1)
     {
-        if ((bCombo && m_aQueue[nIndex].m_bCombo) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
-            (!bTransitions && m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION))
+        if ((bCombo && m_aQueue[nIndex].GetCombo()) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
+            (!bTransitions && m_aQueue[nIndex].GetType() == COMBAT_ANIM_TYPE_TRANSITION))
         {
             nKeep++;
         }
@@ -2299,8 +2299,8 @@ void CCombatAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL b
     for (int nTries = 0; nKept < nKeep && nTries < COMBAT_ANIM_QUEUE_SIZE; nTries++)
     {
         nIndex = GetValidComboValue(nIndex);
-        if ((bCombo && m_aQueue[nIndex].m_bCombo) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
-            (!bTransitions && m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION))
+        if ((bCombo && m_aQueue[nIndex].GetCombo()) || (!bCombo && m_aQueue[nIndex].m_bFollowUp) ||
+            (!bTransitions && m_aQueue[nIndex].GetType() == COMBAT_ANIM_TYPE_TRANSITION))
         {
             aKept[nKept++] = m_aQueue[nIndex];
         }
@@ -2320,7 +2320,7 @@ void CCombatAnimQueue::RemoveAllOfTypeButHead(int nType)
 {
     for (int i = 1; i < COMBAT_ANIM_QUEUE_SIZE; i++)
     {
-        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].m_nType == nType)
+        if (m_aQueue[(m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE].GetType() == nType)
         {
             RemoveElement((m_nCurrentPlaceInQueue + i) % COMBAT_ANIM_QUEUE_SIZE);
             for (int j = i + 1; j < COMBAT_ANIM_QUEUE_SIZE; j++)
@@ -2370,7 +2370,7 @@ void CCombatAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFo
         {
             break;
         }
-        if (m_aQueue[nIndex].m_nType == nType)
+        if (m_aQueue[nIndex].GetType() == nType)
         {
             aKept[nKept++] = m_aQueue[nIndex];
             if (nKept >= COMBAT_ANIM_QUEUE_SIZE)
@@ -2519,7 +2519,7 @@ BOOL CCombatAnimQueue::ResynchAnimQueue()
 
 char* ClearAnimQueue(char* sArguments)
 {
-    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatAnimation()->Reset(FALSE, FALSE);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatAnimation()->Reset();
     return "Success";
 }
 
@@ -2548,7 +2548,7 @@ BOOL CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nF
             if (m_pCreature->GetStatus(STATUS_QUEUED_ANIMATION) && !bPlaying)
             {
                 AurPostString("Console queued animation failed to play. It probably doesn't exist.", 0, 5, 2.0f);
-                m_pCreature->SetStatus(STATUS_QUEUED_ANIMATION, FALSE, 0xFFFFFFFF, 2.0f);
+                m_pCreature->SetStatus(STATUS_QUEUED_ANIMATION, FALSE);
             }
             return bPlaying;
         }
@@ -2579,11 +2579,11 @@ void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned lon
             {
                 if (bShared)
                 {
-                    nNext += g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+                    nNext += g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves();
                 }
                 cElement.m_nAnimation = nNext;
                 m_cAdvAnimQueue.AddToQueue(cElement);
-                nNext = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nNext, nStyle);
+                nNext = g_pAppBase->GetCombat()->GetCombatStyles()->GetContinuingAnimation(nNext, nStyle);
             } while (nNext != -1);
         }
     }
@@ -2641,11 +2641,11 @@ void CCombatAnimation::GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, 
     BOOL bFound = FALSE;
     while (!bFound)
     {
-        if (m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(sAnimation.CStr(), NULL, NULL))
+        if (m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(sAnimation.CStr(), NULL))
         {
             return;
         }
-        if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON) && m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->GetAnimationInfo(sAnimation.CStr(), NULL, NULL))
+        if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON) && m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->GetAnimationInfo(sAnimation.CStr(), NULL))
         {
             return;
         }
@@ -2666,7 +2666,7 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
     {
         return;
     }
-    sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
+    sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
     Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     CCombat* pCombat = g_pAppBase->GetCombat();
     if (pModel)

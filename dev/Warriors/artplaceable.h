@@ -180,7 +180,7 @@ public:
     const CExoString& GetState();
     const CExoString& GetPreviousState();
     const CExoString& GetUse(BOOL bFirst);
-    int Use(char* sUse, unsigned long oidUser, bool bForce);
+    int Use(char* sUse, unsigned long oidUser, bool bForce = false);
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
     CWalkToPoint* GetNearestWalkTo(Vector vPosition);
     BOOL LoadSurfaceMesh(const CResRef& cResRef);

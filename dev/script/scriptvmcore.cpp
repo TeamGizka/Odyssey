@@ -1983,9 +1983,9 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
     BOOL bSuccess;
     CExoString* pString;
 
-    m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess, 0);
-    m_nStackPointer = pGFF->ReadFieldINT(pStruct, "StackPointer", bSuccess, 0);
-    m_nTotalSize = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess, 0);
+    m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess);
+    m_nStackPointer = pGFF->ReadFieldINT(pStruct, "StackPointer", bSuccess);
+    m_nTotalSize = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess);
     if (m_nTotalSize > 0)
     {
         m_pTypes = new char[m_nTotalSize];
@@ -1995,28 +1995,28 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
         {
             pGFF->GetListElement(&cElement, &cStackList, nLocation);
             m_pTypes[nLocation] =
-                pGFF->ReadFieldCHAR(&cElement, "Type", bSuccess, 0);
+                pGFF->ReadFieldCHAR(&cElement, "Type", bSuccess);
             switch (m_pTypes[nLocation])
             {
             case VM_STACK_INTEGER:
                 m_pValues[nLocation].m_nInteger =
-                    pGFF->ReadFieldINT(&cElement, "Value", bSuccess, 0);
+                    pGFF->ReadFieldINT(&cElement, "Value", bSuccess);
                 break;
             case VM_STACK_FLOAT:
                 {
-                    float fValue = pGFF->ReadFieldFLOAT(&cElement, "Value", bSuccess, 0.0f);
+                    float fValue = pGFF->ReadFieldFLOAT(&cElement, "Value", bSuccess);
                     memcpy(&m_pValues[nLocation].m_nInteger, &fValue,
                            sizeof(fValue));
                 }
                 break;
             case VM_STACK_STRING:
                 pString = new CExoString();
-                *pString = pGFF->ReadFieldCExoString(&cElement, "Value", bSuccess, "");
+                *pString = pGFF->ReadFieldCExoString(&cElement, "Value", bSuccess);
                 m_pValues[nLocation].m_pString = pString;
                 break;
             case VM_STACK_OBJECT:
                 m_pValues[nLocation].m_oidObject =
-                    pGFF->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
+                    pGFF->ReadFieldDWORD(&cElement, "Value", bSuccess);
                 break;
             default:
                 m_pVirtualMachine->GetCmdImplementer()->LoadGameDefinedStructure(
@@ -3592,7 +3592,7 @@ BOOL CVirtualMachine::LoadScriptSituation_Internal(
 
     *ppScript = new CVirtualMachineScript;
     (*ppScript)->m_nCodeSize =
-        pGFF->ReadFieldINT(pStruct, "CodeSize", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "CodeSize", bSuccess);
     if ((*ppScript)->m_nCodeSize != 0)
     {
         (*ppScript)->m_pCode = new char[(*ppScript)->m_nCodeSize];
@@ -3603,16 +3603,16 @@ BOOL CVirtualMachine::LoadScriptSituation_Internal(
     }
 
     pGFF->ReadFieldVOID(pStruct, (*ppScript)->m_pCode,
-                       (*ppScript)->m_nCodeSize, "Code", bSuccess, NULL);
+                       (*ppScript)->m_nCodeSize, "Code", bSuccess);
     (*ppScript)->m_bLoaded = 1;
     (*ppScript)->m_nInstructionPtr =
-        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess);
     (*ppScript)->m_nSecondaryPtr =
-        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess);
     (*ppScript)->m_sName =
-        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess, "");
+        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess);
     (*ppScript)->m_nStackSize =
-        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess);
     pGFF->GetStructFromStruct(&cStackStruct, pStruct, "Stack");
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;
@@ -3667,7 +3667,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
                 CExoString* pFileName = pList->GetString(nFile);
                 CExoString sScriptFile;
                 sScriptFile.Format("%s:%s", sDirectory.CStr(), pFileName->CStr());
-                CExoFile* pScriptFile = new CExoFile(sScriptFile, RESTYPE_NCS, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+                CExoFile* pScriptFile = new CExoFile(sScriptFile, RESTYPE_NCS, CExoFile::ACCESSMODE_READ);
                 if (pScriptFile->FileOpened())
                 {
                     int nSize = pScriptFile->GetSize();
@@ -3723,7 +3723,7 @@ BOOL CVirtualMachine::Test_RunAllScriptsInDirectory(CExoString& sDirectory)
     VM_DEBUG_PRINTF("</RunScriptTest>\n");
 
     // The scripts write their results into the log file: look for a failed one behind the marker
-    CExoFile* pLogFile = new CExoFile("LOGS:nwclientlog1", RESTYPE_TXT, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    CExoFile* pLogFile = new CExoFile("LOGS:nwclientlog1", RESTYPE_TXT, CExoFile::ACCESSMODE_READ);
     if (pLogFile->FileOpened())
     {
         int nSize = pLogFile->GetSize();

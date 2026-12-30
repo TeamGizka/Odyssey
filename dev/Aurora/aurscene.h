@@ -44,7 +44,7 @@ public:
     enum HitType { HIT_TYPE_VISUAL_EFFECT_GROUND = 1 };
     enum HitCategory { HIT_STATIC = 1, HIT_GOB = 2 };
 
-    CHitInfo(int nType, int nFlags);
+    CHitInfo(int nType, int nFlags = 0);
 
     void ClearOutput();
     void SetOutputPosition(const Vector& vPosition) { m_vOutputPosition = vPosition; }
@@ -555,7 +555,7 @@ public:
     ~CAurRoom();
     int RoomGobCount();
     Gob* GetRoomGob(int nIndex);
-    int PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fBlend, float fStart);
+    int PlayAnimation(char* sAnimation, float fSpeed = 1.0f, int nFlags = 8, float fBlend = 0.0f, float fStart = -1.0f);
 
     Vector m_vMinimum;
     Vector m_vMaximum;

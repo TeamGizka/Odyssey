@@ -11,9 +11,9 @@ extern const float parttriggeralpha = 0.0f;
 
 // PC 0x00617980
 PartTrigger::PartTrigger(MdlNode* pNode)
-    : Part(pNode), m_lstVertices(0), m_lstHighlightTop(0),
-      m_lstHighlightBottom(0), m_lstHighlightSide(0),
-      m_lstTriangles(0)
+    : Part(pNode), m_lstVertices(), m_lstHighlightTop(),
+      m_lstHighlightBottom(), m_lstHighlightSide(),
+      m_lstTriangles()
 {
     m_bHighlighted = false;
     m_bHighlightReverse = false;
@@ -53,7 +53,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     // that the release build compiles out. Its words are not recoverable.
     AurPrintf("AurPartTriggerCreate() hit check %d (%p)\n", bHitCheck, &bHitCheck);
     PartTrigger* pTrigger = new PartTrigger(&global_nodetrigger);
-    CHitInfo hitInfo(0, 0);
+    CHitInfo hitInfo(0);
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
     int i;

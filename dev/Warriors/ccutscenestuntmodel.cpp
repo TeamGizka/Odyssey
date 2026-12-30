@@ -286,12 +286,12 @@ void CCutsceneStuntModelManager::Clean(CGameObject* pConversationObject)
             }
             if (m_lStuntModels[0] && !m_lStuntModels[0]->m_bProp)
             {
-                m_lStuntModels[0]->m_pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                m_lStuntModels[0]->m_pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f);
                 m_lStuntModels[0]->m_pModel->DisableAlwaysRender();
                 m_lStuntModels[0]->m_pModel->SetOverrideAnimScale(0.0f);
                 if (m_lStuntModels[0]->m_pHeadModel)
                 {
-                    m_lStuntModels[0]->m_pHeadModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                    m_lStuntModels[0]->m_pHeadModel->PlayAnimation(NULL, 1.0f, 0, 0.0f);
                     m_lStuntModels[0]->m_pHeadModel->DisableAlwaysRender();
                     m_lStuntModels[0]->m_pModel->SetOverrideAnimScale(0.0f);
                 }
@@ -302,7 +302,7 @@ void CCutsceneStuntModelManager::Clean(CGameObject* pConversationObject)
                 pOwner->ClearBit(GAMEOBJECT_BIT_ANIMATION_LOCKED);
                 if (pOwner->AsCCreature())
                 {
-                    pOwner->AsCCreature()->SetPositionFar(pOwner->AsCCreature()->CCreature::GetCGameObject_Positional()->GetPosition(), TRUE);
+                    pOwner->AsCCreature()->SetPositionFar(pOwner->AsCCreature()->CCreature::GetCGameObject_Positional()->GetPosition());
                     pOwner->AsCCreature()->LoadSharedCombatStuntmodel();
                     pOwner->AsCCreature()->SetPauseAnimation(0);
                     pOwner->AsCCreature()->ResetHeight();
@@ -372,31 +372,31 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
             if (pOwner->AsCCreature())
             {
                 pOwner->AsCCreature()->StopLipSync();
-                pOwner->AsCCreature()->SetEmotion((ECreatureEmotions)CREATURE_EMOTION_STUNT, FALSE, 0.0f);
+                pOwner->AsCCreature()->SetEmotion((ECreatureEmotions)CREATURE_EMOTION_STUNT, FALSE);
             }
             float fTime = 0.0f;
             pStuntModel->m_pModel->GetAnimation(sAnimation.CStr(), &fTime, &pStuntModel->m_fAnimationLength);
             if (bLoopingAnimation)
             {
-                pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
+                pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f);
                 EXOASSERTMSG(pStuntModel->m_pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_LOOPING, 0.0f, -1.0f, NULL), (CExoString("Animator Cutscene: Model: ") + sModel + CExoString(" Animation: ") + sAnimation + CExoString(" NOT FOUND!")).CStr());
 
                 if (pStuntModel->m_pHeadModel)
                 {
                     pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, 0,
-                                                             0.0f, -1.0f, NULL);
+                                                             0.0f);
                     pStuntModel->m_pHeadModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_LOOPING,
-                                                             0.0f, -1.0f, NULL);
+                                                             0.0f);
                 }
             }
             else
             {
-                pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
+                pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f);
                 EXOASSERTMSG(pStuntModel->m_pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_HOLD_AND_BLOCK, 0.0f, -1.0f, NULL), (CExoString("Animator Cutscene: Model: ") + sModel + CExoString(" Animation: ") + sAnimation + CExoString(" NOT FOUND!")).CStr());
                 if (pStuntModel->m_pHeadModel)
                 {
-                    pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
-                    pStuntModel->m_pHeadModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_HOLD_AND_BLOCK, 0.0f, -1.0f, NULL);
+                    pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, 0, 0.0f);
+                    pStuntModel->m_pHeadModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_HOLD_AND_BLOCK, 0.0f);
                 }
             }
             if (pConversationObject && bPauseConversation)
@@ -535,7 +535,7 @@ BOOL CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sA
         CCutsceneStuntModel* pTarget = FindStuntModelByStuntTag(sAttachTarget);
         if (pTarget == NULL)
         {
-            CObjectId oidTarget = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sAttachTarget.LowerCase().CStr(), 0, 0);
+            CObjectId oidTarget = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sAttachTarget.LowerCase().CStr());
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
             if (pObject == NULL)
             {
@@ -648,11 +648,11 @@ BOOL CCutsceneStuntModelManager::PlayPropAnimation(CExoString& sPropTag, CExoStr
         pModel->GetAnimation(sAnimation.CStr(), &fTime, &pProp->m_fAnimationLength);
         if (bLooping)
         {
-            pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_LOOPING, 0.0f, -1.0f, NULL);
+            pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_LOOPING, 0.0f);
         }
         else
         {
-            pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_HOLD_AND_BLOCK, 0.0f, -1.0f, NULL);
+            pModel->PlayAnimation(sAnimation.CStr(), 1.0f, ANIMATION_HOLD_AND_BLOCK, 0.0f);
         }
         bResult = TRUE;
     }
@@ -705,12 +705,12 @@ BOOL CCutsceneStuntModelManager::DeleteStuntModelByStuntTag(CExoString& sStuntTa
             {
                 pOwner->ClearBit(GAMEOBJECT_BIT_ANIMATION_LOCKED);
             }
-            pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
+            pStuntModel->m_pModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f);
             pStuntModel->m_pModel->DisableAlwaysRender();
             pStuntModel->m_pModel->DisableInCutscene();
             if (pStuntModel->m_pHeadModel)
             {
-                pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f, -1.0f, NULL);
+                pStuntModel->m_pHeadModel->PlayAnimation("pause", 1.0f, ANIMATION_PAUSED, 0.0f);
                 pStuntModel->m_pHeadModel->DisableAlwaysRender();
                 pStuntModel->m_pHeadModel->DisableInCutscene();
             }

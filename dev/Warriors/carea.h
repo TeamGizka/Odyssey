@@ -114,7 +114,7 @@ public:
     void OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, BOOL bFade);
     void CalculateRoom();
     CObjectId GetNearest(const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth);
-    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bSelectable);
+    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bSelectable = TRUE);
     CObjectId GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, BOOL bHostile);
     CGameObject* GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator);
     CGameObject* GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator);
@@ -147,13 +147,13 @@ public:
     BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, BOOL bIgnorePlayer, BOOL bIgnoreHenchmen, CObjectId* pBlocker, BOOL bTestOnly, CWalkHitInfo* pHitInfo);
-    CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);
+    CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint = NULL);
     BOOL NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo);
-    BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, BOOL bTestOnly, CObjectId oidIgnore);
+    BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, BOOL bTestOnly, CObjectId oidIgnore = CObjectId::INVALID_OID);
     float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
     BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid);
     BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid);
-    BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
+    BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll = TRUE);
     BOOL IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
     BOOL TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, BOOL bTestOnly);
     Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);

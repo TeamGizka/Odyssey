@@ -29,7 +29,7 @@ public:
     void InitSize();
     void RecenterButtons();
     void CenterPanel();
-    void HideCancelButton(BOOL bHide);
+    void HideCancelButton(BOOL bHide = TRUE);
     void DoAutoPause();
     void SetTextLabel(STRREF nStrRef);
     void SetTextLabel(CExoString sText);

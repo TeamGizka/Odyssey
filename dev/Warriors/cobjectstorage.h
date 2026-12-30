@@ -128,7 +128,7 @@ public:
 
     void Clean();
     BOOL SaveAreaSave(const CExoString& sDirectory, int nSaveType);
-    CGameObject* GetGameObject(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, BOOL bPersistant);
+    CGameObject* GetGameObject(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, BOOL bPersistant = TRUE);
     CGameObject* GetTotalGameObject(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex);
     CGameObject* GetNext(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator);
     CGameObject* GetElementAt(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex);

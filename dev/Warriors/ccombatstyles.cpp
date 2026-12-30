@@ -1174,8 +1174,8 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
     BOOL bEvasionAllowed = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetEvasionAllowed(pCreature->GetCurrentStyle()) || (nStyle == STYLE_OUTLANDER_GUN && !bEvading);
     if (GetCombat()->m_pCombatInput->m_nButtons == MOVE_INPUT_BLOCK && bEvasionAllowed)
     {
-        int nControlScheme = g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.GetEvadeMethod();
-        if ((nControlScheme == 1 || nControlScheme == 2) && (fabs(fSideways) >= EVADE_INPUT_DEAD_ZONE || fabs(fForward) >= EVADE_INPUT_DEAD_ZONE))
+        int nEvadeMethod = g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.GetEvadeMethod();
+        if ((nEvadeMethod == EVADE_METHOD_BLOCK_BUTTON || nEvadeMethod == EVADE_METHOD_BOTH) && (fabs(fSideways) >= EVADE_INPUT_DEAD_ZONE || fabs(fForward) >= EVADE_INPUT_DEAD_ZONE))
         {
             BOOL bEvaded;
             if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->GetCampaign()->GetActiveAreaIndex() == AREA_ARENA)
@@ -1311,7 +1311,7 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
             cElement.m_bInputBased = TRUE;
             cElement.m_nInput = nPressed;
             cElement.m_bCombo = bCombo;
-            if (pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE))
+            if (pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement))
             {
                 if (nPressed == pCreature->m_nLastInput)
                 {
@@ -1426,15 +1426,15 @@ int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, in
             }
             if (pChiEffect != NULL)
             {
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pChiEffect, FALSE, FALSE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pChiEffect);
             }
             if (pHealthEffect != NULL)
             {
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pHealthEffect, FALSE, FALSE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pHealthEffect);
             }
             if (pDrunkEffect != NULL)
             {
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pDrunkEffect, FALSE, FALSE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyEffect(pDrunkEffect);
             }
             return nMove;
         }
@@ -1508,7 +1508,7 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
     {
         int nPreviousMove = pMove->m_nPreviousMove;
         int nMove;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatAnimation()->IsAnimationPlaying() == TRUE)
         {
             nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
             if (nMove == MOVE_NONE)
@@ -1586,9 +1586,9 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
                 {
                     if (nChiCost > 0 && (int)pCreature->m_fChi <= 0)
                     {
-                        if (!CCrustEffect::IsEffectActive(pCreature->m_oidSelf, CRUSTEFFECT_NO_CHI, TRUE))
+                        if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUSTEFFECT_NO_CHI))
                         {
-                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pCreature->m_oidSelf, (EffectLodability)1, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                            CCrustEffect::Create(CRUSTEFFECT_NO_CHI, pCreature->GetId(), (EffectLodability)1, CRUST_DURATION_ANIMATION);
                         }
                     }
                 }
@@ -1655,7 +1655,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
         nAnimation = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(anMoves[nNumMoves])->m_nAnimation;
         if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
         {
-            nAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+            nAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
         }
         cElement.m_nAnimation = nAnimation;
         cElement.m_nMove = anMoves[nNumMoves];
@@ -1663,7 +1663,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
         cElement.m_nStyleLevel = nStyleLevel;
         cElement.m_nInput = 0;
         cElement.m_bCombo = bCombo;
-        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
+        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement);
     }
     return nAnimation;
 }
@@ -1707,12 +1707,12 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
     int nNextMove;
     if (pMoves->GetNumRows() > m_nMaxMoves || pMoves->GetNumRows() < 0)
     {
-        g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
+        g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE);
         return FALSE;
     }
     if (pTarget == NULL || pTarget->GetIsStunnedOrKnockedDown())
     {
-        pPerformer->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+        pPerformer->SetMainCombatTarget(CObjectId::INVALID_OID);
     }
     else
     {
@@ -1723,7 +1723,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         pPerformer->ReorientToCombatTarget(pTarget, TRUE, TRUE);
         if (!pCutsceneMove->m_bTargetReorients)
         {
-            pTarget->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+            pTarget->SetMainCombatTarget(CObjectId::INVALID_OID);
         }
     }
 
@@ -1746,7 +1746,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
                 int nSpeed = MOVESPEED_WALK;
                 if (fMoveDistance > 1.0f)
                 {
-                    pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
+                    pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE);
                     nSpeed = MOVESPEED_RUN;
                 }
                 pPerformer->GetCombatAI()->m_nCombatSpeed = nSpeed;
@@ -1796,7 +1796,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
             cElement.m_bCombo = bCombo;
             if (!pPerformer->GetCombatAnimation()->QueueCombatAnimation(cElement, TRUE))
             {
-                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
+                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE);
                 break;
             }
             if (nNumMoves == 0)
@@ -1819,7 +1819,7 @@ int CCombatStyles::GetLastMoveAnimation(int nAnimation, CCreature* pCreature)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
         {
-            nContinue += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+            nContinue += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
         }
         nLast = nContinue;
         nContinue = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nContinue, nStyle);
@@ -1896,7 +1896,7 @@ void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, BOO
         pCreature->GetCombatAnimation()->ResetAndRemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK);
         pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
-    pCreature->EndBlockEffects(TRUE);
+    pCreature->EndBlockEffects();
 }
 
 // PC 0x0044C0D0
@@ -2025,16 +2025,16 @@ int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned long nStyle)
     {
         nContinue = -1;
     }
-    if (nAnimation > m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves)
+    if (nAnimation > m_cStyleTree.GetSharedAnimStorage()->GetNumMoves())
     {
-        if (nContinue > m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->m_nNumMoves)
+        if (nContinue > m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetNumMoves())
         {
             return -1;
         }
     }
     else
     {
-        if (nContinue > m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves)
+        if (nContinue > m_cStyleTree.GetSharedAnimStorage()->GetNumMoves())
         {
             return -1;
         }

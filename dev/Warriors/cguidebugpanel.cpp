@@ -50,7 +50,7 @@ CPanelDebug::CPanelDebug(CManagerWarriors* pManager, char* szFile)
     for (int nSection = 0; nSection < nSections; nSection++)
     {
         nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, FALSE);
-        if (szSection[0] != '\0' && cParser.ReadIniEntry(szEntry, NULL, szSection, "file", FALSE, FALSE))
+        if (szSection[0] != '\0' && cParser.ReadIniEntry(szEntry, NULL, szSection, "file"))
         {
             CExoString sFile;
             sFile.Format("OVERRIDE4:%s", szEntry);

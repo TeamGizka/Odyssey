@@ -137,8 +137,8 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
 float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
 {
     float fHeight = AREA_HEIGHT_INVALID;
-    CRoomSurfaceMeshHitInfo cRoomHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cRoomHit.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cRoomHit;
+    cRoomHit.ClearAll();
     CRoom* pRoom = NULL;
     for (int nRoom = 0; nRoom < m_nRooms && pRoom == NULL; nRoom++)
     {
@@ -154,7 +154,7 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
     else
         cRoomHit.m_nMaterialMask = 0;
 
-    pRoom = GetRoom(vPosition, &cRoomHit, NULL);
+    pRoom = GetRoom(vPosition, &cRoomHit);
     if (pRoom)
     {
         if (bDrivable)
@@ -180,7 +180,7 @@ float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
             cHitInfo.m_nCheckType = WALKMESH_CHECK_WALKABLE;
         else
             cHitInfo.m_nCheckType = bDrivable ? WALKMESH_CHECK_DRIVABLE : WALKMESH_CHECK_ALL;
-        if (!NoPlaceablesOnLine(vTop, vBottom, AREA_HEIGHT_PROBE_WIDTH, &cHitInfo, FALSE, CObjectId::INVALID_OID))
+        if (!NoPlaceablesOnLine(vTop, vBottom, AREA_HEIGHT_PROBE_WIDTH, &cHitInfo, FALSE))
         {
             if (cHitInfo.m_vHitPosition.m_fZ > fHeight)
                 fHeight = cHitInfo.m_vHitPosition.m_fZ;
@@ -202,7 +202,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
         return FALSE;
     if (pRoom == NULL)
     {
-        pRoom = GetRoom(vPosition, NULL, NULL);
+        pRoom = GetRoom(vPosition, NULL);
         if (pRoom == NULL)
             return FALSE;
     }
@@ -260,10 +260,10 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
     float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
     Vector vCandidate;
     vCandidate = vPosition + vDirection;
-    CRoom* pRoom = GetRoom(vCandidate, NULL, NULL);
+    CRoom* pRoom = GetRoom(vCandidate, NULL);
     if (pRoom)
     {
-        vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
+        vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate);
         if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
         {
             *pvSafe = vCandidate;
@@ -279,10 +279,10 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
         for (int nSide = -nSteps; nSide <= nSteps; nSide++)
         {
             vCandidate = vPosition + vForward * (float)nSteps + vSide * (float)nSide;
-            pRoom = GetRoom(vCandidate, NULL, NULL);
+            pRoom = GetRoom(vCandidate, NULL);
             if (pRoom)
             {
-                vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate, FALSE, FALSE);
+                vCandidate.m_fZ = pRoom->ComputeHeight(vCandidate);
                 if (TestSafeLocationPoint(vCandidate, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                 {
                     *pvSafe = vCandidate;
@@ -298,10 +298,10 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
 BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid)
 {
     float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cHitInfo;
     cHitInfo.m_nMaterialMask = 0;
     Vector vTest = vPosition;
-    CRoom* pRoom = GetRoom(vTest, &cHitInfo, NULL);
+    CRoom* pRoom = GetRoom(vTest, &cHitInfo);
     if (pRoom)
     {
         vTest.m_fZ = cHitInfo.m_vHitPosition.m_fZ;
@@ -327,10 +327,10 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
                 vTest.m_fX = fX;
                 vTest.m_fY = fY;
                 vTest.m_fZ = 0.0f;
-                pRoom = GetRoom(vTest, NULL, NULL);
+                pRoom = GetRoom(vTest, NULL);
                 if (pRoom)
                 {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
+                    vTest.m_fZ = pRoom->ComputeHeight(vTest);
                     if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                     {
                         *pvSafe = vTest;
@@ -346,10 +346,10 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
                 vTest.m_fX = fX;
                 vTest.m_fY = fY;
                 vTest.m_fZ = 0.0f;
-                pRoom = GetRoom(vTest, NULL, NULL);
+                pRoom = GetRoom(vTest, NULL);
                 if (pRoom)
                 {
-                    vTest.m_fZ = pRoom->ComputeHeight(vTest, FALSE, FALSE);
+                    vTest.m_fZ = pRoom->ComputeHeight(vTest);
                     if (TestSafeLocationPoint(vTest, pPathInfo, pRoom, pHitInfo, bTestCreatures, bTestPlaceables, bTestGrid) == TRUE)
                     {
                         *pvSafe = vTest;
@@ -368,9 +368,9 @@ BOOL CArea::ResolveSubAreaTransitions(const Vector& vFrom, const Vector& vTo, CE
     {
         CExoArrayList<CObjectId> lInsideFrom;
         CExoArrayList<CObjectId> lInsideTo;
-        InSubAreas(vTo, &lInsideTo, TRUE);
+        InSubAreas(vTo, &lInsideTo);
         if (!bIgnoreFrom)
-            InSubAreas(vFrom, &lInsideFrom, TRUE);
+            InSubAreas(vFrom, &lInsideFrom);
         lInsideFrom.Difference(lInsideTo, *plExited);
         lInsideTo.Difference(lInsideFrom, *plEntered);
         return plEntered->num > 0 || plExited->num > 0;
@@ -402,7 +402,7 @@ BOOL CArea::ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<COb
 {
     CExoArrayList<CObjectId> lInside;
     CExoArrayList<CObjectId> lExited;
-    InSubAreas(vPosition, &lInside, TRUE);
+    InSubAreas(vPosition, &lInside);
     lInside.Difference(*plExited, *plEntered);
     plExited->Difference(lInside, lExited);
     *plExited = lExited;
@@ -417,8 +417,8 @@ BOOL CArea::ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector
     CExoArrayList<CObjectId> lCrossed;
     CExoArrayList<CObjectId> lResult;
     IntersectSubAreas(vFrom, vTo, &lCrossed, TRUE);
-    InSubAreas(vFrom, &lInsideFrom, TRUE);
-    InSubAreas(vTo, &lInsideTo, TRUE);
+    InSubAreas(vFrom, &lInsideFrom);
+    InSubAreas(vTo, &lInsideTo);
     int i;
     lCrossed.Difference(lInsideFrom, lResult);
     for (i = 0; i < lResult.num; i++)
@@ -640,11 +640,11 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     Vector vPosition = vStart;
     Vector vFrom;
     Vector vTo;
-    CRoomSurfaceMeshHitInfo cStartHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    CRoomSurfaceMeshHitInfo cEndHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cStartHit;
+    CRoomSurfaceMeshHitInfo cEndHit;
     cStartHit.m_nMaterialMask = 0;
     cEndHit.m_nMaterialMask = 0;
-    CRoom* pRoom = GetRoom(vPosition, &cStartHit, NULL);
+    CRoom* pRoom = GetRoom(vPosition, &cStartHit);
     CRoom* pStartRoom = pRoom;
     float fMinHeight = 0.0f;
     float fMaxHeight = 0.0f;
@@ -703,9 +703,9 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
 
     vFrom = vStart;
     vTo = vEnd;
-    cEndHit.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    cEndHit.ClearAll();
     cEndHit.m_nMaterialMask = 0;
-    CRoom* pEndRoom = GetRoom(vEnd, &cEndHit, NULL);
+    CRoom* pEndRoom = GetRoom(vEnd, &cEndHit);
     CRoom** ppRooms = pRoom->GetListOfIntersectingRooms(vFrom, vTo);
     if (pEndRoom == NULL)
     {
@@ -884,8 +884,8 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
 {
     Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
     Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cHitInfo;
+    cHitInfo.ClearAll();
     cHitInfo.m_nMaterialMask = 0;
     CRoom* pFound = NULL;
     if (pHitInfo == NULL)

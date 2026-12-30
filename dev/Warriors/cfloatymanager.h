@@ -41,7 +41,7 @@ public:
     CFloatyText CreateFloatyText(CGameObject* pObject, int nType, const CExoString& sText);
     unsigned int CreateFloatyTextManaged(CGameObject* pObject, int nType, const CExoString& sText);
     unsigned int CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef);
-    void KillElementManaged(unsigned long nElement, CObjectId oidObject);
+    void KillElementManaged(unsigned long nElement, CObjectId oidObject = CObjectId::INVALID_OID);
     CFloatyStorageElement* GetElementManaged(unsigned long nElement, CObjectId oidObject);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef);

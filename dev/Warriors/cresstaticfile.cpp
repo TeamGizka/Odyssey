@@ -87,7 +87,7 @@ BOOL CResStaticScriptArray::SetScript(int nScript, CResGFF* pRes, CResStruct* pS
 {
     CResRef cScript;
     BOOL bSuccess = FALSE;
-    cScript = pRes->ReadFieldCResRef(pStruct, szLabel, bSuccess, "");
+    cScript = pRes->ReadFieldCResRef(pStruct, szLabel, bSuccess);
     if (cScript.IsValid())
         m_apScripts[nScript] = new CResRef(cScript);
     else

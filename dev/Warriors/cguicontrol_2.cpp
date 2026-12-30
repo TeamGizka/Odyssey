@@ -25,9 +25,9 @@ void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBo
     m_cBorder.m_cParams = cBorder.m_cParams;
     m_cHilite.m_cParams = cHilite.m_cParams;
     m_cHilite.m_cParams.SetPulsingAlpha(bPulsing, TRUE, FALSE);
-    m_cIcon.m_cParams = CGuiBorderParams("", "", "", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
+    m_cIcon.m_cParams = CGuiBorderParams("", "", "", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
     CGuiBorderParams& cIconHilite = m_cIconHilite.m_cParams;
-    cIconHilite = CGuiBorderParams("", "", "", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
+    cIconHilite = CGuiBorderParams("", "", "", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
     cIconHilite.SetPulsingAlpha(bPulsing, FALSE, TRUE);
     SetExtent(CGuiExtent(0, 0, nWidth, nHeight));
 }

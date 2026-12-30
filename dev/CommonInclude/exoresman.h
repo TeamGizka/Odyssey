@@ -265,7 +265,7 @@ public:
     virtual int Release();
 
     void CancelRequest();
-    void Dump(BOOL bFlag);
+    void Dump(BOOL bFlag = FALSE);
     int GetDemands();
     int GetRequests();
     unsigned long GetID();
@@ -1388,7 +1388,7 @@ public:
                      BOOL bAutoRemove, BOOL bDetectChanges);
     void AddResourceDirectory(const CExoString& sFileName);
     BOOL AddResourceImageFile(const CExoString& sFileName, BOOL bBackgroundLoad,
-                              BOOL bAutoRemove, BOOL bDetectChanges);
+                              BOOL bAutoRemove = FALSE, BOOL bDetectChanges = TRUE);
     BOOL AddFakeResourceReference(const CExoString& sFileName);
     void AddResourceImageFilesAsync(const CExoString& sModuleName,
                                     BOOL bIsModule, BOOL bFromCurrentGame);
@@ -1426,7 +1426,7 @@ public:
     BOOL CreateSignatureFile(const CExoString& sFileName, RESTYPE nType,
                              unsigned long nSize, unsigned long nFlags);
     void* Demand(CRes* pRes);
-    void Dump(CRes* pRes, BOOL bFlag);
+    void Dump(CRes* pRes, BOOL bFlag = FALSE);
     void DumpAll();
     void DumpTable(CExoLinkedList& lstTables);
     BOOL Exists(const CResRef& cResRef, RESTYPE nType,

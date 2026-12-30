@@ -902,7 +902,7 @@ void CAppBase::GiveLastWorldMapDestination(CExoString* psDestination)
 void CAppBase::LoadResources()
 {
     g_pExoResMan->AddFixedKeyTableFile("HD0:CHITIN");
-    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE);
 }
 
 // PC 0x0040AC40
@@ -938,9 +938,9 @@ void CAppBase::StartServices()
     g_pExoResMan->AddResourceDirectory("LOCALIZEDOVERRIDE:");
     g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\loadscreens", CExoResMan::PRIORITY_MODULE);
     CExoString sImageFile("HD0:Data\\globalunload-a");
-    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE);
     sImageFile = "HD0:Data\\miniglobal-a";
-    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile(sImageFile, FALSE);
     if (g_pExoResMan->GetResourceImageFileState(sImageFile) != RESOURCE_IMAGE_FILE_LOADED)
         LoadResources();
     if (!g_pExoBase->GetTlkTable()->OpenFile("LOCALIZEDROOT:dialog"))
@@ -1124,10 +1124,10 @@ void CAppBase::Update(BOOL bDrawScene)
     if (pPlayer && pPlayer->m_bUseAreaTransitions && !pCampaign->m_pMiniGame)
     {
         pPlayer->DetermineRoom();
-        if (pPlayer->m_nRoom >= 0)
+        if (pPlayer->GetRoom() >= 0)
             GetCampaign()->CalculateRoom();
     }
-    if (GetRestoreCombatState() && pPlayer && pPlayer->m_nRoom >= 0 && !GetGuiManager()->IsFadeDone())
+    if (GetRestoreCombatState() && pPlayer && pPlayer->GetRoom() >= 0 && !GetGuiManager()->IsFadeDone())
     {
         SetGamePaused(!g_pAppBase->GetGamePaused(), TRUE);
         m_bRestoreCombatState = FALSE;
@@ -1427,7 +1427,7 @@ void CAppBase::DeactivatePlayerCombatSystems()
             delete m_pCombatInput;
             m_pCombatInput = NULL;
         }
-        g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+        g_pAppBase->DeactivateFocusMode();
         pPlayer->EndCombatMode(FALSE);
         GetCampaign()->GetPlayerCreature()->RestoreDefRoomCameraBehavior();
         g_pAppBase->DeactivateCombatGUI();
@@ -1488,7 +1488,7 @@ void CAppBase::DeactivateCombatGUI()
 {
     if (GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP) == NULL)
     {
-        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+        GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP);
         ((CPanelAreaMiniMap*)GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetMapMode((CPanelAreaMiniMap::eMapMode)GetGameOptions()->m_nMiniMapMode);
     }
     else
@@ -1498,7 +1498,7 @@ void CAppBase::DeactivateCombatGUI()
     if (GetGuiManager()->GetCurrentSelectedObject() == NULL)
         GetGuiManager()->NewCurrentSelectedObject();
     if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN);
     GetGuiManager()->ShowAllInGameGUIs(TRUE, HIDE_GUI_COMBAT);
 }
 
@@ -2679,7 +2679,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 // Without focus the creature only shows that it has none
                 if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, CRUST_DURATION_ANIMATION);
                     CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_NO_FOCUS);
                 }
             }
@@ -2767,7 +2767,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 {
                     pPlayer->SetCombatCameraBehavior(COMBAT_CAMERA_BEHAVIOR_FOCUS);
                     if (m_pCampaign->GetChapter() <= 1)
-                        m_pGuiManager->NewPanel(PANEL_FOCUS_MODE, 0);
+                        m_pGuiManager->NewPanel(PANEL_FOCUS_MODE);
                 }
             }
         }
@@ -2956,7 +2956,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
         if (!bPaused)
         {
             if (m_pCampaign && m_pCampaign->GetPlayerCreature() && !m_pCampaign->GetPlayerCreature()->GetCombatState())
-                SetCombatPaused(FALSE, FALSE);
+                SetCombatPaused(FALSE);
             return;
         }
     }
@@ -3000,9 +3000,9 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
         if (bCombatPause)
         {
             if (!m_pGuiManager->GetPanel(PANEL_PAUSED))
-                m_pGuiManager->NewPanel(PANEL_PAUSED, 0);
+                m_pGuiManager->NewPanel(PANEL_PAUSED);
             if (m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
-                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0, NULL, -1);
+                ((CPanelPlayerStatus*)m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
         }
     }
     else
@@ -3066,7 +3066,7 @@ void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
     if (GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
         if (m_bCombatPaused)
-            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0, NULL, -1);
+            ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_PAUSED, 0.0f, 0);
         else
             ((CPanelPlayerStatus*)GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_PAUSED);
     }
@@ -3186,7 +3186,7 @@ void CAppBase::PreRebootCleanup()
     SetGamePaused(FALSE, FALSE);
     m_bSepiaEffect = FALSE;
     m_fSaturation = 1.0f;
-    g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+    g_pAppBase->DeactivateFocusMode();
     AurEnableDepthOfField(false);
     AurDisableSaturation();
     AurDisableSpeedBlur();
@@ -3302,7 +3302,7 @@ int CAppBase::HandlePotentialRebootLoadScreen()
             case REBOOT_TYPE_NEW_GAME:
             case REBOOT_TYPE_LOAD_GAME:
                 if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(2);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
@@ -3311,7 +3311,7 @@ int CAppBase::HandlePotentialRebootLoadScreen()
                 break;
             case REBOOT_TYPE_END_GAME:
                 if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(2);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(1);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
@@ -3320,7 +3320,7 @@ int CAppBase::HandlePotentialRebootLoadScreen()
                 break;
             case REBOOT_TYPE_MINIGAME:
                 if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(9);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(1);
                 g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
@@ -3347,7 +3347,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
     CExoString sDirectory("SAVE:");
     CExoString sFile;
     CExoString sSaveName;
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     sFile = sDirectory + "*";
     WIN32_FIND_DATA cFindData;
     HANDLE hFind = FindFirstFile(sFile.CStr(), &cFindData);
@@ -3389,7 +3389,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
             pLoadGame->SetScreenIndex(1);
             pLoadGame->SetMovieIndex(-1);
             pLoadGame->m_nMessage = -1;
-            SetRebootInfo(pLoadGame, FALSE);
+            SetRebootInfo(pLoadGame);
         }
     }
 }
@@ -3561,27 +3561,27 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
 {
     if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == -1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("left", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("left", 1);
     }
     else if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == 1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("right", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("right", 1);
     }
     else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == -1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("down", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("down", 1);
     }
     else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == 1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("up", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("up", 1);
     }
     else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == -1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("closed", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("closed", 1);
     }
     else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == 1)
     {
-        CArtPlaceable::m_pInputPlaceable->Use("open", 1, FALSE);
+        CArtPlaceable::m_pInputPlaceable->Use("open", 1);
     }
     else
     {
@@ -4258,19 +4258,19 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             if (((CRebootInfoEndGame*)m_pRebootInfo)->m_bFromMiniGame)
             {
                 m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
-                m_pGuiManager->NewPanel(PANEL_MINIGAME, 0);
+                m_pGuiManager->NewPanel(PANEL_MINIGAME);
             }
             else
             {
                 m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
-                m_pGuiManager->NewPanel(PANEL_MENU, 0);
+                m_pGuiManager->NewPanel(PANEL_MENU);
                 g_pExoSound->SetNormalMusicState(0);
                 CRebootInfo* pEndGame = m_pRebootInfo;
                 if (pEndGame->m_nMessage > 0)
                 {
-                    m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
+                    m_pGuiManager->NewPanel(PANEL_CONFIRMATION);
                     CPanelConfirmation* pConfirmation = m_pGuiManager->GetConfirmation();
-                    pConfirmation->HideCancelButton(TRUE);
+                    pConfirmation->HideCancelButton();
                     pConfirmation->SetTextLabel(pEndGame->m_nMessage);
                 }
             }
@@ -4278,7 +4278,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
         }
         case REBOOT_TYPE_RESTART:
         {
-            m_pGuiManager->NewPanel(PANEL_MENU, 0);
+            m_pGuiManager->NewPanel(PANEL_MENU);
             break;
         }
         case REBOOT_TYPE_NEW_GAME:
@@ -4307,7 +4307,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     {
                         CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
                         pEndGame->m_nMessage = TLK_STRREF_NEW_GAME_FAILED;
-                        SetRebootInfo(pEndGame, FALSE);
+                        SetRebootInfo(pEndGame);
                         return FALSE;
                     }
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
@@ -4322,13 +4322,13 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->SetChiBase(pNewGame->GetChi());
                     pPlayer->SetHealth((float)pNewGame->GetHealth(), FALSE);
                     pPlayer->SetFocus((float)pNewGame->GetFocus());
-                    pPlayer->SetChi((float)pNewGame->GetChi(), FALSE);
+                    pPlayer->SetChi((float)pNewGame->GetChi());
                     pPlayer->m_lsFullName.SetString(pNewGame->GetName());
                     pPlayer->GetStyleList().SetSize(0);
                     pPlayer->GetStyleList().Add(new CStyleDescriptor);
                     pPlayer->GetStyleList().Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles[0]->Init(pNewGame->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
-                    pPlayer->m_lStyles[1]->Init(pNewGame->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->GetStyleList()[0]->Init(pNewGame->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->GetStyleList()[1]->Init(pNewGame->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();
                     pPlayer->m_cStyleMapping.m_anStyle[0] = pNewGame->GetStyle1();
                     pPlayer->m_cStyleMapping.m_anStyle[1] = pNewGame->GetStyle2();
@@ -4370,14 +4370,14 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                         {
                             CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
                             pEndGame->m_nMessage = TLK_STRREF_LOAD_GAME_FAILED;
-                            SetRebootInfo(pEndGame, FALSE);
+                            SetRebootInfo(pEndGame);
                             return FALSE;
                         }
                         if (!pCampaign->New())
                         {
                             CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
                             pEndGame->m_nMessage = TLK_STRREF_NEW_GAME_FAILED;
-                            SetRebootInfo(pEndGame, FALSE);
+                            SetRebootInfo(pEndGame);
                             return FALSE;
                         }
                         m_bJadeMasterMode = TRUE;
@@ -4386,7 +4386,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     {
                         CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
                         pEndGame->m_nMessage = TLK_STRREF_LOAD_GAME_FAILED;
-                        SetRebootInfo(pEndGame, FALSE);
+                        SetRebootInfo(pEndGame);
                         return FALSE;
                     }
                     m_cMiniGameStats = pLoadGame->m_cResults;
@@ -4422,7 +4422,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     {
                         CRebootInfoEndGame* pEndGame = new CRebootInfoEndGame;
                         pEndGame->m_nMessage = TLK_STRREF_LOAD_GAME_FAILED;
-                        SetRebootInfo(pEndGame, FALSE);
+                        SetRebootInfo(pEndGame);
                         return FALSE;
                     }
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
@@ -4436,13 +4436,13 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->SetChiBase(pQuickStart->GetChi());
                     pPlayer->SetHealth((float)pQuickStart->GetHealth(), FALSE);
                     pPlayer->SetFocus((float)pQuickStart->GetFocus());
-                    pPlayer->SetChi((float)pQuickStart->GetChi(), FALSE);
+                    pPlayer->SetChi((float)pQuickStart->GetChi());
                     pPlayer->m_lsFullName.SetString(pQuickStart->GetName());
                     pPlayer->GetStyleList().SetSize(0);
                     pPlayer->GetStyleList().Add(new CStyleDescriptor);
                     pPlayer->GetStyleList().Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles[0]->Init(pQuickStart->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
-                    pPlayer->m_lStyles[1]->Init(pQuickStart->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->GetStyleList()[0]->Init(pQuickStart->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->GetStyleList()[1]->Init(pQuickStart->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();
                     pPlayer->m_cStyleMapping.m_anStyle[0] = pQuickStart->GetStyle1();
                     pPlayer->m_cStyleMapping.m_anStyle[1] = pQuickStart->GetStyle2();
@@ -4458,7 +4458,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             GetGuiManager()->m_bGameSceneSaved = TRUE;
             if (!m_pGameInput)
                 m_pGameInput = new CInputTypeManager(INPUT_TYPE_PC);
-            m_cXbInput.SetActiveGamepad(pStartGame->GetGamepad(), 0);
+            m_cXbInput.SetActiveGamepad(pStartGame->GetGamepad());
             CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
             CExoString sWaypoint;
             if (pPlayer->m_sMiniGameAreaTag != "")
@@ -4484,7 +4484,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
         {
             CRebootInfoMiniGame* pMiniGame = (CRebootInfoMiniGame*)m_pRebootInfo;
             if (GetXbInput())
-                GetXbInput()->SetActiveGamepad(pMiniGame->m_nActiveGamepad, 0);
+                GetXbInput()->SetActiveGamepad(pMiniGame->m_nActiveGamepad);
             if (m_pCampaign)
             {
                 m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->GetScreenIndex(), pMiniGame->GetMovieIndex(), pMiniGame->m_bTwoPlayers,
@@ -4609,7 +4609,7 @@ void CAppBase::HandleInputPanic()
             {
                 if (GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
                     ((CPanelInGameLoop*)GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->m_fScrollTime = 0.0f;
-                GetGuiManager()->NewPanel(PANEL_INPUT_PANIC, 0);
+                GetGuiManager()->NewPanel(PANEL_INPUT_PANIC);
             }
         }
     }
@@ -5321,10 +5321,10 @@ void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGrou
     if (GetMoviePlayer()->StartMovie(sTakeOff) != -1)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAppBase::DoMGEncounter(): Couldn't play take off movie");
 
-    GetGuiManager()->NewPanel(PANEL_STATIC, 0);
+    GetGuiManager()->NewPanel(PANEL_STATIC);
     CGuiPanel* pStatic = GetGuiManager()->GetPanel(PANEL_STATIC);
     pStatic->SetBackground(sImage);
-    GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirmation = GetGuiManager()->GetConfirmation();
     pConfirmation->SetTextLabel(nMessage);
     pConfirmation->m_btnYes.m_cText.m_cParams.SetStrRef(TLK_STRREF_MINIGAME_YES);
@@ -5342,7 +5342,7 @@ void CAppBase::SetInputClass(int nInputClass)
     {
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
         if ((m_nInputClass == INPUT_CLASS_COMBAT || m_nInputClass == INPUT_CLASS_PC) && pPlayer)
-            pPlayer->SetStatus(STATUS_HEALING, FALSE, -1, 2.0f);
+            pPlayer->SetStatus(STATUS_HEALING, FALSE);
         switch (nInputClass)
         {
             case INPUT_CLASS_GUI:
@@ -5387,8 +5387,8 @@ BOOL CAppBase::TestAndSetCutscene(const CExoString& sCutscene)
     }
     nCount++;
     sprintf(szKey, "Cutscene%i", nCount);
-    SettingsSerializer::WriteSetting("Cutscene", "Count", nCount, false);
-    SettingsSerializer::WriteSetting("Cutscene", szKey, sCutscene.CStr(), false);
+    SettingsSerializer::WriteSetting("Cutscene", "Count", nCount);
+    SettingsSerializer::WriteSetting("Cutscene", szKey, sCutscene.CStr());
     return FALSE;
 }
 
@@ -5428,7 +5428,7 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCo
             D3DRender::EndScene(TRUE);
             g_bBeginScene = FALSE;
         }
-        GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
         CResRef cCompleteScript(sCompleteScript);
         CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
         pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
@@ -5487,7 +5487,7 @@ void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
     {
         if (pPanel == NULL)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_HIDE_LOAD, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_HIDE_LOAD);
             pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
         }
         m_fHideLoadTime = fTime;

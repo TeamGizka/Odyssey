@@ -258,7 +258,7 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
         qsort(m_lstPrimWeapHooks.m_pList, m_lstPrimWeapHooks.m_nCount, sizeof(CAurPart*), CompAurPart);
         qsort(m_lstSecWeapHooks.m_pList, m_lstSecWeapHooks.m_nCount, sizeof(CAurPart*), CompAurPart);
 
-        m_cSoundCue.Stop(TRUE);
+        m_cSoundCue.Stop();
         m_eElement = eElement;
         nResult = 1;
     }
@@ -310,14 +310,14 @@ void CMGObject::Activate()
 {
     m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pDoneSpawnCallBack = NULL;
-    m_pDoneDieCallBack = m_pModel->RegisterStringCallBack(DoneDie, "donedie", this, 10.0f, true);
-    if (!m_pModel->PlayAnimation("spawn", 1.0f, 1, 0.0f, -1.0f, NULL))
+    m_pDoneDieCallBack = m_pModel->RegisterStringCallBack(DoneDie, "donedie", this);
+    if (!m_pModel->PlayAnimation("spawn", 1.0f, 1))
     {
-        m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
+        m_pModel->PlayAnimation("pause", 1.0f, 0);
     }
     else
     {
-        m_pDoneSpawnCallBack = m_pModel->RegisterStringCallBack(DoneSpawn, "donespawn", this, 10.0f, true);
+        m_pDoneSpawnCallBack = m_pModel->RegisterStringCallBack(DoneSpawn, "donespawn", this);
     }
     m_nDamageLevel = 0;
     m_nState = MGOBJECT_STATE_SPAWNING;
@@ -362,10 +362,10 @@ CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int 
         switch (eWeaponId)
         {
         case MG_WEAPON_PRIMARY:
-            m_pModel->PlayAnimation("Fire_prim", 1.0f, 1, 0.0f, -1.0f, NULL);
+            m_pModel->PlayAnimation("Fire_prim", 1.0f, 1);
             break;
         case MG_WEAPON_SECONDARY:
-            m_pModel->PlayAnimation("fire_sec", 1.0f, 1, 0.0f, -1.0f, NULL);
+            m_pModel->PlayAnimation("fire_sec", 1.0f, 1);
             break;
         }
     }
@@ -416,7 +416,7 @@ bool CMGObject::TakeDamage(int nDamage)
         m_nDamage += nDamage;
         if (m_nDamage >= m_nMaxDamage)
         {
-            m_cSoundCue.Stop(TRUE);
+            m_cSoundCue.Stop();
             g_pExoSound->Play3DCue(&m_cSoundCue, m_sDeathSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
             if (m_pDoneSpawnCallBack != NULL)
             {
@@ -425,13 +425,13 @@ bool CMGObject::TakeDamage(int nDamage)
             }
             if (m_cResRef == "C_SiegeSAM_")
             {
-                m_pModel->PlayAnimation("die", 0.66f, 1, 0.0f, -1.0f, NULL);
+                m_pModel->PlayAnimation("die", 0.66f, 1);
                 m_nState = MGOBJECT_STATE_DYING;
             }
             else
             {
                 m_pModel->DeleteLocalMaterial();
-                if (!m_pModel->PlayAnimation("die", 1.0f, 1, 0.0f, -1.0f, NULL))
+                if (!m_pModel->PlayAnimation("die", 1.0f, 1))
                 {
                     Deactivate();
                 }
@@ -449,7 +449,7 @@ bool CMGObject::TakeDamage(int nDamage)
             {
                 static char sAnimName[] = "damage0 ";
                 sAnimName[7] = '0' + nDamageLevel;
-                m_pModel->PlayAnimation(sAnimName, 1.0f, 1, 0.0f, -1.0f, NULL);
+                m_pModel->PlayAnimation(sAnimName, 1.0f, 1);
                 m_nDamageLevel = nDamageLevel;
             }
 
@@ -544,7 +544,7 @@ void CMGObject::DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* 
         pThis->m_nState == MGOBJECT_STATE_ACTIVE ||
         pThis->m_nState == MGOBJECT_STATE_INVULNERABLE)
     {
-        if (!pThis->m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL))
+        if (!pThis->m_pModel->PlayAnimation("pause", 1.0f, 0))
         {
             pThis->TakeDamage(MG_DESTROY_DAMAGE);
         }

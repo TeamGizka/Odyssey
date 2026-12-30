@@ -38,7 +38,7 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     CAurGUIStringInternal* pString = m_btnDone.m_cText.m_pString;
     pString->SetString(sDone.CStr());
 
-    m_lblButtonA.m_bVisible = FALSE;
+    m_lblButtonA.SetVisible(FALSE);
     m_lbText.SetIgnoreMouse(TRUE);
     m_btnDone.SetIgnoreMouse(TRUE);
     AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelReward::OnDone);
@@ -70,12 +70,12 @@ CPanelReward::~CPanelReward()
 void CPanelReward::Draw(float fElapsed)
 {
     BOOL bResize = FALSE;
-    if (m_lRewards.num != m_lbText.GetNumItems())
+    if (m_lRewards.GetSize() != m_lbText.GetNumItems())
     {
         m_lbText.AddControls(m_lRewards, FALSE, FALSE, TRUE, TRUE);
         bResize = TRUE;
     }
-    if (m_lRemoved.num != m_lbRemoved.GetNumItems())
+    if (m_lRemoved.GetSize() != m_lbRemoved.GetNumItems())
     {
         m_lbRemoved.AddControls(m_lRemoved, FALSE, FALSE, TRUE, TRUE);
         bResize = TRUE;
@@ -186,7 +186,7 @@ void CPanelReward::AddRewards(int nXP, int nSilver, int nItem)
 void CPanelReward::AddRewardXP(int nXP)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_XP, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_XP);
     sText.Format(sFormat.CStr(), nXP);
     AddDescLabel(sText, "ui_ex_xpoints");
 }
@@ -195,7 +195,7 @@ void CPanelReward::AddRewardXP(int nXP)
 void CPanelReward::AddRewardSilver(int nSilver)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_SILVER, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_REWARD_SILVER);
     sText.Format(sFormat.CStr(), nSilver);
     AddDescLabel(sText, "ui_i_money");
 }
@@ -205,7 +205,7 @@ void CPanelReward::AddRewardItem(int nItem)
 {
     STRREF nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
-    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef);
     AddButtonToArray(sText, sIcon, &m_lRewards);
 }
 
@@ -222,8 +222,8 @@ void CPanelReward::AddRewardStyle(unsigned long nStyle)
     {
         STRREF nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
         CExoString sIcon(pCombat->GetStyleIcon(nStyle).GetResRefStr());
-        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_GAINED, TRUE, 0);
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_GAINED);
+        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef);
         AddDescLabel(sText, sIcon);
     }
 }
@@ -233,14 +233,14 @@ void CPanelReward::RemoveItem(int nItem)
 {
     STRREF nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
-    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef);
     AddButtonToArray(sText, sIcon, &m_lRemoved);
 }
 
 // PC 0x00580DA0
 void CPanelReward::AddText(int nStrRef, CExoString sIcon)
 {
-    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef);
     AddButtonToArray(sText, sIcon, &m_lRewards);
 }
 
@@ -306,12 +306,12 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
         }
         CGuiExtent cProtoExtent = pProto->m_cExtent;
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, FALSE);
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT);
         pButton->InitializeIcon(sIcon, sIcon, "", FALSE, GUI_BORDER_FILL_MODE_CENTER);
         pButton->m_bFixedIconSize = TRUE;
         pButton->m_cText.m_cParams.SetText(sText);
         CGuiExtent cExtent = pButton->m_cExtent;
-        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
+        int nIdealHeight = pButton->m_cText.GetIdealHeight();
         cExtent.m_nHeight = REWARD_ROW_HEIGHT;
         if (nIdealHeight >= REWARD_ROW_HEIGHT)
         {

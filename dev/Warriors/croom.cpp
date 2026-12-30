@@ -390,9 +390,9 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
     {
         if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_LOADED)
         {
-            pAuroraRoom->PlayAnimation("animloop1", 1.0f, 8, 0.0f, -1.0f);
-            pAuroraRoom->PlayAnimation("animloop2", 1.0f, 8, 0.0f, -1.0f);
-            pAuroraRoom->PlayAnimation("animloop3", 1.0f, 8, 0.0f, -1.0f);
+            pAuroraRoom->PlayAnimation("animloop1");
+            pAuroraRoom->PlayAnimation("animloop2");
+            pAuroraRoom->PlayAnimation("animloop3");
             CExoString sRoomName(pAuroraRoom->m_sName);
             int nBaseCamp = IsBaseCamp(sRoomName);
             if (nBaseCamp >= 0)
@@ -402,7 +402,7 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
         }
         else if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
         {
-            pAuroraRoom->PlayAnimation("null", 1.0f, 0, 0.0f, -1.0f);
+            pAuroraRoom->PlayAnimation("null", 1.0f, 0);
         }
         else
         {
@@ -450,9 +450,9 @@ void CRoom::PlayLoopingAnimations()
 {
     if (m_pAuroraRoom != NULL && m_pAuroraRoom->m_nLoadState == CAurRoom::ROOM_LOADED)
     {
-        m_pAuroraRoom->PlayAnimation("animloop1", 1.0f, 8, 0.0f, -1.0f);
-        m_pAuroraRoom->PlayAnimation("animloop2", 1.0f, 8, 0.0f, -1.0f);
-        m_pAuroraRoom->PlayAnimation("animloop3", 1.0f, 8, 0.0f, -1.0f);
+        m_pAuroraRoom->PlayAnimation("animloop1");
+        m_pAuroraRoom->PlayAnimation("animloop2");
+        m_pAuroraRoom->PlayAnimation("animloop3");
     }
 }
 
@@ -461,7 +461,7 @@ void CRoom::StopLoopingAnimations()
 {
     if (m_pAuroraRoom != NULL)
     {
-        m_pAuroraRoom->PlayAnimation("null", 1.0f, 0, 0.0f, -1.0f);
+        m_pAuroraRoom->PlayAnimation("null", 1.0f, 0);
     }
 }
 
@@ -605,8 +605,8 @@ BOOL CRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit)
         return TRUE;
     }
 
-    CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-    hitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo hitInfo;
+    hitInfo.ClearAll();
     hitInfo.m_nMaterialMask = m_pWalkMesh->GetLOSMaterialMask();
     BOOL bHit = m_pWalkMesh->CheckAABBWalkable(vStart, vEnd, hitInfo);
     if (bHit && pvHit != NULL)
@@ -640,7 +640,7 @@ void CRoom::PlayAnimation(unsigned short nAnimation)
         {
             sAnimation.Format("scriptloop%d", nAnimation);
         }
-        m_pAuroraRoom->PlayAnimation(sAnimation.CStr(), 1.0f, 8, 0.0f, -1.0f);
+        m_pAuroraRoom->PlayAnimation(sAnimation.CStr());
     }
 }
 

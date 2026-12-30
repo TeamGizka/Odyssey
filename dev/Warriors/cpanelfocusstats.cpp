@@ -80,10 +80,10 @@ void CPanelFocusStats::OnB(CGuiControl* pControl, long nParam)
 void CPanelFocusStats::OnStatButton(CGuiControl* pControl, long nParam)
 {
     STRREF nStrRef = pControl->GetUserData();
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
     pConfirmation->SetTextLabel(nStrRef);
-    pConfirmation->HideCancelButton(TRUE);
+    pConfirmation->HideCancelButton();
 }
 
 // PC 0x005517D0

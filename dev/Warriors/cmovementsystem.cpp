@@ -76,7 +76,7 @@ BOOL CMovementSystem::Move(CMoveData& cMoveData)
 {
     if (cMoveData.CheckPositionOnly())
     {
-        if (cMoveData.m_pArea)
+        if (cMoveData.GetArea())
         {
             BOOL bReached;
             Vector vPosition;
@@ -159,7 +159,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(CObjectId(cMoveData.m_oidSelf));
         if (pCreature)
         {
-            pCreature->SetStatus(STATUS_NEAR_WALL, FALSE, -1, 2.0f);
+            pCreature->SetStatus(STATUS_NEAR_WALL, FALSE);
             pCreature->AsCPlayerCreature();
         }
 
@@ -239,7 +239,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             }
             if (pCreature)
             {
-                pCreature->SetStatus(STATUS_NEAR_WALL, TRUE, -1, 2.0f);
+                pCreature->SetStatus(STATUS_NEAR_WALL, TRUE);
             }
         }
         if (nResult != 1)
@@ -433,9 +433,9 @@ BOOL CMovementSystem::MoveExplore(CMoveData& cMoveData)
     }
 
     Vector vOrientation = ModifyOrientation(cMoveData);
-    Vector vVelocity = cMoveData.m_vVelocity;
+    Vector vVelocity = cMoveData.GetVelocity();
     Vector vNewVelocity = ModifyVelocity(cMoveData);
-    Vector vNewPosition = cMoveData.m_vPosition;
+    Vector vNewPosition = cMoveData.GetPosition();
     float fSpeed = magnitude(cMoveData.m_vVelocity);
     if (cMoveData.m_fAcceleration >= magnitude(cMoveData.m_vDesiredVelocity) - fSpeed)
     {

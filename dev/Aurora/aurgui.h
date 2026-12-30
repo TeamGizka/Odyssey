@@ -50,7 +50,7 @@ public:
 
     void SetExtent(int nX, int nY, int nWidth, int nHeight);
     void SetTiles(float fTilesX, float fTilesY);
-    void SetTransforms(unsigned char nMapping, float fRotation, bool bRotateCentered);
+    void SetTransforms(unsigned char nMapping, float fRotation, bool bRotateCentered = false);
     void SetColor(const Vector& vColor, float fAlpha);
 
     int m_nX;

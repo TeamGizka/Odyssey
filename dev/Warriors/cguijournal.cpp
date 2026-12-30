@@ -820,7 +820,7 @@ void CGuiJournal::OnPlotButton(CGuiControl* pControl, long nParam)
 {
     if (nParam < -1 || nParam > 1 || nParam > 0)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY);
         CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
         ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_PLOT);
         pManager = m_pManager->AsWarriorsManager();
@@ -1042,7 +1042,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         cExtent = m_lbTasks.m_cItemExtent;
         cExtent.m_nHeight = 25;
         CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbTasks.GetProtoItem();
-        int nGroups = pQuest->m_lstTaskGroups.num;
+        int nGroups = pQuest->m_lstTaskGroups.GetSize();
         lControls.SetSize(0);
         if (m_nFilter != JOURNAL_FILTER_COMPLETE)
         {
@@ -1051,7 +1051,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                 CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
                 if (pGroup->m_bActive && pGroup->IsComplete() != TRUE)
                 {
-                    int nTasks = pGroup->m_lstTasks.num;
+                    int nTasks = pGroup->m_lstTasks.GetSize();
                     int nCompleteTask = -1;
                     if (!pGroup->m_bANDGroup)
                     {
@@ -1076,7 +1076,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                                 CGuiLabelHilight* pLabel = new CGuiLabelHilight();
                                 pLabel->Initialize(cExtent, pProto);
                                 pLabel->m_cText.m_cParams.SetText(pTask->m_lsName.GetString(m_nGender));
-                                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+                                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
                                 if (pTask->m_bComplete)
                                 {
                                     pLabel->m_cText.m_cParams.SetColor(Vector(0.0f, 0.0f, 1.0f));
@@ -1090,7 +1090,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                                     pSeparator->Initialize(cExtent, pProto);
                                     pSeparator->m_cText.m_cParams.SetStrRef(STRREF_OR);
                                     pSeparator->m_cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
-                                    cExtent.m_nHeight = pSeparator->m_cText.GetIdealHeight(-1);
+                                    cExtent.m_nHeight = pSeparator->m_cText.GetIdealHeight();
                                     pSeparator->SetExtent(cExtent);
                                     pSeparator->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnTaskSelect);
                                     lSeparators.Add(pSeparator);
@@ -1105,7 +1105,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
 
         SetText(pQuest->m_lsDescription.GetString(m_nGender));
         m_lbTasks.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
-        for (int nSeparator = 0; nSeparator < lSeparators.num; nSeparator++)
+        for (int nSeparator = 0; nSeparator < lSeparators.GetSize(); nSeparator++)
         {
             lSeparators[nSeparator]->SetIgnoreMouse(TRUE);
         }
@@ -1183,7 +1183,7 @@ void CGuiJournal::LoadJournal()
                 pLabel->SetUserData(nQuest);
                 CGuiTextParams* pParams = &pLabel->m_cText.m_cParams;
                 pParams->SetText(sName);
-                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
                 if (pQuest->m_bUpdated && !pQuest->m_bComplete)
                 {
                     pParams->m_bPulsing = TRUE;
@@ -1239,7 +1239,7 @@ void CGuiJournal::SetText(CExoString sText)
     cExtent.m_nWidth -= m_lbDesc.m_cScrollBar.m_cExtent.m_nWidth;
     m_lblDescription.SetExtent(cExtent);
     m_lblDescription.m_cText.m_cParams.SetText(sText);
-    int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1) + 2;
+    int nHeight = m_lblDescription.m_cText.GetIdealHeight() + 2;
     if (nHeight == 0)
     {
         nHeight = 1;
@@ -1247,7 +1247,7 @@ void CGuiJournal::SetText(CExoString sText)
     cExtent.m_nHeight = nHeight;
     m_lblDescription.SetExtent(cExtent);
     CGuiControl* pControl = &m_lblDescription;
-    m_lbDesc.AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
+    m_lbDesc.AddControls(&pControl, 1, FALSE);
 }
 
 // PC 0x0052D930
@@ -1283,7 +1283,7 @@ void CGuiJournal::OnSort(CGuiControl* pControl, long nParam)
 
 void CGuiJournal::SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>& lControls)
 {
-    int nControls = lControls.num;
+    int nControls = lControls.GetSize();
     for (int i = 0; i < nControls; i++)
     {
         if (!lControls[i]->AsLabelHilight()->m_cText.m_cParams.m_bPulsing)

@@ -95,21 +95,21 @@ void RenderSettings::Load()
 // PC 0x00596A50
 void RenderSettings::Save()
 {
-    SettingsSerializer::WriteSetting("Render", "D3DAdapter", m_nAdapter, false);
-    SettingsSerializer::WriteSetting("Render", "ScrW", m_nWidth, false);
-    SettingsSerializer::WriteSetting("Render", "ScrH", m_nHeight, false);
-    SettingsSerializer::WriteSetting("Render", "DispFmt", m_nDisplayFormat, false);
-    SettingsSerializer::WriteSetting("Render", "RefreshRate", m_nRefreshRate, false);
-    SettingsSerializer::WriteSetting("Render", "Windowed", m_bWindowed ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Debug", "ShowFPS", m_bShowFPS ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "SkinSW", m_bSoftwareSkinning ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "SoftShadows", m_bSoftShadows ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "Widescreen", m_bWidescreen ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "FSAA", m_nAntiAliasing, false);
-    SettingsSerializer::WriteSetting("Render", "BloomLighting", m_bBloomLighting ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "FrameBufferFx", m_bFrameBufferEffects ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "FocusTrails", m_bMotionTrails ? 1 : 0, false);
-    SettingsSerializer::WriteSetting("Render", "AllowAtiFSAA", m_bAllowAtiAntiAliasing ? 1 : 0, false);
+    SettingsSerializer::WriteSetting("Render", "D3DAdapter", m_nAdapter);
+    SettingsSerializer::WriteSetting("Render", "ScrW", m_nWidth);
+    SettingsSerializer::WriteSetting("Render", "ScrH", m_nHeight);
+    SettingsSerializer::WriteSetting("Render", "DispFmt", m_nDisplayFormat);
+    SettingsSerializer::WriteSetting("Render", "RefreshRate", m_nRefreshRate);
+    SettingsSerializer::WriteSetting("Render", "Windowed", m_bWindowed ? 1 : 0);
+    SettingsSerializer::WriteSetting("Debug", "ShowFPS", m_bShowFPS ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "SkinSW", m_bSoftwareSkinning ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "SoftShadows", m_bSoftShadows ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "Widescreen", m_bWidescreen ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "FSAA", m_nAntiAliasing);
+    SettingsSerializer::WriteSetting("Render", "BloomLighting", m_bBloomLighting ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "FrameBufferFx", m_bFrameBufferEffects ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "FocusTrails", m_bMotionTrails ? 1 : 0);
+    SettingsSerializer::WriteSetting("Render", "AllowAtiFSAA", m_bAllowAtiAntiAliasing ? 1 : 0);
     if (m_nHeight <= 480)
         g_fFontScale = 0.89f;
     else if (m_nHeight <= 600)

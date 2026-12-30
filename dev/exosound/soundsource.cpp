@@ -538,7 +538,7 @@ void CSoundSource::ClearVoice(BOOL bStop)
         StopAllCues(bStop);
         if (m_pVoice != NULL)
         {
-            if (m_pVoice->m_pSoundSource != NULL)
+            if (m_pVoice->GetSoundSource() != NULL)
             {
                 m_pVoice->m_pSoundSource = NULL;
             }
@@ -556,12 +556,12 @@ BOOL CSoundSource::AssignVoice()
     }
     if (m_pVoice != NULL)
     {
-        if (m_pVoice->m_pSoundSource == NULL)
+        if (m_pVoice->GetSoundSource() == NULL)
         {
             SoundLog("CSoundSource::AssignVoice - Already got a voice, but it's sound source wasn't set. Making it's source us\n");
             m_pVoice->m_pSoundSource = this;
         }
-        else if (m_pVoice->m_pSoundSource != this)
+        else if (m_pVoice->GetSoundSource() != this)
         {
             SoundLog("CSoundSource::AssignVoice - Already got a voice, but it's sound source isn't us. Making it's source us\n");
             m_pVoice->m_pSoundSource = this;
@@ -729,7 +729,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         {
                             bSlowMode = FALSE;
                         }
-                        CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
+                        CSoundSource* pSource = pCue->m_pSource->m_pVoice->GetSoundSource();
                         if (pSource == NULL)
                         {
                             pSource = this;
@@ -813,12 +813,12 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
                     {
                         bSlowMode = FALSE;
                     }
-                    if (m_pVoice->m_pSoundSource == NULL)
+                    if (m_pVoice->GetSoundSource() == NULL)
                     {
                         Vector vPosition = m_vPosition;
                         SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                     }
-                    pSoundBank->PlayOneShotCue(m_pVoice->m_pSoundSource, pCueBank->m_nCue, nVariation, bSlowMode, nResult);
+                    pSoundBank->PlayOneShotCue(m_pVoice->GetSoundSource(), pCueBank->m_nCue, nVariation, bSlowMode, nResult);
                 }
             }
         }

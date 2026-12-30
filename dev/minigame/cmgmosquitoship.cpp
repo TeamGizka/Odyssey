@@ -52,7 +52,7 @@ int CMGMosquitoShip::FireAir()
         m_fAirTimer = 0.0f;
         pProjectile->m_vVelocity = vForward;
         pProjectile->CompensateScrollSpeed(true);
-        pProjectile->SetOwner(this, NULL);
+        pProjectile->SetOwner(this);
         m_nNumShots++;
     }
 
@@ -68,7 +68,7 @@ int CMGMosquitoShip::FireAir()
             CAurObject* pModel = pProjectile->m_pModel;
             pModel->SetOrientation(YawPitchRoll(MGSPREAD_ANGLE, 0.0f, 0.0f));
             pProjectile->CompensateScrollSpeed(true);
-            pProjectile->SetOwner(this, NULL);
+            pProjectile->SetOwner(this);
         }
 
         pObjManager = &g_pMiniGame->m_cObjManager;
@@ -81,7 +81,7 @@ int CMGMosquitoShip::FireAir()
             pProjectile->m_vVelocity = vRight;
             pModel->SetOrientation(YawPitchRoll(-MGSPREAD_ANGLE, 0.0f, 0.0f));
             pProjectile->CompensateScrollSpeed(true);
-            pProjectile->SetOwner(this, NULL);
+            pProjectile->SetOwner(this);
         }
     }
 
@@ -112,7 +112,7 @@ int CMGMosquitoShip::FireGround()
     {
         m_fGroundTimer = 0.0f;
         pProjectile->m_vVelocity = vForward;
-        pProjectile->SetOwner(this, NULL);
+        pProjectile->SetOwner(this);
         m_nNumShots++;
     }
 
@@ -154,11 +154,11 @@ int CMGMosquitoShip::FireSpecial()
 
                         if (pProjectile != NULL)
                         {
-                            pProjectile->SetOwner(this, NULL);
+                            pProjectile->SetOwner(this);
                         }
 
                         m_pShield = (CMGTrackingProjectile*)pProjectile;
-                        m_nShieldWeapon = (int)g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anSpecials[m_nSpecial]].m_fAcceleration;
+                        m_nShieldWeapon = (int)g_pMiniGame->m_cObjManager.GetWeaponParams()[m_anSpecials[m_nSpecial]].m_fAcceleration;
                     }
                 }
                 else if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_DAMAGEOVERTIME)
@@ -169,7 +169,7 @@ int CMGMosquitoShip::FireSpecial()
 
                         if (pProjectile != NULL)
                         {
-                            pProjectile->SetOwner(this, NULL);
+                            pProjectile->SetOwner(this);
                         }
                     }
 
@@ -182,7 +182,7 @@ int CMGMosquitoShip::FireSpecial()
 
                 if (pProjectile != NULL)
                 {
-                    pProjectile->SetOwner(this, NULL);
+                    pProjectile->SetOwner(this);
                 }
             }
 
@@ -196,7 +196,7 @@ int CMGMosquitoShip::FireSpecial()
             CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
 
             pPanel->SetChiIsPulsing(TRUE);
-            g_pExoSound->Play2DOneShotCue("mg_nochi", SOUND_CUE_DEFAULT_FLAGS);
+            g_pExoSound->Play2DOneShotCue("mg_nochi");
         }
     }
 
@@ -209,7 +209,7 @@ Vector CMGMosquitoShip::GetReticlePosition()
     int nWeapon = m_cWeaponStyle.GetWeapon(m_nAirLevel, MGWEAPONSTYLE_GROUND);
     Vector vPosition = GetPosition();
 
-    vPosition.m_fY += g_pMiniGame->m_cObjManager.m_pWeaponParams[nWeapon].m_fAcceleration;
+    vPosition.m_fY += g_pMiniGame->m_cObjManager.GetWeaponParams()[nWeapon].m_fAcceleration;
     vPosition.m_fZ -= 1.0f;
 
     return vPosition;

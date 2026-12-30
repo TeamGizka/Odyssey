@@ -207,7 +207,7 @@ void CPanelModelView::Draw(float fElapsed)
             if (!m_bNoIdle)
             {
                 char* sIdle = m_pModelData->m_bFemale ? "pausef" : "pausem";
-                m_pModel->PlayAnimation(sIdle, 1.0f, MODELVIEW_ANIM_IDLE, 0.0f, fStart, NULL);
+                m_pModel->PlayAnimation(sIdle, 1.0f, MODELVIEW_ANIM_IDLE, 0.0f, fStart);
             }
         }
         else if (m_nModelType == 1)
@@ -229,7 +229,7 @@ void CPanelModelView::Draw(float fElapsed)
             {
                 sIdle = "pause";
             }
-            m_pModel->PlayAnimation(sIdle.CStr(), 1.0f, 0, 0.0f, fStart, NULL);
+            m_pModel->PlayAnimation(sIdle.CStr(), 1.0f, 0, 0.0f, fStart);
         }
     }
 
@@ -405,9 +405,9 @@ void CPanelModelView::SetAnimation(eCustomModelAnimation nAnimation)
 {
     if (m_pModel != NULL)
     {
-        m_pModel->PlayAnimation(NULL, 1.0f, MODELVIEW_ANIM_CLEAR, 0.0f, -1.0f, NULL);
-        m_pModel->PlayAnimation("pausef", 1.0f, MODELVIEW_ANIM_STOP, 0.0f, -1.0f, NULL);
-        m_pModel->PlayAnimation("pausem", 1.0f, MODELVIEW_ANIM_STOP, 0.0f, -1.0f, NULL);
+        m_pModel->PlayAnimation(NULL, 1.0f, MODELVIEW_ANIM_CLEAR);
+        m_pModel->PlayAnimation("pausef", 1.0f, MODELVIEW_ANIM_STOP);
+        m_pModel->PlayAnimation("pausem", 1.0f, MODELVIEW_ANIM_STOP);
 
         if (m_pModel->GetNumberAnimations() == 0)
         {
@@ -430,7 +430,7 @@ void CPanelModelView::SetAnimation(eCustomModelAnimation nAnimation)
 
             if (sAnimation.GetLength() != 0)
             {
-                m_pModel->PlayAnimation(sAnimation.CStr(), 1.0f, MODELVIEW_ANIM_GESTURE, 0.0f, -1.0f, NULL);
+                m_pModel->PlayAnimation(sAnimation.CStr(), 1.0f, MODELVIEW_ANIM_GESTURE);
             }
         }
     }
@@ -572,8 +572,8 @@ void CPanelModelView::RepositionCamera()
 // PC 0x0056DD30
 void CPanelModelView::ShowDisable(BOOL bShow)
 {
-    m_lblDisable.m_bVisible = bShow;
-    m_lblDisableText.m_bVisible = bShow;
+    m_lblDisable.SetVisible(bShow);
+    m_lblDisableText.SetVisible(bShow);
 }
 
 void CPanelModelView::LoadModelFromAppearance(int nAppearance)

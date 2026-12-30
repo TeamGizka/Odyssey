@@ -210,7 +210,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         for (i = 0; i < pState->m_cBase.m_nNumAnims; i++)
         {
             m_pModel->PlayAnimation((char*)pState->m_cBase.m_pAnims[i].m_cName.GetResRef(), pState->m_cBase.m_pAnims[i].m_fSpeed,
-                pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime, -1.0f, NULL);
+                pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime);
         }
     }
     if (m_pHeadModel && pState->m_cHead.m_pAnims)
@@ -220,7 +220,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         for (i = 0; i < pState->m_cHead.m_nNumAnims; i++)
         {
             m_pHeadModel->PlayAnimation((char*)pState->m_cHead.m_pAnims[i].m_cName.GetResRef(), pState->m_cHead.m_pAnims[i].m_fSpeed,
-                pState->m_cHead.m_pAnims[i].m_nFlags, pState->m_cHead.m_pAnims[i].m_fTime, -1.0f, NULL);
+                pState->m_cHead.m_pAnims[i].m_nFlags, pState->m_cHead.m_pAnims[i].m_fTime);
         }
     }
     if (m_pWeaponModel && pState->m_cWeapon.m_pAnims)
@@ -230,7 +230,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         for (i = 0; i < pState->m_cWeapon.m_nNumAnims; i++)
         {
             m_pWeaponModel->PlayAnimation((char*)pState->m_cWeapon.m_pAnims[i].m_cName.GetResRef(), pState->m_cWeapon.m_pAnims[i].m_fSpeed,
-                pState->m_cWeapon.m_pAnims[i].m_nFlags, pState->m_cWeapon.m_pAnims[i].m_fTime, -1.0f, NULL);
+                pState->m_cWeapon.m_pAnims[i].m_nFlags, pState->m_cWeapon.m_pAnims[i].m_fTime);
         }
     }
 }

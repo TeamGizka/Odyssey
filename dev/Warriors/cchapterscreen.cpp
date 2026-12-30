@@ -164,7 +164,7 @@ void CGuiChapterScreen::Display(STRREF nTitle, STRREF nText, const CExoString& s
     }
     m_lblText.m_cText.m_cParams.SetText(strText.m_sString);
     CGuiExtent cExtent = m_lbText.m_cExtent;
-    int nHeight = m_lblText.m_cText.GetIdealHeight(-1);
+    int nHeight = m_lblText.m_cText.GetIdealHeight();
     if (nHeight == 0)
     {
         nHeight = 1;
@@ -172,7 +172,7 @@ void CGuiChapterScreen::Display(STRREF nTitle, STRREF nText, const CExoString& s
     cExtent.m_nHeight = nHeight;
     m_lblText.SetExtent(cExtent);
     CGuiControl* pText = &m_lblText;
-    m_lbText.AddControls(&pText, 1, FALSE, FALSE, FALSE, TRUE);
+    m_lbText.AddControls(&pText, 1, FALSE);
     if (bOverrideTextColor)
     {
         m_lblText.m_cText.m_cParams.SetColor(vTextColor);

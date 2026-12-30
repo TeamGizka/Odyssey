@@ -639,14 +639,14 @@ void CPanelAmuletBase::SetDescription(STRREF nStrRef)
     }
     pList->ClearItems();
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     if (cExtent.m_nHeight < 1)
     {
         cExtent.m_nHeight = pLabel->m_cText.GetFontHeight();
     }
     pLabel->SetExtent(cExtent);
     CGuiControl* pControl = pLabel;
-    pList->AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
+    pList->AddControls(&pControl, 1, FALSE);
     pList->SetSelectedControl(pLabel, FALSE);
     pList->SetItemsOversized(pList->IsOversized());
 }
@@ -685,7 +685,7 @@ void CPanelAmuletBase::OnGoToCharStats(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET_STATS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET_STATS);
     }
 }
 
@@ -704,7 +704,7 @@ void CPanelAmuletBase::SetAsStandAloneGUI()
 // PC 0x00534F00
 void CPanelAmuletBase::SetTotalGemsText()
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS);
     int nNumGems = m_lbGems.GetNumItems();
     CExoString sText;
     sText.Format(sFormat.CStr(), nNumGems);
@@ -714,7 +714,7 @@ void CPanelAmuletBase::SetTotalGemsText()
 // PC 0x005343B0
 void CPanelAmuletBase::SetUsedSlotsText()
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED);
     int nNumSlots = 0;
     int nUsedSlots = 0;
     if (m_pAmulet != NULL)
@@ -1012,7 +1012,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     CGuiEquipableGemButton* pButton = new CGuiEquipableGemButton;
     CGuiButton* pProto = (CGuiButton*)m_lbGems.GetProtoItem();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite,
-                        m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, FALSE);
+                        m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight);
     pButton->m_cText.SetStrRef(pGem->GetNameStrRef());
     CResRef cIcon = pGem->m_cIcon;
     CResRef cIconHilite = pGem->m_cIcon;
@@ -1020,7 +1020,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", TRUE, GUI_BORDER_FILL_MODE_STRETCH);
     pButton->m_bFixedIconSize = TRUE;
     CGuiExtent cExtent = pButton->m_cExtent;
-    int nHeight = pButton->m_cText.GetIdealHeight(-1);
+    int nHeight = pButton->m_cText.GetIdealHeight();
     if (cExtent.m_nHeight < nHeight)
     {
         cExtent.m_nHeight = nHeight;
@@ -1172,7 +1172,7 @@ void CPanelAmuletBase::OnReorderButtonPress(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
         if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->IsGemRepositorySortedByPrice())
         {
             CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
@@ -1183,7 +1183,7 @@ void CPanelAmuletBase::OnReorderButtonPress(CGuiControl* pControl, long nParam)
         }
         else
         {
-            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_ORGANIZE_NOT_NEEDED);
         }
     }
@@ -1249,8 +1249,8 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
         {
             if (bEquipped || m_pAmulet->GetState())
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
+                m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
                 m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_IN_COMBAT);
                 return;
             }
@@ -1266,16 +1266,16 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
         }
         if (!m_pAmulet->GetState())
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_NO_AMULET);
             return;
         }
         if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->CanEquipGem(nGemId))
         {
             STRREF nStrRef = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemAlignmentStrRef(nGemId);
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(nStrRef);
             return;
         }
@@ -1286,8 +1286,8 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
             CGem* pSlotGem = m_pAmulet->m_pGems[nSlot];
             if (pGem->m_nUniqueSet && pSlotGem != NULL && pGem->m_nUniqueSet == pSlotGem->m_nUniqueSet)
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
+                m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
                 m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_GEM_TYPE_SLOTTED);
                 return;
             }
@@ -1302,8 +1302,8 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
         }
         if (nSlot == nNumSlots)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton(TRUE);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
+            m_pManager->AsWarriorsManager()->GetConfirmation()->HideCancelButton();
             m_pManager->AsWarriorsManager()->GetConfirmation()->SetTextLabel(STRREF_AMULET_FULL);
             return;
         }

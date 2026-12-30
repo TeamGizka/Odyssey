@@ -2042,7 +2042,7 @@ bool MdlNodeTriMesh_PostProcess::HasTexIndices(int nChannel) const
 
 // PC 0x005B4100
 MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
-    : MdlNode(sName), m_lFaces(0)
+    : MdlNode(sName), m_lFaces()
 {
     m_nVertexStride = -1;
     m_nPositionOffset = -1;
@@ -3019,9 +3019,9 @@ Gob::~Gob()
 {
     --g_nCountOfGobs;
     DoIDEvent(AURORA_EVENT_DYING, 0);
-    PlayAnimation(0, 1.0f, 0, 0.0f, -1.0f, 0);
+    PlayAnimation(0, 1.0f, 0, 0.0f);
     SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
-    SetBehavior(0, true);
+    SetBehavior(0);
     if (m_pRootPart)
     {
         delete m_pRootPart;
@@ -3461,7 +3461,7 @@ void Gob::SetLocalMaterialProperty(int nProperty, float fValue)
     List<CBaseMaterial*> lstMaterials;
     List<CNodeMaterial*> lstNodeMaterials;
     lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
+    while (lstParts.GetSize())
     {
         Part* pPart = lstParts[0];
         lstParts.DelIndex(0);
@@ -3490,7 +3490,7 @@ void Gob::SetLocalMaterialProperty(int nProperty, Vector& vValue)
     List<CBaseMaterial*> lstMaterials;
     List<CNodeMaterial*> lstNodeMaterials;
     lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
+    while (lstParts.GetSize())
     {
         Part* pPart = lstParts[0];
         lstParts.DelIndex(0);
@@ -3515,7 +3515,7 @@ void Gob::DeleteLocalMaterial()
     List<Part*> lstParts(36);
     List<CBaseMaterial*> lstMaterials;
     lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
+    while (lstParts.GetSize())
     {
         Part* pPart = lstParts[0];
         lstParts.DelIndex(0);
@@ -3870,7 +3870,7 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
         *pHit = vEnd;
     }
     D3DRender::UnlockPool(pMesh->m_pModel->AsModel()->m_nVertexPool);
-    D3DRender::UnlockPool(pMesh->m_nIndexPool);
+    D3DRender::UnlockPool(pMesh->GetIndexPool());
     return nHit;
 }
 
@@ -4787,7 +4787,7 @@ Vector Gob::SetPositionFar(Vector vPosition)
             m_lstCloths[i]->Translate(vOffset);
         }
     }
-    for (int j = 0; j < m_lstWeaponTrails.m_nCount; j++)
+    for (int j = 0; j < m_lstWeaponTrails.GetSize(); j++)
     {
         PartWeaponTrail* pTrail = m_lstWeaponTrails[j]->AsPartWeaponTrail();
         if (pTrail)
@@ -4877,7 +4877,7 @@ CAurBehavior* Gob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, 
     }
     else
     {
-        SetBehavior(NULL, true);
+        SetBehavior(NULL);
     }
     return pBehavior;
 }
@@ -4910,7 +4910,7 @@ CAurBehavior* Gob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags
         return NULL;
     }
 
-    SetBehavior(pBehavior, true);
+    SetBehavior(pBehavior);
     SetScene(((Gob*)pObject)->m_pScene, ((Gob*)pObject)->GetSceneBucket(), nPropagateFlags);
     if (nPropagateFlags & CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED)
     {
@@ -5308,8 +5308,8 @@ Gob* MdlNodeReference::CreateReferenceObject(MdlNode* pNode)
         float fStart = ((float)rand() / 32768.0f) * pReference->m_fRandomStartTime;
         char* sAnimation = pReference->m_sStartAnimation[0] ? pReference->m_sStartAnimation : "default";
         float fLength = 1.0f;
-        pGob->GetAnimationInfo(sAnimation, &fLength, NULL);
-        pGob->PlayAnimation(sAnimation, fSpeed, 0, fLength * fStart, -1.0f, NULL);
+        pGob->GetAnimationInfo(sAnimation, &fLength);
+        pGob->PlayAnimation(sAnimation, fSpeed, 0, fLength * fStart);
         pGob->SetObjectScale(pGob->m_fBaseScale * pReference->m_fScale, true);
         if (pReference->m_sLightmapPrefix[0])
         {
@@ -5446,13 +5446,13 @@ void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot)
         List<Part*> lstParts;
         MakeInlinePartList(pPart, lstParts);
         int i;
-        for (i = 0; i < lstParts.m_nCount; i++)
+        for (i = 0; i < lstParts.GetSize(); i++)
             lstParts[i]->m_pAurObject = pGob;
-        for (i = 0; i < lstParts.m_nCount; i++)
+        for (i = 0; i < lstParts.GetSize(); i++)
             lstParts[i]->OnGobCreated();
         if (bRoot)
         {
-            for (i = 0; i < lstParts.m_nCount; i++)
+            for (i = 0; i < lstParts.GetSize(); i++)
             {
                 Part* pTrail = lstParts[i];
                 if (pTrail->AsPartWeaponTrail())
@@ -5491,7 +5491,7 @@ void PostProcessGob(Gob* pGob)
     {
         lstParts.m_nCount = 0;
         MakeInlinePartList(pGob->m_lstDanglyBones[i], lstParts);
-        for (int j = 0; j < lstParts.m_nCount; j++)
+        for (int j = 0; j < lstParts.GetSize(); j++)
         {
             if (lstParts[j]->AsPartDanglyBone())
                 lstParts[j]->AsPartDanglyBone()->Initialize();
@@ -5793,7 +5793,7 @@ bool Gob::EnableControllingFrom(char* sPart, bool bEnable)
         {
             lstParts.Add(pPart->m_lstChildren[i]);
         }
-        while (lstParts.m_nCount > 0)
+        while (lstParts.GetSize() > 0)
         {
             Part* pChild = lstParts[0];
             if (!bEnable)
@@ -6024,7 +6024,7 @@ char* attach(char* sArguments)
 
     if (stricmp(sTarget, "null") == 0)
     {
-        pGob->SetBehavior(NULL, true);
+        pGob->SetBehavior(NULL);
         pGob->SetScene(NULL, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         return "unattached object from everything";
     }
@@ -6431,7 +6431,7 @@ char* DB_Length(char* sArguments)
     {
         pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fLength = fValue;
     }
-    safesprintf(g_sConsoleBuffer, 1024, "Length is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->m_fLength);
+    safesprintf(g_sConsoleBuffer, 1024, "Length is: %f", pPart->m_pMdlNode->AsMdlNodeDanglyBone()->GetLength());
     return g_sConsoleBuffer;
 }
 
@@ -6649,7 +6649,7 @@ void Gob::SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMateri
     {
         lstLoaded[i] = NULL;
     }
-    for (i = 0; i < lstAllParts.m_nCount; i++)
+    for (i = 0; i < lstAllParts.GetSize(); i++)
     {
         PartTriMesh* pMesh = lstAllParts[i]->AsPartTriMesh();
         if (pMesh == NULL)
@@ -6703,7 +6703,7 @@ bool Gob::SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMat
                 lstLoaded.Add(0);
             }
         }
-        for (i = 0; i < lstAllParts.m_nCount; i++)
+        for (i = 0; i < lstAllParts.GetSize(); i++)
         {
             PartTriMesh* pMesh = lstAllParts[i]->AsPartTriMesh();
             if (pMesh == NULL)
@@ -6776,7 +6776,7 @@ bool Gob::SetLocalMaterial(char* sMaterial)
     }
     List<Part*> lstParts(36);
     lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
+    while (lstParts.GetSize())
     {
         Part* pPart = lstParts[0];
         lstParts.DelIndex(0);
@@ -6812,7 +6812,7 @@ int Gob::MaterialInUse(Part* pExclude, CBaseMaterial* pMaterial)
 {
     List<Part*> lstParts;
     lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
+    while (lstParts.GetSize())
     {
         Part* pPart = lstParts[0];
         lstParts.DelIndex(0);
@@ -7035,7 +7035,7 @@ void Gob::GraftShadowModel(char* sModel)
         m_pShadowGraft = g_pShadowGraftManager->GetShadowGraft(this, sModel);
         if (m_pShadowGraft)
         {
-            for (int i = 0; i < lstParts.m_nCount; i++)
+            for (int i = 0; i < lstParts.GetSize(); i++)
             {
                 Part* pPart = lstParts[i];
                 pPart->m_pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pMdlNode->m_nNodeID);
@@ -7050,7 +7050,7 @@ void Gob::GraftShadowModel(char* sModel)
     else
     {
         m_pShadowGraft = NULL;
-        for (int i = 0; i < lstParts.m_nCount; i++)
+        for (int i = 0; i < lstParts.GetSize(); i++)
         {
             lstParts[i]->m_pShadowPart = NULL;
         }
@@ -7136,7 +7136,7 @@ void Gob::SetupShadowGraftBones()
     {
         List<Part*> lstParts;
         MakeInlinePartList(m_pRootPart, lstParts);
-        for (int i = 0; i < lstParts.m_nCount; i++)
+        for (int i = 0; i < lstParts.GetSize(); i++)
         {
             Part* pPart = lstParts[i];
             if (pPart->m_pShadowPart)
@@ -7301,7 +7301,7 @@ void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled)
 {
     Gob* pGob = (Gob*)pObject;
     float fScale = bEnabled ? 1.0f : 0.0f;
-    for (int i = 0; i < pGob->m_lstWeaponTrails.m_nCount; i++)
+    for (int i = 0; i < pGob->m_lstWeaponTrails.GetSize(); i++)
     {
         PartWeaponTrail* pTrail = pGob->m_lstWeaponTrails[i]->AsPartWeaponTrail();
         if (pTrail)

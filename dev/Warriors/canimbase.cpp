@@ -129,7 +129,7 @@ void CAnimBase::LoadModelAnimState(CReplayAnimState* pState)
         for (int i = 0; i < pState->m_cBase.m_nNumAnims; i++)
         {
             m_pModel->PlayAnimation((char*)pState->m_cBase.m_pAnims[i].m_cName.GetResRef(), pState->m_cBase.m_pAnims[i].m_fSpeed,
-                                    pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime, -1.0f, NULL);
+                                    pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime);
         }
     }
 }
@@ -200,7 +200,7 @@ BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayF
     }
     char* sName = GetAnimationName(nAnimation);
     fSpeed *= g_pRules->m_cAnimations.GetAnimSpeed(nAnimation, NULL);
-    return sName && m_pModel->PlayAnimation(sName, fSpeed, nPlayFlags, fBlend, -1.0f, NULL);
+    return sName && m_pModel->PlayAnimation(sName, fSpeed, nPlayFlags, fBlend);
 }
 
 // PC 0x004FF3F0

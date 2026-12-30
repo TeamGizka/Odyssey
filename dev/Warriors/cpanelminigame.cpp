@@ -269,7 +269,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
     if (pWarriorsManager->GetPanel(PANEL_HELP_BAR) == NULL)
     {
-        pManager->NewPanel(PANEL_HELP_BAR, 0);
+        pManager->NewPanel(PANEL_HELP_BAR);
         pManager->GetPanel(PANEL_HELP_BAR)->m_fAlpha = 0.0f;
     }
     pWarriorsManager = pManager->AsWarriorsManager();
@@ -459,7 +459,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         if (g_pAppBase->GetGameOptions()->GetMGUnlocked(cMission.m_nGroup))
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
-            g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState, 0);
+            g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
             CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
             int* pnWeapons = pGameOptions->m_anMGUnlocked;
             int nWeapons = 0;
@@ -470,7 +470,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
             CExoString sNone;
             if (nWeapons >= GAMEOPTIONS_NUM_MG_WEAPON_SLOTS)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT);
                 CPanelMGSpecialSelect* pPanel = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
                 pPanel->SetMGData(nMissionGroup, sNone, sNone, false, -1, true);
             }
@@ -516,7 +516,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
             CGuiExtent cExtent = m_lbDesc.m_cExtent;
             cExtent.m_nWidth -= m_lbDesc.m_cScrollBar.m_cExtent.m_nWidth;
             m_lblDesc.SetExtent(cExtent);
-            int nHeight = m_lblDesc.m_cText.GetIdealHeight(-1);
+            int nHeight = m_lblDesc.m_cText.GetIdealHeight();
             if (nHeight == 0)
             {
                 nHeight = 1;
@@ -524,7 +524,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
             cExtent.m_nHeight = nHeight;
             m_lblDesc.SetExtent(cExtent);
             CGuiControl* pDesc = &m_lblDesc;
-            m_lbDesc.AddControls(&pDesc, 1, FALSE, FALSE, FALSE, TRUE);
+            m_lbDesc.AddControls(&pDesc, 1, FALSE);
             if (nHeight > m_lbDesc.m_cExtent.m_nHeight)
             {
                 m_lbDesc.SetItemsOversized(TRUE);
@@ -534,7 +534,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
                 m_lbDesc.SetItemsOversized(FALSE);
             }
             CGuiListBox* pScore = &m_lbScore;
-            pScore->SetTopVisible(pList->m_nTopVisibleItem, false);
+            pScore->SetTopVisible(pList->m_nTopVisibleItem);
             m_lbScore.SetSelectedControl(nMission, FALSE);
         }
     }

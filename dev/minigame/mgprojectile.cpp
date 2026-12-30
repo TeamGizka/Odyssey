@@ -393,7 +393,7 @@ bool CMGProjectile::TakeDamage(int nDamage)
 void CMGAirRocket::Activate()
 {
     CMGObject::Activate();
-    m_pModel->PlayAnimation("start", 1.0f, 0, 0.0f, -1.0f, NULL);
+    m_pModel->PlayAnimation("start", 1.0f, 0);
 }
 
 // PC 0x00686900
@@ -586,7 +586,7 @@ void CMGGroundRocket::Update(float fDeltaTime)
                 m_vStartVelocity = (vPosition - m_pModel->GetPosition()) / fDeltaTime;
                 m_vStartPosition = vPosition;
                 m_fTime = 0.0f;
-                m_pModel->PlayAnimation("start", 1.0f, 0, 0.0f, -1.0f, NULL);
+                m_pModel->PlayAnimation("start", 1.0f, 0);
             }
             break;
 
@@ -714,7 +714,7 @@ Vector CMGBomb::ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fT
 // PC 0x006876A0
 void CMGBomb::ComputeHitPoint()
 {
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cHitInfo;
     Vector vStart = m_pOwner->GetPosition();
     vStart.m_fY += m_fLead;
     Vector vDirection = vStart - m_vCameraPosition;
@@ -737,7 +737,7 @@ void CMGBomb::ComputeHitPoint()
             pRooms[nRoom].GetWalkMesh()->GetMeshBoundingBox(vMinimum, vMaximum);
             if (BoxIntersect(vStart, vEnd, vMinimum, vMaximum))
             {
-                cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+                cHitInfo.ClearAll();
                 cHitInfo.m_nMaterialMask = 0;
                 pRooms[nRoom].GetWalkMesh()->GetMeshBoundingBoxLocal(vMinimum, vMaximum);
                 if (pRooms[nRoom].CheckAABBAll(vStart, vEnd, cHitInfo))
@@ -901,7 +901,7 @@ int CMGShockWave::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, 
     int nResult = CMGObject::Spawn(pParams->m_sModel.CStr(), vPosition, pParams->m_fSpeed, pParams->m_nHitPoints, pParams->m_nHitDamage, nTeam, eElement);
     if (nResult)
     {
-        m_pModel->PlayAnimation("impact", 1.0f, 0, 0.0f, -1.0f, NULL);
+        m_pModel->PlayAnimation("impact", 1.0f, 0);
     }
     return nResult;
 }
@@ -973,7 +973,7 @@ void CMGTrackingProjectile::FireSideCar(int nWeapon)
         {
             pProjectile->m_vVelocity = vDirection;
             pProjectile->CompensateScrollSpeed(true);
-            pProjectile->SetOwner(m_pOwner, NULL);
+            pProjectile->SetOwner(m_pOwner);
         }
     }
 }

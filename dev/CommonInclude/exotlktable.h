@@ -137,9 +137,9 @@ public:
     unsigned long GetLanguageVersion();
     BOOL ExoIsDBCSLeadByte(unsigned char c);
     char* RemapFontName(char* sFontName);
-    CExoString GetSimpleString(STRREF strId, BOOL bCache, unsigned char nGender);
+    CExoString GetSimpleString(STRREF strId, BOOL bCache = TRUE, unsigned char nGender = 0);
 
-    BOOL Fetch(STRREF strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache)
+    BOOL Fetch(STRREF strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache = TRUE)
     {
         m_currentGender = nGender;
         return FetchInternal(strId, strRes, bParse, bCache);

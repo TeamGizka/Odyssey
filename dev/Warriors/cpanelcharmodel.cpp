@@ -321,7 +321,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     StopLoadFromLayout();
 
     STR_RES cPoints;
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_AVAILABLE_POINTS, cPoints, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_AVAILABLE_POINTS, cPoints, 0, FALSE);
     m_sPointsLeft = cPoints.m_sString;
     m_cRoomView.SetExtent(m_lMoves[CHAR_MODEL_MOVE_ROOM].m_cExtent);
     m_lblLeftArrow.SetExtent(m_lMoves[CHAR_MODEL_MOVE_LEFT_ARROW].m_cExtent);
@@ -529,9 +529,9 @@ void CPanelCharacterModelSelect::OnSelectButton(CGuiControl* pControl, long nPar
             case CUSTOM_STEP_STATS:
                 if (m_nPointsLeft > 0)
                 {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                     CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
-                    pConfirm->HideCancelButton(TRUE);
+                    pConfirm->HideCancelButton();
                     pConfirm->SetTextLabel(STRREF_SPEND_POINTS);
                 }
                 else
@@ -621,12 +621,12 @@ void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
         SetDescription(m_lStyles[m_nCurrentStyle].m_nDescriptionStrRef);
         if (m_pModel != NULL)
         {
-            m_pModel->PlayAnimation("exit", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
-            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, TRUE, FALSE, TRUE);
+            m_pModel->PlayAnimation("exit", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
+            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, TRUE);
         }
         else
         {
-            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
+            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE);
             SwapRIMs();
         }
     }
@@ -708,14 +708,14 @@ void CPanelCharacterModelSelect::SwapRIMs()
         const CExoString& sRIM = m_lStyles[m_nCurrentStyle].m_sRIM;
         if (g_pExoResMan->GetResourceImageFileState(sRIM) != RESOURCE_IMAGE_FILE_LOADED)
         {
-            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
+            g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE);
         }
         if (m_pModel != NULL)
         {
             RepositionModel();
             m_pModel->RemoveAddInAnimations(NULL);
             m_pModel->LoadAddInAnimations(m_lStyles[m_nCurrentStyle].m_sModel.CStr(), 0);
-            m_pModel->PlayAnimation("ready", 1.0f, 0, 0.0f, 0.5f, NULL);
+            m_pModel->PlayAnimation("ready", 1.0f, 0, 0.0f, 0.5f);
         }
     }
 }
@@ -1141,7 +1141,7 @@ void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
     pScene->RemoveModel(0, TRUE);
     m_pModel = pScene->AddModel(sModel, 0);
     m_pModel->GraftShadowModel(sShadowModel.CStr());
-    m_pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_QUEUE | Gob::ANIMATION_FLAG_RESTART, 0.0f, 0.01f, NULL);
+    m_pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_QUEUE | Gob::ANIMATION_FLAG_RESTART, 0.0f, 0.01f);
     CRoom* pRoom = pScene->GetRooms();
     EXOASSERT(pRoom);
     m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));
@@ -1159,7 +1159,7 @@ void CPanelCharacterModelSelect::SetCurrentModel(int nCurrentModel)
         vCamera = pCamera->GetPosition();
     }
     m_cRoomView.GetScene()->PointCameraAtObject(m_pModel, 0.75f, &vCamera);
-    m_pCallBack = m_pModel->RegisterStringCallBack(EndAnimationCallBack, "*", this, 10.0f, true);
+    m_pCallBack = m_pModel->RegisterStringCallBack(EndAnimationCallBack, "*", this);
 }
 
 // PC 0x00538C10
@@ -1293,7 +1293,7 @@ void CPanelCharacterModelSelect::SetDescription(STRREF nStrRef)
     cExtent.m_nWidth -= m_lbStyleDesc.m_cScrollBar.m_cExtent.m_nWidth;
     m_lblStyleDesc.SetExtent(cExtent);
     m_lblStyleDesc.m_cText.m_cParams.SetStrRef(nStrRef);
-    int nHeight = m_lblStyleDesc.m_cText.GetIdealHeight(-1);
+    int nHeight = m_lblStyleDesc.m_cText.GetIdealHeight();
     if (nHeight == 0)
     {
         nHeight = 1;
@@ -1301,7 +1301,7 @@ void CPanelCharacterModelSelect::SetDescription(STRREF nStrRef)
     cExtent.m_nHeight = nHeight;
     m_lblStyleDesc.SetExtent(cExtent);
     CGuiControl* pControl = &m_lblStyleDesc;
-    m_lbStyleDesc.AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
+    m_lbStyleDesc.AddControls(&pControl, 1, FALSE);
     if (nHeight > m_lbStyleDesc.m_cExtent.m_nHeight)
     {
         m_lbStyleDesc.SetItemsOversized(TRUE);
@@ -1318,7 +1318,7 @@ void CPanelCharacterModelSelect::PlaceModelView()
     CPanelModelView* pView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pView = m_pManager->AsWarriorsManager()->GetModelView();
         pView->AddParentPanel(this);
     }

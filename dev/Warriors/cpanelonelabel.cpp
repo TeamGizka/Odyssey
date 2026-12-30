@@ -59,7 +59,7 @@ void CPanelOneLabel::SetText(const CExoString& sText, Vector vColor, BOOL bResiz
         CGuiExtent cExtent = m_cExtent;
         Resize(m_lblText.m_cText.GetIdealWidth(nWidth), cExtent.m_nHeight);
         cExtent = m_cExtent;
-        Resize(cExtent.m_nWidth, m_lblText.m_cText.GetIdealHeight(-1));
+        Resize(cExtent.m_nWidth, m_lblText.m_cText.GetIdealHeight());
     }
 }
 

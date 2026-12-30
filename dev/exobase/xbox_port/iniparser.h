@@ -19,14 +19,14 @@ public:
     char* GetLine(char* szLine);
     char* GetNextLine(char* szLine);
     char* GetNextLineRaw(char* szLine);
-    char* FindSection(const char* szSection, int bIgnoreCase);
+    char* FindSection(const char* szSection, BOOL bIgnoreCase);
     char* FindSectionLower(const char* szSection);
-    char* FindEntry(char* szSection, char* szEntry, int bKeepCase);
+    char* FindEntry(char* szSection, char* szEntry, BOOL bKeepCase);
     char* FindNextEntry(const char* szEntry);
-    int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int bKeepCase);
-    int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int bKeepCase, int bLoadFile);
-    int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, int bLoadFile);
-    int CountSectionHeaders(char* szFile, int bLoadFile);
+    int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, BOOL bKeepCase);
+    int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, BOOL bKeepCase = FALSE, BOOL bLoadFile = FALSE);
+    int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, BOOL bLoadFile);
+    int CountSectionHeaders(char* szFile, BOOL bLoadFile);
     int WriteIniEntry(char*, char*, char*, char*);
 
     char* m_pBuffer;                        // +0

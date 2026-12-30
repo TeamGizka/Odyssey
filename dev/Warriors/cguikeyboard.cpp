@@ -211,16 +211,16 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
         CExoString sText = m_sText;
         while (sText.GetLength() > 0 && sText[0] == ' ')
         {
-            CExoString sRest = sText.SubString(1, -1);
+            CExoString sRest = sText.SubString(1);
             sText = sRest;
         }
         if (sText.GetLength() <= 0)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
             pConfirm->SetTextLabel(STRREF_ENTER_NAME);
-            pConfirm->HideCancelButton(TRUE);
+            pConfirm->HideCancelButton();
         }
         else
         {
@@ -505,7 +505,7 @@ void CGuiKeyBoardSymbols::OnExitKeyboard(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_sText != m_sOriginalText)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
             pConfirm->SetTextLabel(STRREF_DISCARD_NAME);
@@ -629,16 +629,16 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
         CExoString sText = m_sText;
         while (sText.GetLength() > 0 && sText[0] == ' ')
         {
-            CExoString sRest = sText.SubString(1, -1);
+            CExoString sRest = sText.SubString(1);
             sText = sRest;
         }
         if (sText.GetLength() <= 0)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
             pConfirm->SetTextLabel(STRREF_ENTER_NAME);
-            pConfirm->HideCancelButton(TRUE);
+            pConfirm->HideCancelButton();
         }
         else
         {
@@ -757,7 +757,7 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_KEYBOARD_SYMBOLS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_KEYBOARD_SYMBOLS);
         g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetOriginalText(m_sOriginalText);
         g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetDefaultText(m_sText);
         CGuiKeyBoardSymbols* pSymbols = g_pAppBase->GetGuiManager()->GetKeyBoardSymbols();
@@ -802,7 +802,7 @@ void CGuiKeyBoard::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_sText != m_sOriginalText)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
             pConfirm->SetTextLabel(STRREF_DISCARD_NAME);

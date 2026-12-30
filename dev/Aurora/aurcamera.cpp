@@ -15,7 +15,7 @@ Camera* g_pLastCamera = NULL;
 
 // PC 0x005E0BA0
 Camera::Camera(char* sName)
-    : Gob(sName), m_lstViewVolume(0)
+    : Gob(sName), m_lstViewVolume()
 {
     m_fViewAngle = 45.0f;
     m_fNearClip = 0.1f;

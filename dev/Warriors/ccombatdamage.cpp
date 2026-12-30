@@ -138,9 +138,9 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
     m_fAnimLength = 0.0f;
     if (bMoving && m_pCreature)
     {
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, TRUE, m_nGetUpType, 2.0f);
-        m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, TRUE, m_nGetUpType);
+        m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE);
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         m_fWallFactor = m_fDistance;
         if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
@@ -186,19 +186,19 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                     CCombatAnimationElement cElement;
                     if (m_pCreature->GetStatus(STATUS_SLAMMED))
                     {
-                        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
+                        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
                         if (m_nGetUpAnimation == KNOCKBACK_ANIMATION_SLAM)
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_BACK, 0, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_BACK, 0);
                         }
                         else
                         {
-                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_FRONT, 0, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_SLAMMED_FRONT, 0);
                         }
                     }
                     else
                     {
-                        m_pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
+                        m_pCreature->GetCombatAnimation()->ResetExcludingMeta();
                         m_fAnimLength = GetTotalAnimLength();
                         m_fDistance = fastmag(m_vStartPosition - m_vEndPosition);
                         m_fSpeed = m_fDistance / m_fAnimLength;
@@ -211,10 +211,10 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
                         cElement.m_nType = m_nGetUpType;
                         cElement.m_nStyle = m_pCreature->GetCurrentStyle();
                         cElement.m_nStyleLevel = 1;
-                        m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
+                        m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement);
                         if (m_nGetUpType == COMBAT_ANIM_TYPE_PUSHBACK)
                         {
-                            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->GetId(), EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
+                            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->GetId(), EFFECT_LOD_ALWAYS, 1000);
                         }
                     }
                 }
@@ -224,22 +224,22 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
             }
             else
             {
-                m_pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
+                m_pCreature->GetCombatAnimation()->ResetExcludingMeta();
                 CCombatAnimationElement cElement;
                 cElement.m_bCombo = TRUE;
                 cElement.m_nAnimation = m_nGetUpAnimation;
                 cElement.m_nType = m_nGetUpType;
                 cElement.m_nStyle = m_pCreature->GetCurrentStyle();
                 cElement.m_nStyleLevel = 1;
-                m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
+                m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement);
                 m_pCreature->RemoveSlamVisualEffect();
             }
         }
     }
     else if (m_pCreature)
     {
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
         g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
     }
 }
@@ -251,7 +251,7 @@ BOOL CKnockbackInfo::CreateKnockbackEffect(int nAnimation, const CObjectId& oidC
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
         pEffect->SetCreator(oidCreator);
         pEffect->SetInteger(0, KNOCKBACK_EFFECT_SLAM);
-        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        m_pCreature->ApplyEffect(pEffect);
         return TRUE;
     }
     if (nType == KNOCKBACK_EFFECT_PUSH)
@@ -259,7 +259,7 @@ BOOL CKnockbackInfo::CreateKnockbackEffect(int nAnimation, const CObjectId& oidC
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_KNOCKBACK, 0);
         pEffect->SetCreator(oidCreator);
         pEffect->SetInteger(0, KNOCKBACK_EFFECT_PUSH);
-        m_pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+        m_pCreature->ApplyEffect(pEffect);
         return TRUE;
     }
     return FALSE;
@@ -270,7 +270,7 @@ void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMai
     CObjectId aoidCreatures[KNOCKBACK_MAX_IN_RADIUS];
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CObjectId* pList = NULL;
-    int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, fRadius, &pList, TRUE);
+    int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, fRadius, &pList);
     if (nCount > 0)
     {
         int i;
@@ -292,8 +292,8 @@ void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMai
                     BOOL bReactOnly = !bMainTarget && pCreature->GetId() == oidMainTarget;
                     CCombatAnimationElement cElement;
                     CKnockbackInfo* pInfo = pCreature->GetKnockbackInfo();
-                    pInfo->m_vEndPosition = pCreature->m_cPositional.m_vPosition + (pCreature->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition) * KNOCKBACK_RADIUS_FACTOR;
-                    float fFacing = (m_pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition) * pCreature->m_cPositional.m_vOrientation;
+                    pInfo->m_vEndPosition = pCreature->m_cPositional.GetPosition() + (pCreature->m_cPositional.GetPosition() - m_pCreature->m_cPositional.GetPosition()) * KNOCKBACK_RADIUS_FACTOR;
+                    float fFacing = (m_pCreature->m_cPositional.GetPosition() - pCreature->m_cPositional.GetPosition()) * pCreature->m_cPositional.GetOrientation();
                     if (fFacing >= 0.0f)
                     {
                         if (bReactOnly)
@@ -337,7 +337,7 @@ void CKnockbackInfo::ApplyKnockbackInRadius(float fRadius, BOOL bSlam, BOOL bMai
 
                     if (bReactOnly)
                     {
-                        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
+                        pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement);
                     }
                     else if (bSlam)
                     {
@@ -489,7 +489,7 @@ float CKnockbackInfo::GetTotalAnimLength()
         return 0.0f;
     }
     char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
-    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength, NULL);
+    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength);
     fTotalLength += fLength;
     int nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
@@ -497,7 +497,7 @@ float CKnockbackInfo::GetTotalAnimLength()
         while (nAnimation != -1)
         {
             szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
-            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength, NULL);
+            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo(szAnimation, &fLength);
             fTotalLength += fLength;
             nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(nAnimation, nStyle);
         }
@@ -535,15 +535,15 @@ void CRingOutInfo::ControlRingOut()
     CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
     if (pAnimBase && pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
     {
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, (unsigned long)-1, 2.0f);
-        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, (unsigned long)-1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE);
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         if (m_nSteps < 1)
         {
             Vector vPosition = m_pCreature->m_cPositional.GetPosition() - m_pCreature->GetKnockbackInfo()->m_vStartPosition;
             vPosition.Normalize();
             vPosition = m_pCreature->m_cPositional.GetPosition() + vPosition * RINGOUT_DISTANCE;
-            m_pCreature->SetPosition(vPosition, TRUE);
+            m_pCreature->SetPosition(vPosition);
             m_nSteps++;
             m_vPosition = vPosition;
         }
@@ -551,7 +551,7 @@ void CRingOutInfo::ControlRingOut()
         {
             Vector vPosition = m_vPosition;
             vPosition.m_fZ -= RINGOUT_FALL_STEP;
-            m_pCreature->SetPosition(vPosition, TRUE);
+            m_pCreature->SetPosition(vPosition);
             m_vPosition = vPosition;
             m_fTime += RINGOUT_FALL_STEP;
             float fAlpha = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() - RINGOUT_FADE_STEP;
@@ -574,7 +574,7 @@ void CRingOutInfo::ControlRingOut()
             }
             m_pCreature->VisualEffect_Destroy(m_nVisualEffect);
             g_pAppBase->GetCampaign()->GetPlayerCreature()->SetCombatCameraBehavior(0);
-            m_pCreature->SetStatus(STATUS_NO_POSITION_CHECK, FALSE, (unsigned long)-1, 2.0f);
+            m_pCreature->SetStatus(STATUS_NO_POSITION_CHECK, FALSE);
             m_pCreature->SetHealth(m_pCreature->GetHealth() * -2, FALSE);
             m_nSteps = 0;
         }

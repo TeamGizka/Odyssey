@@ -81,7 +81,7 @@ public:
     void SetGoal(CCrowdGoal* pGoal)
     {
         m_pGoal = pGoal;
-        m_vGoalPosition = pGoal->m_vPosition;
+        m_vGoalPosition = pGoal->GetPosition();
     }
 
     void SetOrientation(Vector vOrientation);

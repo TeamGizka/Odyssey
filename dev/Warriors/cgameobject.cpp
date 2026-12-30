@@ -422,7 +422,7 @@ CScriptLocation CGameObject::GetScriptLocation()
         return cLocation;
     }
 
-    cLocation.m_vPosition = pPositional->m_vPosition;
+    cLocation.m_vPosition = pPositional->GetPosition();
     cLocation.m_vOrientation = pPositional->GetOrientation();
     cLocation.m_oidArea = GetAreaId().GetId();
     return cLocation;
@@ -434,12 +434,12 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     CResRef cResRef;
     BOOL bSuccess;
 
-    pRes->ReadFieldVOID(pStruct, m_aBitArray, sizeof(m_aBitArray), "BitArray", bSuccess, NULL);
-    cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess, "");
+    pRes->ReadFieldVOID(pStruct, m_aBitArray, sizeof(m_aBitArray), "BitArray", bSuccess);
+    cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess);
     SetResRef(cResRef);
-    m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, "");
+    m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess);
 
-    BOOL bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
+    BOOL bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess);
     if (bSuccess)
     {
         if (bActive)
@@ -455,11 +455,11 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bUntargetable;
     if (pRes->GetFieldType(pStruct, "Untargetable", 0) == CResGFF::FIELD_BYTE)
     {
-        bUntargetable = pRes->ReadFieldBYTE(pStruct, "Untargetable", bSuccess, 0);
+        bUntargetable = pRes->ReadFieldBYTE(pStruct, "Untargetable", bSuccess);
     }
     else
     {
-        bUntargetable = pRes->ReadFieldINT(pStruct, "Untargetable", bSuccess, 0);
+        bUntargetable = pRes->ReadFieldINT(pStruct, "Untargetable", bSuccess);
     }
     if (bSuccess)
     {
@@ -473,7 +473,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    BOOL bUnselectable = pRes->ReadFieldBYTE(pStruct, "Unselectable", bSuccess, 0);
+    BOOL bUnselectable = pRes->ReadFieldBYTE(pStruct, "Unselectable", bSuccess);
     if (bSuccess)
     {
         if (bUnselectable)
@@ -486,7 +486,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->ReadFieldBYTE(pStruct, "PlotObject", bSuccess, 0))
+    if (pRes->ReadFieldBYTE(pStruct, "PlotObject", bSuccess))
     {
         SetBit(GAMEOBJECT_BIT_PLOT);
     }
@@ -660,8 +660,8 @@ void CGameObject::ClearAllEffects()
 
     if (AsCCreature() && AsCCreature()->GetStatus(STATUS_TRANSFORMED))
     {
-        AsCCreature()->SetStatus(STATUS_TRANSFORMING, TRUE, 1, TRANSFORM_END_DURATION);
-        AsCCreature()->SetStatus(STATUS_TRANSFORM_ENDING, TRUE, -1, TRANSFORM_END_DURATION);
+        AsCCreature()->SetStatus(STATUS_TRANSFORMING, TRUE, 1);
+        AsCCreature()->SetStatus(STATUS_TRANSFORM_ENDING, TRUE);
     }
 
     for (int i = lEffects.num - 1; i >= 0; i--)

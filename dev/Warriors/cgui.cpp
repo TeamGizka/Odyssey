@@ -308,11 +308,11 @@ int CGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
     nResult = pGFF->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
     if (nResult != 0)
     {
-        m_nLeft = pGFF->ReadFieldINT(&cExtent, "LEFT", bSuccess, 0);
-        m_nTop = pGFF->ReadFieldINT(&cExtent, "TOP", bSuccess, 0);
-        m_nWidth = pGFF->ReadFieldINT(&cExtent, "WIDTH", bSuccess, 0);
+        m_nLeft = pGFF->ReadFieldINT(&cExtent, "LEFT", bSuccess);
+        m_nTop = pGFF->ReadFieldINT(&cExtent, "TOP", bSuccess);
+        m_nWidth = pGFF->ReadFieldINT(&cExtent, "WIDTH", bSuccess);
         nResult = m_nHeight =
-            pGFF->ReadFieldINT(&cExtent, "HEIGHT", bSuccess, 0);
+            pGFF->ReadFieldINT(&cExtent, "HEIGHT", bSuccess);
     }
     return nResult;
 }
@@ -554,7 +554,7 @@ CGuiObject* CGuiPanel::HitCheckMouse(int nLocalX, int nLocalY)
     {
         nLocalX -= m_cExtent.m_nLeft;
         nLocalY -= m_cExtent.m_nTop;
-        for (int i = m_lControls.num - 1; i >= 0; i--)
+        for (int i = m_lControls.GetSize() - 1; i >= 0; i--)
         {
             if (m_lControls[i] != NULL && m_lControls[i]->GetVisible())
             {
@@ -594,7 +594,7 @@ void ResChangeUpdateHelper(CGuiListBox& cListBox)
 // PC 0x0051C6F0
 void CGuiPanel::ResChangeUpdate()
 {
-    for (int i = 0; i < m_lControls.num; i++)
+    for (int i = 0; i < m_lControls.GetSize(); i++)
     {
         if (m_lControls[i])
         {
@@ -662,7 +662,7 @@ void CGuiPanel::Draw(float fElapsed)
     }
     if (m_fAlpha > 0.0f)
     {
-        int nControls = m_lControls.num;
+        int nControls = m_lControls.GetSize();
         CGuiExtent cExtent = m_cExtent;
         if (AurGUISetupViewport(cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight,
                                 m_vColor, false, m_fAlpha))
@@ -807,7 +807,7 @@ void CGuiPanel::StartGameDrawing()
 // PC 0x0051CAD0
 void CGuiPanel::ConnectControlMoves()
 {
-    int nControls = m_lControls.num;
+    int nControls = m_lControls.GetSize();
 
     for (int i = 0; i < nControls; i++)
     {
@@ -846,18 +846,18 @@ void CGuiPanel::InitControl(CGuiControl& cControl, const CExoString& sTag,
 
         if (nIndex >= 0)
         {
-            if (nIndex < m_lControls.num)
+            if (nIndex < m_lControls.GetSize())
             {
                 m_lControls[nIndex] = &cControl;
             }
             else
             {
-                if (nIndex > m_lControls.num)
+                if (nIndex > m_lControls.GetSize())
                 {
                     do
                     {
                         m_lControls.Add(NULL);
-                    } while (nIndex > m_lControls.num);
+                    } while (nIndex > m_lControls.GetSize());
                 }
                 m_lControls.Add(&cControl);
             }
@@ -970,7 +970,7 @@ void CGuiPanel::BringControlForward(CGuiControl* pControl)
         EXOWARNING(FALSE, "CGuiPanel::BringControlForward - control is not a part of the panel");
         return;
     }
-    if (nIndex < m_lControls.num - 1)
+    if (nIndex < m_lControls.GetSize() - 1)
     {
         m_lControls.DelIndex(nIndex);
         m_lControls.Insert(pControl, nIndex + 1);
@@ -1339,7 +1339,7 @@ void CGuiManager::PlayGuiSound(char nSound)
 {
     if (nSound >= 0 && nSound < m_nGuiSounds)
     {
-        g_pExoSound->Play2DOneShotCue(m_psGuiSounds[nSound], SOUND_CUE_DEFAULT_FLAGS);
+        g_pExoSound->Play2DOneShotCue(m_psGuiSounds[nSound]);
     }
 }
 
@@ -2406,7 +2406,7 @@ void CGuiManager::DrawSafeRegion(float fElapsed)
         m_pSafeRegionPanel->m_vColor = Vector(-1.0f, -1.0f, -1.0f);
         m_pSafeRegionBorder->Initialize(CGuiExtent(),
                                         CGuiTextParams(),
-                                        CGuiBorderParams("border2b", "border1b", CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+                                        CGuiBorderParams("border2b", "border1b", CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f)));
     }
     m_pSafeRegionPanel->SetExtent(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight));
     int nX = MARGIN_NTSC_HORIZONTAL - m_pSafeRegionBorder->m_cBorder.GetBorderDim();
@@ -2448,9 +2448,9 @@ void CGuiManager::DrawPCBG(float fElapsed)
             m_pFullScreenBG = new CGuiLabel;
             m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
                                         CGuiTextParams(),
-                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f)));
         }
-        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG);
+        m_pFullScreenBG->m_cBorder.GetParams().SetFillImage(m_sFullScreenBG);
         m_pFullScreenBG->Draw(fElapsed);
         AurGUICloseViewport();
     }
@@ -2715,10 +2715,10 @@ void CGuiMouseInfo::SetMouseCursorImage(CExoString sImage, int nDeltaX, int nDel
 {
     if (m_pCursor != NULL)
     {
-        m_pCursor->m_cParams.SetFillImage(sImage);
-        m_pCursor->m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
-        m_pCursor->m_cParams.m_bRoundTilesX = TRUE;
-        m_pCursor->m_cParams.m_bRoundTilesY = TRUE;
+        m_pCursor->GetParams().SetFillImage(sImage);
+        m_pCursor->GetParams().SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
+        m_pCursor->GetParams().m_bRoundTilesX = TRUE;
+        m_pCursor->GetParams().m_bRoundTilesY = TRUE;
         m_nDeltaX = nDeltaX;
         m_nDeltaY = nDeltaY;
     }

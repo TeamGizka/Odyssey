@@ -33,12 +33,12 @@ BOOL CResArtPlaceable::ParseFile(void* pData)
         return FALSE;
     }
     m_nAppearance = ReadFieldDWORD(&cTopLevel, "AppearanceType", bSuccess, -1);
-    m_cConversation = ReadFieldCResRef(&cTopLevel, "Conversation", bSuccess, "");
-    m_cSoundAppType = ReadFieldCResRef(&cTopLevel, "SoundAppType", bSuccess, "");
-    m_nHitPoints = ReadFieldINT(&cTopLevel, "HitPoints", bSuccess, 0);
-    m_sSoundCue = ReadFieldCExoString(&cTopLevel, "SoundCue", bSuccess, "");
-    m_bIndestructible = ReadFieldBYTE(&cTopLevel, "Indestructible", bSuccess, 0);
-    m_bDisableAutoUse = ReadFieldBYTE(&cTopLevel, "DisableAutoUse", bSuccess, 0);
+    m_cConversation = ReadFieldCResRef(&cTopLevel, "Conversation", bSuccess);
+    m_cSoundAppType = ReadFieldCResRef(&cTopLevel, "SoundAppType", bSuccess);
+    m_nHitPoints = ReadFieldINT(&cTopLevel, "HitPoints", bSuccess);
+    m_sSoundCue = ReadFieldCExoString(&cTopLevel, "SoundCue", bSuccess);
+    m_bIndestructible = ReadFieldBYTE(&cTopLevel, "Indestructible", bSuccess);
+    m_bDisableAutoUse = ReadFieldBYTE(&cTopLevel, "DisableAutoUse", bSuccess);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;

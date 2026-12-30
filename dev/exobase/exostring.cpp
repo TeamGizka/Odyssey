@@ -837,7 +837,7 @@ BOOL CExoLocString::operator==(const CExoLocString& lsString) const
     }
     else
     {
-        sThis = g_pExoBase->GetTlkTable()->GetSimpleString(m_dwStringRef, m_nTlkFlags, 0);
+        sThis = g_pExoBase->GetTlkTable()->GetSimpleString(m_dwStringRef, m_nTlkFlags);
     }
     if (lsString.m_dwStringRef == STRREF_INVALID)
     {
@@ -845,7 +845,7 @@ BOOL CExoLocString::operator==(const CExoLocString& lsString) const
     }
     else
     {
-        sOther = g_pExoBase->GetTlkTable()->GetSimpleString(lsString.m_dwStringRef, lsString.m_nTlkFlags, 0);
+        sOther = g_pExoBase->GetTlkTable()->GetSimpleString(lsString.m_dwStringRef, lsString.m_nTlkFlags);
     }
     return sThis == sOther;
 }

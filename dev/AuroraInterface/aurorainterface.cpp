@@ -415,7 +415,7 @@ BOOL CAuroraInterface::AddResourceImageFile(char* szFileName, BOOL bBackgroundLo
     CExoString sFileName;
     sFileName = AURORAINTERFACE_RESOURCE_IMAGE_DIRECTORY;
     sFileName = sFileName + szFileName;
-    return g_pExoResMan->AddResourceImageFile(sFileName, bBackgroundLoad, FALSE, TRUE);
+    return g_pExoResMan->AddResourceImageFile(sFileName, bBackgroundLoad);
 }
 
 // PC 0x005D7110

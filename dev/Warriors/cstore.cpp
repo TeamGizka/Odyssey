@@ -218,7 +218,7 @@ void CStore::OpenStore()
     CFloatyManager().ShowAllElements(FALSE, STORE_HIDE_REASON);
     //
 
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_STORE, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_STORE);
     ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStore(this);
     ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetPlayerInventoryItems();
     ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStoreItems();

@@ -75,7 +75,7 @@ public:
         SUBTYPE_EXTRAORDINARY = 0x18
     };
 
-    CGameEffect(BOOL bCreateNewID);
+    CGameEffect(BOOL bCreateNewID = TRUE);
     CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility);
     ~CGameEffect();
 
@@ -111,7 +111,7 @@ public:
     void GetDelayTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void SetDelayTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
 
-    void CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists);
+    void CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists = FALSE);
     void SetCreator(const CObjectId& oidCreator);
     BOOL GetShowFloaties(CGameObject* pObject);
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);

@@ -1010,7 +1010,7 @@ public:
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, unsigned long oidCreator, BOOL& bBlocked);
-    virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck);
+    virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck = TRUE);
     virtual float GetPersonalSpace() { return m_fPersonalSpace; }
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CGameObject_Inventory* GetCGameObject_Inventory() { return &m_cInventory; }
@@ -1023,7 +1023,7 @@ public:
     virtual void SetId(const CObjectId& oidSelf);
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
-    virtual void Deactivate(BOOL bKeepActive);
+    virtual void Deactivate(BOOL bKeepActive = FALSE);
     virtual void Hilite();
     virtual void Unhilite();
     virtual unsigned long GetAnimModFlags();
@@ -1077,7 +1077,7 @@ public:
     virtual int GetCurrentStyle();
     virtual int GetCurrentStyleIndex() { return m_nCurrentStyleIndex; }
     virtual unsigned char GetCurrentStyleLevel();
-    virtual BOOL StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForce);
+    virtual BOOL StartStyleSwitch(unsigned long nStyle, BOOL bInstant = FALSE, BOOL bForce = TRUE);
     virtual BOOL FinishStyleSwitch(unsigned long nStyle);
     virtual void StyleSwitchProgression(int nIndex, unsigned long nStyle, BOOL bForce);
     virtual void SetCurrentStyleLevel(unsigned char nLevel);
@@ -1109,7 +1109,7 @@ public:
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
-    void SetAnimationSpeed(float fSpeed, float fStrafe);
+    void SetAnimationSpeed(float fSpeed, float fStrafe = 0.0f);
     Vector GetFootPosition(ECreatureFootstep eFootstep);
     int GetStat(int);
     BOOL IsStatChangeAllowed();
@@ -1118,14 +1118,14 @@ public:
     void RemoveDeathEffect();
     static void EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
     BOOL GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange);
-    BOOL SetAnimation(unsigned short, float, int, float, CAnimation*);
+    BOOL SetAnimation(unsigned short, float, int, float = 0.0f, CAnimation* = NULL);
     BOOL ForceMoveToPoint(CForcedAction*);
     BOOL IsLarge();
     void SetTimeFactorOverall(float);
     void SetTimeFactorProjectiles(float);
     BOOL IsTargetInYawRange(CGameObject*, BOOL);
     void EndLookAt();
-    BOOL LookAt(unsigned long, float, BOOL);
+    BOOL LookAt(unsigned long, float, BOOL = FALSE);
     int ModifyDamageChiGiven(int);
     int ModifyDamageFocusGiven(int);
     int ModifyDamageDrunkGiven(int);
@@ -1151,7 +1151,7 @@ public:
     void HealFocusToFull();
     void PlayHealSound();
     void PlayAttackSound();
-    void SetEmotion(ECreatureEmotions, BOOL, float);
+    void SetEmotion(ECreatureEmotions, BOOL, float = 0.0f);
     void DeleteAnimBaseSafe();
     void ResetAppearanceType();
     void SetCombatTemplate(unsigned short);
@@ -1186,7 +1186,7 @@ public:
     void HandleLandingEvent();
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
     BOOL IsInvulnerable(BOOL);
-    void SetChi(float, BOOL);
+    void SetChi(float, BOOL = FALSE);
     void SetChi(int nChi, BOOL bForce) { SetChi((float)nChi, bForce); }
     void SetChi(unsigned int nChi, BOOL bForce) { SetChi((float)nChi, bForce); }
     void SetFocus(float);
@@ -1198,7 +1198,7 @@ public:
     void RemoveSlamVisualEffect();
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, BOOL, unsigned long);
-    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight);
+    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight = FALSE);
     void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
     void ResolveBlockHitVisualEffect();
@@ -1207,7 +1207,7 @@ public:
     CObjectId GetMainCombatTarget() { return m_cTargetingSystem.GetMainCombatTarget(); }
     CObjectId GetBackgroundCombatTarget() { return m_cTargetingSystem.GetBackgroundCombatTarget(); }  // PC 0x00436A40
     // PC 0x00433690
-    void SetMainCombatTarget(CObjectId oidTarget, BOOL bForce) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
+    void SetMainCombatTarget(CObjectId oidTarget, BOOL bForce = FALSE) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
     void LookAtNearestObject();
     int ModifyDamageHealthGiven(int nDamage);
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, BOOL, BOOL, BOOL&);
@@ -1223,7 +1223,7 @@ public:
     BOOL UpdateCombatPosition(float);
     BOOL SameCombatArea(CCreature* pCreature);
     BOOL SameCombatArea(CObjectId oidObject);
-    void SetStatus(unsigned short, BOOL, unsigned long, float);
+    void SetStatus(unsigned short, BOOL, unsigned long = 0xFFFFFFFF, float = 2.0f);
     void ClearEffect(int);
     void SetPauseAnimation(int);
     void AcquireMGWeapon(int, int, int);
@@ -1252,7 +1252,7 @@ public:
     CObjectId GetClosestTarget();
     void ResolveBlockEffects();
     void BreakBlock();
-    void EndBlockEffects(BOOL);
+    void EndBlockEffects(BOOL = TRUE);
     BOOL ResolveTextureReplace(int);
     int ResolveTransformation(int nStyle, BOOL bStyleOnly);
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, BOOL bReport);
@@ -1263,19 +1263,19 @@ public:
     void StopCharging();
     void AcquireGem(int, int, BOOL);
     float GetMaxMovementSpeed(BOOL bRunning);
-    BOOL DoEvasion(float, float, int);
+    BOOL DoEvasion(float, float, int = 0);
     void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);
     BOOL SetOverrideBodyMaterial(int);
     BOOL SetOverrideHeadMaterial(int);
-    BOOL ApplyEffect(CGameEffect*, BOOL, BOOL);
+    BOOL ApplyEffect(CGameEffect*, BOOL = FALSE, BOOL = FALSE);
     void DecrementTemporaryStyleDuration();
     void LoadSharedCombatStuntmodel();
     void CleanTemporaryStyle(BOOL);
     void UpdateFloatyIcons();
     int VerifyDyingIndex(CGameEffect* pEffect);
     BOOL AttachAreaStuntModel();
-    BOOL SetPosition(Vector const&, BOOL);
+    BOOL SetPosition(Vector const&, BOOL = TRUE);
     void UpdateOrientation();
     BOOL SetPrecalculatedPosition(Vector const&, Vector*);
     BOOL SaveStyles(CResGFF*, CResStruct*);
@@ -1316,7 +1316,7 @@ public:
     void RegisterCombatCallbacks();
     BOOL AddCastSpellActions(unsigned long, unsigned long, unsigned char);
     BOOL AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
-    BOOL AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int);
+    BOOL AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int = -1);
     BOOL AddPathfindingWaitActionToFront(unsigned short);
     int AIActionCastSpell(CAIActionNode*);
     int AIActionSetFacing(CAIActionNode*);

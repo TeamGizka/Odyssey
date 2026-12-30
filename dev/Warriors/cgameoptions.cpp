@@ -147,7 +147,7 @@ void CGameOptions::SaveToDisk()
         return;
     }
 
-    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, RESTYPE_INVALID, FALSE);
+    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, RESTYPE_INVALID);
 
     BOOL bJadeMaster = FALSE;
     if (m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
@@ -156,31 +156,31 @@ void CGameOptions::SaveToDisk()
         RestoreCombatDifficulty();
     }
 
-    SettingsSerializer::WriteSetting("Sound", "SoundFXVolume", m_nSoundFXVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "MusicVolume", m_nMusicVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "MovieVolume", m_nMovieVolume, false);
-    SettingsSerializer::WriteSetting("Sound", "VoiceVolume", m_nVoiceVolume, false);
-    SettingsSerializer::WriteSetting("Difficulty", "Combat", m_nCombatDifficulty, false);
-    SettingsSerializer::WriteSetting("Difficulty", "Minigame", m_nMinigameDifficulty, false);
-    SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles, false);
-    SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble, false);
-    SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false);
+    SettingsSerializer::WriteSetting("Sound", "SoundFXVolume", m_nSoundFXVolume);
+    SettingsSerializer::WriteSetting("Sound", "MusicVolume", m_nMusicVolume);
+    SettingsSerializer::WriteSetting("Sound", "MovieVolume", m_nMovieVolume);
+    SettingsSerializer::WriteSetting("Sound", "VoiceVolume", m_nVoiceVolume);
+    SettingsSerializer::WriteSetting("Difficulty", "Combat", m_nCombatDifficulty);
+    SettingsSerializer::WriteSetting("Difficulty", "Minigame", m_nMinigameDifficulty);
+    SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles);
+    SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble);
+    SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode);
     CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
     if (pTlkFile && pTlkFile->m_header.LanguageType == 0)
     {
-        SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore, false);
+        SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore);
     }
 
-    SettingsSerializer::WriteSetting("Minigame", "MGStatus", m_nMGStatus, false);
+    SettingsSerializer::WriteSetting("Minigame", "MGStatus", m_nMGStatus);
     for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
     {
         sprintf(szName, "Special%i", i);
-        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGSpecial[i], false);
+        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGSpecial[i]);
     }
     for (i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
     {
         sprintf(szName, "Unlocked%i", i);
-        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGUnlocked[i], false);
+        SettingsSerializer::WriteSetting("Minigame", szName, m_anMGUnlocked[i]);
     }
 
     if (bJadeMaster)
@@ -522,7 +522,7 @@ BOOL CGameOptions::SetMGHighScore(int nMinigame, int nScore)
     {
         m_anMGHighScore[nMinigame] = nScore;
         sprintf(szName, "HighScore%i", nMinigame);
-        SettingsSerializer::WriteSetting("Minigame", szName, nScore, false);
+        SettingsSerializer::WriteSetting("Minigame", szName, nScore);
         bNewHighScore = TRUE;
     }
 

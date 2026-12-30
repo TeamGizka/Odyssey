@@ -51,14 +51,14 @@ CGameObject_Effects::CGameObject_Effects()
 // PC 0x004E0440
 void CGameObject_Effects::Clean()
 {
-    if (m_lEffects.num > 0 && m_pParent)
+    if (m_lEffects.GetSize() > 0 && m_pParent)
     {
         m_pParent->ClearAllEffects();
     }
 
     m_lEffectTargets.SetSize(0);
 
-    while (m_lPendingEffects.num > 0)
+    while (m_lPendingEffects.GetSize() > 0)
     {
         CGameEffect* pEffect = m_lPendingEffects[0];
         m_lPendingEffects.DelIndex(0);
@@ -66,7 +66,7 @@ void CGameObject_Effects::Clean()
     }
     m_lPendingEffects.SetSize(0);
 
-    while (m_lDelayedEffects.num > 0)
+    while (m_lDelayedEffects.GetSize() > 0)
     {
         CGameEffect* pEffect = m_lDelayedEffects[0];
         m_lDelayedEffects.DelIndex(0);
@@ -82,7 +82,7 @@ BOOL CGameObject_Effects::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cEffect;
     BOOL bSuccess = TRUE;
 
-    m_nEffectListPosition = pRes->ReadFieldWORD(pStruct, "EffectListPosition", bSuccess, 0);
+    m_nEffectListPosition = pRes->ReadFieldWORD(pStruct, "EffectListPosition", bSuccess);
     if (pRes->GetList(&cEffectList, pStruct, "EffectList"))
     {
         for (unsigned int i = 0; i < pRes->GetListCount(&cEffectList); i++)
@@ -107,7 +107,7 @@ BOOL CGameObject_Effects::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldWORD(pStruct, m_nEffectListPosition, "EffectListPosition", 0);
 
     pRes->AddList(&cEffectList, pStruct, "EffectList");
-    for (int i = 0; i < m_lEffects.num; i++)
+    for (int i = 0; i < m_lEffects.GetSize(); i++)
     {
         pRes->AddListElement(&cEffect, &cEffectList, 0);
         m_lEffects[i]->SaveGameEffect(pRes, &cEffect);
@@ -121,7 +121,7 @@ BOOL CGameObject_Effects::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E1530
 void CGameObject_Effects::Activate()
 {
-    for (int i = 0; i < m_lPendingEffects.num; i++)
+    for (int i = 0; i < m_lPendingEffects.GetSize(); i++)
     {
         ApplyEffect(m_lPendingEffects[i], TRUE, FALSE);
     }
@@ -190,7 +190,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
         {
             if (m_bUpdatingEffects == TRUE)
             {
-                RemoveEffectById(pEffect->GetID(), FALSE);
+                RemoveEffectById(pEffect->GetID());
                 return FALSE;
             }
         }
@@ -204,7 +204,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
 
             if (GetParent()->AsCCreature())
             {
-                CCrustEffect::Create(nCrustEffect, GetParent()->GetId(), EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                CCrustEffect::Create(nCrustEffect, GetParent()->GetId(), EFFECT_LOD_HIGH, CRUST_DURATION_ANIMATION);
                 CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->GetCreator());
                 if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(GetParent()->AsCCreature()))
                 {
@@ -245,7 +245,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
             }
             else
             {
-                RemoveEffectById(pOther->GetID(), FALSE);
+                RemoveEffectById(pOther->GetID());
             }
         }
     }
@@ -309,7 +309,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
     }
     else if (pEffect->GetType() == CEffectListHandler::EFFECT_LINK && bLinked == TRUE && m_bUpdatingEffects == TRUE)
     {
-        RemoveEffectById(pEffect->GetID(), FALSE);
+        RemoveEffectById(pEffect->GetID());
     }
     else
     {
@@ -378,7 +378,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
     CExoArrayList<CGameEffect*>& lEffects = m_lEffects;
 
     int i = 0;
-    while (i < lEffects.num)
+    while (i < lEffects.GetSize())
     {
         CGameEffect* pEffect = lEffects[i];
         if (pEffect->GetID() == nID)
@@ -388,7 +388,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
             if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
                 int nIndex;
-                for (nIndex = 0; nIndex < lEffects.num; nIndex++)
+                for (nIndex = 0; nIndex < lEffects.GetSize(); nIndex++)
                 {
                     if (lEffects[nIndex] == pEffect)
                     {
@@ -411,7 +411,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
 
     if (!bRemoved && !bRemoveLinked)
     {
-        for (int j = 0; j < m_lDelayedEffects.num; j++)
+        for (int j = 0; j < m_lDelayedEffects.GetSize(); j++)
         {
             CGameEffect* pDelayed = m_lDelayedEffects[j];
             if (pDelayed->GetID() == nID)
@@ -428,9 +428,9 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
 // PC 0x004E0BC0
 void CGameObject_Effects::RemoveEffectByCreator(unsigned long oidCreator)
 {
-    if (m_lEffects.num > 0)
+    if (m_lEffects.GetSize() > 0)
     {
-        for (int i = 0; i < m_lEffects.num; i++)
+        for (int i = 0; i < m_lEffects.GetSize(); i++)
         {
             if (m_lEffects[i]->GetCreator().GetId() == oidCreator)
             {
@@ -444,11 +444,11 @@ void CGameObject_Effects::RemoveSomeEffectsOfDurationType(unsigned short nDurati
 {
     unsigned long nRemoved = 0;
 
-    for (unsigned long i = 0; i < m_lEffects.num; i++)
+    for (unsigned long i = 0; i < m_lEffects.GetSize(); i++)
     {
         if (m_lEffects[i]->GetDurationType() == nDurationType)
         {
-            RemoveEffectById(m_lEffects[i]->GetID(), FALSE);
+            RemoveEffectById(m_lEffects[i]->GetID());
             i = 0;
             if (++nRemoved > 20)
             {
@@ -462,11 +462,11 @@ void CGameObject_Effects::RemoveSomeEffectsOfDurationType(unsigned short nDurati
 void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
     int i;
-    for (i = m_lEffects.num - 1; i >= 0; i--)
+    for (i = m_lEffects.GetSize() - 1; i >= 0; i--)
     {
-        if (i >= m_lEffects.num)
+        if (i >= m_lEffects.GetSize())
         {
-            i = m_lEffects.num;
+            i = m_lEffects.GetSize();
             continue;
         }
 
@@ -475,7 +475,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         {
             if (HasEffectExpired(pEffect))
             {
-                RemoveEffectById(pEffect->GetID(), FALSE);
+                RemoveEffectById(pEffect->GetID());
             }
         }
         else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
@@ -487,18 +487,18 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         }
     }
 
-    for (i = m_lDelayedEffects.num - 1; i >= 0; i--)
+    for (i = m_lDelayedEffects.GetSize() - 1; i >= 0; i--)
     {
-        if (i >= m_lDelayedEffects.num)
+        if (i >= m_lDelayedEffects.GetSize())
         {
-            i = m_lDelayedEffects.num;
+            i = m_lDelayedEffects.GetSize();
             continue;
         }
 
         CGameEffect* pEffect = m_lDelayedEffects[i];
         if (HasDelayExpired(pEffect))
         {
-            if (i >= 0 && i < m_lDelayedEffects.num)
+            if (i >= 0 && i < m_lDelayedEffects.GetSize())
             {
                 m_lDelayedEffects.DelIndex(i);
             }
@@ -582,7 +582,7 @@ void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
     {
         CExoArrayList<CGameEffect*>& lEffects = pTarget->GetCGameObject_Effects()->m_lEffects;
         BOOL bFound = FALSE;
-        for (unsigned int i = 0; i < (unsigned int)lEffects.num && !bFound; i++)
+        for (unsigned int i = 0; i < (unsigned int)lEffects.GetSize() && !bFound; i++)
         {
             if (lEffects[i]->GetCreator() == GetParent()->GetId())
             {
@@ -599,7 +599,7 @@ void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
 
 void CGameObject_Effects::RemoveDelayedEffect(int nIndex)
 {
-    if (nIndex >= 0 && nIndex < m_lDelayedEffects.num)
+    if (nIndex >= 0 && nIndex < m_lDelayedEffects.GetSize())
     {
         m_lDelayedEffects.DelIndex(nIndex);
     }
@@ -613,11 +613,11 @@ void CGameObject_Effects::ClearSpellEffectsOnOthers()
         if (pObject != NULL && pObject->GetCGameObject_Effects() != NULL)
         {
             CGameObject_Effects* pTarget = pObject->GetCGameObject_Effects();
-            for (int j = 0; j < pTarget->m_lEffects.num; j++)
+            for (int j = 0; j < pTarget->m_lEffects.GetSize(); j++)
             {
                 if (pTarget->m_lEffects[j]->GetCreator() == GetParent()->GetId())
                 {
-                    pObject->GetCGameObject_Effects()->RemoveEffectById(pTarget->m_lEffects[j]->GetID(), FALSE);
+                    pObject->GetCGameObject_Effects()->RemoveEffectById(pTarget->m_lEffects[j]->GetID());
                     j = 0;
                 }
             }
@@ -631,7 +631,7 @@ BOOL CGameObject_Effects::HasSpellEffectApplied(unsigned long nSpellId)
 {
     if (nSpellId != 0xFFFFFFFF)
     {
-        for (int i = 0; i < m_lEffects.num; i++)
+        for (int i = 0; i < m_lEffects.GetSize(); i++)
         {
             if (m_lEffects[i]->GetSpellId() == nSpellId)
             {
@@ -646,7 +646,7 @@ BOOL CGameObject_Effects::HasSpellEffectApplied(unsigned long nSpellId)
 CGameEffect* CGameObject_Effects::GetEffect(int nIndex)
 {
     CGameEffect* pEffect = NULL;
-    if (nIndex >= 0 && nIndex < m_lEffects.num)
+    if (nIndex >= 0 && nIndex < m_lEffects.GetSize())
     {
         pEffect = m_lEffects[nIndex];
     }
@@ -662,9 +662,9 @@ CGameEffect* CGameObject_Effects::GetEffectByID(unsigned __int64 nID)
 CGameEffect* CGameObject_Effects::FindEffect(int nType, int nRowIndex)
 {
     CGameEffect* pEffect = NULL;
-    for (int i = 0; i < m_lEffects.num; i++)
+    for (int i = 0; i < m_lEffects.GetSize(); i++)
     {
-        if (m_lEffects[i]->m_nType == nType && (nRowIndex == -1 || m_lEffects[i]->GetRowIndex() == nRowIndex))
+        if (m_lEffects[i]->GetType() == nType && (nRowIndex == -1 || m_lEffects[i]->GetRowIndex() == nRowIndex))
         {
             pEffect = m_lEffects[i];
             break;
@@ -687,7 +687,7 @@ BOOL CGameObject_Effects::UpdateHeartbeatEffect(CGameEffect* pEffect)
     BOOL bPulse = FALSE;
     if (HasEffectExpired(pEffect))
     {
-        RemoveEffectById(pEffect->GetID(), FALSE);
+        RemoveEffectById(pEffect->GetID());
     }
     else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
     {

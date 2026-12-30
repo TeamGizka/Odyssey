@@ -94,7 +94,7 @@ Animation::~Animation()
     if (m_nType != 0)
     {
         m_nType = 0;
-        if (m_lEvents.m_nCount != 0)
+        if (m_lEvents.GetSize() != 0)
         {
             m_lEvents.SetSize(0);
         }
@@ -308,7 +308,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
     {
         if (m_lstAnimRuns[nIndex]->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
         {
-            return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f, -1.0f, NULL);
+            return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f);
         }
     }
 
@@ -465,7 +465,7 @@ void AnimationParseField(void* pAnimation, char* sField)
 
 // PC 0x00608360
 Animation::Animation(char* sName)
-    : MaxTree(sName), m_lEvents(0)
+    : MaxTree(sName), m_lEvents()
 {
     m_pBinaryData = NULL;
     m_nType = MAXTREE_ANIMATION_ID;
@@ -594,7 +594,7 @@ void DeleteAnimRun(AnimRun* pRun)
 Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermodels)
 {
     int nAnimation;
-    for (nAnimation = 0; nAnimation < pModel->m_lAnimations.m_nCount; ++nAnimation)
+    for (nAnimation = 0; nAnimation < pModel->m_lAnimations.GetSize(); ++nAnimation)
     {
         if (stricmp(pModel->m_lAnimations[nAnimation]->m_sName, sName) == 0)
         {
@@ -1956,11 +1956,11 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
 
     Part* pStartPart = pPart;
     MdlNodeAnim* pStartNode = pNode;
-    while (pStartNode->m_lChildren.m_nCount == 1 && pStartNode->m_lControllers.m_nCount == 0)
+    while (pStartNode->m_lChildren.m_nCount == 1 && pStartNode->m_lControllers.GetSize() == 0)
     {
         MdlNodeAnim* pChildNode = (MdlNodeAnim*)pStartNode->m_lChildren[0];
         int nNodeID = pChildNode->m_nNodeID;
-        int nCount = pStartPart->m_lstChildren.m_nCount;
+        int nCount = pStartPart->m_lstChildren.GetSize();
         Part** ppChildren = pStartPart->m_lstChildren.m_pList;
         int nChild;
         for (nChild = 0; nChild < nCount; ++nChild)
@@ -2013,7 +2013,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     MdlNode* pPathNode = pAnimationRoot;
     while (pPathNode->m_pParentNode != NULL)
     {
-        int nCount = pPathNode->m_pParentNode->m_lChildren.m_nCount;
+        int nCount = pPathNode->m_pParentNode->m_lChildren.GetSize();
         MdlNode** ppChildren = pPathNode->m_pParentNode->m_lChildren.m_pList;
         for (int nChild = 0; nChild < nCount; ++nChild)
         {
@@ -2035,12 +2035,12 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     }
 
     Part* pPathPart = pRootPart;
-    for (int nStep = lstPath.m_nCount - 1; nStep >= 0; --nStep)
+    for (int nStep = lstPath.GetSize() - 1; nStep >= 0; --nStep)
     {
         int nChild = lstPath[nStep];
         pPathPart = pPathPart->m_lstChildren[nChild];
         int nNodeID = pPathPart->m_pMdlNode->m_nNodeID;
-        int nCount = pStartNode->m_lChildren.m_nCount;
+        int nCount = pStartNode->m_lChildren.GetSize();
         MdlNode** ppChildren = pStartNode->m_lChildren.m_pList;
         int nTry;
         for (nTry = 0; nTry < nCount; ++nTry)
@@ -2986,7 +2986,7 @@ int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion
 // PC 0x0060BEB0
 void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fTimeStep, const Vector& vPosition)
 {
-    float fLength = ((MdlNodeDanglyBone*)m_pMdlNode)->m_fLength;
+    float fLength = ((MdlNodeDanglyBone*)m_pMdlNode)->GetLength();
     Vector vTangent = fLength * fAngle * cross(vVelocity, vDirection);
     float fDot = vTangent * vNormal;
     vTangent -= fDot * vNormal;
@@ -3126,23 +3126,23 @@ int danglybonecolliderscmp(const void* pFirst, const void* pSecond)
 void PartDanglyBone::SortColliders(List<PartCollision*>& lstColliders, const Vector& vPosition)
 {
     List<float> lstDistances;
-    lstDistances.SetSize(lstColliders.m_nCount);
+    lstDistances.SetSize(lstColliders.GetSize());
     for (int i = 0; i < lstColliders.m_nCount; i++)
     {
         lstDistances[i] = lstColliders[i]->DistanceToPoint(vPosition, lstColliders[i]->GetClothRadius());
     }
 
     List<int> lstOrder;
-    lstOrder.SetSize(lstColliders.m_nCount);
-    for (int i = 0; i < lstOrder.m_nCount; i++)
+    lstOrder.SetSize(lstColliders.GetSize());
+    for (int i = 0; i < lstOrder.GetSize(); i++)
     {
         lstOrder[i] = i;
     }
     pdanglybonecolliderscmpDistances = lstDistances.m_pList;
-    qsort(lstOrder.m_pList, lstOrder.m_nCount, sizeof(int), danglybonecolliderscmp);
+    qsort(lstOrder.m_pList, lstOrder.GetSize(), sizeof(int), danglybonecolliderscmp);
 
     List<PartCollision*> lstUnsorted(lstColliders);
-    for (int i = 0; i < lstColliders.m_nCount; i++)
+    for (int i = 0; i < lstColliders.GetSize(); i++)
     {
         lstColliders[i] = lstUnsorted[lstOrder[i]];
     }
@@ -3175,7 +3175,7 @@ PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstCol
 bool PartDanglyBone::CollisionOccurs(const Vector& vDirection, const Vector& vOrigin, float fRadius)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pMdlNode;
-    float fLength = pNode->m_fLength;
+    float fLength = pNode->GetLength();
     Vector vEnd = fLength * vDirection + vOrigin;
     List<PartCollision*> lstPossible;
     List<PartCollision*> lstFiltered;
@@ -3190,7 +3190,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
     List<PartCollision*> lstPossible;
     List<PartCollision*> lstColliders;
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pMdlNode;
-    float fLength = pNode->m_fLength;
+    float fLength = pNode->GetLength();
     Vector vEnd = fLength * vDirection + vPosition;
     GetPossibleColliders(lstPossible, vEnd);
     FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
@@ -3313,7 +3313,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
     float fBoneRadius = pNode->m_fRadius;
     float fRadius = pCollision->GetClothRadius() + fBoneRadius;
     float fRadiusSquared = fRadius * fRadius;
-    float fBoneLength = pNode->m_fLength;
+    float fBoneLength = pNode->GetLength();
     Vector vBoneEnd;
     vBoneEnd = fBoneLength * vStart + vPosition;
     float fBoneLengthSquared = fBoneLength * fBoneLength;
@@ -3465,7 +3465,7 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
     }
     vCapsule /= fCapsuleLength;
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pMdlNode;
-    float fBoneLength = pNode->m_fLength;
+    float fBoneLength = pNode->GetLength();
     float fBoneRadius = pNode->m_fRadius;
     float fRadius = pCollision->GetClothRadius() + fBoneRadius;
     vBone = vStart;
@@ -3548,7 +3548,7 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     Vector vNormal;
     Vector vBone;
     Vector vBoneEnd;
-    float fBoneLength = pNode->m_fLength;
+    float fBoneLength = pNode->GetLength();
     float fBoneRadius = pNode->m_fRadius;
     float fRadius = pCollision->GetClothRadius() + fBoneRadius;
     vBoneEnd = fBoneLength * vStart + vPosition;
@@ -3712,7 +3712,7 @@ char* removeaddin(char* sArguments)
     {
         return "Couldn't find Gob";
     }
-    pGob->PlayAnimation("NULL", 1.0f, 0, 0.0f, -1.0f, NULL);
+    pGob->PlayAnimation("NULL", 1.0f, 0, 0.0f);
     if (nArguments == 2)
     {
         pGob->RemoveAddInAnimations(sModel);
@@ -5202,7 +5202,7 @@ char* play(char* sArguments)
     {
         return "unable to find object by that name";
     }
-    if (pGob->PlayAnimation(sAnimation, fSpeed, nFlags, fStartTime, fTransitionTime, NULL) == 0)
+    if (pGob->PlayAnimation(sAnimation, fSpeed, nFlags, fStartTime, fTransitionTime) == 0)
     {
         return "didn't find animation by that name";
     }

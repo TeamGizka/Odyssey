@@ -25,8 +25,8 @@ int CMGExplosion::Spawn(char* sModel, Vector& vPosition, CMGObject* pOwner)
     if (nResult != 0)
     {
         m_pOwner = pOwner;
-        m_pDoneImpactCallBack = m_pModel->RegisterStringCallBack(DoneImpact, "doneimpact", this, 10.0f, true);
-        m_pModel->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, NULL);
+        m_pDoneImpactCallBack = m_pModel->RegisterStringCallBack(DoneImpact, "doneimpact", this);
+        m_pModel->PlayAnimation("impact", 1.0f, 1);
     }
 
     return nResult;
@@ -59,7 +59,7 @@ void CMGExplosion::DoneImpact(CAurObject* pObject, char* sEvent, void* pData, vo
 
     if (pThis->m_pModel != NULL)
     {
-        pThis->m_cSoundCue.Stop(TRUE);
+        pThis->m_cSoundCue.Stop();
         g_pExoSound->Play3DCue(&pThis->m_cSoundCue, pThis->m_sDeathSound, pThis->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
 
         if (pThis->m_pDoneSpawnCallBack != NULL)

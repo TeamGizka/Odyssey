@@ -51,7 +51,7 @@ void CPanelCombatStyleSelector::PerformAction(unsigned char nSlot, BOOL bForce)
             pPlayer->m_cStyleMapping.m_nCurrentSlot = nStyle;
             if (nStyle != -1 && !pPlayer->GetStatus(STATUS_NO_TRANSFORMATION) && !pPlayer->GetStatus(STATUS_STYLE_LOCKED))
             {
-                pPlayer->StartStyleSwitch(nStyle, FALSE, TRUE);
+                pPlayer->StartStyleSwitch(nStyle);
             }
         }
     }
@@ -89,11 +89,11 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     InitControl(m_lblDown, "LabelDown", TRUE);
     InitControl(m_lblFlash, "LabelFlash", TRUE);
     InitControl(m_lblExploreDir, "lExploreDir", TRUE);
-    m_lblCrossLeft.m_bVisible = FALSE;
-    m_lblCrossRight.m_bVisible = FALSE;
-    m_lblCrossUp.m_bVisible = FALSE;
-    m_lblCrossDown.m_bVisible = FALSE;
-    m_lblCross.m_bVisible = FALSE;
+    m_lblCrossLeft.SetVisible(FALSE);
+    m_lblCrossRight.SetVisible(FALSE);
+    m_lblCrossUp.SetVisible(FALSE);
+    m_lblCrossDown.SetVisible(FALSE);
+    m_lblCross.SetVisible(FALSE);
 
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCombatStyleSelector1::OnUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCombatStyleSelector1::OnDown);
@@ -125,11 +125,11 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     }
     StopLoadFromLayout();
 
-    m_lblCrossLeft.m_bVisible = FALSE;
-    m_lblCrossRight.m_bVisible = FALSE;
-    m_lblCrossUp.m_bVisible = FALSE;
-    m_lblCrossDown.m_bVisible = FALSE;
-    m_lblCross.m_bVisible = FALSE;
+    m_lblCrossLeft.SetVisible(FALSE);
+    m_lblCrossRight.SetVisible(FALSE);
+    m_lblCrossUp.SetVisible(FALSE);
+    m_lblCrossDown.SetVisible(FALSE);
+    m_lblCross.SetVisible(FALSE);
     SetActiveControl(&m_lblStyleName, FALSE);
     m_lblFlash.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     SetupIcons(TRUE);
@@ -392,11 +392,11 @@ void CPanelCombatStyleSelector1::Update(float fElapsed)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && !pPlayer->GetCombatState())
         {
-            m_lblExploreDir.m_bVisible = TRUE;
+            m_lblExploreDir.SetVisible(TRUE);
         }
         else
         {
-            m_lblExploreDir.m_bVisible = FALSE;
+            m_lblExploreDir.SetVisible(FALSE);
         }
     }
     BOOL bGamepad = g_pExoBase->GetTlkTable()->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
@@ -461,7 +461,7 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
     CGuiExtent cExtent = m_lblStyleName.m_cExtent;
     int nBottom = cExtent.m_nHeight + cExtent.m_nTop;
     int nBorder = m_lblStyleName.m_cBorder.m_cParams.GetBorderDim() >> 1;
-    cExtent.m_nHeight = m_lblStyleName.m_cText.GetIdealHeight(-1) + nBorder;
+    cExtent.m_nHeight = m_lblStyleName.m_cText.GetIdealHeight() + nBorder;
     cExtent.m_nTop = nBottom - cExtent.m_nHeight;
     m_lblStyleName.SetExtent(cExtent);
     if (bChanged)
@@ -545,7 +545,7 @@ inline void CPanelCombatStyleSelector1::SetToStyleId(unsigned long nStyleId, BOO
         }
         if (bFlash)
         {
-            CStyleStorage* pStyle = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyleId);
+            CStyleStorage* pStyle = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleStorage(nStyleId);
             if (pStyle != NULL)
             {
                 pPlayer->SoundSource_PlayStyleSwitchSound(pStyle->m_sSoundSet);
@@ -611,7 +611,7 @@ void CPanelCombatStyleSelector1::DoTimer(int nParam)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_SELECT_QUICK, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_SELECT_QUICK);
             CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
             CPanelStyleSelectQuick2* pPanel = (CPanelStyleSelectQuick2*)pManager->GetPanel(PANEL_STYLE_SELECT_QUICK);
             if (pPanel != NULL)
@@ -707,7 +707,7 @@ void CPanelCombatStyleSelector1::ShowFlash(int nDirection)
         if (g_pAppBase->GetCampaign()->GetChapter() <= 1 && g_pAppBase->GetGameOptions()->m_nCombatFeedback > 0)
         {
             CGuiExtent cScreen(cTo.m_nLeft + m_cExtent.m_nLeft, cTo.m_nTop + m_cExtent.m_nTop, cTo.m_nWidth, cTo.m_nHeight);
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_FLASH, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_FLASH);
             CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
             CPanelStyleFlash* pFlash = (CPanelStyleFlash*)pManager->GetPanel(PANEL_STYLE_FLASH);
             pFlash->Flash(cIcon, cScreen);
@@ -957,7 +957,7 @@ void CPanelCombatStyleSelector1::ActivateDirectionExplore(int nDirection)
 {
     if (m_showingCross)
     {
-        m_lblCross.m_bVisible = TRUE;
+        m_lblCross.SetVisible(TRUE);
     }
     SetExploreCursor(nDirection);
     if (nDirection >= 0)
@@ -984,12 +984,12 @@ void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
         for (i = 0; i < m_lIcons.num; i++)
         {
             CGuiLabel* pLabel = &m_lIcons[i];
-            pLabel->m_bVisible = FALSE;
+            pLabel->SetVisible(FALSE);
         }
         for (i = 0; i < m_lHotKeys.num; i++)
         {
             CGuiLabel* pLabel = &m_lHotKeys[i];
-            pLabel->m_bVisible = FALSE;
+            pLabel->SetVisible(FALSE);
         }
     }
     else
@@ -997,23 +997,23 @@ void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
         for (i = 0; i < m_lIcons.num; i++)
         {
             CGuiLabel* pLabel = &m_lIcons[i];
-            pLabel->m_bVisible = TRUE;
+            pLabel->SetVisible(TRUE);
         }
         for (i = 0; i < m_lHotKeys.num; i++)
         {
             CGuiLabel* pLabel = &m_lHotKeys[i];
-            pLabel->m_bVisible = TRUE;
+            pLabel->SetVisible(TRUE);
         }
-        m_lblCross.m_bVisible = FALSE;
-        m_lblCrossLeft.m_bVisible = FALSE;
-        m_lblCrossRight.m_bVisible = FALSE;
-        m_lblCrossUp.m_bVisible = FALSE;
-        m_lblCrossDown.m_bVisible = FALSE;
-        m_lblLeft.m_bVisible = FALSE;
-        m_lblRight.m_bVisible = FALSE;
-        m_lblUp.m_bVisible = FALSE;
-        m_lblDown.m_bVisible = FALSE;
-        m_lblExploreDir.m_bVisible = FALSE;
+        m_lblCross.SetVisible(FALSE);
+        m_lblCrossLeft.SetVisible(FALSE);
+        m_lblCrossRight.SetVisible(FALSE);
+        m_lblCrossUp.SetVisible(FALSE);
+        m_lblCrossDown.SetVisible(FALSE);
+        m_lblLeft.SetVisible(FALSE);
+        m_lblRight.SetVisible(FALSE);
+        m_lblUp.SetVisible(FALSE);
+        m_lblDown.SetVisible(FALSE);
+        m_lblExploreDir.SetVisible(FALSE);
     }
     SetupIcons(TRUE);
 }
@@ -1034,11 +1034,11 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     {
         m_aRequirements[nDirection].m_nFocus = pPlayer->GetRequirementForStyle(nStyle, STAT_FOCUS, NULL);
         m_aRequirements[nDirection].m_nChi = pPlayer->GetRequirementForStyle(nStyle, STAT_CHI, NULL);
-        pLabel->m_bVisible = TRUE;
+        pLabel->SetVisible(TRUE);
         if (!m_showingCross)
         {
             CGuiLabel* pHotKey = &m_lHotKeys[nDirection];
-            pHotKey->m_bVisible = TRUE;
+            pHotKey->SetVisible(TRUE);
         }
         int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
         CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
@@ -1062,13 +1062,13 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     }
     else
     {
-        pLabel->m_bVisible = FALSE;
+        pLabel->SetVisible(FALSE);
         pLabel->m_cBorder.SetFillImage("");
         //
         if (!m_showingCross)
         {
             CGuiLabel* pHotKey = &m_lHotKeys[nDirection];
-            pHotKey->m_bVisible = FALSE;
+            pHotKey->SetVisible(FALSE);
         }
     }
 }

@@ -1481,16 +1481,16 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
 
     BOOL bSuccess = FALSE;
     unsigned int nArea;
-    sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess, "");
+    sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess);
     if (bSuccess)
     {
-        sPendingWaypoint = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingWP", bSuccess, "");
+        sPendingWaypoint = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingWP", bSuccess);
         nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sPendingArea);
-        sPendingAreaFrom = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingAreaFrom", bSuccess, "");
+        sPendingAreaFrom = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingAreaFrom", bSuccess);
     }
     else
     {
-        nArea = pRes->ReadFieldDWORD(&cPlayerStruct, "CurrentArea", bSuccess, 0);
+        nArea = pRes->ReadFieldDWORD(&cPlayerStruct, "CurrentArea", bSuccess);
         if (Kiosk || CoverMount)
         {
             nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag("jdk_03");
@@ -1512,8 +1512,8 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     {
         return FALSE;
     }
-    cResRef = pRes->ReadFieldCResRef(&cElementStruct, "ResRef", bSuccess, "");
-    sTag = pRes->ReadFieldCExoString(&cElementStruct, "Tag", bSuccess, "");
+    cResRef = pRes->ReadFieldCResRef(&cElementStruct, "ResRef", bSuccess);
+    sTag = pRes->ReadFieldCExoString(&cElementStruct, "Tag", bSuccess);
 
     CResGFF* pGFF;
     BOOL bNewArea = FALSE;
@@ -1522,7 +1522,7 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
         // The state the area was left in, when it was visited before
         CExoString sFileName;
         sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF);
         pGFF = new CResGFF();
         int nResult = pGFF->GetFileData(sFileName.CStr());
         if (nResult != 0)
@@ -2655,7 +2655,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
                 {
                     vPlaceable = pObject->GetPosition();
                 }
-                bClear = pArea->TestDirectLine(vCenter, vPlaceable, 0.1f, 2.0f, &cHitInfo, pObject->m_oidSelf, FALSE) == TRUE;
+                bClear = pArea->TestDirectLine(vCenter, vPlaceable, 0.1f, 2.0f, &cHitInfo, pObject->GetId(), FALSE) == TRUE;
             }
             if (bClear)
             {

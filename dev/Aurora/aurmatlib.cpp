@@ -264,9 +264,9 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
 
 void CAurMaterialLibrary::Clear()
 {
-    while (m_lstMaterials.m_nCount > 0)
+    while (m_lstMaterials.GetSize() > 0)
     {
-        delete m_lstMaterials[m_lstMaterials.m_nCount - 1];
+        delete m_lstMaterials[m_lstMaterials.GetSize() - 1];
         m_lstMaterials.m_nCount--;
     }
     m_lstMaterialsByID.SetSize(0);
@@ -603,7 +603,7 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
     switch (nMaterial)
     {
     case OUTPUT_NEW_MATERIALS:
-        for (int i = m_nBinarizedMaterials; i < m_lstMaterialsByID.m_nCount; i++)
+        for (int i = m_nBinarizedMaterials; i < m_lstMaterialsByID.GetSize(); i++)
         {
             CNodeMaterial* pMaterial = m_lstMaterialsByID[i];
             char sFileName[256];
@@ -617,7 +617,7 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
         }
         break;
     case OUTPUT_CUSTOM_MATERIALS:
-        for (int i = 0; i < m_lstCustomMaterials.m_nCount; i++)
+        for (int i = 0; i < m_lstCustomMaterials.GetSize(); i++)
         {
             CNodeMaterial* pMaterial = m_lstCustomMaterials[i];
             char sFileName[256];
@@ -631,7 +631,7 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
         }
         break;
     case OUTPUT_ALL_MATERIALS:
-        for (int i = 0; i < m_lstMaterialsByID.m_nCount; i++)
+        for (int i = 0; i < m_lstMaterialsByID.GetSize(); i++)
         {
             CNodeMaterial* pMaterial = m_lstMaterialsByID[i];
             char sFileName[256];
@@ -658,7 +658,7 @@ void CAurMaterialLibrary::OutputBinaryMaterials(const char* sDirectory, int nMat
         break;
     }
     }
-    m_nBinarizedMaterials = m_lstMaterialsByID.m_nCount;
+    m_nBinarizedMaterials = m_lstMaterialsByID.GetSize();
     m_lstCustomMaterials.SetSize(0);
 }
 

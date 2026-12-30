@@ -17,11 +17,11 @@ class CCombatAnimation
 {
 public:
     void RemoveStuntModel(int nStyle);
-    void NotifyAnimationDone(char* szAnimation, BOOL bTransition);
+    void NotifyAnimationDone(char* szAnimation, BOOL bTransition = FALSE);
     BOOL StartStyleSwitchAnimations(unsigned long nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant);
-    void ResetExcludingMeta(BOOL bAdvance, BOOL bKeepFollowUps);
-    void Reset(BOOL bResetQueue, BOOL bResetMeta);
-    BOOL QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);
+    void ResetExcludingMeta(BOOL bAdvance = TRUE, BOOL bKeepFollowUps = FALSE);
+    void Reset(BOOL bResetQueue = FALSE, BOOL bResetMeta = FALSE);
+    BOOL QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant = FALSE);
     BOOL QueueMetaAnimation(CCombatAnimationElement& cElement);
     BOOL CheckEligibleForQueuing(int nType, BOOL bCombo);
     BOOL CheckStyleLoadStatus();
@@ -52,7 +52,7 @@ public:
     void FinishKnockdownAnimation();
     void PlayMetaAnimation();
     void Update();
-    void PlayNextAnimationInQueue(BOOL bTransition, float fBlend);
+    void PlayNextAnimationInQueue(BOOL bTransition = FALSE, float fBlend = 0.0f);
     void PlayDeathAnimation(int nAnimation);
     void CountDownDelay(BOOL bCancel);
     void PlayBlockingAnimation(CCombatAnimationElement& cElement);
@@ -60,7 +60,7 @@ public:
     int GetTypeOnQueue(int nType) { return m_cAdvAnimQueue.GetTypeOnQueue(nType); }
     // PC 0x004369B0
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
-    void PlayDamageAnimation(int nAnimation, int nType, int nDamage, BOOL bLoop);
+    void PlayDamageAnimation(int nAnimation, int nType, int nDamage, BOOL bLoop = FALSE);
     void EndCombatMovement();
     void GetBackupAnim(int, int*);
     void GetReadyAnimName(int, CExoString&);

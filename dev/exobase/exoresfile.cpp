@@ -310,7 +310,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     EXOWARNING(g_pExoBase != NULL, NULL);
 
-    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
+    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ, TRUE);
 
     if (pFile == NULL)
     {
@@ -737,7 +737,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, RESTYPE nType,
                         }
                         else
                         {
-                            pKeyEntry->m_pRes->Dump(FALSE);
+                            pKeyEntry->m_pRes->Dump();
                         }
 
                         m_pEntries[i].m_pRes = pKeyEntry->m_pRes;
@@ -1232,7 +1232,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     EXOWARNING(g_pExoBase != NULL, NULL);
 
-    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_KEY, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
+    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_KEY, CExoFile::ACCESSMODE_READ, TRUE);
 
     if (pFile == NULL)
     {
@@ -1762,7 +1762,7 @@ void CExoKeyTable::DestroyTable()
                 }
                 else
                 {
-                    m_pEntries[i].m_pRes->Dump(FALSE);
+                    m_pEntries[i].m_pRes->Dump();
                     m_pEntries[i].m_pRes->m_pKeyEntry = NULL;
                     m_pEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
                 }
@@ -1780,7 +1780,7 @@ void CExoKeyTable::DestroyTable()
                 }
                 else
                 {
-                    pKeyEntry->m_pRes->Dump(FALSE);
+                    pKeyEntry->m_pRes->Dump();
                 }
             }
         }
@@ -2192,7 +2192,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                         }
                         else
                         {
-                            pOldTable[i].m_pRes->Dump(FALSE);
+                            pOldTable[i].m_pRes->Dump();
                             pOldTable[i].m_pRes->m_pKeyEntry = NULL;
                             pOldTable[i].m_pRes->m_nResId = 0xFFFFFFFF;
                         }
@@ -2210,7 +2210,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                         }
                         else
                         {
-                            pKeyEntry->m_pRes->Dump(FALSE);
+                            pKeyEntry->m_pRes->Dump();
                         }
                     }
                 }
@@ -2234,7 +2234,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                     }
                     else
                     {
-                        pKeyEntry->m_pRes->Dump(FALSE);
+                        pKeyEntry->m_pRes->Dump();
                     }
 
                     m_pEntries[j].m_pRes = pKeyEntry->m_pRes;
@@ -2545,7 +2545,7 @@ BOOL CExoResFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_BIF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_BIF, CExoFile::ACCESSMODE_READ);
 
     if (m_pExoFile == NULL)
     {
@@ -3047,7 +3047,7 @@ BOOL CExoEncapsulatedFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ);
 
     if (m_pExoFile == NULL)
     {
@@ -3966,7 +3966,7 @@ BOOL CExoResourceImageFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE);
 
     if (m_pExoFile == NULL)
     {

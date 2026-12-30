@@ -290,17 +290,17 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
     {
         nMoveAnimation = (int)pNode->m_pParameter[6];
     }
-    if (magnitude(m_cPositional.m_vPosition - vAway) <= fMoveAwayRange)
+    if (magnitude(m_cPositional.GetPosition() - vAway) <= fMoveAwayRange)
     {
-        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vAway, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.GetPosition(), vAway, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
         unsigned short nGroupId = pNode->m_nGroupActionId;
         if (GetCGameObject_AI())
         {
             GetCGameObject_AI()->AddActionToFront(ACTION_CHECKMOVEAWAYFROMLOCATION, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vAway.m_fZ, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &bStraightLine, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
         }
-        if (vDestination != m_cPositional.m_vPosition)
+        if (vDestination != m_cPositional.GetPosition())
         {
-            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation);
         }
         AddPathfindingWaitActionToFront(pNode->m_nGroupActionId);
     }
@@ -359,14 +359,14 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
                 }
             }
         } while (bCancelled == TRUE);
-        if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vFleeFrom) <= fMoveAwayRange && nRemainingChecks >= 1)
+        if (pArea == GetArea() && magnitude(m_cPositional.GetPosition() - vFleeFrom) <= fMoveAwayRange && nRemainingChecks >= 1)
         {
             nRemainingChecks--;
-            Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vFleeFrom, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
+            Vector vDestination = pArea->ComputeAwayVector(m_cPositional.GetPosition(), vFleeFrom, fMoveAwayRange, GetPersonalSpace(), m_oidSelf.GetId());
             AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveAwayRange, ACTION_PARAMETER_TYPE_INT, &nRemainingChecks, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
-            if (vDestination != m_cPositional.m_vPosition)
+            if (vDestination != m_cPositional.GetPosition())
             {
-                AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+                AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, bRun, 0.0f, 0.0f, nMoveAnimation);
             }
             AddPathfindingWaitActionToFront(pNode->m_nGroupActionId);
         }
@@ -417,7 +417,7 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
     }
     BOOL bOtherArea = pArea != GetArea();
     BOOL bClear = TRUE;
-    BOOL bInRange = GetIsInUseRange(oidObject, fRange - fUseRange, bNoLineOfSight, FALSE);
+    BOOL bInRange = GetIsInUseRange(oidObject, fRange - fUseRange, bNoLineOfSight);
     if (pObject->GetId().GetObjectType() == OBJECT_TYPE_CREATURE)
     {
         if (fMoveRange < MOVE_TO_OBJECT_MIN_RANGE || fRange < MOVE_TO_OBJECT_MIN_RANGE)
@@ -448,7 +448,7 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
         if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
         {
             AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bFollow, ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
-            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vUsePosition, oidObject, bRun, fMoveRange, 0.0f, nMoveAnimation, -1);
+            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vUsePosition, oidObject, bRun, fMoveRange, 0.0f, nMoveAnimation);
             AddPathfindingWaitActionToFront(pNode->m_nGroupActionId);
         }
     }
@@ -477,14 +477,14 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     Vector vSafe(0.0f, 0.0f, 0.0f);
     Vector vPoint;
     Vector vOrientation;
-    switch (pObject->m_oidSelf.GetObjectType())
+    switch (pObject->GetId().GetObjectType())
     {
     case OBJECT_TYPE_PLACEABLE:
     {
         CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
         vPoint = pPlaceable->GetNearestWalkTo(pPlaceable->GetPosition() - pPlaceable->GetOrientation())->m_vPosition;
-        vPoint = vPoint - pPlaceable->m_cPositional.m_vOrientation * JUMP_PLACEABLE_DISTANCE;
-        vOrientation = normalize(vPoint - pPlaceable->m_cPositional.m_vPosition);
+        vPoint = vPoint - pPlaceable->m_cPositional.GetOrientation() * JUMP_PLACEABLE_DISTANCE;
+        vOrientation = normalize(vPoint - pPlaceable->m_cPositional.GetPosition());
         break;
     }
     case OBJECT_TYPE_WAYPOINT:
@@ -514,12 +514,12 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
     {
         bSafe = FALSE;
-        GetCombatAnimation()->Reset(FALSE, FALSE);
+        GetCombatAnimation()->Reset();
     }
     if (bSafe)
     {
         SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
-        SetPositionFar(vSafe, TRUE);
+        SetPositionFar(vSafe);
         if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE))
         {
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
@@ -533,7 +533,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
                 GetAnimBase()->FadeAlpha(1.0f, 3.0f);
             }
         }
-        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        UpdateSubareasOnJumpPosition(vSafe, pArea->GetId());
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         float fDelay = 0.75f;
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
@@ -546,8 +546,8 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
 // PC 0x004D38C0
 int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 {
-    float fOrientationX = m_cPositional.m_vOrientation.m_fX;
-    float fOrientationY = m_cPositional.m_vOrientation.m_fY;
+    float fOrientationX = m_cPositional.GetOrientation().m_fX;
+    float fOrientationY = m_cPositional.GetOrientation().m_fY;
     BOOL bIgnoreCreatures = FALSE;
     BOOL bSkipCombatCheck = FALSE;
     BOOL bTestCreatures = TRUE;
@@ -610,19 +610,19 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     if (GetCombatState() && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
     {
         bSafe = FALSE;
-        GetCombatAnimation()->Reset(FALSE, FALSE);
+        GetCombatAnimation()->Reset();
     }
     if (bSafe)
     {
         if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
         {
-            Vector vDirection(vSafe.m_fX - m_cPositional.m_vPosition.m_fX, vSafe.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
+            Vector vDirection(vSafe.m_fX - m_cPositional.GetPosition().m_fX, vSafe.m_fY - m_cPositional.GetPosition().m_fY, 0.0f);
             vDirection.Normalize();
             fOrientationX = vDirection.m_fX;
             fOrientationY = vDirection.m_fY;
         }
-        SetPositionFar(vSafe, TRUE);
-        if (GetCombatState() && m_pCombatAI->GetIsMoving(TRUE))
+        SetPositionFar(vSafe);
+        if (GetCombatState() && m_pCombatAI->GetIsMoving())
         {
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
@@ -635,7 +635,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
                 GetAnimBase()->FadeAlpha(1.0f, 3.0f);
             }
         }
-        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        UpdateSubareasOnJumpPosition(vSafe, pArea->GetId());
         SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)), TRUE, FALSE, 360.0f);
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         float fDelay = 0.75f;
@@ -673,7 +673,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
         {
             fFrameTime = PUSHBACK_FRAME_TIME;
         }
-        Vector vStart = m_cPositional.m_vPosition;
+        Vector vStart = m_cPositional.GetPosition();
         float fDistance = fFrameTime * fSpeed;
         CAurObject* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (pModel)
@@ -699,14 +699,14 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
                 fDistance = m_cFocus.GetTimeFactor() * fFrameTime * fSpeed;
             }
         }
-        vPosition = m_cPositional.m_vPosition + fastnormalize(vPoint - m_cPositional.m_vPosition) * fDistance;
+        vPosition = m_cPositional.GetPosition() + fastnormalize(vPoint - m_cPositional.GetPosition()) * fDistance;
         if (!SetPrecalculatedPosition(vPosition, NULL))
         {
             nResult = ACTION_FAILED;
         }
         else
         {
-            float fMoved = fastmag(vStart - m_cPositional.m_vPosition);
+            float fMoved = fastmag(vStart - m_cPositional.GetPosition());
             float fMinDistance = fDistance - fDistance * PUSHBACK_BLOCKED_PART;
             if (fMoved < fMinDistance)
             {
@@ -715,7 +715,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
             else
             {
                 Vector vDirection = GetKnockbackInfo()->m_vDirection;
-                vPosition = vPoint - m_cPositional.m_vPosition;
+                vPosition = vPoint - m_cPositional.GetPosition();
                 if (vPosition * vPosition < PUSHBACK_REACHED_DISTANCE || vDirection * vPosition < 0.0f)
                 {
                     nResult = ACTION_COMPLETE;
@@ -731,11 +731,11 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     {
         if (nResult == ACTION_FAILED && GetKnockbackInfo()->m_nGetUpType == COMBAT_ANIM_TYPE_KNOCKBACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
         {
-            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
-            m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION);
+            m_pCombatAnimation->ResetExcludingMeta();
             GetKnockbackInfo()->SetMoving(FALSE);
             m_pCombatAnimation->FinishKnockdownAnimation();
-            float fMoved = fastmag(m_cPositional.m_vPosition - GetKnockbackInfo()->m_vStartPosition);
+            float fMoved = fastmag(m_cPositional.GetPosition() - GetKnockbackInfo()->m_vStartPosition);
             if (fMoved <= PUSHBACK_WALL_DISTANCE)
             {
                 if (GetKnockbackInfo()->GetWallFactor() > 1.0f || (GetKnockbackInfo()->GetWallFactor() <= 1.0f && fMoved <= GetKnockbackInfo()->GetWallFactor() * 0.2f))
@@ -744,11 +744,11 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
                 }
             }
         }
-        SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
-        SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
+        SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE);
+        SetStatus(STATUS_DAMAGE_REACTION, FALSE);
         if (GetKnockbackInfo()->m_nGetUpType == COMBAT_ANIM_TYPE_PUSHBACK)
         {
-            CCrustEffect::Finish(m_oidSelf, PUSHBACK_CRUST_EFFECT, FALSE);
+            CCrustEffect::Finish(m_oidSelf, PUSHBACK_CRUST_EFFECT);
         }
     }
     return nResult;
@@ -1499,7 +1499,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     int nStraightLine = -1;
     Vector vDelta;
     int nAnimation = -1;
-    CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->m_pPathEngine;
+    CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->GetPathEngine();
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
 
     if (!GetIsStunnedOrKnockedDown())
@@ -1522,15 +1522,15 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                 pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
                 if (pTarget && pTarget->AsCArtPlaceable())
                 {
-                    CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
+                    CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.GetPosition());
                     if (pWalkTo)
                     {
-                        Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                        Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.GetPosition();
                         vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
                     }
                     else
                     {
-                        vPosition = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                        vPosition = pTarget->AsCArtPlaceable()->m_cPositional.GetPosition();
                     }
                 }
             }
@@ -1570,7 +1570,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     pForcedAction->m_nActionId = ACTION_MOVETOPOINT;
                     CArea* pArea = GetArea();
                     Vector vTargetLocation = vPosition;
-                    pForcedAction->m_oidTargetArea = pArea->m_oidSelf.m_nId;
+                    pForcedAction->m_oidTargetArea = pArea->GetId().GetId();
                     pForcedAction->m_vTargetLocation = vTargetLocation;
                     pForcedAction->m_oidTargetObject = oidTarget;
                     unsigned long nTimeFromNow = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fTimeout);
@@ -1581,16 +1581,16 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                 }
                 return ACTION_COMPLETE;
             }
-            vDelta = m_cPositional.m_vPosition - vPosition;
+            vDelta = m_cPositional.GetPosition() - vPosition;
             if (vDelta * vDelta > fRange * fRange)
             {
-                unsigned long nStartCell = pGrid->GetCellAtPoint(m_cPositional.m_vPosition.m_fX, m_cPositional.m_vPosition.m_fY, FALSE);
+                unsigned long nStartCell = pGrid->GetCellAtPoint(m_cPositional.GetPosition().m_fX, m_cPositional.GetPosition().m_fY, FALSE);
                 unsigned long nEndCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
                 if (nStartCell != GRID_CELL_INVALID && nEndCell != GRID_CELL_INVALID)
                 {
                     if (pTarget && pTarget->AsCCreature())
                     {
-                        Vector vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
+                        Vector vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
                         unsigned long nTargetCell = pGrid->GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE);
                         if (nTargetCell != nEndCell)
                         {
@@ -1664,7 +1664,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                 {
                                     if (nAnimation >= 0)
                                     {
-                                        SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
+                                        SetAnimation(nAnimation, 1.0f, 0);
                                     }
                                     else
                                     {
@@ -1674,13 +1674,13 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                             SetWalkAnimation();
                                             break;
                                         case MOVE_TO_POINT_JOG:
-                                            SetAnimation(ANIMATION_JOG, 1.0f, 0, 0.0f, NULL);
+                                            SetAnimation(ANIMATION_JOG, 1.0f, 0);
                                             break;
                                         case MOVE_TO_POINT_SNEAK:
-                                            SetAnimation(ANIMATION_SNEAK, 1.0f, 0, 0.0f, NULL);
+                                            SetAnimation(ANIMATION_SNEAK, 1.0f, 0);
                                             break;
                                         case MOVE_TO_POINT_RUN:
-                                            SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
+                                            SetAnimation(ANIMATION_RUN, 1.0f, 0);
                                             break;
                                         }
                                     }
@@ -1705,7 +1705,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                         {
                             if (nAnimation >= 0)
                             {
-                                SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
+                                SetAnimation(nAnimation, 1.0f, 0);
                             }
                             else
                             {
@@ -1715,13 +1715,13 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                                     SetWalkAnimation();
                                     break;
                                 case MOVE_TO_POINT_JOG:
-                                    SetAnimation(ANIMATION_JOG, 1.0f, 0, 0.0f, NULL);
+                                    SetAnimation(ANIMATION_JOG, 1.0f, 0);
                                     break;
                                 case MOVE_TO_POINT_SNEAK:
-                                    SetAnimation(ANIMATION_SNEAK, 1.0f, 0, 0.0f, NULL);
+                                    SetAnimation(ANIMATION_SNEAK, 1.0f, 0);
                                     break;
                                 case MOVE_TO_POINT_RUN:
-                                    SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
+                                    SetAnimation(ANIMATION_RUN, 1.0f, 0);
                                     break;
                                 }
                             }
@@ -1771,7 +1771,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 vPosition = pTarget->GetPosition();
             }
-            vDelta = m_cPositional.m_vPosition - vPosition;
+            vDelta = m_cPositional.GetPosition() - vPosition;
             if (vDelta * vDelta > fRange * fRange)
             {
                 AddMoveToPointActionToFront(pNode->m_nGroupActionId, vPosition, oidTarget, nMoveFlags, fRange, -1.0f, nAnimation, nStraightLine);
@@ -1780,10 +1780,10 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             nResult = ACTION_COMPLETE;
         }
         else if (m_nCombatState && nResult == ACTION_FAILED && fTimeout == 0.0f && !GetStatus(STATUS_FLEE) && !GetIsNeutral() &&
-                 (m_pCombatAI->GetIsMoving(TRUE) || m_nCutsceneMove != -1))
+                 (m_pCombatAI->GetIsMoving() || m_nCutsceneMove != -1))
         {
             int nFlags = 0;
-            Vector vOrientation = m_cPositional.m_vOrientation;
+            Vector vOrientation = m_cPositional.GetOrientation();
             BOOL bTestCreatures = FALSE;
             BOOL bVisualEffect = TRUE;
             CArea* pArea = GetArea();
@@ -1862,7 +1862,7 @@ char* gotopc(char* sArguments)
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature)
         {
-            vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+            vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
             if (pCreature->GetCGameObject_AI())
             {
                 pCreature->GetCGameObject_AI()->AddAction(ACTION_MOVETOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ);
@@ -1897,7 +1897,7 @@ char* gototag(char* sArguments)
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature)
         {
-            vPosition = pCreature->m_cPositional.m_vPosition;
+            vPosition = pCreature->m_cPositional.GetPosition();
             CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer->GetCGameObject_AI())
@@ -1947,14 +1947,14 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
         vDestination.m_fX += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
         vDestination.m_fY += g_pExoBase->GetExoRand()->Rand() % (2 * nRange + 1) - nRange;
         vDestination.m_fZ = pArea->ComputeHeight(vDestination, FALSE, FALSE);
-        vDirection = vDestination - m_cPositional.m_vPosition;
+        vDirection = vDestination - m_cPositional.GetPosition();
         float fDistance = magnitude(vDirection);
         vDirection = normalize(vDirection);
         CGrid* pGrid = pArea->GetGrid();
         if (pGrid)
         {
             CWalkHitInfo cHitInfo;
-            BOOL bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
+            BOOL bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.GetPosition(), vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
             while (!bWalkable)
             {
                 fDistance *= RANDOM_WALK_SHORTEN;
@@ -1962,10 +1962,10 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
                 {
                     return ACTION_COMPLETE;
                 }
-                vDestination = m_cPositional.m_vPosition + vDirection * fDistance;
-                bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
+                vDestination = m_cPositional.GetPosition() + vDirection * fDistance;
+                bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.GetPosition(), vDestination, &m_cPathInfo, 1, OBJECT_INVALID);
             }
-            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+            AddMoveToPointActionToFront(pNode->m_nGroupActionId, vDestination, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1);
         }
     }
     else
@@ -1999,14 +1999,14 @@ int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
     if (pTarget && pTarget->AsCCreature())
     {
-        Vector vTarget = pTarget->AsCCreature()->m_cPositional.m_vPosition;
+        Vector vTarget = pTarget->AsCCreature()->m_cPositional.GetPosition();
         int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
         {
             AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
             AddActionToFront(ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
             AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bFollow);
-            AddMoveToPointActionToFront(ACTION_GROUP_LAST, vTarget, oidTarget, bRun, fMoveRange, FOLLOW_TIMEOUT, -1, -1);
+            AddMoveToPointActionToFront(ACTION_GROUP_LAST, vTarget, oidTarget, bRun, fMoveRange, FOLLOW_TIMEOUT, -1);
         }
         return ACTION_COMPLETE;
     }

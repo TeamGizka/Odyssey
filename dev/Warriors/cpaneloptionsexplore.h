@@ -104,8 +104,8 @@ public:
                 int nOther = pActive->m_nUserData;
                 if (nOther != nAction)
                 {
-                    pActive->m_nUserData = nAction;
-                    pButton->m_nUserData = nOther;
+                    pActive->SetUserData(nAction);
+                    pButton->SetUserData(nOther);
                     SetupCustomControls();
                 }
             }

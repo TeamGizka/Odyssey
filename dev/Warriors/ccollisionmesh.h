@@ -131,7 +131,7 @@ public:
     {
         if (GetWalkMeshNode())
         {
-            return GetWalkMeshNode()->m_lFaces.m_nCount;
+            return GetWalkMeshNode()->m_lFaces.GetSize();
         }
         return 0;
     }

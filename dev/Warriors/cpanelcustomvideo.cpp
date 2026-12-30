@@ -848,7 +848,7 @@ static void setRateValue(CGuiButton* pButton, unsigned int nRate)
         g_pExoBase != NULL && g_pExoBase->GetTlkTable() != NULL)
     {
         char sBuffer[32];
-        CExoString sHertz = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_HERTZ, TRUE, 0);
+        CExoString sHertz = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_HERTZ);
         sprintf(sBuffer, "%u%s", nRate, sHertz.CStr());
         pButton->m_cText.m_cParams.SetText(sBuffer);
     }
@@ -892,8 +892,8 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
     m_lbOptions.SetActivateSelection(FALSE);
     InitControl(m_lbValues, "ListValues", TRUE);
     m_lbValues.SetActivateSelection(FALSE);
-    m_lblArrowLeft.m_bVisible = FALSE;
-    m_lblArrowRight.m_bVisible = FALSE;
+    m_lblArrowLeft.SetVisible(FALSE);
+    m_lblArrowRight.SetVisible(FALSE);
     CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.GetProtoItem();
     cOptionExtent = pOptionProto->m_cExtent;
     CGuiButton* pValueProto = (CGuiButton*)m_lbValues.GetProtoItem();
@@ -1120,7 +1120,7 @@ void CPanelCustomVideo::OnBrightness(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_OPTIONS_VIDEO, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_OPTIONS_VIDEO);
     }
 }
 
@@ -1455,7 +1455,7 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
         }
         if (pOther != NULL)
         {
-            pOther->SetTopVisible(pListBox->m_nTopVisibleItem, false);
+            pOther->SetTopVisible(pListBox->m_nTopVisibleItem);
             pOther->SetSelectedControl(pListBox->GetSelectedItem(), FALSE);
         }
         if (nOption >= 0)
@@ -1573,7 +1573,7 @@ void CPanelCustomVideo::ConfirmCancelChanges()
     }
     if (bChanged)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pConfirm = g_pAppBase->GetGuiManager()->GetConfirmation();
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(STRREF_CONFIRM_CANCEL);
@@ -1595,7 +1595,7 @@ void CPanelCustomVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
     }
 }
 
@@ -1635,7 +1635,7 @@ void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
     }
 }
 

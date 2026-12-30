@@ -238,7 +238,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
 void CFloatyManager::CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObject, int nType, int nStrRef, float fDuration)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE);
     CFloatyText cText = CreateFloatyText(pObject, nType, strRes.m_sString);
     cText.m_fDuration = fDuration;
     cText.m_bFade = 1;
@@ -249,7 +249,7 @@ void CFloatyManager::CreateFloatyTextFireAndForgetWithDuration(CGameObject* pObj
 unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE);
     return CreateFloatyTextManaged(pObject, nType, strRes.m_sString);
 }
 
@@ -257,7 +257,7 @@ unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int n
 void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE);
     CreateFloatyTextFireAndForget(pObject, nType, strRes.m_sString);
 }
 

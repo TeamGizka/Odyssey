@@ -41,7 +41,7 @@ public:
     void InitializeThreadedMovie();
     void StartThreadedMovie();
     void SetScreenIndex(int nScreenIndex);
-    void SetMovieIndex(int nMovieIndex, BOOL bThreaded);
+    void SetMovieIndex(int nMovieIndex, BOOL bThreaded = FALSE);
     void SetScreenSet(int nScreenSet);
     void FinishThreadedMovie();
     void UpdateMovies(float fElapsed);

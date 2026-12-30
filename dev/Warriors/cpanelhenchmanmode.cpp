@@ -95,7 +95,7 @@ void CPanelHenchmanMode::SetHenchman(int nHenchman)
         {
             if (nMode == nCurrentMode)
             {
-                nSelected = lControls.num;
+                nSelected = lControls.GetSize();
             }
             int nTitle = pModes->GetINTEntry(nMode, HENCHMEN_MODES_TITLE);
             CGuiLabelHilight* pLabel = new CGuiLabelHilight;
@@ -103,7 +103,7 @@ void CPanelHenchmanMode::SetHenchman(int nHenchman)
             pLabel->m_cText.m_cParams.SetStrRef(nTitle);
             pLabel->SetUserData(nMode);
             CGuiExtent cExtent = pLabel->m_cExtent;
-            cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+            cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
             pLabel->SetExtent(cExtent);
             lControls.Add(pLabel);
         }

@@ -603,7 +603,7 @@ BOOL CPanelAmulet::GetGemInfoString(int nGem)
     pLabel->Initialize(cItem, pProto);
     pLabel->m_cText.m_cParams.SetStrRef(cGem.m_nNameStrRef);
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1) + 2 * pLabel->m_cBorder.GetBorderDim();
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight() + 2 * pLabel->m_cBorder.GetBorderDim();
     pLabel->SetExtent(cExtent);
     lControls[0] = pLabel;
 
@@ -611,7 +611,7 @@ BOOL CPanelAmulet::GetGemInfoString(int nGem)
     pLabel->Initialize(cItem, pProto);
     pLabel->m_cText.m_cParams.SetStrRef(cGem.m_nDescStrRef);
     cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1) + 2 * pLabel->m_cBorder.GetBorderDim();
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight() + 2 * pLabel->m_cBorder.GetBorderDim();
     pLabel->SetExtent(cExtent);
     lControls[1] = pLabel;
 

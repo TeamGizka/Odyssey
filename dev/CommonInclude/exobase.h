@@ -107,7 +107,7 @@ public:
     int FindReverse(char cChar) const;
     CExoString Left(int nCount) const;
     CExoString Right(int nCount) const;
-    CExoString SubString(int nStart, int nCount) const;
+    CExoString SubString(int nStart, int nCount = -1) const;
     CExoString LowerCase() const;
     CExoString UpperCase() const;
     char* PrintInfo();
@@ -608,7 +608,7 @@ class CExoFile
 {
 public:
     CExoFile(const CExoString& sFileName, RESTYPE nResourceType,
-             unsigned long nAccess, BOOL bSequential, BOOL bAsync);
+             unsigned long nAccess, BOOL bSequential = FALSE, BOOL bAsync = FALSE);
     ~CExoFile();
     BOOL FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
     BOOL Flush();
@@ -1024,9 +1024,9 @@ public:
     void Add(const CExoString& sAlias, const CExoString& sPath);
     void Clear();
     void Delete(const CExoString& sAlias);
-    const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
+    const CExoString& GetAliasPath(const CExoString& sAlias, int nLength = 0) const;
     CExoString ResolveFileName(const CExoString& sFileName,
-                               RESTYPE nResType, BOOL bUseDefault) const;
+                               RESTYPE nResType, BOOL bUseDefault = FALSE) const;
 
     CExoAlias* m_pAliases;
     CExoString m_sDefaultPath;
@@ -2127,12 +2127,12 @@ public:
     CExoDebug();
     ~CExoDebug();
 
-    void Assert(int nLine, char* sFile, const char* sMessage);
+    void Assert(int nLine, char* sFile, const char* sMessage = NULL);
     void Warning(int nLine, char* sFile, const char* sMessage);
     void CloseLogFiles();
-    void FlushLogFile(int nFile);
+    void FlushLogFile(int nFile = CExoDebug::LOG_LOG);
     void OpenLogFiles(const CExoString& sPath, BOOL bAppend);
-    void WriteToLogFile(const CExoString& sText, int nFile);
+    void WriteToLogFile(const CExoString& sText, int nFile = CExoDebug::LOG_LOG);
     CExoString GetCurrentTimeStamp(const CExoString& sFormat);
     unsigned long GetCurrentAllocatedMemory();
     unsigned long GetCurrentMemoryAllocations();

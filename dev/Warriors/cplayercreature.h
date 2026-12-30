@@ -314,7 +314,7 @@ public:
         m_pJournal = new CJournal(this);
         return m_pJournal;
     }
-    void ClearPassiveSelection(BOOL bUpdatePanel);
+    void ClearPassiveSelection(BOOL bUpdatePanel = TRUE);
     CObjectId GetSelectedObjectId();
     void OnExploreButtonAction();
     void RemoveBreadcrumbs();
@@ -419,7 +419,7 @@ public:
     BOOL MoveGemFromAmuletToInventory(int nSlot);
     void FeedbackLostItem(unsigned short nItem, unsigned char nCount);
     void AddAcquiredItem(int nItemId) { m_cRewardFeedback.m_lAcquiredItems.Add(nItemId); }
-    BOOL ActivateHenchman(int nHenchman, int nSubtype, Vector& vPosition, Vector& vOrientation, BOOL bCheckLine, CObjectId oidTarget, BOOL bNoEffect, BOOL bIgnoreLock);
+    BOOL ActivateHenchman(int nHenchman, int nSubtype, Vector& vPosition, Vector& vOrientation, BOOL bCheckLine, CObjectId oidTarget, BOOL bNoEffect = TRUE, BOOL bIgnoreLock = TRUE);
     void CleanHenchmenCombatMode(int nHenchman, BOOL bPlayTransition);
     void CheckLevelUp();
     void UpdateHenchman();

@@ -71,12 +71,12 @@ public:
     void ActivateFocusMode(CObjectId oidCreature);
     unsigned short GetCombatState();
     void EnableCombatInput(BOOL bEnable);
-    void DeactivateFocusMode(BOOL bInstant, BOOL bForce);
+    void DeactivateFocusMode(BOOL bInstant = TRUE, BOOL bForce = FALSE);
     const char* GetLastWorldMapDestination();
     void SetLastWorldMapDestination(CExoString sDestination);
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript);
-    void SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate);
+    void SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate = FALSE);
     BOOL IsJadeMasterSave(const CExoString& sSaveName);
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize, unsigned long nFlags);
     void SetGamePaused(BOOL bPaused, BOOL bCombatPause);
@@ -84,7 +84,7 @@ public:
     BOOL AttractModePossible();
     void HandlePlaceableInput(const CActionTrigger* pTrigger);
     void SetPlaceablesNonTransparent();
-    void SetCombatPaused(BOOL bPaused, BOOL bUnpause);
+    void SetCombatPaused(BOOL bPaused, BOOL bUnpause = FALSE);
     static void CheckForDemoRebootInfoFromXBox();
     void CreateRebootInfoFromLaunchData(struct KINGDOM_LAUNCH_DATA& cLaunchData);
     void HandlePotentialReboot();

@@ -425,7 +425,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
             return FALSE;
         }
         m_bVisualEffectDone = FALSE;
-        m_pAnimBase->SetPosition(vPosition, TRUE);
+        m_pAnimBase->SetPosition(vPosition);
     }
     else
     {
@@ -634,7 +634,7 @@ void CVisualEffect::StartVisualEffect()
         if (m_pModel)
         {
             bDone = FALSE;
-            if (m_pModel->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
+            if (m_pModel->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
             {
                 m_nAnimationState = VISUAL_EFFECT_IMPACT;
                 m_pModel->GetAnimation("impact", &fTime, &fLength);
@@ -647,7 +647,7 @@ void CVisualEffect::StartVisualEffect()
             else if (m_bHasDuration == TRUE)
             {
                 m_nAnimationState = VISUAL_EFFECT_DURATION;
-                m_pModel->PlayAnimation("duration", 1.0f, 0, 0.0f, -1.0f, NULL);
+                m_pModel->PlayAnimation("duration", 1.0f, 0);
                 if (!m_bDeletedByLod)
                 {
                     g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), SOUND_CUE_LOOP);
@@ -785,7 +785,7 @@ void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
     if (m_pModel)
     {
         m_pModel->GetAnimation("cessation", &fTime, &fLength);
-        if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
+        if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
         {
             m_nAnimationState = VISUAL_EFFECT_CESSATION;
             m_nAnimationTime = (unsigned long)(fLength * MILLISECONDS);
@@ -809,7 +809,7 @@ void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
     {
         g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), 0);
     }
-    m_cSoundCue.Stop(TRUE);
+    m_cSoundCue.Stop();
     if (!m_bAttached)
     {
         DetachVisualEffect();
@@ -827,7 +827,7 @@ void CVisualEffect::KillVisualEffect()
     }
     UnloadVisualEffect();
     m_nHardCodedEffectState = HARDCODED_STATE_NONE;
-    m_cSoundCue.Stop(TRUE);
+    m_cSoundCue.Stop();
 }
 
 // PC 0x00513000
@@ -926,7 +926,7 @@ void CVisualEffect::ApplyEnvironmentMap()
 void CVisualEffect::ApplyBeam()
 {
     AttachBeam();
-    m_pEffectModel->PlayAnimation("cast01", 1.0f, 0, 0.0f, -1.0f, NULL);
+    m_pEffectModel->PlayAnimation("cast01", 1.0f, 0);
 }
 
 // PC 0x00512CE0
@@ -1042,7 +1042,7 @@ void CVisualEffect::Update()
                 if (m_bHasDuration)
                 {
                     m_nAnimationState = VISUAL_EFFECT_DURATION;
-                    m_pModel->PlayAnimation("duration", 1.0f, 0, 0.0f, -1.0f, NULL);
+                    m_pModel->PlayAnimation("duration", 1.0f, 0);
                     if (!m_bDeletedByLod)
                     {
                         g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), SOUND_CUE_LOOP);
@@ -1065,7 +1065,7 @@ void CVisualEffect::Update()
                 if (m_nReferenceCount == 0)
                 {
                     m_pModel->GetAnimation("cessation", &fTime, &fLength);
-                    if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
+                    if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
                     {
                         m_nAnimationState = VISUAL_EFFECT_CESSATION;
                         m_nAnimationTime = (unsigned long)(fLength * MILLISECONDS);
@@ -1073,7 +1073,7 @@ void CVisualEffect::Update()
                         {
                             g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), 0);
                         }
-                        m_cSoundCue.Stop(TRUE);
+                        m_cSoundCue.Stop();
                     }
                 }
             }

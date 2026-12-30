@@ -641,7 +641,7 @@ int CScriptCompiler::GenerateIdentifierList()
 int CScriptCompiler::PrintParseIdentifierFileError(int nParseError)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(-nParseError, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(-nParseError, strRes, 0, FALSE);
 
     OutputError(nParseError, &m_pcIncludeFileStack[0].m_sFileName, m_nLines, strRes.m_sString);
     m_pcIncludeFileStack[0].m_cSourceScript.UnloadScript();

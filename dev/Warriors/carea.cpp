@@ -797,21 +797,21 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->Activate(sWaypoint);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), 1);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), 1);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId());
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId());
     InitFogOfWar();
     m_pAreaAmbients = new CAreaAmbients(this);
     LOADING_SCREEN_STEP();
 
     Sleep(0);
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_COMBAT_HEALTH, 0);
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_STATUS, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_COMBAT_HEALTH);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_STATUS);
     g_pAppBase->GetGuiManager()->NewCombatStyleSelector();
     g_pAppBase->GetGuiManager()->NewCurrentSelectedObject();
     g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(TRUE);
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN);
     }
     g_pExoSound->SetListenerVolume(0.9f);
 
@@ -820,34 +820,34 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
     g_pExoResMan->m_sResourceImagePath = sPath;
     LOADING_SCREEN_STEP();
 
-    g_pExoSound->ActivateWaveBank("FOOTSTEPS", TRUE);
-    g_pExoSound->ActivateSoundBank("FOOTSTEPS", TRUE);
-    g_pExoSound->ActivateWaveBank("BODYFALLS", TRUE);
-    g_pExoSound->ActivateSoundBank("BODYFALLS", TRUE);
-    g_pExoSound->ActivateWaveBank("AMBIENTCREATURE", TRUE);
-    g_pExoSound->ActivateSoundBank("AMBIENTCREATURE", TRUE);
+    g_pExoSound->ActivateWaveBank("FOOTSTEPS");
+    g_pExoSound->ActivateSoundBank("FOOTSTEPS");
+    g_pExoSound->ActivateWaveBank("BODYFALLS");
+    g_pExoSound->ActivateSoundBank("BODYFALLS");
+    g_pExoSound->ActivateWaveBank("AMBIENTCREATURE");
+    g_pExoSound->ActivateSoundBank("AMBIENTCREATURE");
 
     // The banks of the areas with their own creatures
     CExoString sTag = m_sTag;
     if (sTag == "j04_scholar" || sTag == "j05_throne")
     {
-        g_pExoSound->ActivateWaveBank("J05PLCE", TRUE);
-        g_pExoSound->ActivateSoundBank("J05PLCE", TRUE);
+        g_pExoSound->ActivateWaveBank("J05PLCE");
+        g_pExoSound->ActivateSoundBank("J05PLCE");
     }
     else if (sTag == "j04_arena_silv")
     {
-        g_pExoSound->ActivateWaveBank("J04ARENABRNZ", TRUE);
-        g_pExoSound->ActivateSoundBank("J04ARENABRNZ", TRUE);
+        g_pExoSound->ActivateWaveBank("J04ARENABRNZ");
+        g_pExoSound->ActivateSoundBank("J04ARENABRNZ");
     }
     else if (sTag == "j04_lotus" || sTag == "j06_outercourt")
     {
-        g_pExoSound->ActivateWaveBank("J04NECRP", TRUE);
-        g_pExoSound->ActivateSoundBank("J04NECRP", TRUE);
+        g_pExoSound->ActivateWaveBank("J04NECRP");
+        g_pExoSound->ActivateSoundBank("J04NECRP");
     }
     else if (sTag == "j04_necropolis")
     {
-        g_pExoSound->ActivateWaveBank("J04LOTUS", TRUE);
-        g_pExoSound->ActivateSoundBank("J04LOTUS", TRUE);
+        g_pExoSound->ActivateWaveBank("J04LOTUS");
+        g_pExoSound->ActivateSoundBank("J04LOTUS");
     }
     LOADING_SCREEN_STEP();
 }
@@ -864,49 +864,49 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     int nValue;
 
     float fGrassBinSize = CAurRenderOptions::GetGrassBinSizeDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "grassbinsize", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "grassbinsize") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fGrassBinSize = fValue;
     }
     CAurRenderOptions::SetGrassBinSize(fGrassBinSize);
 
     BOOL b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "use2passocean", FALSE, FALSE) == 1 && sscanf(szValue, "%d", &nValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "use2passocean") == 1 && sscanf(szValue, "%d", &nValue) == 1)
     {
         b2PassOcean = nValue;
     }
     CAurRenderOptions::Set2PassOcean(b2PassOcean);
 
     float fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "shadowlodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "shadowlodfar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fShadowLODFar = fValue;
     }
     CAurRenderOptions::SetShadowLODFar(fShadowLODFar);
 
     float fAnimateHierarchyLODFar = CAurRenderOptions::GetAnimateHierarchyLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "animatehierarchylodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "animatehierarchylodfar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fAnimateHierarchyLODFar = fValue;
     }
     CAurRenderOptions::SetAnimateHierarchyLODFar(fAnimateHierarchyLODFar);
 
     float fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "clothlodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "clothlodfar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fClothLODFar = fValue;
     }
     CAurRenderOptions::SetClothLODFar(fClothLODFar);
 
     float fWindUpdateLODFar = CAurRenderOptions::GetWindUpdateLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "windupdatelodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "windupdatelodfar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fWindUpdateLODFar = fValue;
     }
     CAurRenderOptions::SetWindUpdateLODFar(fWindUpdateLODFar);
 
     float fDanglyBoneLODFar = CAurRenderOptions::GetDanglyBoneLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "danglybonelodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "danglybonelodfar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fDanglyBoneLODFar = fValue;
     }
@@ -915,11 +915,11 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     float fFadeNear;
     float fFadeFar;
     CAurRenderOptions::GetCharacterFadeDistanceDefault(&fFadeNear, &fFadeFar);
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadefar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadefar") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fFadeFar = fValue;
     }
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadenear", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadenear") == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fFadeNear = fValue;
     }
@@ -956,7 +956,7 @@ void CArea::ActivateObjects(unsigned long nObjectType, BOOL bSleep)
     unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
     for (nObject = 0; nObject < nObjects; nObject++)
     {
-        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE);
+        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject);
         if (pObject->GetId().GetDeleted())
         {
             continue;
@@ -1013,7 +1013,7 @@ void CArea::DeactivateObjects(unsigned long nObjectType, BOOL bKeepActive)
     unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
     for (nObject = 0; nObject < nObjects; nObject++)
     {
-        pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE)->Deactivate(bKeepActive);
+        pCampaign->GetGameObject(nArea, nObjectType, nObject)->Deactivate(bKeepActive);
     }
     nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
     for (nObject = 0; nObject < nObjects; nObject++)
@@ -1225,7 +1225,7 @@ BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* p
 // Dead code: not in the PC executable
 int CArea::GetSurfaceMaterial(Vector& vPosition)
 {
-    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    CRoom* pRoom = GetRoom(vPosition, NULL);
     if (pRoom)
     {
         return pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition);
@@ -1236,7 +1236,7 @@ int CArea::GetSurfaceMaterial(Vector& vPosition)
 // Dead code: not in the PC executable
 BOOL CArea::PositionWalkable(Vector& vPosition)
 {
-    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    CRoom* pRoom = GetRoom(vPosition, NULL);
     if (pRoom)
     {
         return (pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition) & pRoom->GetWalkMesh()->GetWalkableMaterialMask()) != 0;
@@ -1247,7 +1247,7 @@ BOOL CArea::PositionWalkable(Vector& vPosition)
 // Dead code: not in the PC executable
 BOOL CArea::PositionDrivable(Vector& vPosition)
 {
-    CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
+    CRoom* pRoom = GetRoom(vPosition, NULL);
     if (pRoom)
     {
         return (pRoom->GetWalkMesh()->GetSurfaceMaterial(vPosition) & pRoom->GetWalkMesh()->GetDrivableMaterialMask()) != 0;
@@ -1260,7 +1260,7 @@ int CArea::GetRoomIndex(const Vector& vPosition)
 {
     Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
     Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cHitInfo;
     cHitInfo.m_nMaterialMask = 0;
     for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
@@ -1570,8 +1570,8 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
     LoadObjectList(pRes, pStruct, "CameraList", OBJECT_TYPE_CAMERAWAYPOINT);
 
     BOOL bSuccess;
-    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "AreaName", bSuccess, CExoLocString());
-    m_bOceanOverride = pRes->ReadFieldINT(pStruct, "OceanOverride", bSuccess, 0);
+    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "AreaName", bSuccess);
+    m_bOceanOverride = pRes->ReadFieldINT(pStruct, "OceanOverride", bSuccess);
 
     Scene* pScene = (Scene*)m_pScene;
     if (pScene == NULL)
@@ -1582,36 +1582,36 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
     {
         Vector vOceanMinimum(0.0f, 0.0f, 0.0f);
         Vector vOceanMaximum(0.0f, 0.0f, 0.0f);
-        pScene->SetOceanPlaneHeight(pRes->ReadFieldFLOAT(pStruct, "OceanHeight", bSuccess, 0.0f));
-        pScene->SetOceanFresnel(pRes->ReadFieldFLOAT(pStruct, "OceanFresnel", bSuccess, 0.0f));
-        pScene->m_bOceanEnabled = pRes->ReadFieldINT(pStruct, "OceanEnabled", bSuccess, 0) != 0;
+        pScene->SetOceanPlaneHeight(pRes->ReadFieldFLOAT(pStruct, "OceanHeight", bSuccess));
+        pScene->SetOceanFresnel(pRes->ReadFieldFLOAT(pStruct, "OceanFresnel", bSuccess));
+        pScene->m_bOceanEnabled = pRes->ReadFieldINT(pStruct, "OceanEnabled", bSuccess) != 0;
         float afWave[4];
-        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f);
-        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess, 0.0f);
+        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess);
+        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess);
         pScene->SetOceanUVDir(afWave[0], afWave[1]);
         vOceanMinimum = pRes->ReadFieldVector(pStruct, "OceanMin", bSuccess, Vector());
         vOceanMaximum = pRes->ReadFieldVector(pStruct, "OceanMax", bSuccess, Vector());
         pScene->SetOceanBounds(vOceanMinimum, vOceanMaximum);
-        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMin", bSuccess, 0.0f);
-        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMax", bSuccess, 0.0f);
+        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMin", bSuccess);
+        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMax", bSuccess);
         pScene->GetOceanClip(afWave[0], afWave[0]);
-        pScene->SetOceanTiling(pRes->ReadFieldFLOAT(pStruct, "OceanTiling", bSuccess, 0.0f));
-        pScene->m_fOceanUVSpeed = pRes->ReadFieldFLOAT(pStruct, "OceanUVSpeed", bSuccess, 0.0f);
-        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX", bSuccess, NULL);
+        pScene->SetOceanTiling(pRes->ReadFieldFLOAT(pStruct, "OceanTiling", bSuccess));
+        pScene->m_fOceanUVSpeed = pRes->ReadFieldFLOAT(pStruct, "OceanUVSpeed", bSuccess);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX", bSuccess);
         pScene->SetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
-        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveY", bSuccess, NULL);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveY", bSuccess);
         pScene->SetOceanWaveDirY(afWave[0], afWave[1], afWave[2], afWave[3]);
-        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveFreq", bSuccess, NULL);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveFreq", bSuccess);
         pScene->SetOceanWaveFreqs(afWave[0], afWave[1], afWave[2], afWave[3]);
-        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveHeight", bSuccess, NULL);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveHeight", bSuccess);
         pScene->SetOceanWaveHeights(afWave[0], afWave[1], afWave[2], afWave[3]);
-        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveOffset", bSuccess, NULL);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveOffset", bSuccess);
         pScene->SetOceanWaveOffsets(afWave[0], afWave[1], afWave[2], afWave[3]);
     }
 
     LoadFogOfWar(pStruct, pRes);
     bSuccess = g_pAppBase->GetAIMaster()->LoadEventQueue(pRes, pStruct);
-    unsigned short nMusic = pRes->ReadFieldWORD(pStruct, "CurrentMusic", bSuccess, 0);
+    unsigned short nMusic = pRes->ReadFieldWORD(pStruct, "CurrentMusic", bSuccess);
     if (bSuccess)
     {
         m_bMusicOverride = TRUE;
@@ -2913,7 +2913,7 @@ void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, BOOL bFade)
 // Dead code: not in the PC executable
 int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition)
 {
-    VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition, 0, 0);
+    VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition);
     return TRUE;
 }
 
@@ -3015,7 +3015,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                         cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                         if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                         {
-                            pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                            pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1);
                         }
                         else
                         {
@@ -3029,7 +3029,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                                 cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                             if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                                 {
-                                    pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                                    pCreature->AddMoveToPointActionToFront(ACTION_GROUP_NEW, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1);
                                 }
                             }
                         }
@@ -3132,7 +3132,7 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
         CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
         if (pTimedScript)
         {
-            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId(), TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId());
             cData.SetNull();
         }
     }
@@ -3561,7 +3561,7 @@ void CArea::ToggleMiniMap(BOOL bShow)
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP);
         }
         g_pAppBase->GetGuiManager()->GetAreaMiniMap()->SetArea(m_sTag);
     }
@@ -3576,14 +3576,14 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
     BOOL bSuccess = FALSE;
     m_ppFogOfWar = NULL;
-    m_nFogOfWarWidth = pRes->ReadFieldINT(pStruct, "FogOfWarW", bSuccess, 0);
-    m_nFogOfWarHeight = pRes->ReadFieldINT(pStruct, "FogOfWarH", bSuccess, 0);
+    m_nFogOfWarWidth = pRes->ReadFieldINT(pStruct, "FogOfWarW", bSuccess);
+    m_nFogOfWarHeight = pRes->ReadFieldINT(pStruct, "FogOfWarH", bSuccess);
     if (m_nFogOfWarWidth && m_nFogOfWarHeight)
     {
         AllocFogOfWar();
         int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
         unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
-        pRes->ReadFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar", bSuccess, NULL);
+        pRes->ReadFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar", bSuccess);
         for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
         {
             for (int nLong = 0; nLong < nLongs; nLong++)
@@ -3922,7 +3922,7 @@ void CArea::PreLoadVOBanks()
             delete pGFF;
             return;
         }
-        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess);
         if (bSuccess)
         {
             g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
@@ -3944,7 +3944,7 @@ void CArea::PreLoadVOBanks()
             delete pGFF;
             return;
         }
-        sArea = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        sArea = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess);
         if (bSuccess)
         {
             g_pExoSound->AcquireVOSoundBank(sArea, &pVOSoundBank);

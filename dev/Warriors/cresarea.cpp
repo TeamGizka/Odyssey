@@ -40,7 +40,7 @@ BOOL CResArea::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_cLayout = ReadFieldCResRef(&cTopLevel, "Layout", bSuccess, "");
+    m_cLayout = ReadFieldCResRef(&cTopLevel, "Layout", bSuccess);
 
     if (!bSuccess)
     {
@@ -70,9 +70,9 @@ BOOL CResArea::ParseFile(void* pData)
         for (int nEnvironment = 0; nEnvironment < m_nSoundEnvironments; nEnvironment++)
         {
             GetListElement(&cElement, &cList, nEnvironment);
-            m_pSoundEnvironments[nEnvironment].m_sRoomName = ReadFieldCExoString(&cElement, "RoomName", bSuccess, "");
-            m_pSoundEnvironments[nEnvironment].m_nMusicState = ReadFieldINT(&cElement, "MusicState", bSuccess, 0);
-            m_pSoundEnvironments[nEnvironment].m_nCombatMusicState = ReadFieldINT(&cElement, "CombatMusicState", bSuccess, 0);
+            m_pSoundEnvironments[nEnvironment].m_sRoomName = ReadFieldCExoString(&cElement, "RoomName", bSuccess);
+            m_pSoundEnvironments[nEnvironment].m_nMusicState = ReadFieldINT(&cElement, "MusicState", bSuccess);
+            m_pSoundEnvironments[nEnvironment].m_nCombatMusicState = ReadFieldINT(&cElement, "CombatMusicState", bSuccess);
             if (nEnvironment != 0)
             {
                 if (m_pSoundEnvironments[nEnvironment].m_nMusicState == 0)
@@ -84,8 +84,8 @@ BOOL CResArea::ParseFile(void* pData)
                     m_pSoundEnvironments[nEnvironment].m_nCombatMusicState = m_pSoundEnvironments[0].m_nCombatMusicState;
                 }
             }
-            m_pSoundEnvironments[nEnvironment].m_nReverb = ReadFieldINT(&cElement, "Reverb", bSuccess, 0);
-            m_pSoundEnvironments[nEnvironment].m_fAttenuation = ReadFieldFLOAT(&cElement, "Attenuation", bSuccess, 0.0f);
+            m_pSoundEnvironments[nEnvironment].m_nReverb = ReadFieldINT(&cElement, "Reverb", bSuccess);
+            m_pSoundEnvironments[nEnvironment].m_fAttenuation = ReadFieldFLOAT(&cElement, "Attenuation", bSuccess);
             m_pSoundEnvironments[nEnvironment].m_nAmbientSounds = 0;
             m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
 
@@ -108,7 +108,7 @@ BOOL CResArea::ParseFile(void* pData)
                 for (unsigned long nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
                 {
                     GetListElement(&cSound, &cSounds, nSound);
-                    m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_sSoundCue = ReadFieldCExoString(&cSound, "SoundCue", bSuccess, "");
+                    m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_sSoundCue = ReadFieldCExoString(&cSound, "SoundCue", bSuccess);
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_bActive = ReadFieldBYTE(&cSound, "Active", bSuccess, 1);
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_bAttenuate = ReadFieldBYTE(&cSound, "Attenuate", bSuccess, 1);
                 }
@@ -134,14 +134,14 @@ BOOL CResArea::ParseFile(void* pData)
         for (unsigned long nTrigger = 0; nTrigger < m_nEnvironmentTriggers; nTrigger++)
         {
             GetListElement(&cElement, &cList, nTrigger);
-            m_pEnvironmentTriggers[nTrigger].m_nIndex = ReadFieldDWORD(&cElement, "Index", bSuccess, 0);
+            m_pEnvironmentTriggers[nTrigger].m_nIndex = ReadFieldDWORD(&cElement, "Index", bSuccess);
             m_pEnvironmentTriggers[nTrigger].m_cGeometry.Load(this, &cElement);
         }
     }
 
     m_nAreaMapWidth = ReadFieldINT(&cTopLevel, "AreaMapWidth", bSuccess, 512);
     m_nAreaMapHeight = ReadFieldINT(&cTopLevel, "AreaMapHeight", bSuccess, 256);
-    m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess, "");
+    m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess);
     return TRUE;
 }
 

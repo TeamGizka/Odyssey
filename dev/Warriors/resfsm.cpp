@@ -29,12 +29,12 @@ BOOL CResFSM::ParseFile(void* pData)
     {
         return FALSE;
     }
-    int nNumStates = ReadFieldINT(&cTopLevel, "StateCount", bSuccess, 0);
+    int nNumStates = ReadFieldINT(&cTopLevel, "StateCount", bSuccess);
     if (!bSuccess)
     {
         return FALSE;
     }
-    int nNumInputs = ReadFieldINT(&cTopLevel, "InputCount", bSuccess, 0);
+    int nNumInputs = ReadFieldINT(&cTopLevel, "InputCount", bSuccess);
     if (!bSuccess)
     {
         return FALSE;
@@ -47,7 +47,7 @@ BOOL CResFSM::ParseFile(void* pData)
     for (i = 0; i < nNumStates; i++)
     {
         _snprintf(szLabel, FSM_LABEL_LENGTH, "S%d", i);
-        sTag = ReadFieldCExoString(&cStruct, szLabel, bSuccess, "");
+        sTag = ReadFieldCExoString(&cStruct, szLabel, bSuccess);
         if (!bSuccess)
         {
             m_cFSM.Init(0, 0);
@@ -62,7 +62,7 @@ BOOL CResFSM::ParseFile(void* pData)
     for (i = 0; i < nNumInputs; i++)
     {
         _snprintf(szLabel, FSM_LABEL_LENGTH, "I%d", i);
-        sTag = ReadFieldCExoString(&cStruct, szLabel, bSuccess, "");
+        sTag = ReadFieldCExoString(&cStruct, szLabel, bSuccess);
         if (!bSuccess)
         {
             m_cFSM.Init(0, 0);
@@ -79,7 +79,7 @@ BOOL CResFSM::ParseFile(void* pData)
         for (j = 0; j < nNumInputs; j++)
         {
             _snprintf(szLabel, FSM_LABEL_LENGTH, "S%d_I%d", i, j);
-            m_cFSM.SetTransition(i, j, ReadFieldINT(&cStruct, szLabel, bSuccess, 0));
+            m_cFSM.SetTransition(i, j, ReadFieldINT(&cStruct, szLabel, bSuccess));
             if (!bSuccess)
             {
                 m_cFSM.Init(0, 0);
@@ -101,6 +101,6 @@ BOOL CResFSM::ParseFile(void* pData)
             return FALSE;
         }
     }
-    m_cFSM.m_nClass = ReadFieldINT(&cTopLevel, "Class", bSuccess, 0);
+    m_cFSM.m_nClass = ReadFieldINT(&cTopLevel, "Class", bSuccess);
     return TRUE;
 }

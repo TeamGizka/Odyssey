@@ -477,7 +477,7 @@ void CMGTimeLine::Update(float fDeltaTime)
         {
             if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "NONBLOCKING") == 0)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION);
 
                 CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
                 CGuiExtent cExtent = pPanel->m_cExtent;
@@ -491,7 +491,7 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 int nBorder = pPanel->m_lblAreaTrans.m_cBorder.GetParams().GetBorderDim() + 5;
 
-                cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight(-1) + 2 * nBorder;
+                cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight() + 2 * nBorder;
                 pPanel->SetExtent(cExtent);
 
                 CGuiExtent cTextExtent(nBorder, nBorder, cExtent.m_nWidth - nBorder, cExtent.m_nHeight - nBorder);
@@ -505,18 +505,18 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 if ((int)m_aEvents[m_nCurrentEvent].m_afParameters[0] == TLK_STRREF_MG_SUCCESS)
                 {
-                    g_pExoSound->Play2DOneShotCue("mg_success", SOUND_CUE_DEFAULT_FLAGS);
+                    g_pExoSound->Play2DOneShotCue("mg_success");
                     g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);
                     g_pMiniGame->SetFreezeDuration(0.0f);
                 }
             }
             else if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "BLOCKING") == 0)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
 
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
 
-                pPanel->HideCancelButton(TRUE);
+                pPanel->HideCancelButton();
                 pPanel->SetAlpha(m_aEvents[m_nCurrentEvent].m_afParameters[2]);
                 pPanel->SetTextLabel((STRREF)m_aEvents[m_nCurrentEvent].m_afParameters[0]);
                 pPanel->DoAutoPause();
@@ -532,7 +532,7 @@ void CMGTimeLine::Update(float fDeltaTime)
         {
             if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "Kamikaze") == 0)
             {
-                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1], 0.0f);
+                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1]);
 
                 g_pMiniGame->m_cObjManager.AddKamikaze((int)m_aEvents[m_nCurrentEvent].m_afParameters[0], vPosition, m_aEvents[m_nCurrentEvent].m_afParameters[3], m_aEvents[m_nCurrentEvent].m_afParameters[2], 2.0f, 10.0f, m_aEvents[m_nCurrentEvent].m_nPowerUp);
             }
@@ -548,15 +548,15 @@ void CMGTimeLine::Update(float fDeltaTime)
             }
             else if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "ENDBOSS") == 0)
             {
-                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1], 0.0f);
-                Vector vTarget = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[2], 0.0f);
+                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1]);
+                Vector vTarget = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[2]);
 
                 g_pMiniGame->m_cObjManager.AddEndBoss((int)m_aEvents[m_nCurrentEvent].m_afParameters[0], vPosition, vTarget, m_aEvents[m_nCurrentEvent].m_afParameters[3], m_aEvents[m_nCurrentEvent].m_nPowerUp);
             }
             else if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "SPIRITBOSS") == 0)
             {
-                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1], 0.0f);
-                Vector vTarget = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[2], 0.0f);
+                Vector vPosition = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[1]);
+                Vector vTarget = GeneratePosition((int)m_aEvents[m_nCurrentEvent].m_afParameters[2]);
 
                 g_pMiniGame->m_cObjManager.AddSpiritBoss((int)m_aEvents[m_nCurrentEvent].m_afParameters[0], vPosition, vTarget, m_aEvents[m_nCurrentEvent].m_afParameters[3], m_aEvents[m_nCurrentEvent].m_nPowerUp);
             }

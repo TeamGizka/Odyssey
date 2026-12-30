@@ -347,7 +347,7 @@ public:
     // The index of the cue of this name, -1 when the bank has none
     int GetCueIndex(const CExoString& sCue)
     {
-        for (int i = 0; i < m_pData->m_lCues.num; i++)
+        for (int i = 0; i < m_pData->m_lCues.GetSize(); i++)
         {
             if (!_stricmp(m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), sCue.CStr()))
             {
@@ -476,7 +476,7 @@ public:
     ~CSoundCue();
 
     void Init();
-    void Stop(BOOL bImmediate);
+    void Stop(BOOL bImmediate = TRUE);
     float GetMaxDistance(BOOL* pOutOfRange);
     void Mute();
     void SetPosition(Vector vPosition);
@@ -561,17 +561,17 @@ public:
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
     CSoundBank* GetSoundBank(unsigned long nSoundBank);
     void InitMusic(BOOL bMiniGame);
-    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, BOOL bPaused, BOOL bCutscene);
+    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, BOOL bPaused, BOOL bCutscene = FALSE);
     BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned long nVariation);
     void LoadCutsceneLipList(const CExoString& sArea);
     void ActivateSlowMode(float fPitch, BOOL bFade, BOOL bMusic);
-    BOOL ActivateSoundBank(const CExoString& sBank, BOOL bActivate);
-    BOOL ActivateWaveBank(const CExoString& sBank, BOOL bActivate);
+    BOOL ActivateSoundBank(const CExoString& sBank, BOOL bActivate = TRUE);
+    BOOL ActivateWaveBank(const CExoString& sBank, BOOL bActivate = TRUE);
     void DeactivateSlowMode(BOOL bFade, BOOL bMusic);
     void Pause(BOOL bMusic);
     void Resume();
     void HeadphoneSupport(BOOL bHeadphones);
-    BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation);
+    BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation = SOUND_CUE_DEFAULT_FLAGS);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nVariation);
     void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }
     void SetMusicState(unsigned short nState, BOOL bImmediate, BOOL bForce);

@@ -2984,13 +2984,13 @@ BOOL CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType)
 // PC 0x00652E70
 BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, RESTYPE nResType)
 {
-    CExoFile file(sFileName, nResType, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile file(sFileName, nResType, CExoFile::ACCESSMODE_WRITE);
     if (!file.FileOpened())
     {
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
     return WriteGFFData(file, (unsigned long&)nResType);
 }
 
@@ -3481,7 +3481,7 @@ BOOL CResGFF::WriteGFFToPointer(void** ppData, int& nSize)
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
 
     nSize = sizeof(CResGFFHeader);
     m_pHeader->m_nStructOffset = sizeof(CResGFFHeader);
@@ -3764,7 +3764,7 @@ BOOL CResGFF::WriteGFFFile(char* szFileName)
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
 
     unsigned long nSize = sizeof(CResGFFHeader);
     m_pHeader->m_nStructOffset = nSize;

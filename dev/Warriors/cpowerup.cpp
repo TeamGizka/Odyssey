@@ -104,7 +104,7 @@ void CPowerUp::Update()
 void CPowerUp::PickUp(CCreature* pCreature)
 {
     m_bActive = FALSE;
-    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
     pCreature->AcquirePowerUp(m_nPowerUpType, 1);
 }
 

@@ -115,7 +115,7 @@ StringGob::StringGob(int nMaxLength)
 {
     sprintf(g_szNextStringName, "string%d", ++g_nStringCount);
     m_bTextWrapping = (nMaxLength != 1);
-    if (CAurFont::s_LoadedFontList.m_nCount)
+    if (CAurFont::s_LoadedFontList.GetSize())
     {
         m_pFont = CAurFont::s_LoadedFontList[0];
         CAurFont::s_LoadedFontList[0]->m_nRefCount++;
@@ -621,7 +621,7 @@ int StringGob::WrapLines(int nLine)
         char* sString = m_lstStrings[nCurrent]->m_sString;
         nLength = strlen(sString);
         m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nCurrent], m_DisplayInfo.m_fWidth, m_bTextWrapping);
-        int nBreak = m_lstStrings[nCurrent]->m_nVisibleLength;
+        int nBreak = m_lstStrings[nCurrent]->GetVisibleLength();
         if (sString[nBreak] == ' ')
         {
             nBreak++;
@@ -642,8 +642,8 @@ int StringGob::WrapLines(int nLine)
         if (m_lstStrings.GetSize() <= nNext)
         {
             CStringItem* pNew = new CStringItem();
-            pNew->m_nLength = m_lstStrings[nCurrent]->m_nLength;
-            pNew->m_nVisibleLength = m_lstStrings[nCurrent]->m_nVisibleLength;
+            pNew->m_nLength = m_lstStrings[nCurrent]->GetLength();
+            pNew->m_nVisibleLength = m_lstStrings[nCurrent]->GetVisibleLength();
             pNew->m_nState = m_lstStrings[nCurrent]->m_nState;
             pNew->m_fWidth = m_lstStrings[nCurrent]->m_fWidth;
             pNew->SetString(&sString[nBreak], nLength - nBreak);

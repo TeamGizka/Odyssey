@@ -5700,8 +5700,8 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     static unsigned long vertexToken;
     static int garbage = manRef->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
                                                       D3DFVF_XYZ | D3DFVF_DIFFUSE, &vertexToken, cm_lpd3dDevice);
-    static int currSize = lstVertices.m_nCount;
-    if (lstVertices.m_nCount == 0)
+    static int currSize = lstVertices.GetSize();
+    if (lstVertices.GetSize() == 0)
     {
         return;
     }
@@ -5714,16 +5714,16 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     int i;
     if (nMode != Aurora::PRIMITIVE_LINE_LOOP)
     {
-        if (currSize < lstVertices.m_nCount)
+        if (currSize < lstVertices.GetSize())
         {
-            if (!manRef->ResizePool(vertexToken, lstVertices.m_nCount * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            if (!manRef->ResizePool(vertexToken, lstVertices.GetSize() * sizeof(RenderVertexVC), cm_lpd3dDevice))
             {
                 return;
             }
-            currSize = lstVertices.m_nCount;
+            currSize = lstVertices.GetSize();
         }
         pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < lstVertices.m_nCount; i++)
+        for (i = 0; i < lstVertices.GetSize(); i++)
         {
             pVertices[i].position[0] = lstVertices[i].m_fX;
             pVertices[i].position[1] = lstVertices[i].m_fY;
@@ -5734,26 +5734,26 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     }
     else
     {
-        if (currSize < lstVertices.m_nCount + 1)
+        if (currSize < lstVertices.GetSize() + 1)
         {
-            if (!manRef->ResizePool(vertexToken, (lstVertices.m_nCount + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
+            if (!manRef->ResizePool(vertexToken, (lstVertices.GetSize() + 1) * sizeof(RenderVertexVC), cm_lpd3dDevice))
             {
                 return;
             }
-            currSize = lstVertices.m_nCount + 1;
+            currSize = lstVertices.GetSize() + 1;
         }
         pVertices = (RenderVertexVC*)manRef->LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
-        for (i = 0; i < lstVertices.m_nCount; i++)
+        for (i = 0; i < lstVertices.GetSize(); i++)
         {
             pVertices[i].position[0] = lstVertices[i].m_fX;
             pVertices[i].position[1] = lstVertices[i].m_fY;
             pVertices[i].position[2] = lstVertices[i].m_fZ;
             pVertices[i].color = nColor;
         }
-        pVertices[lstVertices.m_nCount].position[0] = lstVertices[0].m_fX;
-        pVertices[lstVertices.m_nCount].position[1] = lstVertices[0].m_fY;
-        pVertices[lstVertices.m_nCount].position[2] = lstVertices[0].m_fZ;
-        pVertices[lstVertices.m_nCount].color = nColor;
+        pVertices[lstVertices.GetSize()].position[0] = lstVertices[0].m_fX;
+        pVertices[lstVertices.GetSize()].position[1] = lstVertices[0].m_fY;
+        pVertices[lstVertices.GetSize()].position[2] = lstVertices[0].m_fZ;
+        pVertices[lstVertices.GetSize()].color = nColor;
         manRef->UnlockPool(vertexToken);
     }
     manRef->UnlockPool(vertexToken);
@@ -5772,7 +5772,7 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     }
     else if (nMode == Aurora::PRIMITIVE_QUADS)
     {
-        for (i = 0; i < lstVertices.m_nCount; i += 4)
+        for (i = 0; i < lstVertices.GetSize(); i += 4)
         {
             hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, 2);
         }
@@ -5787,7 +5787,7 @@ void D3DRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& 
     }
     else if (nMode == Aurora::PRIMITIVE_TRIANGLES)
     {
-        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lstVertices.m_nCount / 3);
+        hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lstVertices.GetSize() / 3);
     }
     else if (nMode == Aurora::PRIMITIVE_POINTS)
     {
@@ -11388,7 +11388,7 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
         SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
                                       i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
     }
-    EndImmediatePrimitive(-1);
+    EndImmediatePrimitive();
 }
 
 // Dead code: not in the PC executable
@@ -12162,7 +12162,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
             SetVertexData4f(Aurora::STREAM_POSITION, nCorner == 0 || nCorner == 1 ? -1.0f : 1.0f,
                                           nCorner == 0 || nCorner == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
         }
-        EndImmediatePrimitive(-1);
+        EndImmediatePrimitive();
         cm_lpd3dDevice->SetPixelShader(NULL);
         for (unsigned int nStage = 0; nStage < 4; nStage++)
         {
@@ -12286,7 +12286,7 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     SetVertexData2f(Aurora::STREAM_TEXCOORD, 1.0f + fOffsetU, fOffsetV);
     SetVertexData2f(Aurora::STREAM_TEXCOORD1, 1.0f, 0.0f);
     SetVertexData4f(Aurora::STREAM_POSITION, 1.0f, 1.0f, 0.0f, 1.0f);
-    EndImmediatePrimitive(-1);
+    EndImmediatePrimitive();
 
     cm_lpd3dDevice->SetPixelShader(NULL);
     cm_lpd3dDevice->SetTexture(1, NULL);
@@ -12465,7 +12465,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
         SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
         SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
     }
-    EndImmediatePrimitive(-1);
+    EndImmediatePrimitive();
 
     cm_lpd3dDevice->SetTexture(0, NULL);
     cm_lpd3dDevice->SetTexture(1, NULL);
@@ -12550,7 +12550,7 @@ void D3DRender::RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTextu
         SetVertexData4f(Aurora::STREAM_POSITION, i == 0 || i == 1 ? -1.0f : 1.0f,
                                       i == 0 || i == 3 ? 1.0f : -1.0f, 0.0f, 1.0f);
     }
-    EndImmediatePrimitive(-1);
+    EndImmediatePrimitive();
 
     cm_lpd3dDevice->SetPixelShader(NULL);
     for (int nStage = 0; nStage < 4; nStage++)

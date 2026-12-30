@@ -379,7 +379,7 @@ void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoStri
         sExtension = "*";
     }
 
-    sPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID, FALSE);
+    sPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID);
 
     if (!sPath.IsEmpty() && sPath.Right(1) == "\\")
     {
@@ -489,7 +489,7 @@ int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const C
         sExtension = "*";
     }
 
-    sPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID, FALSE);
+    sPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sDir, RESTYPE_INVALID);
     sPath.Format("%s\\*.%s", sPath.CStr(), sExtension.CStr());
 
     HANDLE hFind = FindFirstFile(sPath.CStr(), &sFindData);
@@ -605,7 +605,7 @@ void CExoBase::AddAlias(CIniParser& iniFile, const CExoString& sAlias)
     char szPath[128];
     char szSection[] = "Alias";
 
-    if (!iniFile.ReadIniEntry(szEntry, NULL, szSection, sAlias.CStr(), FALSE, FALSE))
+    if (!iniFile.ReadIniEntry(szEntry, NULL, szSection, sAlias.CStr()))
     {
         _snprintf(szEntry, 128, ".\\");
     }

@@ -152,7 +152,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         return;
     }
     sFileName.Format("SCRATCH:\\%s\\save.sav", CAMPAIGN_INPROGRESS);
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
     CResGFF* pGFF = new CResGFF;
     if (pGFF->GetFileData(sFileName.CStr()))
     {
@@ -184,12 +184,12 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         delete pGFF;
         return;
     }
-    m_lblBodyStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Body", bSuccess, 0)));
-    m_lblHealthStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "HealthBase", bSuccess, 0)));
-    m_lblSpiritStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Spirit", bSuccess, 0)));
-    m_lblChiStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "ChiBase", bSuccess, 0)));
-    m_lblMindStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Mind", bSuccess, 0)));
-    float fFocus = pGFF->ReadFieldFLOAT(&cFocus, "STAT_MAX", bSuccess, 0.0f);
+    m_lblBodyStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Body", bSuccess)));
+    m_lblHealthStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "HealthBase", bSuccess)));
+    m_lblSpiritStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Spirit", bSuccess)));
+    m_lblChiStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "ChiBase", bSuccess)));
+    m_lblMindStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Mind", bSuccess)));
+    float fFocus = pGFF->ReadFieldFLOAT(&cFocus, "STAT_MAX", bSuccess);
     unsigned int nFocus = (unsigned int)(fFocus + 0.5f);
     m_lblFocusStat.m_cText.m_cParams.SetText(CExoString(nFocus));
 
@@ -197,7 +197,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     if (nAlignment == ALIGNMENT_NEUTRAL)
     {
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, 0, FALSE);
         sText = cAlignment.m_sString.CStr();
     }
     else if (nAlignment < ALIGNMENT_NEUTRAL)
@@ -210,7 +210,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fEvil = (ALIGNMENT_NEUTRAL - nAlignment) * ALIGNMENT_PER_EVIL_POINT;
         nPercent = (int)(100.0f * fEvil + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     else if (nAlignment > ALIGNMENT_NEUTRAL)
@@ -223,19 +223,19 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fGood = (nAlignment - ALIGNMENT_NEUTRAL) * ALIGNMENT_PER_GOOD_POINT;
         nPercent = (int)(100.0f * fGood + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     m_lblAlignment.m_cText.m_cParams.SetText(sText);
 
-    unsigned int nGold = pGFF->ReadFieldDWORD(&cStats, "Gold", bSuccess, 0);
+    unsigned int nGold = pGFF->ReadFieldDWORD(&cStats, "Gold", bSuccess);
     STR_RES cSilver;
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SILVER, cSilver, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SILVER, cSilver, 0, FALSE);
     sText.Format(cSilver.m_sString.CStr(), nGold);
     m_lblSilver.m_cText.m_cParams.SetText(sText);
     if (m_pCharacterSelect)
     {
-        int nPlayer = pGFF->ReadFieldINT(&cPlayer, "PlayerOrigApp", bSuccess, 0);
+        int nPlayer = pGFF->ReadFieldINT(&cPlayer, "PlayerOrigApp", bSuccess);
         m_pCharacterSelect->SetToPlayerIndex(nPlayer, FALSE);
     }
     delete pGFF;
@@ -246,7 +246,7 @@ void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
         pPanel->SetTextLabel(STRREF_MASTER_CONFIRM);
         pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
@@ -277,13 +277,13 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
                 pRebootInfo->m_nBuildType = E3;
                 pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState;
                 pRebootInfo->m_bJadeMaster = true;
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(MASTER_LOADING_SCREEN_SET);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
-                g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+                g_pAppBase->SetRebootInfo(pRebootInfo);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
             }
@@ -314,7 +314,7 @@ void CPanelMaster::FillGamesList()
     char szFileName[MAX_PATH * 2 + 2];
     wchar_t szWideName[MAX_PATH * 2 + 2];
     CExoString sSearch("SAVE:\\*");
-    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID);
     HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
     if (hFind != INVALID_HANDLE_VALUE)
     {
@@ -355,7 +355,7 @@ void CPanelMaster::FillGamesList()
                     {
                         *pSlash = '\\';
                     }
-                    cExtent.m_nHeight = 2 * pEntry->m_cBorder.m_cParams.GetBorderDim() + pEntry->m_cText.GetIdealHeight(-1);
+                    cExtent.m_nHeight = 2 * pEntry->m_cBorder.m_cParams.GetBorderDim() + pEntry->m_cText.GetIdealHeight();
                     pEntry->SetExtent(cExtent);
                     pEntry->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMaster::OnGameChange);
                     pEntry->AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMaster::OnAccept);
@@ -374,20 +374,20 @@ void CPanelMaster::FillGamesList()
 // PC 0x00568140
 void CPanelMaster::ShowError(CExoString sError)
 {
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
     pPanel->SetTextLabel(sError);
     pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnErrorClose);
     pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMaster::OnErrorClose);
     pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMaster::OnErrorClose);
-    pPanel->HideCancelButton(TRUE);
+    pPanel->HideCancelButton();
 }
 
 // PC 0x00568210
 void CPanelMaster::ShowError(STRREF nStrRef)
 {
     STR_RES cError;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE);
     ShowError(cError.m_sString);
 }
 

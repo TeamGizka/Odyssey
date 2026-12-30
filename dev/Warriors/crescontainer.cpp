@@ -21,8 +21,8 @@ BOOL CResContainer::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_nAppearance = ReadFieldDWORD(&cTopLevel, "AppearType", bSuccess, 0);
-    m_nKeyItemId = ReadFieldINT(&cTopLevel, "KeyName", bSuccess, 0);
+    m_nAppearance = ReadFieldDWORD(&cTopLevel, "AppearType", bSuccess);
+    m_nKeyItemId = ReadFieldINT(&cTopLevel, "KeyName", bSuccess);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;

@@ -254,18 +254,18 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
             CCreature* pCurrent = pPlayer->GetHenchmanObject(pPlayer->GetCurrentHenchman());
             if (pPlayer->GetCombatState() != FALSE || (pCurrent != NULL && pCurrent->GetCombatState() != FALSE))
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
                 pPanel->SetTextLabel(STRREF_SWITCH_IN_COMBAT);
-                pPanel->HideCancelButton(TRUE);
+                pPanel->HideCancelButton();
                 return;
             }
             if (Kiosk)
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
                 pPanel->SetTextLabel(STRREF_DISABLED_IN_DEMO);
-                pPanel->HideCancelButton(TRUE);
+                pPanel->HideCancelButton();
                 return;
             }
             int nHenchman = pControl->GetUserData();
@@ -282,7 +282,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
             {
                 if (nHenchman == HENCHMAN_STORE)
                 {
-                    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0);
+                    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG);
                     CGameObject* pStore = g_pAppBase->GetCampaign()->GetGameObject(oidStore);
                     if (pStore != NULL && pStore->IsActive())
                     {
@@ -291,10 +291,10 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                 }
                 else if (nHenchman == HENCHMAN_KANG)
                 {
-                    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
                     CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
                     pPanel->SetTextLabel(STRREF_KANG_NOT_A_WARRIOR);
-                    pPanel->HideCancelButton(TRUE);
+                    pPanel->HideCancelButton();
                 }
                 else
                 {
@@ -304,13 +304,13 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     if (pHenchman != NULL)
                     {
                         sTag = pHenchman->GetTag();
-                        sWaypoint = sWaypoint + sTag.SubString(sTag.FindReverse('_'), -1);
-                        CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0);
+                        sWaypoint = sWaypoint + sTag.SubString(sTag.FindReverse('_'));
+                        CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint);
                         if (oidWaypoint != CObjectId::INVALID_OID)
                         {
                             if (g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
                             {
-                                pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), FALSE);
+                                pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), FALSE);
                             }
                         }
                     }
@@ -320,10 +320,10 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     SetDescription(pControl->GetUserData());
                     UpdateSelectedLabel();
                     UpdateCombatModeLabel(pControl->GetUserData());
-                    g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+                    g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
                 }
-                m_cQuoteCue.Stop(TRUE);
-                g_pExoSound->Play2DCue(&m_cQuoteCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), SOUND_CUE_DEFAULT_FLAGS, FALSE, FALSE);
+                m_cQuoteCue.Stop();
+                g_pExoSound->Play2DCue(&m_cQuoteCue, pPlayer->GetHenchmanQuote(nHenchman, nSubtype), SOUND_CUE_DEFAULT_FLAGS, FALSE);
             }
             else
             {
@@ -338,10 +338,10 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHSTATES);
                     nStrRef = pTable->GetINTEntry(nState, HENCHMEN_STATES_MESSAGE);
                 }
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
                 pPanel->SetTextLabel(nStrRef);
-                pPanel->HideCancelButton(TRUE);
+                pPanel->HideCancelButton();
             }
         }
     }
@@ -439,7 +439,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             int nCombatMode = pPlayer->GetHenchmanCombatMode(nHenchman);
             C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMENAIDATA);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
-            CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, 0) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, 0);
+            CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle);
             m_lblMode.m_bVisible = TRUE;
             m_lblMode.m_cText.m_cParams.SetText(sMode);
         }
@@ -488,9 +488,9 @@ void CPanelHenchmen::SetDescription(int nHenchman)
             pText->SetStrRef(pPlayer->GetHenchmanDecription(nHenchman));
         }
         CGuiExtent cExtent = pLabel->m_cExtent;
-        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
         pLabel->SetExtent(cExtent);
-        m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+        m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE);
         m_lbDesc.SetItemsOversized(cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight);
     }
 }

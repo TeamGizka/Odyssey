@@ -58,7 +58,7 @@ public:
     unsigned long ConvertToCalendarDay(unsigned long nYear, unsigned long nMonth, unsigned long nDay);
     unsigned long ConvertToTimeOfDay(unsigned long nHour, unsigned long nMinute, unsigned long nSecond,
                                      unsigned long nMillisecond);
-    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot);
+    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot = FALSE);
     void GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
                                       unsigned long* pTimeOfDay);
     unsigned long AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pnDay, unsigned long* pnTime);
@@ -91,7 +91,7 @@ public:
     void ResetTimer(CWorldTimer* pTimer);
     void SetFixedSnapshotRate(BOOL bFixed, int nRate);
     void SetMinutesPerHour(unsigned char nMinutesPerHour);
-    void SetWorldTime(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, BOOL);
+    void SetWorldTime(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, BOOL = FALSE);
     CExoString TranslateWorldTimeToString(unsigned long, unsigned long);
 
     BOOL m_bFixedSnapshotRate;                   // +0

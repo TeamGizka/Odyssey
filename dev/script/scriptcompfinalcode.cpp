@@ -293,7 +293,7 @@ int CScriptCompiler::WalkParseTree(CScriptParseTreeNode* pNode)
 int CScriptCompiler::OutputWalkTreeError(int nError, CScriptParseTreeNode* pNode)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(-nError, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(-nError, strRes, 0, FALSE);
 
     CExoString* psFileName;
     if (pNode != NULL && pNode->m_nFile != -1)
@@ -663,7 +663,7 @@ int CScriptCompiler::WriteDebuggerOutputToFile(const CExoString& sFileName)
         CExoString sModifiedFileName;
         sModifiedFileName.Format("%s:%s", m_sOutputAlias.CStr(), sFileName.CStr());
 
-        CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NDB, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+        CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NDB, CExoFile::ACCESSMODE_WRITE);
         if (!pFile->FileOpened())
         {
             delete pFile;
@@ -735,7 +735,7 @@ int CScriptCompiler::WriteFinalCodeToFile(const CExoString& sFileName)
     CExoString sModifiedFileName;
     sModifiedFileName.Format("%s:%s", m_sOutputAlias.CStr(), sFileName.CStr());
 
-    CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE);
 
     if (!pFile->FileOpened())
     {
@@ -1120,7 +1120,7 @@ int CScriptCompiler::ValidateLocationOfIdentifier(const CExoString& sFunctionNam
 int CScriptCompiler::OutputIdentifierError(const CExoString& sFunctionName, int nError, int nFileStackDrop)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(-nError, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(-nError, strRes, 0, FALSE);
 
     int nFile = m_nCompileFileLevel - nFileStackDrop;
     if (nFile < 0)
@@ -1640,7 +1640,7 @@ int CScriptCompiler::PreVisitGenerateCode(CScriptParseTreeNode* pNode)
 
             if (m_nCompileSymbolicOutput == 0)
             {
-                AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, nIdentifier, 0);
+                AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, nIdentifier);
                 if (m_sFunctionImpName == (m_bCompileConditionalFile == TRUE ? "StartingConditional" : "main"))
                 {
                     AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, 0, 2);
@@ -1685,7 +1685,7 @@ int CScriptCompiler::PreVisitGenerateCode(CScriptParseTreeNode* pNode)
 
             if (m_nCompileSymbolicOutput == 0)
             {
-                AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, m_nOccupiedIdentifiers, 0);
+                AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, m_nOccupiedIdentifiers);
                 AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, 0, 1);
             }
             else
@@ -2644,7 +2644,7 @@ int CScriptCompiler::InVisitGenerateCode(CScriptParseTreeNode* pNode)
 
         if (m_nCompileSymbolicOutput == 0)
         {
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier);
         }
         else
         {
@@ -3301,7 +3301,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
         {
             bMatch = FALSE;
         }
-        if (nParameters < m_pcIdentifierList[nIdentifier].m_nNonOptionalParameters)
+        if (nParameters < m_pcIdentifierList[nIdentifier].GetNonOptionalParameters())
         {
             bMatch = FALSE;
         }
@@ -3408,7 +3408,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
                 m_pchOutputCode[m_nOutputCodeLength] = VM_JSR;
                 m_pchOutputCode[m_nOutputCodeLength + 1] = 0;
 
-                AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, nIdentifier, 0);
+                AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_FUNCTION_ENTRY, nIdentifier);
                 m_nOutputCodeLength += 6;
             }
             else
@@ -3539,7 +3539,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
 
         if (m_nCompileSymbolicOutput == 0)
         {
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nSwitchIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nSwitchIdentifier);
         }
         else
         {
@@ -3573,7 +3573,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
             m_pchOutputCode[pNode->nIntegerData2 + 4] = (char)((nJmpLength >> 8) & 0xff);
             m_pchOutputCode[pNode->nIntegerData2 + 5] = (char)(nJmpLength & 0xff);
 
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nLoopIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nLoopIdentifier);
         }
         else
         {
@@ -3648,7 +3648,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
             m_pchOutputCode[m_nOutputCodeLength + 5] = (char)(nJmpLength & 0xff);
             m_nOutputCodeLength += 6;
 
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nLoopIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_BREAK, m_nLoopIdentifier);
         }
         else
         {
@@ -4986,7 +4986,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
 
         if (m_nCompileSymbolicOutput == 0)
         {
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_EXIT, nIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_FUNCTION_EXIT, nIdentifier);
         }
         else
         {
@@ -5540,7 +5540,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
                 return OutputWalkTreeError(STRREF_CSCRIPTCOMPILER_ERROR_UNKNOWN_STATE_IN_COMPILER, pNode);
             }
 
-            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_FUNCTION_EXIT, nIdentifier, 0);
+            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_FUNCTION_EXIT, nIdentifier);
             m_nOutputCodeLength += 6;
         }
         else
@@ -5722,7 +5722,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
     {
         if (m_nCompileSymbolicOutput == 0)
         {
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_SWITCH_DEFAULT, m_nSwitchIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_SWITCH_DEFAULT, m_nSwitchIdentifier);
         }
         else
         {
@@ -5805,7 +5805,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
             m_pchOutputCode[m_nOutputCodeLength] = VM_JMP;
             m_pchOutputCode[m_nOutputCodeLength + 1] = 0;
 
-            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_BREAK, nIdentifierBreak, 0);
+            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_BREAK, nIdentifierBreak);
             m_nOutputCodeLength += 6;
         }
         else
@@ -5848,7 +5848,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
             m_pchOutputCode[m_nOutputCodeLength] = VM_JMP;
             m_pchOutputCode[m_nOutputCodeLength + 1] = 0;
 
-            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier, 0);
+            AddSymbolToQueryList(m_nOutputCodeLength + 2, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier);
             m_nOutputCodeLength += 6;
         }
         else
@@ -5866,7 +5866,7 @@ int CScriptCompiler::PostVisitGenerateCode(CScriptParseTreeNode* pNode)
     {
         if (m_nCompileSymbolicOutput == 0)
         {
-            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier, 0);
+            AddSymbolToLabelList(m_nOutputCodeLength, CSCRIPTCOMPILER_SYMBOL_CONTINUE, m_nLoopIdentifier);
         }
         else
         {

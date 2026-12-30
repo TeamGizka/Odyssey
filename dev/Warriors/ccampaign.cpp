@@ -983,7 +983,7 @@ int CCampaign::Load(const CExoString& sName)
 
     CExoString sFileName;
     sFileName.Format("SCRATCH:\\%s\\save.sav", CAMPAIGN_INPROGRESS);
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
 
     CResGFF* pGFF = new CResGFF();
     int nResult = pGFF->GetFileData(sFileName.CStr());
@@ -1045,7 +1045,7 @@ int CCampaign::New()
             unsigned long nHealth = pPlayer->GetHealthBase();
             pPlayer->SetHealth((float)nHealth, FALSE);
             unsigned long nChi = pPlayer->GetChiBase();
-            pPlayer->SetChi((float)nChi, FALSE);
+            pPlayer->SetChi((float)nChi);
         }
     }
     else
@@ -1062,7 +1062,7 @@ int CCampaign::New()
         CExoString sGFFName;
         CExoString sFileName;
         sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-        sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+        sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
         sSearch.Format("%s%s", sDirectory.CStr(), "*");
 
         WIN32_FIND_DATA cFindData;
@@ -1114,7 +1114,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
     CResStruct cHistoryStruct;
     BOOL bSuccess = TRUE;
 
-    if (m_aAreaCache.num > 0)
+    if (m_aAreaCache.GetSize() > 0)
     {
         m_aAreaCache.num = 0;
     }
@@ -1147,7 +1147,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         return FALSE;
     }
     unsigned long nVersion = g_pAppBase->m_nVersion;
-    if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess, 0) != nVersion)
+    if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess) != nVersion)
     {
         RenderSystem::Log("CCampaign::LoadCampaignData - VERSION FAILED\n");
         m_nLoadErrorStrRef = STRREF_OLD_SAVE_VERSION;
@@ -1176,22 +1176,22 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
             }
             g_pAppBase->m_bJadeMasterMode = FALSE;
         }
-        m_cResRef = pGFF->ReadFieldCResRef(&cCampaignStruct, "ResRef", bSuccess, "");
+        m_cResRef = pGFF->ReadFieldCResRef(&cCampaignStruct, "ResRef", bSuccess);
         Vector vPosition;
         vPosition = pGFF->ReadFieldVector(&cCampaignStruct, "CameraPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
         Quaternion qOrientation;
         qOrientation = pGFF->ReadFieldQuaternion(&cCampaignStruct, "CameraOrient", bSuccess, Quaternion());
-        m_nHintNum = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintNum", bSuccess, 0);
+        m_nHintNum = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintNum", bSuccess);
         m_nLoadHintOverride = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintOverride", bSuccess, (unsigned long)-1);
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
         nCalendarDay = pGFF->ReadFieldDWORD(&cCampaignStruct, "WTCalendar", bSuccess, nCalendarDay);
         nTimeOfDay = pGFF->ReadFieldDWORD(&cCampaignStruct, "WTTimeOf", bSuccess, nTimeOfDay);
-        g_pAppBase->GetWorldTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, FALSE);
-        m_nTimePlayed = pGFF->ReadFieldDWORD64(&cCampaignStruct, "TimePlayed", bSuccess, 0);
+        g_pAppBase->GetWorldTimer()->SetWorldTime(nCalendarDay, nTimeOfDay);
+        m_nTimePlayed = pGFF->ReadFieldDWORD64(&cCampaignStruct, "TimePlayed", bSuccess);
         m_nChapter = pGFF->ReadFieldDWORD(&cCampaignStruct, "Chapter", bSuccess, 1);
-        unsigned long nRandomSeed = pGFF->ReadFieldDWORD(&cCampaignStruct, "RandomSeed", bSuccess, 0);
+        unsigned long nRandomSeed = pGFF->ReadFieldDWORD(&cCampaignStruct, "RandomSeed", bSuccess);
         if (bSuccess)
         {
             g_pExoBase->GetExoRand()->SetSeed(nRandomSeed);
@@ -1200,7 +1200,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         m_pCamera->SetOrientation(qOrientation);
         m_cVarTable.LoadVarTable(pGFF, &cCampaignStruct);
         g_pRules->m_cFactions.LoadOverrideList(pGFF);
-        g_pAppBase->GetGameOptions()->m_nMiniMapMode = pGFF->ReadFieldINT(&cCampaignStruct, "MinimapMode", bSuccess, 0);
+        g_pAppBase->GetGameOptions()->m_nMiniMapMode = pGFF->ReadFieldINT(&cCampaignStruct, "MinimapMode", bSuccess);
 
         CResList cAreaList;
         CResStruct cAreaStruct;
@@ -1220,12 +1220,12 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
                 return FALSE;
             }
             CAreaCache cArea;
-            cArea.m_cResRef = pGFF->ReadFieldCResRef(&cAreaStruct, "ResRef", bSuccess, "");
-            cArea.m_sTag = pGFF->ReadFieldCExoString(&cAreaStruct, "Tag", bSuccess, "");
+            cArea.m_cResRef = pGFF->ReadFieldCResRef(&cAreaStruct, "ResRef", bSuccess);
+            cArea.m_sTag = pGFF->ReadFieldCExoString(&cAreaStruct, "Tag", bSuccess);
             cArea.m_nState = pGFF->ReadFieldWORD(&cAreaStruct, "AreaState", bSuccess, 3);
-            cArea.m_lsName = pGFF->ReadFieldCExoLocString(&cAreaStruct, "AreaName", bSuccess, CExoLocString());
-            cArea.m_nVisits = pGFF->ReadFieldDWORD(&cAreaStruct, "AreaVisits", bSuccess, 0);
-            cArea.m_nHintsUsed = pGFF->ReadFieldDWORD(&cAreaStruct, "HintsUsed", bSuccess, 0);
+            cArea.m_lsName = pGFF->ReadFieldCExoLocString(&cAreaStruct, "AreaName", bSuccess);
+            cArea.m_nVisits = pGFF->ReadFieldDWORD(&cAreaStruct, "AreaVisits", bSuccess);
+            cArea.m_nHintsUsed = pGFF->ReadFieldDWORD(&cAreaStruct, "HintsUsed", bSuccess);
             m_aAreaCache.Add(cArea);
         }
     }
@@ -1266,7 +1266,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
                 delete pGFF;
                 return FALSE;
             }
-            m_pMiniGames[nMiniGame] = pGFF->ReadFieldCResRef(&cMiniGameStruct, "ResRef", bSuccess, "");
+            m_pMiniGames[nMiniGame] = pGFF->ReadFieldCResRef(&cMiniGameStruct, "ResRef", bSuccess);
             if (!bSuccess)
             {
                 RenderSystem::Log("CCampaign::LoadCampaignData - NWCAMPAIGN_OBJECTRESREF FAILED\n");
@@ -1277,7 +1277,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
 
         CTutorial().Load(pGFF, &cCampaignStruct);
         m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        if (pGFF->ReadFieldINT(&cCampaignStruct, "CombatState", bSuccess, 0))
+        if (pGFF->ReadFieldINT(&cCampaignStruct, "CombatState", bSuccess))
         {
             g_pAppBase->m_bRestoreCombatState = TRUE;
         }
@@ -1292,17 +1292,17 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
             {
                 if (pGFF->GetListElement(&cHistoryStruct, &cHistoryList, nEntry))
                 {
-                    lsSpeaker = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Speaker", bSuccess, CExoLocString());
-                    lsText = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Text", bSuccess, CExoLocString());
+                    lsSpeaker = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Speaker", bSuccess);
+                    lsText = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Text", bSuccess);
                     lsText.SetTlkFlags(0);
-                    cSoundBank = pGFF->ReadFieldCResRef(&cHistoryStruct, "SoundBank", bSuccess, "");
+                    cSoundBank = pGFF->ReadFieldCResRef(&cHistoryStruct, "SoundBank", bSuccess);
                     g_pAppBase->GetCampaign()->AddConversationString(lsSpeaker, lsText, cSoundBank);
                 }
             }
         }
 
         m_nCountYPound = pGFF->ReadFieldBYTE(&cCampaignStruct, "CountYPound", bSuccess, 1);
-        m_nInGameLoopTab = pGFF->ReadFieldINT(&cCampaignStruct, "LastRing", bSuccess, 0);
+        m_nInGameLoopTab = pGFF->ReadFieldINT(&cCampaignStruct, "LastRing", bSuccess);
     }
 
     m_bImportedPlayer = TRUE;
@@ -1320,7 +1320,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     CExoString sSaveFile;
 
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
 
     if (bCopy)
     {
@@ -1350,7 +1350,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
     }
 
     sSaveFile.Format("SAVE:%s\\save.sac", sName.CStr());
-    CExoFile cFile(sSaveFile, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    CExoFile cFile(sSaveFile, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
     unsigned int nFiles;
     if (!cFile.FileOpened())
     {
@@ -1389,7 +1389,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
         }
         if (bCopy)
         {
-            CExoFile cOutFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+            CExoFile cOutFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE);
             if (!cOutFile.FileOpened())
             {
                 delete[] pData;
@@ -1429,7 +1429,7 @@ BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
     }
     sPath.Format("SCRATCH:\\%s\\", "COMBATRETRY");
     sDirectory = sPath;
-    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    sPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID);
     sSearch.Format("%s%s", sPath.CStr(), "*");
 
     WIN32_FIND_DATA cFindData;
@@ -1502,7 +1502,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     if (nSaveType != SAVETYPE_COMBAT_RETRY)
     {
         sDirectory.Format("SCRATCH:\\%s", CAMPAIGN_INPROGRESS);
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE) + "\\";
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID) + "\\";
         CreateDirectory(sFileName.CStr(), NULL);
         HANDLE hFile = CreateFile(sFileName.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
         if (hFile == INVALID_HANDLE_VALUE)
@@ -1661,10 +1661,10 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     int nAutoSaves = 0;
     CExoString sQuickSave;
     CExoString sSearch;
-    sAutoSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
-    sQuickSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME, TRUE, 0);
+    sAutoSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE);
+    sQuickSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME);
     sSearch.Format("SAVE:*");
-    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID);
 
     int nHighest = 0;
     SYSTEMTIME cSystemTime;
@@ -1767,7 +1767,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         CExoString sAutoSaveName;
         int nNumber;
         DeleteOldestAutoSave(nNumber);
-        sAutoSaveName = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
+        sAutoSaveName = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE);
         sSaveName = sAutoSaveName + " " + nNumber;
         unsigned long nHours;
         unsigned long nMinutes;
@@ -1776,7 +1776,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
         g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
         g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->GetLevel()));
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE);
         sSaveName = sSaveName + " " + strRes.m_sString;
         MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
         if (SaveGameExists(sWideName) == TRUE)
@@ -1791,7 +1791,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     }
 
     sDirectory.Format("SAVE:%s", sSaveName.CStr());
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     if (!CreateDirectory(sDirectory.CStr(), NULL))
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -1800,7 +1800,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     SAVE_LOADING_SCREEN_STEP(bPresent);
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
-    sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, RESTYPE_INVALID, FALSE);
+    sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, RESTYPE_INVALID);
     CExoString sImage = sDirectory + CExoString("\\SaveImage.tga");
     AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
@@ -1811,7 +1811,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     SAVE_LOADING_SCREEN_STEP(bPresent);
 
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
-    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE);
     if (!cFile.FileOpened())
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -1846,7 +1846,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
                 g_pExoSound->DeactivateUpdateThread();
                 return FALSE;
             }
-            CExoFile cInFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+            CExoFile cInFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
             if (cInFile.Read(pData, nSize, 1) != nSize)
@@ -1899,13 +1899,13 @@ BOOL CCampaign::Delete(const wchar_t* sName)
     char sMultiByteName[128];
     sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\SaveImage.tga", sMultiByteName);
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
     DeleteFile(sFileName.CStr());
     sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
     DeleteFile(sFileName.CStr());
     sFileName.Format("SAVE:%s", sMultiByteName);
-    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
     RemoveDirectory(sFileName.CStr());
     return TRUE;
 }
@@ -1950,7 +1950,7 @@ BOOL CCampaign::SaveJadeMaster()
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
     g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->GetLevel()));
-    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE);
     sSaveName = sSaveName + " " + strRes.m_sString;
 
     WCHAR sWideName[MAX_PATH + 1];
@@ -1961,7 +1961,7 @@ BOOL CCampaign::SaveJadeMaster()
     }
 
     sDirectory.Format("SAVE:%s", sSaveName.CStr());
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     if (!CreateDirectory(sDirectory.CStr(), NULL))
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -1970,7 +1970,7 @@ BOOL CCampaign::SaveJadeMaster()
 
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
-    sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, RESTYPE_INVALID, FALSE);
+    sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, RESTYPE_INVALID);
     CExoString sImage = sDirectory + CExoString("\\SaveImage.tga");
     AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
@@ -1979,7 +1979,7 @@ BOOL CCampaign::SaveJadeMaster()
     CExoString sSearch;
     CExoString sFileName;
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
-    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE);
     if (!cFile.FileOpened())
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -2014,7 +2014,7 @@ BOOL CCampaign::SaveJadeMaster()
                 g_pExoSound->DeactivateUpdateThread();
                 return FALSE;
             }
-            CExoFile cInFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+            CExoFile cInFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
             if (cInFile.Read(pData, nSize, 1) != nSize)
@@ -2053,9 +2053,9 @@ BOOL CCampaign::SaveJadeMaster()
         return FALSE;
     }
 
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-    pConfirmation->HideCancelButton(TRUE);
+    pConfirmation->HideCancelButton();
     if (!g_pAppBase->m_bJadeMasterSaveExists)
     {
         g_pAppBase->m_bJadeMasterSaveExists = TRUE;
@@ -2070,7 +2070,7 @@ BOOL CCampaign::SaveJadeMaster()
         {
             CExoString sText;
             STR_RES strFormat;
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_JADE_MASTER_SAVED, strFormat, 0, FALSE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_JADE_MASTER_SAVED, strFormat, 0, FALSE);
             sText.Format(strFormat.m_sString.CStr(), sSaveName.CStr());
             pConfirmation->SetTextLabel(sText);
         }
@@ -2098,7 +2098,7 @@ void CCampaign::RunRegisteredScript()
         CPanelCutsceneSkip* pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
         if (!pPanel)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUTSCENE_SKIP, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CUTSCENE_SKIP);
             pPanel = (CPanelCutsceneSkip*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CUTSCENE_SKIP);
         }
         pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("");
@@ -2213,9 +2213,9 @@ void CCampaign::Update()
         if (m_nHexGridSize > 0)
         {
             m_nHexGridSize = 1;
-            g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+            g_pAppBase->GetCampaign()->EndCutscene();
         }
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_DEATH, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_DEATH);
         g_pAppBase->RequestPause();
         m_bPlayerIsDeadTimer = FALSE;
     }
@@ -2237,7 +2237,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
 
     if (!g_pAppBase->GetGuiManager()->GetLoadingScreen())
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(3);
         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenIndex(m_nLoadScreenIndex);
@@ -2315,37 +2315,37 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
                 sImage = sImage + pArea->GetResRef().GetResRefStr();
                 sImage = sImage + "\\";
                 sImage = sImage + pArea->GetLayout()->GetResRefStr();
-                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE))
+                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE))
                 {
                     sImage = "HD0:\\Data\\";
                     sImage = sImage + pArea->GetLayout()->GetResRefStr();
-                    g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
+                    g_pExoResMan->AddResourceImageFile(sImage, TRUE);
                 }
                 if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
                     g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
-                g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+                g_pExoResMan->AddResourceImageFile(sImage, FALSE);
 
                 sImage = "HD0:\\Data\\";
                 sImage = sImage + pArea->GetResRef().GetResRefStr();
                 sImage = sImage + "\\";
                 sImage = sImage + pArea->GetLayout()->GetResRefStr();
                 sImage = sImage + "-a";
-                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE))
+                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE))
                 {
                     sImage = "HD0:\\Data\\";
                     sImage = sImage + pArea->GetLayout()->GetResRefStr();
                     sImage = sImage + "-a";
-                    g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
+                    g_pExoResMan->AddResourceImageFile(sImage, TRUE);
                 }
                 if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
                     g_pAppBase->GetGuiManager()->GetLoadingScreen()->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
-                g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+                g_pExoResMan->AddResourceImageFile(sImage, FALSE);
 
                 CreateStaticCResObjects(OBJECT_TYPE_CREATURE);
                 Sleep(0);
@@ -2372,7 +2372,7 @@ void CCampaign::SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, 
                 pArea->ActivateAreaObjects(g_pScene, sWaypoint);
                 if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
                 {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP);
                 }
                 g_pAppBase->GetGuiManager()->GetAreaMiniMap()->SetArea(pArea->GetTag());
             }
@@ -2449,7 +2449,7 @@ void CCampaign::DeactivateCurrentArea()
 // PC 0x00424700
 CPlayerCreature* CCampaign::GetPlayerCreature()
 {
-    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
+    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0);
 }
 
 // PC 0x00429470
@@ -2458,7 +2458,7 @@ void CCampaign::CreateStaticCResObjects(unsigned long nObjectType)
     unsigned long nIndex;
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
     {
-        CGameObject* pObject = GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE);
+        CGameObject* pObject = GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex);
         if (pObject && pObject->GetResRef().IsValid())
         {
             pObject->CreateStaticCResObject();
@@ -2485,7 +2485,7 @@ void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
     unsigned long nIndex;
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
     {
-        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE)->DestroyStaticCResObject();
+        GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex)->DestroyStaticCResObject();
     }
     for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, FALSE); nIndex++)
     {
@@ -2510,7 +2510,7 @@ CCrowdObject* CCampaign::GetCrowd(unsigned long nIndex)
     {
         return NULL;
     }
-    return (CCrowdObject*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CROWD, nIndex, TRUE);
+    return (CCrowdObject*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CROWD, nIndex);
 }
 
 // PC 0x00429630
@@ -2520,7 +2520,7 @@ CArea* CCampaign::GetArea(unsigned long nIndex)
     {
         return NULL;
     }
-    return (CArea*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_AREA, nIndex, TRUE);
+    return (CArea*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_AREA, nIndex);
 }
 
 // PC 0x00429690
@@ -2530,7 +2530,7 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
     {
         return -1;
     }
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
     {
         if (m_aAreaCache[nArea].m_sTag == sTag)
         {
@@ -2544,7 +2544,7 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
 CExoString CCampaign::GetAreaTagByNumber(int nArea)
 {
     CExoString sTag = "";
-    if (nArea > 0 && nArea < m_aAreaCache.num)
+    if (nArea > 0 && nArea < m_aAreaCache.GetSize())
     {
         sTag = m_aAreaCache[nArea].m_sTag;
     }
@@ -2558,7 +2558,7 @@ unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
     {
         return 0xFFFF;
     }
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
     {
         if (m_aAreaCache[nArea].m_sTag == sTag)
         {
@@ -2575,7 +2575,7 @@ unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
     {
         return 0xFFFF;
     }
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
     {
         if (m_aAreaCache[nArea].m_sTag == sTag)
         {
@@ -2588,7 +2588,7 @@ unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
 // Dead code: not in the PC executable
 unsigned short CCampaign::GetAreaStateByNumber(int nArea)
 {
-    if (nArea > 0 && nArea < m_aAreaCache.num)
+    if (nArea > 0 && nArea < m_aAreaCache.GetSize())
     {
         return m_aAreaCache[nArea].m_nState;
     }
@@ -2602,7 +2602,7 @@ unsigned long CCampaign::GetHintsUsedByTag(const CExoString& sTag)
     {
         return 0xFFFF;
     }
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
     {
         if (m_aAreaCache[nArea].m_sTag == sTag)
         {
@@ -2617,7 +2617,7 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
 {
     if (!sTag.IsEmpty())
     {
-        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
         {
             if (m_aAreaCache[nArea].m_sTag == sTag)
             {
@@ -2630,7 +2630,7 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
 // Dead code: not in the PC executable
 void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
 {
-    if (nArea > 0 && nArea < m_aAreaCache.num)
+    if (nArea > 0 && nArea < m_aAreaCache.GetSize())
     {
         m_aAreaCache[nArea].m_nState = nState;
     }
@@ -2640,7 +2640,7 @@ void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
 CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
 {
     CExoString sName;
-    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
     {
         if (m_aAreaCache[nArea].m_sTag.CompareNoCase(sTag))
         {
@@ -2655,7 +2655,7 @@ CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
 CExoString CCampaign::GetAreaNameByNumber(int nArea)
 {
     CExoString sName;
-    if (nArea >= 0 && nArea < m_aAreaCache.num)
+    if (nArea >= 0 && nArea < m_aAreaCache.GetSize())
     {
         sName = m_aAreaCache[nArea].m_lsName.GetString(0);
     }
@@ -2665,7 +2665,7 @@ CExoString CCampaign::GetAreaNameByNumber(int nArea)
 // Dead code: not in the PC executable
 void CCampaign::SetAreaNameByNumber(int nArea, CExoString& sName)
 {
-    if (nArea >= 0 && nArea < m_aAreaCache.num)
+    if (nArea >= 0 && nArea < m_aAreaCache.GetSize())
     {
         m_aAreaCache[nArea].m_lsName.SetString(sName);
     }
@@ -2676,7 +2676,7 @@ void CCampaign::SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisit
 {
     if (!sTag.IsEmpty())
     {
-        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
         {
             if (m_aAreaCache[nArea].m_sTag == sTag)
             {
@@ -2691,7 +2691,7 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
 {
     if (!sTag.IsEmpty())
     {
-        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
         {
             if (m_aAreaCache[nArea].m_sTag == sTag)
             {
@@ -3803,14 +3803,14 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
 void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
 {
     int nMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(99999999);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(0);
     int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
     int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
-    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
 
     CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
@@ -3825,12 +3825,12 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
 
     CExoString sDirectory;
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     pRebootInfo->SetScratchPath(sDirectory.CStr());
     pRebootInfo->m_anWeapons[0] = nWeapon1;
     pRebootInfo->m_anWeapons[1] = nWeapon2;
     pRebootInfo->m_anWeapons[2] = nWeapon3;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
 }
 
 // PC 0x00429DE0
@@ -3842,21 +3842,21 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
     }
 
     int nMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(99999999);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(0);
     int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
     int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
-    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie);
 
     if (!bFromMenu)
     {
         // Remember where the player goes back to, and save the game behind the minigame
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameAreaTag(sAreaTag.CStr());
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameWaypoint(sWaypoint.CStr());
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
         g_pAppBase->GetCampaign()->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);
     }
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
@@ -3874,12 +3874,12 @@ void CCampaign::ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaT
 
     CExoString sDirectory;
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     pRebootInfo->SetScratchPath(sDirectory.CStr());
     pRebootInfo->m_anWeapons[0] = nWeapon1;
     pRebootInfo->m_anWeapons[1] = nWeapon2;
     pRebootInfo->m_anWeapons[2] = nWeapon3;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
 }
 
 // PC 0x0042D250
@@ -4497,8 +4497,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         }
     }
     GetPlayerCreature()->SetCameraBehavior(BEHAVIOUR_TYPE_CUTSCENE_CAMERA, NULL);
-    GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, FALSE, OBJECT_INVALID, 2.0f);
-    GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, FALSE);
+    GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE);
     if (m_nHexGridSize <= 0)
     {
         GetPlayerCreature()->StopHeartbeatFeedback();
@@ -4507,7 +4507,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         if (!bConversation && !bEnableInput)
         {
             m_pCutsceneInput = new CInputTypeManager(INPUT_TYPE_GUI);
-            GetPlayerCreature()->SetStatus(STATUS_NO_PLAYER_MOVE, FALSE, OBJECT_INVALID, 2.0f);
+            GetPlayerCreature()->SetStatus(STATUS_NO_PLAYER_MOVE, FALSE);
             CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
             pCombatInput->m_nMoveX = 0;
             pCombatInput->m_nMoveY = 0;
@@ -4523,7 +4523,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
         {
             *(int*)(pBreadcrumbs + 160) = TRUE;
         }
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
@@ -4533,7 +4533,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
             EXOWARNING(FALSE, "Why is this panel up without setting the cutscene counter?");
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_ENTRY);
         }
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_ENTRY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_ENTRY);
         if (!bEnableInput)
         {
             CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
@@ -4565,7 +4565,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
             EXOWARNING(FALSE, "Why is this panel up without setting the cutscene counter?");
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_REPLY);
         }
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_REPLY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_REPLY);
         if (!bEnableInput)
         {
             CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
@@ -4580,7 +4580,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
 
         if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
         {
-            g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+            g_pAppBase->DeactivateFocusMode();
         }
         g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(FALSE, CUTSCENE_HIDE_REASON);
         CFloatyManager().ShowAllElements(FALSE, CUTSCENE_HIDE_REASON);
@@ -4616,7 +4616,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, BOOL bConversation
     {
         m_pStuntModelManager->Clean(m_pConversationObject);
     }
-    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, FALSE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, FALSE);
     GetCutsceneCameraBehavior()->m_fViewAngle = m_fViewAngle;
     GetActiveArea()->ShowAllGroundPiles(FALSE);
     int nCreatures = GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) + GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE);
@@ -4729,7 +4729,7 @@ void CCampaign::EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCa
     m_nHexGridSize = 0;
     g_pAppBase->ResetIdleTime();
     GetPlayerCreature()->UpdateHeartbeatFeedback();
-    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, TRUE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_REWARDS_PENDING, TRUE);
 
     int nCreatures = GetTotalCreatureCount();
     for (int nIndex = 0; nIndex < nCreatures; nIndex++)
@@ -4995,7 +4995,7 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
     {
         m_pAnimatedCamera = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
         EXOASSERTMSG(m_pAnimatedCamera, "CCampaign:CutsceneCameraAnimation could not load animated camera model.");
-        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this, 10.0f, true);
+        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this);
     }
     else if (m_pAnimatedCamera && sModel != m_sAnimatedCameraModel)
     {
@@ -5018,7 +5018,7 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
 //
 //
         EXOASSERTMSG(m_pAnimatedCamera, "CCampaign:CutsceneCameraAnimation could not load animated camera model.");
-        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this, 10.0f, true);
+        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this);
     }
 
     if (m_pConversationObject && bPauseConversation)
@@ -5051,11 +5051,11 @@ void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimati
 
     if (bLoopingAnimation)
     {
-        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
+        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, Gob::ANIMATION_FLAG_OUT_OF_PLACE);
     }
     else
     {
-        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f, -1.0f, NULL);
+        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE);
     }
 
     if (fFOV > 0.0f)
@@ -5104,7 +5104,7 @@ BOOL CCampaign::SaveGameExists(const wchar_t* sName)
     char sMultiByteName[128];
     sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
-    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    CExoFile cFile(sFileName, RESTYPE_INVALID, CExoFile::ACCESSMODE_READ);
     return cFile.FileOpened();
 }
 
@@ -5152,7 +5152,7 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     CGameEffect* pEffect = NULL;
     if (n2DAEffect > 0)
     {
-        pEffect = new CGameEffect(TRUE);
+        pEffect = new CGameEffect();
     C2DA* pEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS);
     int n2DA = 0;
     pEffects->GetINTEntry(n2DAEffect, "2DA", &n2DA);
@@ -5766,7 +5766,7 @@ void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
     {
         return;
     }
-    sScript = sScript.SubString(sScript.Find('_') + 1, -1);
+    sScript = sScript.SubString(sScript.Find('_') + 1);
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = pVirtualMachine->RunScript(&sScript, GetActiveArea()->GetId().GetId(), TRUE);
     EXOASSERTMSG(bResult, (CExoString("Bad script ") + sScript).CStr());
@@ -5836,7 +5836,7 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
         while (nEntry < m_aConversationHistory.GetSize() && !bFound)
         {
             CConversationHistoryElement* pHistory = m_aConversationHistory[nEntry];
-            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.GetStringRef() == lsText.GetStringRef();
             nEntry++;
         }
     }
@@ -6128,7 +6128,7 @@ BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
             GetPlayerCreature()->m_bPolymorphed = FALSE;
             if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
             {
-                ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+                ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0);
             }
             return TRUE;
         }
@@ -6186,7 +6186,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     CObjectId oidPlayer;
 
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID);
     sPath.Format("%s%s", sDirectory.CStr(), sFileName);
     sPath = sPath + ".sav";
 
@@ -6206,7 +6206,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     // What the player keeps
     vPosition = GetPlayerCreature()->m_cPositional.GetPosition();
     vOrientation = GetPlayerCreature()->m_cPositional.GetOrientation();
-    oidPlayer.m_nId = GetPlayerCreature()->GetId().m_nId;
+    oidPlayer.m_nId = GetPlayerCreature()->GetId().GetId();
     unsigned long nExperience = GetPlayerCreature()->m_nExperience;
     unsigned char nLevel = GetPlayerCreature()->GetLevel();
     for (int nSlot = 0; nSlot < g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetMaxNumOpenSlots(); nSlot++)
@@ -6222,7 +6222,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     if (!GetPlayerCreature()->Load(pGFF, &cPlayerStruct))
         return FALSE;
 
-    GetPlayerCreature()->SetPosition(vPosition, TRUE);
+    GetPlayerCreature()->SetPosition(vPosition);
     GetPlayerCreature()->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
     GetPlayerCreature()->SetId(oidPlayer);
     GetPlayerCreature()->SetCurrentExperience(nExperience);
@@ -6276,7 +6276,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
                 for (int i = 0; i < nStyles; i++)
                 {
                     CPlayerCreature* pPlayer = GetPlayerCreature();
-                    pPlayer->m_lStyles[i]->m_fHealthDamageModifier *= 3.0f;
+                    pPlayer->GetStyleList()[i]->m_fHealthDamageModifier *= 3.0f;
                 }
             }
             unsigned int nHealth = GetPlayerCreature()->GetHealthBase();
@@ -6299,7 +6299,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
             GetPlayerCreature()->RemoveStyle(0);
         }
 
-        GetPlayerCreature()->SetFullName(g_pExoBase->GetTlkTable()->GetSimpleString(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_NAME), TRUE, 0));
+        GetPlayerCreature()->SetFullName(g_pExoBase->GetTlkTable()->GetSimpleString(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_NAME)));
         CExoString sQuest;
         CResRef cQuest;
         for (int nQuest = 0; nQuest < POLYMORPH_NUM_QUESTS; nQuest++)
@@ -6338,7 +6338,7 @@ BOOL CCampaign::ExportPlayer(CExoString& sFileName)
     CResStruct cTopStruct;
 
     sPath.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-    CExoString sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    CExoString sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID);
     CreateDirectory(sDirectory.CStr(), NULL);
     sFullName.Format("%s%s", sPath.CStr(), sFileName);
     if (!cGFF.CreateGFFFile(&cTopStruct, "SAV "))
@@ -6364,25 +6364,25 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
     if (pSpeaker && pSpeaker->GetCGameObject_AI())
     {
         CGameObject_AI* pAI = pSpeaker->GetCGameObject_AI();
-        pAI->m_cVoiceCue.Stop(TRUE);
+        pAI->m_cVoiceCue.Stop();
         if (pSpeaker->AsCCreature())
         {
             CCreature* pCreature = pSpeaker->AsCCreature();
             BOOL bDead = pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN);
             if (!bDead)
             {
-                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, NULL); }
+                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0); }
             pSpeaker->AsCCreature()->StopLipSync();
             if (!bDead)
             {
                 if (pSpeaker->GetConversationOwner() == OBJECT_INVALID && pSpeaker->GetTag() == "j00h_wflower")
                 {
-                    pSpeaker->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
+                    pSpeaker->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE);
                 }
                 else
                 {
                     ECreatureEmotions nEmotion = (ECreatureEmotions)pSpeaker->AsCCreature()->m_eEmotion;
-                    pSpeaker->AsCCreature()->SetEmotion(nEmotion, FALSE, 0.0f);
+                    pSpeaker->AsCCreature()->SetEmotion(nEmotion, FALSE);
                 }
             }
         }
@@ -6417,7 +6417,7 @@ void CCampaign::SetMostRecentSavegame(char* sName)
             FILETIME cNewest;
             cNewest.dwLowDateTime = 0;
             cNewest.dwHighDateTime = 0;
-            sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName("SAVE:*", RESTYPE_INVALID, FALSE);
+            sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName("SAVE:*", RESTYPE_INVALID);
 
             WIN32_FIND_DATA cFindData;
             HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);

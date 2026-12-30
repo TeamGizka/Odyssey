@@ -3341,7 +3341,7 @@ int CScriptCompiler::AddToGlobalVariableList(CScriptParseTreeNode* pGlobalVariab
 int CScriptCompiler::PrintParseSourceError(int nParseError)
 {
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(-nParseError, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(-nParseError, strRes, 0, FALSE);
 
     CExoString* psFileName = &m_pcIncludeFileStack[m_nCompileFileLevel - 1].m_sFileName;
     CExoString sErrorText;

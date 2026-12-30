@@ -116,7 +116,7 @@ public:
     void RemoveAllExceptHead(BOOL bTransitions);
     void RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bCombo);
     void RemoveAllOfTypeButHead(int nType);
-    void RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps, BOOL bKeepTransitions);
+    void RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps, BOOL bKeepTransitions = TRUE);
     void RemoveAllNonComboNonBlockExceptHead();
     BOOL RemoveLastInputBasedMoveAndFollowUpButNotHead();
     void RemoveAllButFirstInputBasedMoveAndFollowUp();
@@ -128,10 +128,10 @@ public:
     void RemoveHead() { RemoveElement(m_nHead); }
     int GetHeadAnimation() { return GetHead()->m_nAnimation; }
     int GetHeadMove() { return GetHead()->m_nMove; }
-    int GetHeadStyle() { return GetHead()->m_nStyle; }
+    int GetHeadStyle() { return GetHead()->GetStyle(); }
     unsigned char GetHeadStyleLevel() { return GetHead()->m_nStyleLevel; }
     float GetHeadSpeed() { return GetHead()->m_fSpeed; }
-    int GetHeadType() { return GetHead()->m_nType; }
+    int GetHeadType() { return GetHead()->GetType(); }
     BOOL GetCurrentTransition() { return m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition; }
     BOOL GetHeadTransition() { return GetHead()->m_bTransition; }
     int GetHeadIndex() { return m_nHead; }

@@ -171,7 +171,7 @@ public:
     void Update();
     void CutsceneWaitOnSoundReady(BOOL bWait);
     int GetAreaNumberByTag(const CExoString& sTag);
-    void EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCamera);
+    void EndCutscene(BOOL bClearActions = TRUE, BOOL bConversation = FALSE, BOOL bKeepCamera = TRUE);
     void SetActiveArea(unsigned long nArea, const CExoString& sWaypoint, STRREF nStrRef);
     unsigned long GetHintsUsedByTag(const CExoString& sTag);
     void CreateStaticCResObjects(unsigned long nObjectType);
@@ -189,9 +189,9 @@ public:
     void GetSavedGameImage(BOOL bFullScreen, BOOL bNow);
     void ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nSecondGamepad, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
-    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
+    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy = 1);
     void ClearTagLookup();
-    unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType);
+    unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth = 0, int nObjectType = 0);
     void StartCutscene(CObjectId oidConversationOwner, BOOL bConversation, BOOL bScript, float fSnapAngle, float fSnapRange, BOOL bEnableInput);
     CCutsceneCamera* GetCutsceneCameraBehavior();
     void CutscenePauseConversation();

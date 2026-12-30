@@ -67,7 +67,7 @@ public:
     int PowerUpFromString(char* sPowerUp);
     void Update(float fDeltaTime);
     Vector GenerateTopPosition(float fFraction, float fOffset);
-    static Vector GeneratePosition(int nPosition, float fOffset);
+    static Vector GeneratePosition(int nPosition, float fOffset = 0.0f);
     void GoToTime(float);
     void ReadFromFile(char*);
     bool IsDone() { return m_nCurrentEvent >= m_nNumEvents; }

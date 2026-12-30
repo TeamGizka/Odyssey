@@ -197,7 +197,7 @@ char* lip(char* sArguments)
         Sleep(10);
     }
     static CSoundCue cSoundCue;
-    cSoundCue.Stop(TRUE);
+    cSoundCue.Stop();
     if (!g_pExoSound->PlayVOCue(pSoundBank, &cSoundCue, sVoiceOver))
         return "Could Not Play VO Cue.";
     int nCount = pLip != NULL ? pLip->GetNumVisemes() : pBip->GetNumVisemes();

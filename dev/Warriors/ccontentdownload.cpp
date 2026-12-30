@@ -27,5 +27,5 @@ void CContentDownload::DoDownloadedResourceDirectories(unsigned long nUser)
 
 BOOL CContentDownload::IsLiveContentAvailable(CExoString sAlias)
 {
-    return g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() != 0;
+    return g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength() != 0;
 }

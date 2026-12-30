@@ -104,7 +104,7 @@ void CPanelE3Start::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             pRebootInfo->SetDirectory("d:\\demo3");
         }
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CHARACTER_SELECT, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CHARACTER_SELECT);
         m_pManager->AsWarriorsManager()->GetCharacterSelect()->m_pRebootInfo = pRebootInfo;
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_START);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MENU);
@@ -139,7 +139,7 @@ void CPanelE3Start::OnLoadButton(CGuiControl* pControl, long nParam)
 {
     if (E3 == BUILDTYPE_KIOSK || E3 == BUILDTYPE_COVERMOUNT)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_LOAD, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_LOAD);
         m_pManager->AsWarriorsManager()->GetLoad()->SetInGame(FALSE);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_START);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MENU);

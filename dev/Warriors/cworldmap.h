@@ -48,7 +48,7 @@ class CPanelWorldMap : public CGuiPanel
 public:
     CPanelWorldMap(CManagerWarriors* pManager);
     virtual ~CPanelWorldMap();
-    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound);
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound = FALSE);
     virtual void Draw(float fElapsed);
     virtual void DrawBeforeAllControls(float fElapsed);
     virtual void DrawAfterAllControls(float fElapsed);
@@ -66,7 +66,7 @@ public:
     void GetAreaMapNotes(CExoString sArea);
     void DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea);
     void DisplayWorldMap(BOOL bShow, BOOL bAnimate);
-    void MovePlayerIcon(int nX, int nY, BOOL bAbsolute);
+    void MovePlayerIcon(int nX, int nY, BOOL bAbsolute = FALSE);
     void OnSetDefaultButton(CGuiControl* pControl, long nParam);
     void SetCurrentMapNote(int nMapNote);
     void SetCurrentArea(int nArea);

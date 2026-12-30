@@ -119,7 +119,7 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
         if (cStyleTree.GetShowOpponentChi(pPlayer->GetCurrentStyle()))
         {
             m_pProgressBar->GetChiBar()->SetVisible(TRUE);
-            m_pProgressBar->m_pbChi.SetCurValue(m_pObject->AsCCreature()->GetChi(), FLOATY_BAR_CHANGE_TIME);
+            m_pProgressBar->GetChiBar()->SetCurValue(m_pObject->AsCCreature()->GetChi(), FLOATY_BAR_CHANGE_TIME);
             m_pProgressBar->m_pbChi.SetMaxValue(m_pObject->AsCCreature()->GetChiBase());
             m_pProgressBar->m_pBackground->GetParams().SetFillImage("ui_ex_chbk2", FALSE);
         }

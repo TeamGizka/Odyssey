@@ -62,7 +62,7 @@ CFloatyText::CFloatyText()
 // PC 0x005186D0
 void CFloatyText::SetText(STRREF nStrRef)
 {
-    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef);
     m_sText = sText;
 }
 

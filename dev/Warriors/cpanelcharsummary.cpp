@@ -117,7 +117,7 @@ void CPanelCharSummary::GrabModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     }
     pModelView->AddParentPanel(this);
@@ -130,7 +130,7 @@ void CPanelCharSummary::OnBackButton(CGuiControl* pControl, long nParam)
     {
         if (m_bCustomCharacter)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
             CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
             pPanel->SetTextLabel(STRREF_LOSE_CHANGES);
             pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharSummary::OnBackAccept);
@@ -301,18 +301,18 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
         STRREF nStyle1Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle1);
         STRREF nStyle2Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle2);
         CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, 0);
-        sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, 0) + CExoString("\n");
-        sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, 0);
+        sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1);
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Name) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Description);
         sText = sText + CExoString("\n\n");
-        sText = sText + pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_2, TRUE, 0);
-        sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, 0) + CExoString("\n");
-        sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, 0);
+        sText = sText + pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_2);
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Name) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Description);
     }
     pLabel->m_cText.m_cParams.SetText(sText);
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE);
     if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
     {
         m_lbDesc.SetItemsOversized(TRUE);
@@ -372,7 +372,7 @@ void CPanelCharSummary::SetupReboot()
     pRebootInfo->m_sName = m_lblName.m_cText.m_cParams.m_sText;
     pRebootInfo->m_nStyle1 = m_lblStyleHeader1.m_nUserData;
     pRebootInfo->m_nStyle2 = m_lblStyleHeader2.m_nUserData;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     int nScreenSet = GetLoadingScreenSet();
@@ -380,9 +380,9 @@ void CPanelCharSummary::SetupReboot()
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
     pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
     pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1, FALSE);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(-1);
     pRebootInfo->m_nLoadMovie = -1;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHAR_SUMMARY);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_KEYBOARD);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CHARACTER_SELECT);

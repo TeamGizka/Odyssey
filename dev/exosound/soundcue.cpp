@@ -22,7 +22,7 @@ CSoundCue::CSoundCue()
 // PC 0x006766E0
 CSoundCue::~CSoundCue()
 {
-    Stop(TRUE);
+    Stop();
     delete m_pLip;
     delete m_pBip;
     if (m_bNextLip)

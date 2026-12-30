@@ -281,7 +281,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
             delete m_pObject;
             return 1;
         }
-        pGob->SetBehavior(NULL, true);
+        pGob->SetBehavior(NULL);
         return 1;
     }
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
@@ -581,7 +581,7 @@ int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
     {
         if (!m_pTarget)
         {
-            m_pObject->SetBehavior(NULL, true);
+            m_pObject->SetBehavior(NULL);
             return 1;
         }
         Vector vPosition = m_pObject->GetPosition();
@@ -659,7 +659,7 @@ int CAurBehaviorCameraLooseFollow::Control(float fTimeStep)
     {
         if (m_pTarget == NULL)
         {
-            m_pObject->SetBehavior(NULL, TRUE);
+            m_pObject->SetBehavior(NULL);
             return 1;
         }
         if (m_pCamera == NULL)
@@ -874,7 +874,7 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
         if (!pTarget)
         {
             Gob* pGob = (Gob*)m_pObject;
-            pGob->SetBehavior(NULL, true);
+            pGob->SetBehavior(NULL);
             return 1;
         }
         m_fYaw += fTimeStep * m_fTurn;
@@ -939,7 +939,7 @@ char* navigate(char* sArguments)
         vUp = yaxis;
     }
     Scene* pScene = pGob->m_pScene;
-    pGob->SetBehavior(new CAurBehaviorNavigate(pGob, vForward, vUp), true);
+    pGob->SetBehavior(new CAurBehaviorNavigate(pGob, vForward, vUp));
     pGob->SetScene(pScene, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     return "OK";
 }

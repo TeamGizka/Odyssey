@@ -307,8 +307,8 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
             m_pSoundSet->m_pSoundBank->ActivateSoundAndWaveBanks())
         {
             int nCue = -1;
-            CExoArrayList<_PCSoundCue*>* pCues = &m_pSoundSet->m_pSoundBank->m_pData->m_lCues;
-            for (int i = 0; i < pCues->num; i++)
+            CExoArrayList<_PCSoundCue*>* pCues = &m_pSoundSet->m_pSoundBank->GetData()->m_lCues;
+            for (int i = 0; i < pCues->GetSize(); i++)
             {
                 _PCSoundCue* pSoundCue = (*pCues)[i];
                 if (!stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sEntry.CStr()))
@@ -322,13 +322,13 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInter
                 return;
             }
             g_pExoSound->DoXACTWork();
-            m_cSoundSetCue.Stop(TRUE);
+            m_cSoundSetCue.Stop();
             CSoundCue* pCue = &m_cSoundSetCue;
             m_cSoundSetCue.Init();
             if (bInterrupt)
             {
                 pCue = &m_cOneShotCue;
-                m_cOneShotCue.Stop(TRUE);
+                m_cOneShotCue.Stop();
                 m_cOneShotCue.Init();
             }
             else

@@ -104,8 +104,8 @@ BOOL CScoreList::Load(const CResRef& cResRef, BOOL bAscending)
             delete pGFF;
             return FALSE;
         }
-        pEntries[i].m_sName = pGFF->ReadFieldCExoLocString(&cEntry, "Name", bSuccess, CExoLocString());
-        pEntries[i].m_nScore = pGFF->ReadFieldINT(&cEntry, "Score", bSuccess, 0);
+        pEntries[i].m_sName = pGFF->ReadFieldCExoLocString(&cEntry, "Name", bSuccess);
+        pEntries[i].m_nScore = pGFF->ReadFieldINT(&cEntry, "Score", bSuccess);
     }
     if (bAscending)
     {

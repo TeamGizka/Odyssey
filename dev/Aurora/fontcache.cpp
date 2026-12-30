@@ -596,7 +596,7 @@ CExoString FixFontFileSpecifier(const char* sFileName)
     int nPosition = sFile.Find(sXboxFonts);
     if (nPosition == 0)
     {
-        sFile = sFile.SubString(9, -1);
+        sFile = sFile.SubString(9);
         sFile = CExoString("HD0:fonts\\") + sFile;
     }
     sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, 0xFFFF, TRUE);

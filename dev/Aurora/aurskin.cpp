@@ -281,7 +281,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     }
     List<MdlNode*> lstNodes;
     MakeInlineNodeList(pRoot, lstNodes);
-    m_nBoneMap = lstNodes.m_nCount;
+    m_nBoneMap = lstNodes.GetSize();
     m_pnBoneMap = new short[lstNodes.GetSize()];
     for (i = 0; i < lstNodes.m_nCount; i++)
     {
@@ -550,9 +550,9 @@ void RenderSkinned(PartSkin* pPart)
 {
     MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pMdlNode;
 
-    static List<Quaternion> qbones(0);
-    static List<Matrix> rbones(0);
-    static List<Vector> tbones(0);
+    static List<Quaternion> qbones;
+    static List<Matrix> rbones;
+    static List<Vector> tbones;
 
     qbones.m_nCount = 0;
     rbones.m_nCount = 0;

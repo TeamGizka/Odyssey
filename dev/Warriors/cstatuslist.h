@@ -121,7 +121,7 @@ public:
     CStatus* GetStatus(unsigned short nStatus);
     CStatus* GetStatusByIndex(int nIndex);
     void ClearStatus(int nIndex, BOOL bNotify);
-    void ClearAllStatuses(BOOL bNotify);
+    void ClearAllStatuses(BOOL bNotify = FALSE);
     void AddStatus(CStatus* pStatus, BOOL bUnique)
     {
         unsigned short nStatus = pStatus->m_nStatus;

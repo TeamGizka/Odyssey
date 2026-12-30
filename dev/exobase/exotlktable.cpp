@@ -546,7 +546,7 @@ BOOL CTlkTable::STRREF_ON = FALSE;
 
 // PC 0x00659C00
 CTlkFile::CTlkFile(const CExoString& sFileName)
-    : CExoFile(sFileName, RESTYPE_TLK, ACCESSMODE_READ, FALSE, FALSE)
+    : CExoFile(sFileName, RESTYPE_TLK, ACCESSMODE_READ)
 {
     memset(&m_header, 0, sizeof(m_header));
     m_nFileSize = GetSize();
@@ -1110,7 +1110,7 @@ BOOL CTlkTable::FetchInternal(STRREF strId, STR_RES& strRes, BOOL bParse, BOOL b
             nEvadeStrRef = TLK_STRREF_EVADE_HOLD;
         }
         STR_RES strEvade;
-        g_pExoBase->GetTlkTable()->Fetch(nEvadeStrRef, strEvade, GENDER_MALE, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(nEvadeStrRef, strEvade, GENDER_MALE, FALSE);
         sText = strEvade.m_sString.CStr();
     }
 

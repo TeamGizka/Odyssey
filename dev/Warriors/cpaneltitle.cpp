@@ -22,7 +22,7 @@ CPanelTitle::CPanelTitle(CManagerWarriors* pManager)
 {
     if (pManager->GetPanel(PANEL_START_SCENE) == NULL)
     {
-        pManager->NewPanel(PANEL_START_SCENE, 0);
+        pManager->NewPanel(PANEL_START_SCENE);
         pManager->SendPanelToBack(pManager->GetPanel(PANEL_START_SCENE));
     }
     StartLoadFromLayout("maintitle");
@@ -41,8 +41,8 @@ void CPanelTitle::OnStartButton(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+        g_pExoSound->Play2DOneShotCue("gui_button_a");
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU);
     }
 }
 

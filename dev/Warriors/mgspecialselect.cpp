@@ -321,11 +321,11 @@ void CPanelMGSpecialSelect::LoadWeapons()
             if (!bSelected)
             {
                 CGuiIconTextButton* pButton = new CGuiIconTextButton();
-                pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, FALSE);
+                pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight);
                 pButton->m_cText.SetStrRef(nStrRef);
                 pButton->SetExtent(cExtent);
                 pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
-                pButton->InitializeIcon(sIcon, sIcon, FALSE);
+                pButton->InitializeIcon(sIcon, sIcon);
                 pButton->SetUserData(pnWeapons[i]);
                 m_lWeapons.Add(pButton);
             }
@@ -367,9 +367,9 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
         CGuiIconTextButton* pNewButton = new CGuiIconTextButton();
         if (pNewButton)
         {
-            pNewButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, FALSE);
+            pNewButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight);
             CExoString sIcon(m_btnSpecial[nSlot].m_cIcon.m_cParams.m_cFillImage.GetResRefStr());
-            pNewButton->InitializeIcon(sIcon, sIcon, FALSE);
+            pNewButton->InitializeIcon(sIcon, sIcon);
             pNewButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
             int nStrRef;
             pNewButton->SetUserData(pButton->GetUserData());
@@ -381,7 +381,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
             // Empty the slot
             pButton->m_cText.m_cParams.SetText("");
             pButton->m_cText.SetStrRef(STRREF_INVALID);
-            pButton->InitializeIcon("", "", FALSE);
+            pButton->InitializeIcon("", "");
             pButton->SetUserData(-1);
             int nActive = pButton - m_btnSpecial;
             m_bSlotUsed[nSlot] = FALSE;
@@ -396,13 +396,13 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
                     {
                         m_btnSpecial[nSlot].m_cText.SetStrRef(m_btnSpecial[i].m_cText.m_cParams.m_nStrRef);
                         sIcon = m_btnSpecial[i].m_cIcon.m_cParams.m_cFillImage.GetResRefStr();
-                        m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon, FALSE);
+                        m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon);
                         m_btnSpecial[nSlot].SetUserData(m_btnSpecial[i].GetUserData());
                         m_bSlotUsed[nSlot] = TRUE;
                         m_btnSpecial[i].SetActive(FALSE);
                         m_btnSpecial[i].m_cText.m_cParams.SetText("");
                         m_btnSpecial[i].m_cText.SetStrRef(STRREF_INVALID);
-                        m_btnSpecial[i].InitializeIcon("", "", FALSE);
+                        m_btnSpecial[i].InitializeIcon("", "");
                         m_btnSpecial[i].SetUserData(-1);
                         m_bSlotUsed[i] = FALSE;
                         nSlot++;
@@ -566,11 +566,11 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
     }
     else
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         if (pPanel)
         {
-            pPanel->HideCancelButton(TRUE);
+            pPanel->HideCancelButton();
             pPanel->SetTextLabel(TLK_STRREF_MG_SPECIALS_FULL);
         }
     }
@@ -590,7 +590,7 @@ void CPanelMGSpecialSelect::EnableSelected(int nSlot, STRREF nStrRef, CExoString
 {
     m_btnSpecial[nSlot].m_cText.SetStrRef(nStrRef);
     m_btnSpecial[nSlot].SetUserData(nWeapon);
-    m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon, FALSE);
+    m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon);
     m_bSlotUsed[nSlot] = TRUE;
     if (++m_nNextSlot == MG_SPECIAL_SLOTS)
         m_nNextSlot = -1;
@@ -602,7 +602,7 @@ void CPanelMGSpecialSelect::OnBackButton(CGuiControl* pControl, long nParam)
     if (m_bFromMenu && nParam > 0)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MG_SPECIAL_SELECT);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME);
     }
 }
 
@@ -749,13 +749,13 @@ void CPanelMGSpecialSelect::UpdateDescription()
         int nStrRef = STRREF_INVALID;
         m_pWeapons2DA->GetINTEntry(pButton->GetUserData(), MGWEAPONS_COLUMN_DESCRIPTION, &nStrRef);
         m_lblDescription.m_cText.SetStrRef(nStrRef);
-        int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
+        int nHeight = m_lblDescription.m_cText.GetIdealHeight();
         if (nHeight == 0)
             nHeight = 1;
         cExtent.m_nHeight = nHeight;
         m_lblDescription.SetExtent(cExtent);
         CGuiControl* pLabel = &m_lblDescription;
-        m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
+        m_lbDescription.AddControls(&pLabel, 1, FALSE);
         if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
             m_lbDescription.SetItemsOversized(TRUE);
         else

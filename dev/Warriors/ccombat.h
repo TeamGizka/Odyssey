@@ -58,9 +58,9 @@ public:
     // PC 0x0043F3C0
     void AddStuntModel(unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle))
+        if (m_pCombatStyles->GetStyleTree()->GetStyleGroup(nStyle))
         {
-            m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nStuntModelCount++;
+            m_pCombatStyles->GetStyleTree()->GetStyleGroup(nStyle)->m_nStuntModelCount++;
         }
     }
     // PC 0x0043F410
@@ -243,9 +243,9 @@ public:
         return m_pCombatStyles->GetMoveFocusDamage(nAnimation, nStyle);
     }
     // PC 0x004B6010
-    int GetMoveSynergyPrestate(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyPrestate : 0; }
+    int GetMoveSynergyPrestate(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->GetStyleTree()->GetStyleStorage(nStyle) ? m_pCombatStyles->GetStyleTree()->GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyPrestate : 0; }
     // PC 0x004B6060
-    int GetMoveSynergyStart(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyStart : 0; }
+    int GetMoveSynergyStart(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->GetStyleTree()->GetStyleStorage(nStyle) ? m_pCombatStyles->GetStyleTree()->GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSynergyStart : 0; }
     // PC 0x00444C80
     int GetMoveDrunkDamage(int nAnimation, unsigned int nStyle)
     {

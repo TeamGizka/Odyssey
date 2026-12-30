@@ -479,7 +479,7 @@ BOOL CStyleStorage::CalculateExistentComboDescriptionWithPrerequisites(int nInde
             g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sComboDescription);
             pMove->CalculateDescCombo();
             g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sComboDescription);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE);
             g_pAppBase->GetCombat()->m_sComboDescription = strRes.m_sString;
         }
     }
@@ -503,7 +503,7 @@ BOOL CStyleStorage::CalculateComboDescriptionWithPrerequisites(int nMove)
             g_pExoBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetCombat()->m_sComboDescription);
             pMove->CalculateDescCombo();
             g_pExoBase->GetTlkTable()->SetCustomToken(1, g_pAppBase->GetCombat()->m_sComboDescription);
-            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_COMBO_AFTER, strRes, 0, TRUE);
             g_pAppBase->GetCombat()->m_sComboDescription = strRes.m_sString;
         }
     }

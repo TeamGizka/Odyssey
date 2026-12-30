@@ -1499,9 +1499,9 @@ Scene::~Scene()
 {
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
-        while (m_alstObjects[i].m_nCount > 0)
+        while (m_alstObjects[i].GetSize() > 0)
         {
-            m_alstObjects[i][m_alstObjects[i].m_nCount - 1]->SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+            m_alstObjects[i][m_alstObjects[i].GetSize() - 1]->SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
         }
     }
     m_FocusGob.SetScene(0, 1, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
@@ -1664,7 +1664,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].GetSize(); j++)
         {
-            if (m_alstVisible[i].m_pList[j] == -2 || !g_sortedrenderbuckets[i].m_pList[j]->ISRIsGob())
+            if (m_alstVisible[i][j] == -2 || !g_sortedrenderbuckets[i].m_pList[j]->ISRIsGob())
             {
                 continue;
             }
@@ -2821,9 +2821,9 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         D3DRender::EnablePixelShaders(PIXEL_SHADER_FULL_SCREEN_SHADOW, true, NULL, NULL, NULL, NULL);
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
         float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
-        D3DRender::SetPixelShaderConstant(0, afWeights, 1);
+        D3DRender::SetPixelShaderConstant(0, afWeights);
         float afColor[4] = {fRed, fGreen, fBlue, 1.0f};
-        D3DRender::SetPixelShaderConstant(1, afColor, 1);
+        D3DRender::SetPixelShaderConstant(1, afColor);
         D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_TRIANGLES);
         float fTexel = 1.0f / (float)viewport.Width;
         float fOffset = fTexel + fTexel;
@@ -2838,7 +2838,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         SHADOW_BLUR_VERTEX(0.0f, fV0, -fLeft, fTop);
         SHADOW_BLUR_VERTEX(fU0 + fU1, fV0 + fV1, fX, -fBottom);
         SHADOW_BLUR_VERTEX(fU0 + fU1, fV0, fX, fTop);
-        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+        D3DRender::EndImmediatePrimitive();
         D3DRender::EnablePixelShaders(PIXEL_SHADER_FULL_SCREEN_SHADOW, false, NULL, NULL, NULL, NULL);
         pDevice->SetTexture(0, NULL);
         pDevice->SetTexture(1, NULL);
@@ -3877,7 +3877,7 @@ void Scene::RenderLensFlares()
             continue;
         if (hitcheckflare && pNode->m_bFlareHitCheck == TRUE)
         {
-            CHitInfo hitInfo(0, 0);
+            CHitInfo hitInfo(0);
             hitInfo.m_nResult = 1;
             hitInfo.m_nFlags = 0;
             hitInfo.m_bHitGeometry = false;
@@ -4294,7 +4294,7 @@ void Scene::RenderShadows()
         List<Gob*> lstCasters;
         List<Gob*> lstReceivers;
         GetShadowGobsForThisLight(*pLight, lstCasters, lstReceivers);
-        if (lstCasters.m_nCount)
+        if (lstCasters.GetSize())
         {
             D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
             D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
@@ -4575,7 +4575,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
     else
     {
         List<Vector>& lstVertices = ((MdlNodeAABB*)pNode)->m_lVertices;
-        if (lstVertices.m_nCount > 0)
+        if (lstVertices.GetSize() > 0)
         {
             vTransformed = pTriMesh->m_qOrientation * lstVertices[0];
             vMin = vTransformed;
@@ -5150,21 +5150,21 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         Part* pPart = lstParts.m_pList[i];
         for (int j = 0; j < pPart->m_lstChildren.m_nCount; j++)
         {
-            Part* pChild = pPart->m_lstChildren.m_pList[j];
+            Part* pChild = pPart->m_lstChildren[j];
             Gob* pGob = 0;
             for (int k = 0; k < lstNonShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pMdlNode == lstNonShadowedNodes.m_pList[k])
+                if (pChild->m_pMdlNode == lstNonShadowedNodes[k])
                 {
-                    pGob = lstNonShadowedGobs.m_pList[k];
+                    pGob = lstNonShadowedGobs[k];
                     break;
                 }
             }
             for (int k = 0; k < lstShadowedNodes.m_nCount; k++)
             {
-                if (pChild->m_pMdlNode == lstShadowedNodes.m_pList[k])
+                if (pChild->m_pMdlNode == lstShadowedNodes[k])
                 {
-                    pGob = lstShadowedGobs.m_pList[k];
+                    pGob = lstShadowedGobs[k];
                     break;
                 }
             }
@@ -5214,8 +5214,8 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         bool bRootPartUsed = false;
         for (i = 0; i < lstNonShadowedGobs.m_nCount + lstShadowedGobs.m_nCount; i++)
         {
-            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs.m_pList[i] :
-                                                          lstShadowedGobs.m_pList[i - lstNonShadowedGobs.m_nCount];
+            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs[i] :
+                                                          lstShadowedGobs[i - lstNonShadowedGobs.m_nCount];
             Part* pGobRoot;
             if (!bRootPartUsed)
             {
@@ -5227,7 +5227,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
                 pGobRoot = pModel->m_pRootNode->CreateInstanceDispatch();
             }
             pGobRoot->m_lstChildren.SetSize(1);
-            pGobRoot->m_lstChildren.m_pList[0] = pGob->m_pRootPart;
+            pGobRoot->m_lstChildren[0] = pGob->m_pRootPart;
             pGobRoot->m_pAurObject = pGob;
             pGob->m_pRootPart->m_pParent = pGobRoot;
             pGob->m_pRootPart = pGobRoot;
@@ -5296,12 +5296,12 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
         pScene->AddFacesToBins(pWalkMesh, vMinimum, lstBins);
         for (i = 0; i < lstBins.m_nCount; i++)
         {
-            for (int j = 0; j < lstBins.m_pList[i].m_nCount; j++)
+            for (int j = 0; j < lstBins[i].m_nCount; j++)
             {
-                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].m_nCount; k++)
+                for (int k = 0; k < lstBins[i][j].m_nCount; k++)
                 {
-                    lstBins.m_pList[i].m_pList[j].m_pList[k]->FinishGeometry();
-                    pRoom->m_lstBins.Add(lstBins.m_pList[i].m_pList[j].m_pList[k]);
+                    lstBins[i][j][k]->FinishGeometry();
+                    pRoom->m_lstBins.Add(lstBins[i][j][k]);
                 }
             }
         }
@@ -5583,7 +5583,7 @@ char* hittrigger(char* sArguments)
 {
     static char sResult[128];
     Scene* pScene = Scenes[0];
-    CHitInfo* pHitInfo = new CHitInfo(0, 0);
+    CHitInfo* pHitInfo = new CHitInfo(0);
     pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, true);
     Vector vStart(0.5f, 0.5f, 60.0f);
     Vector vHit(0.5f, 0.5f, -10.0f);
@@ -6238,12 +6238,12 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
     int i;
     for (i = 0; i < m_lstNonShadowedGobs.GetSize(); i++)
     {
-        int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, NULL);
+        int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart);
         bPlayed = bPlayed && nResult != 0;
     }
     for (i = 0; i < m_lstShadowedGobs.GetSize(); i++)
     {
-        int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, NULL);
+        int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart);
         bPlayed = bPlayed && nResult != 0;
     }
     return bPlayed ? 1 : 0;

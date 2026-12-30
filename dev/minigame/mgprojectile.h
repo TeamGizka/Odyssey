@@ -27,7 +27,7 @@ public:
     virtual void Deactivate();
     virtual bool TakeDamage(int nDamage);
     // PC 0x006866F0
-    virtual void SetOwner(CMGObject* pOwner, Part* pOwnerPart)
+    virtual void SetOwner(CMGObject* pOwner, Part* pOwnerPart = NULL)
     {
         m_pOwner = pOwner;
         m_pOwnerPart = pOwnerPart;

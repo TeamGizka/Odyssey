@@ -204,7 +204,7 @@ void CGuiInputPanic::OnButton(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState, 0);
+        g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_INPUT_PANIC);
         g_pAppBase->SetGamePaused(m_bWasPaused, FALSE);
         g_pExoBase->GetExoDebug()->m_sLogString.DummyFormat("%s:%d: Input panic panel dismissed.", __FILE__, __LINE__);
@@ -220,14 +220,14 @@ void CGuiInputPanic::ResizeToFit()
     while (nWidth > nMaxWidth)
     {
         nLines++;
-        nWidth = m_lblPanic.m_cText.GetIdealWidth(nLines);
+        nWidth = m_lblPanic.GetText()->GetIdealWidth(nLines);
     }
 
     CGuiExtent cExtent = m_lblPanic.m_cExtent;
     cExtent.m_nWidth = nWidth;
     m_lblPanic.SetExtent(cExtent);
 
-    int nHeight = m_lblPanic.m_cText.GetIdealHeight(-1);
+    int nHeight = m_lblPanic.GetText()->GetIdealHeight();
     cExtent.m_nLeft = 16;
     cExtent.m_nTop = 16;
     cExtent.m_nHeight = nHeight;
@@ -278,10 +278,10 @@ void CPanelConversationEntry::Draw(float fElapsed)
     BOOL bVisible = m_lbEntry.m_bVisible;
     if (m_cEventScheduler.GetNumPendingEvents())
     {
-        m_lbEntry.m_bVisible = FALSE;
+        m_lbEntry.SetVisible(FALSE);
     }
     CGuiPanel::Draw(fElapsed);
-    m_lbEntry.m_bVisible = bVisible;
+    m_lbEntry.SetVisible(bVisible);
 }
 
 // PC 0x0055BF20
@@ -321,11 +321,11 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned lon
     CGuiControl* pProto = m_lbEntry.m_pProtoItem;
     CGuiLabel* pLabel = new CGuiLabel();
     pLabel->Initialize(pProto->m_cExtent, (CGuiLabel*)pProto);
-    pLabel->m_cText.m_cParams.SetText(sText);
+    pLabel->GetText()->m_cParams.SetText(sText);
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->GetText()->GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    m_lbEntry.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbEntry.AddControls((CGuiControl**)&pLabel, 1, TRUE);
     ResizePanel(0.0f);
 }
 
@@ -335,7 +335,7 @@ void CPanelConversationEntry::ResizePanel(float fDuration)
     CGuiControl* pControl = m_lbEntry.GetControl(0);
     if (pControl != NULL)
     {
-        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
+        int nIdealHeight = ((CGuiLabel*)pControl)->GetText()->GetIdealHeight();
         int nHeight = m_lbEntry.m_bVisible ? nIdealHeight : 0;
         if (nHeight > 0)
         {
@@ -401,7 +401,7 @@ CExoString CPanelConversationEntry::GetEntryText()
     CGuiLabel* pLabel = (CGuiLabel*)m_lbEntry.GetControl(0);
     if (pLabel)
     {
-        sText = pLabel->m_cText.m_cParams.m_sText;
+        sText = pLabel->GetText()->m_cParams.m_sText;
     }
     return sText;
 }
@@ -475,9 +475,9 @@ void CPanelConversationReply::Draw(float fElapsed)
     BOOL bVisible = m_lbReplies.m_bVisible;
     if (m_cEventScheduler.GetNumPendingEvents())
     {
-        m_lbReplies.m_bVisible = FALSE;
+        m_lbReplies.SetVisible(FALSE);
     }
-    m_lblArrowLeft.m_bVisible = FALSE;
+    m_lblArrowLeft.SetVisible(FALSE);
     if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP] == NULL || m_pManager->AsWarriorsManager()->GetInGameLoopPanel()->m_bWaitingForFade)
     {
         CGuiPanel::Draw(fElapsed);
@@ -491,14 +491,14 @@ void CPanelConversationReply::Draw(float fElapsed)
     {
         if (pPanel == NULL)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUTSCENE_SKIP, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUTSCENE_SKIP);
             pPanel = (CPanelCutsceneSkip*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
         }
         if (!pPanel->m_cEventScheduler.GetNumPendingEvents())
         {
             pPanel->SetDeleteTimer(0.0f);
             pPanel->m_lblXButton.m_cBorder.SetFillImage("");
-            pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(STRREF_SKIP_ALIEN_VO);
+            pPanel->m_lblXText.GetText()->m_cParams.SetStrRef(STRREF_SKIP_ALIEN_VO);
         }
         CGuiExtent cExtent = pPanel->m_cExtent;
         cExtent.m_nTop = m_cExtent.m_nTop - cExtent.m_nHeight;
@@ -508,11 +508,11 @@ void CPanelConversationReply::Draw(float fElapsed)
     {
         if (pPanel == NULL)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUTSCENE_SKIP, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUTSCENE_SKIP);
             pPanel = (CPanelCutsceneSkip*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
         }
         pPanel->m_lblXButton.m_cBorder.SetFillImage("");
-        pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(STRREF_SKIP_CUTSCENE);
+        pPanel->m_lblXText.GetText()->m_cParams.SetStrRef(STRREF_SKIP_CUTSCENE);
         CGuiExtent cExtent = pPanel->m_cExtent;
         cExtent.m_nTop = m_cExtent.m_nTop - cExtent.m_nHeight;
         pPanel->SetExtent(cExtent);
@@ -548,8 +548,8 @@ void CPanelConversationReply::SetEntry(const CExoString& sEntry, unsigned long o
 
     CGuiLabelHilightReply* pLabel = new CGuiLabelHilightReply;
     pLabel->Initialize(cExtent, pProto);
-    pLabel->m_cText.m_cParams.SetText(sEntry);
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1) + pLabel->m_cHilite.m_cParams.GetBorderDim() * 2;
+    pLabel->GetText()->m_cParams.SetText(sEntry);
+    cExtent.m_nHeight = pLabel->GetText()->GetIdealHeight() + pLabel->m_cHilite.m_cParams.GetBorderDim() * 2;
     pLabel->SetExtent(cExtent);
     pLabel->m_cHilite.m_cParams.SetCornerImage("");
     pLabel->m_cHilite.m_cParams.SetEdgeImage("");
@@ -593,11 +593,11 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
         {
             if (bEndOfConversation)
             {
-                pLabel->m_cText.m_cParams.SetStrRef(STRREF_END_CONVERSATION);
+                pLabel->GetText()->m_cParams.SetStrRef(STRREF_END_CONVERSATION);
             }
             else
             {
-                pLabel->m_cText.m_cParams.SetStrRef(STRREF_CONTINUE_CONVERSATION);
+                pLabel->GetText()->m_cParams.SetStrRef(STRREF_CONTINUE_CONVERSATION);
             }
         }
         else
@@ -608,12 +608,12 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
             pTlkTable->m_bUseObject = FALSE;
             pTlkTable->m_bRemoveActions = 0;
             pTlkTable->ParseStrInternal(sText);
-            pLabel->m_cText.m_cParams.SetText(sText);
+            pLabel->GetText()->m_cParams.SetText(sText);
         }
         unsigned long nReplyIndex = pReplyIndices[i];
         pLabel->m_nReplyIndex = nReplyIndex;
         int nBorder = pLabel->m_cHilite.m_cParams.GetBorderDim();
-        int nHeight = pLabel->m_cText.GetIdealHeight(-1) + nBorder * 2 + 5;
+        int nHeight = pLabel->GetText()->GetIdealHeight() + nBorder * 2 + 5;
         cExtent.m_nHeight = nHeight;
         pLabel->SetExtent(cExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelConversationReply::OnSelectButton);
@@ -659,7 +659,7 @@ void CPanelConversationReply::ResizePanel(float fDuration)
     if (pControl && pControl->AsLabelHilight())
     {
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
-        nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        nHeight = pLabel->GetText()->GetIdealHeight();
         if (nHeight > 0)
         {
             nHeight += m_nListTop + m_nListBottomMargin;
@@ -723,7 +723,7 @@ void CPanelConversationReply::OnSelectButton(CGuiControl* pControl, long nParam)
                 if (pOwner)
                 {
                     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    pPlayer->SetAnimation(ANIMATION_PROGRAMMERDEFAULTLISTEN, 1.0f, 0, 0.0f, NULL);
+                    pPlayer->SetAnimation(ANIMATION_PROGRAMMERDEFAULTLISTEN, 1.0f, 0);
                     pOwner->ReplyConversation(TRUE, nReply, FALSE, m_nEntry);
                 }
                 else
@@ -743,7 +743,7 @@ void CPanelConversationReply::OnSelectButton(CGuiControl* pControl, long nParam)
 
         if (m_bEndOfConversation)
         {
-            g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+            g_pAppBase->GetCampaign()->EndCutscene();
         }
     }
 }
@@ -754,7 +754,7 @@ void CPanelConversationReply::OnEnterButton(CGuiControl* pControl, long nParam)
     CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
     if (pLabel)
     {
-        pLabel->m_cText.m_cParams.SetColor(Vector(0.75f, 0.61f, 0.13f));
+        pLabel->GetText()->m_cParams.SetColor(Vector(0.75f, 0.61f, 0.13f));
         unsigned long nReply = ((CGuiLabelHilightReply*)pControl->AsLabelHilight())->m_nReplyIndex;
         CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwner);
         if (pOwner)
@@ -789,7 +789,7 @@ void CPanelConversationReply::OnExitButton(CGuiControl* pControl, long nParam)
     CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
     if (pLabel)
     {
-        pLabel->m_cText.m_cParams.SetColor(Vector(0.91f, 0.91f, 0.91f));
+        pLabel->GetText()->m_cParams.SetColor(Vector(0.91f, 0.91f, 0.91f));
     }
 }
 
@@ -801,14 +801,14 @@ CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
     InitControl(m_lblText, "LabelFloatingText", TRUE);
     InitControl(m_lblClose, "LabelClose", TRUE);
 
-    CExoString sClose = m_lblClose.m_cText.m_cParams.m_sText;
+    CExoString sClose = m_lblClose.GetText()->m_cParams.m_sText;
     CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
     pTlkTable->m_bRemoveActions = 0;
     pTlkTable->ParseStrInternal(sClose);
-    CAurGUIStringInternal* pString = m_lblClose.m_cText.m_pString;
+    CAurGUIStringInternal* pString = m_lblClose.GetText()->m_pString;
     pString->SetString(sClose.CStr());
 
     StopLoadFromLayout();
@@ -825,9 +825,9 @@ void CPanelFloatingText::ResizeForCurrentText()
     CGuiExtent cTextExtent = m_lblText.m_cExtent;
     CGuiExtent cPanelExtent = m_cExtent;
     int nBorder = m_lblText.m_cBorder.m_cParams.GetBorderDim() * 2 + 10;
-    if (m_pManager->AsWarriorsManager()->m_pCombatStyleSelector != NULL && m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetVisible())
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL && m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetVisible())
     {
-        CGuiExtent cSelectorExtent = m_pManager->AsWarriorsManager()->m_pCombatStyleSelector->m_cExtent;
+        CGuiExtent cSelectorExtent = m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->m_cExtent;
         CGuiExtent cNameExtent = *m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->GetStyleNameExtent();
         cPanelExtent.m_nLeft = cSelectorExtent.m_nLeft + cNameExtent.m_nLeft + 5;
         cPanelExtent.m_nWidth = m_nRight - cPanelExtent.m_nLeft;
@@ -839,7 +839,7 @@ void CPanelFloatingText::ResizeForCurrentText()
     }
     cTextExtent.m_nWidth = cPanelExtent.m_nWidth;
     m_lblText.SetExtent(cTextExtent);
-    cTextExtent.m_nHeight = m_lblText.m_cText.GetIdealHeight(-1) + nBorder;
+    cTextExtent.m_nHeight = m_lblText.GetText()->GetIdealHeight() + nBorder;
     m_lblText.SetExtent(cTextExtent);
 
     if (m_pManager->AsWarriorsManager()->m_pCurrentSelectedObject != NULL)
@@ -895,12 +895,12 @@ void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& 
         pTlkTable->m_bUseObject = TRUE;
         pTlkTable->m_bRemoveActions = TRUE;
         pTlkTable->ParseStrInternal(sText);
-        m_lblText.m_cText.m_cParams.SetText(sText);
+        m_lblText.GetText()->m_cParams.SetText(sText);
         ResizeForCurrentText();
     }
     else
     {
-        m_lblText.m_cText.m_cParams.SetText("");
+        m_lblText.GetText()->m_cParams.SetText("");
     }
     m_oidSpeaker = oidSpeaker;
     m_cEventScheduler.AddEventFade(0.8f, 0.8f, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
@@ -926,7 +926,7 @@ CPanelPlayerDeath::CPanelPlayerDeath(CManagerWarriors* pManager)
     m_btnQuit.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelPlayerDeath::OnBackButton);
     m_btnQuit.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelPlayerDeath::OnBackButton);
     m_btnQuit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPlayerDeath::OnEnter);
-    pManager->NewPanel(PANEL_HELP_BAR, 0);
+    pManager->NewPanel(PANEL_HELP_BAR);
     pManager->m_pPanels[PANEL_HELP_BAR]->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     SetActiveControl(&m_btnReload, FALSE);
     g_pAppBase->GetCampaign()->SetMostRecentSavegame(NULL);
@@ -938,7 +938,7 @@ CPanelPlayerDeath::CPanelPlayerDeath(CManagerWarriors* pManager)
     StopLoadFromLayout();
     if (g_pAppBase->GetCampaign()->m_nDeathHintOverride != -1)
     {
-        m_lblDeath.m_cText.m_cParams.SetStrRef(g_pAppBase->GetCampaign()->m_nDeathHintOverride);
+        m_lblDeath.GetText()->m_cParams.SetStrRef(g_pAppBase->GetCampaign()->m_nDeathHintOverride);
     }
     SetVisible(TRUE);
 }
@@ -948,10 +948,10 @@ void CPanelPlayerDeath::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (Kiosk)
     {
-        g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_RESTART), FALSE);
+        g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_RESTART));
         return;
     }
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD);
     ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
     ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetBackPanel(PANEL_PLAYER_DEATH);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PLAYER_DEATH);
@@ -967,7 +967,7 @@ void CPanelPlayerDeath::OnBackButton(CGuiControl* pControl, long nParam)
 // PC 0x0055E880
 void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
 {
-    CExoString sImage = g_pExoBase->GetExoAliasList()->ResolveFileName("SAVE:", RESTYPE_INVALID, FALSE);
+    CExoString sImage = g_pExoBase->GetExoAliasList()->ResolveFileName("SAVE:", RESTYPE_INVALID);
     sImage = sImage + g_pAppBase->GetCampaign()->m_sMostRecentSavePath + "SaveImage.tga";
     int nError = CPanelSave::ValidateFile(sImage, FALSE);
     if (nError == SAVE_ERROR_NONE)
@@ -981,7 +981,7 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
         pRebootInfo->m_nBuildType = E3;
         pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
         int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
@@ -989,7 +989,7 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
         pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
         pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
         pRebootInfo->m_nLoadMovie = nLoadMovie;
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+        g_pAppBase->SetRebootInfo(pRebootInfo);
     }
     else
     {
@@ -1001,14 +1001,14 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
 void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
 {
     CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
-    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
+    pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
 }
 
 // Dead code: not in the PC executable
@@ -1021,16 +1021,16 @@ void CPanelPlayerDeath::OnRespawnButton(CGuiControl* pControl, long nParam)
     pRebootInfo->m_nBuildType = E3;
     pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.GetActions()[GUIACTION_GAMEPAD].m_nState);
     int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
     pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
     pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
-    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nLoadMovie, FALSE);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nLoadMovie);
     pRebootInfo->m_nLoadMovie = nLoadMovie;
-    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+    g_pAppBase->SetRebootInfo(pRebootInfo);
 }
 
 // PC 0x00560BC0
@@ -1058,7 +1058,7 @@ CPanelCompass::CPanelCompass(CManagerWarriors* pManager)
     InitControl(m_lblOrientation, "LabelOrientation", TRUE);
     StopLoadFromLayout();
     SetActiveControl(&m_lblOrientation, FALSE);
-    m_lblOrientation.m_cText.m_cParams.SetText("");
+    m_lblOrientation.GetText()->m_cParams.SetText("");
     m_lblOrientation.m_bVisible = TRUE;
 }
 
@@ -1098,14 +1098,14 @@ void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
     }
     float fAngle = (float)acos(fAxisX * vDirection.m_fX + fAxisY * vDirection.m_fY);
     m_sOrientation.Format("%.2f", fAngle * 180.0f / 3.14159f + fQuarter);
-    m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
+    m_lblOrientation.GetText()->m_cParams.SetText(m_sOrientation);
 }
 
 // Dead code: not in the PC executable
 void CPanelCompass::SetCurrentOrientation(float fOrientation)
 {
     m_sOrientation.Format("%.2f", fOrientation);
-    m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
+    m_lblOrientation.GetText()->m_cParams.SetText(m_sOrientation);
 }
 
 // Dead code: not in the PC executable
@@ -1120,7 +1120,7 @@ void CPanelCompass::Update()
 {
     static Quaternion qLast(1.0f, 0.0f, 0.0f, 0.0f);
 
-    Quaternion qCamera = g_pAppBase->m_pCampaign->GetCamera()->GetOrientation();
+    Quaternion qCamera = g_pAppBase->GetCampaign()->GetCamera()->GetOrientation();
     if (qCamera != qLast)
     {
         SetCurrentOrientation(Yaw(qCamera));
@@ -1161,9 +1161,9 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
     if (oidObject != m_lblName.GetUserData())
     {
         m_lblName.m_nUserData = oidObject;
-        CExoString sOldName = m_lblName.AsLabel()->m_cText.m_cParams.m_sText;
+        CExoString sOldName = m_lblName.AsLabel()->GetText()->m_cParams.m_sText;
         CGuiLabel* pLabel = m_lblName.AsLabel();
-        pLabel->m_cText.m_cParams.SetText(sName);
+        pLabel->GetText()->m_cParams.SetText(sName);
         BOOL bFadeIn;
         if (sName.GetLength() > 0)
         {
@@ -1175,7 +1175,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
             CGuiExtent cExtent = m_cExtent;
             int nBottom = cExtent.GetBottom();
             int nBorder = m_lblName.m_cBorder.m_cParams.GetBorderDim() >> 1;
-            cExtent.m_nHeight = m_lblName.m_cText.GetIdealHeight(-1) + nBorder;
+            cExtent.m_nHeight = m_lblName.GetText()->GetIdealHeight() + nBorder;
             cExtent.m_nTop = nBottom - cExtent.m_nHeight;
             SetExtent(cExtent);
             bFadeIn = TRUE;
@@ -1205,7 +1205,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
 // PC 0x0055CC10
 void CPanelCurrentSelectedObject::Pulse()
 {
-    CExoString sText = m_lblName.AsLabel()->m_cText.m_cParams.m_sText;
+    CExoString sText = m_lblName.AsLabel()->GetText()->m_cParams.m_sText;
     if (sText.GetLength() > 0)
     {
         float fAlpha = m_lblName.m_cBorder.m_cParams.m_fHilightAlpha;
@@ -1251,7 +1251,7 @@ CPanelSaveInProgress::CPanelSaveInProgress(CManagerWarriors* pManager)
 // PC 0x00561C10
 void CPanelSaveInProgress::Draw(float fElapsed)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CGuiPanel::Draw(fElapsed);
     if (!m_bSaved && m_nFrames > 1)
     {
@@ -1305,7 +1305,7 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     InitControl(m_btnStats, "ButtonStats", TRUE);
     InitControl(m_btnBack, "ButtonBack", TRUE);
     InitControl(m_btnLevelUp, "ButtonLevelUp", TRUE);
-    CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
+    CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
     if (pGuiManager->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
@@ -1363,30 +1363,30 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
 
     {
         CExoString sText;
-        m_lblName.m_cText.m_cParams.SetText(pPlayer->GetFullName().GetString(0));
-        m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nBody < 1 ? 1 : pPlayer->m_nBody));
-        m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nMind < 1 ? 1 : pPlayer->m_nMind));
-        m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nSpirit < 1 ? 1 : pPlayer->m_nSpirit));
+        m_lblName.GetText()->m_cParams.SetText(pPlayer->GetFullName().GetString(0));
+        m_lblBodyDisplay.GetText()->m_cParams.SetText(CExoString(pPlayer->m_nBody < 1 ? 1 : pPlayer->m_nBody));
+        m_lblMindDisplay.GetText()->m_cParams.SetText(CExoString(pPlayer->m_nMind < 1 ? 1 : pPlayer->m_nMind));
+        m_lblSpiritDisplay.GetText()->m_cParams.SetText(CExoString(pPlayer->m_nSpirit < 1 ? 1 : pPlayer->m_nSpirit));
         int nValue = pPlayer->GetHealth() < 0 ? 0 : pPlayer->GetHealth();
         int nHealthMax = (int)pPlayer->GetHealthBase() < 0 ? 0 : (int)pPlayer->GetHealthBase();
         sText = CExoString(nValue) + "/" + CExoString(nHealthMax);
-        m_lblHealthDisplay.m_cText.m_cParams.SetText(sText);
+        m_lblHealthDisplay.GetText()->m_cParams.SetText(sText);
         nValue = (int)pPlayer->m_cFocus.GetStatCur() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatCur();
         int nFocusMax = (int)pPlayer->m_cFocus.GetStatMax() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatMax();
         sText = CExoString(nValue) + "/" + CExoString(nFocusMax);
-        m_lblFocusDisplay.m_cText.m_cParams.SetText(sText);
+        m_lblFocusDisplay.GetText()->m_cParams.SetText(sText);
         nValue = pPlayer->GetChi() < 0 ? 0 : pPlayer->GetChi();
         int nChiMax = (int)pPlayer->GetChiBase() < 0 ? 0 : (int)pPlayer->GetChiBase();
         sText = CExoString(nValue) + "/" + CExoString(nChiMax);
-        m_lblChiDisplay.m_cText.m_cParams.SetText(sText);
-        m_lblCashDisplay.m_cText.m_cParams.SetText(CExoString((int)pPlayer->GetMoney()));
+        m_lblChiDisplay.GetText()->m_cParams.SetText(sText);
+        m_lblCashDisplay.GetText()->m_cParams.SetText(CExoString((int)pPlayer->GetMoney()));
         if (Kiosk)
         {
-            m_lblLevelDisplay.m_cText.m_cParams.SetText("5");
+            m_lblLevelDisplay.GetText()->m_cParams.SetText("5");
         }
         else
         {
-            m_lblLevelDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nLevel));
+            m_lblLevelDisplay.GetText()->m_cParams.SetText(CExoString(pPlayer->m_nLevel));
         }
 
         unsigned long nExperience = pPlayer->m_nExperience;
@@ -1405,9 +1405,9 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
 
         CExoString sExperience;
         CExoString sFormat;
-        sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_RECORD_EXPERIENCE, TRUE, 0);
+        sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_RECORD_EXPERIENCE);
         sExperience.Format(sFormat.CStr(), nCurrent, nNext);
-        m_lblLevelCurrent.m_cText.m_cParams.SetText(sExperience);
+        m_lblLevelCurrent.GetText()->m_cParams.SetText(sExperience);
         PositionCurrentLevelLabel();
         PositionNextLevelLabel();
         m_slGoodEvil.SetMaxValue(MODELVIEW_ALIGNMENT_BOTTOM);
@@ -1506,7 +1506,7 @@ void CPanelCharacterRecord::GrabModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (!pModelView)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
         pModelView->m_bAlignmentRoom = TRUE;
     }
@@ -1622,7 +1622,7 @@ void CPanelCharacterRecord::OnProgressButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_PROGRESS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_PROGRESS);
     }
 }
 
@@ -1631,7 +1631,7 @@ void CPanelCharacterRecord::OnLevelUp(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP);
     }
 }
 
@@ -1640,7 +1640,7 @@ void CPanelCharacterRecord::OnY(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONVERSATION_STATS, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONVERSATION_STATS);
     }
 }
 
@@ -1709,7 +1709,7 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     m_lblMindR.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAddPoint);
     m_lblSpiritR.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAddPoint);
     StopLoadFromLayout();
-    m_vAddedColor = m_lblBodyDisplay.m_cText.m_cParams.m_vColor;
+    m_vAddedColor = m_lblBodyDisplay.GetText()->m_cParams.m_vColor;
     m_btnDone.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnControlEnter);
     m_btnBalanced.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnControlEnter);
     m_btnCancel.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnControlEnter);
@@ -1726,17 +1726,17 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
         m_nMind = pPlayer->GetMind();
         m_nSpirit = pPlayer->GetSpirit();
         m_nHealth = pPlayer->GetHealthBase();
-        m_nFocus = (int)pPlayer->m_cFocus.m_fStatMax;
+        m_nFocus = (int)pPlayer->m_cFocus.GetStatMax();
         m_nChi = pPlayer->GetChiBase();
         int nPoints = pPlayer->m_nUnspentStylePoints;
         m_nPointsRemaining = nPoints;
-        m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(m_nBody));
-        m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(m_nMind));
-        m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
-        m_lblHealthDisplay.m_cText.m_cParams.SetText(CExoString(m_nHealth));
-        m_lblFocusDisplay.m_cText.m_cParams.SetText(CExoString(m_nFocus));
-        m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(m_nChi));
-        m_lblLevelDisplay.m_cText.m_cParams.SetText(CExoString(nLevel));
+        m_lblBodyDisplay.GetText()->m_cParams.SetText(CExoString(m_nBody));
+        m_lblMindDisplay.GetText()->m_cParams.SetText(CExoString(m_nMind));
+        m_lblSpiritDisplay.GetText()->m_cParams.SetText(CExoString(m_nSpirit));
+        m_lblHealthDisplay.GetText()->m_cParams.SetText(CExoString(m_nHealth));
+        m_lblFocusDisplay.GetText()->m_cParams.SetText(CExoString(m_nFocus));
+        m_lblChiDisplay.GetText()->m_cParams.SetText(CExoString(m_nChi));
+        m_lblLevelDisplay.GetText()->m_cParams.SetText(CExoString(nLevel));
     }
     else
     {
@@ -1748,8 +1748,8 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     m_nBodyAdded = 0;
     m_nMindAdded = 0;
     m_nSpiritAdded = 0;
-    m_sPoints = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_LEVELUP_POINTS, TRUE, 0);
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+    m_sPoints = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_LEVELUP_POINTS);
+    m_lblPointsDisplay.GetText()->m_cParams.SetText(CExoString(m_nPointsRemaining));
     if (m_nPointsRemaining > 0)
     {
         m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
@@ -1759,7 +1759,7 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
     }
     pModelView->AddParentPanel(this);
@@ -1776,7 +1776,7 @@ void CPanelCharacterLevelUp::GrabModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
     }
     pModelView->AddParentPanel(this);
@@ -1886,7 +1886,7 @@ void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
         {
             if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP] == NULL)
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_IN_GAME_LOOP);
             }
             else
             {
@@ -1906,7 +1906,7 @@ void CPanelCharacterLevelUp::OnAbort(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONFIRMATION];
         pPanel->SetTextLabel(STRREF_LEVELUP_ABORT);
         pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterLevelUp::OnAbortAccept);
@@ -2028,7 +2028,7 @@ void CPanelCharacterLevelUp::DoRecommended()
     SetupBodyDisplay();
     SetupMindDisplay();
     SetupSpiritDisplay();
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+    m_lblPointsDisplay.GetText()->m_cParams.SetText(CExoString(m_nPointsRemaining));
     m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
 }
 
@@ -2039,10 +2039,10 @@ void CPanelCharacterLevelUp::OnDoneButton(CGuiControl* pControl, long nParam)
     {
         if (m_nPointsRemaining > 0)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
             CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->m_pPanels[PANEL_CONFIRMATION];
             pPanel->SetTextLabel(STRREF_LEVELUP_POINTS_LEFT);
-            pPanel->HideCancelButton(TRUE);
+            pPanel->HideCancelButton();
         }
         else
         {
@@ -2105,7 +2105,7 @@ void CPanelCharacterLevelUp::AdjustCurrent(int nChange)
             SetupSpiritDisplay();
         }
     }
-    m_lblPointsDisplay.m_cText.m_cParams.SetText(CExoString(m_nPointsRemaining));
+    m_lblPointsDisplay.GetText()->m_cParams.SetText(CExoString(m_nPointsRemaining));
 }
 
 // PC 0x0055F8C0
@@ -2117,9 +2117,9 @@ void CPanelCharacterLevelUp::PlaceModelView()
         CGuiExtent cExtent = m_lblBorder.m_cExtent;
         pModelView->SetExtent(cExtent);
         pModelView->SetBorder(m_lblBorder.m_cBorder.m_cParams.m_cFillImage.GetResRefStr());
-        pModelView->m_lblAlignment.m_bVisible = FALSE;
-        pModelView->m_slAlignment.m_bVisible = FALSE;
-        pModelView->m_lblLevelUp.m_bVisible = FALSE;
+        pModelView->m_lblAlignment.SetVisible(FALSE);
+        pModelView->m_slAlignment.SetVisible(FALSE);
+        pModelView->m_lblLevelUp.SetVisible(FALSE);
     }
 }
 
@@ -2128,22 +2128,22 @@ void CPanelCharacterLevelUp::OnControlEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_lblBodyDisplay)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_BODY);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_BODY);
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_STAT);
     }
     else if (pControl == &m_lblMindDisplay)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_MIND);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_MIND);
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_STAT);
     }
     else if (pControl == &m_lblSpiritDisplay)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_SPIRIT);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_SPIRIT);
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_STAT);
     }
     else if (pControl == &m_btnDone)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_DONE);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_DONE);
         if (m_btnDone.m_cBorder.m_cParams.m_fHilightAlpha < 1.0f)
         {
             m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_POINTS);
@@ -2155,12 +2155,12 @@ void CPanelCharacterLevelUp::OnControlEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_btnBalanced)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_BALANCED);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_BALANCED);
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_BALANCED);
     }
     else if (pControl == &m_btnCancel)
     {
-        m_lblHelp.m_cText.m_cParams.SetStrRef(STRREF_LEVELUP_CANCEL);
+        m_lblHelp.GetText()->m_cParams.SetStrRef(STRREF_LEVELUP_CANCEL);
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_LEVELUP_CANCEL);
     }
     m_pCurrentControl = pControl;
@@ -2174,18 +2174,18 @@ void CPanelCharacterLevelUp::SetupBodyDisplay()
 {
     if (m_nBodyAdded > 0)
     {
-        m_lblBodyDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblHealthDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblBodyDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
+        m_lblHealthDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
     }
     else
     {
-        m_lblBodyDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblHealthDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblBodyDisplay.GetText()->m_cParams.SetColor(vWhite);
+        m_lblHealthDisplay.GetText()->m_cParams.SetColor(vWhite);
     }
-    m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(m_nBody + m_nBodyAdded));
+    m_lblBodyDisplay.GetText()->m_cParams.SetText(CExoString(m_nBody + m_nBodyAdded));
     int nTotal = m_nHealth;
     nTotal -= (int)(m_nBodyAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblHealthDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+    m_lblHealthDisplay.GetText()->m_cParams.SetText(CExoString(nTotal));
 
     BOOL bCanRemove = FALSE;
     BOOL bCanAdd = FALSE;
@@ -2208,18 +2208,18 @@ void CPanelCharacterLevelUp::SetupMindDisplay()
 {
     if (m_nMindAdded > 0)
     {
-        m_lblMindDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblFocusDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblMindDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
+        m_lblFocusDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
     }
     else
     {
-        m_lblMindDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblFocusDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblMindDisplay.GetText()->m_cParams.SetColor(vWhite);
+        m_lblFocusDisplay.GetText()->m_cParams.SetColor(vWhite);
     }
-    m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(m_nMind + m_nMindAdded));
+    m_lblMindDisplay.GetText()->m_cParams.SetText(CExoString(m_nMind + m_nMindAdded));
     int nTotal = m_nFocus;
     nTotal -= (int)(m_nMindAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblFocusDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+    m_lblFocusDisplay.GetText()->m_cParams.SetText(CExoString(nTotal));
 
     BOOL bCanRemove = FALSE;
     BOOL bCanAdd = FALSE;
@@ -2242,18 +2242,18 @@ void CPanelCharacterLevelUp::SetupSpiritDisplay()
 {
     if (m_nSpiritAdded > 0)
     {
-        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
-        m_lblChiDisplay.m_cText.m_cParams.SetColor(m_vAddedColor);
+        m_lblSpiritDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
+        m_lblChiDisplay.GetText()->m_cParams.SetColor(m_vAddedColor);
     }
     else
     {
-        m_lblSpiritDisplay.m_cText.m_cParams.SetColor(vWhite);
-        m_lblChiDisplay.m_cText.m_cParams.SetColor(vWhite);
+        m_lblSpiritDisplay.GetText()->m_cParams.SetColor(vWhite);
+        m_lblChiDisplay.GetText()->m_cParams.SetColor(vWhite);
     }
-    m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(m_nSpirit + m_nSpiritAdded));
+    m_lblSpiritDisplay.GetText()->m_cParams.SetText(CExoString(m_nSpirit + m_nSpiritAdded));
     int nTotal = m_nChi;
     nTotal -= (int)(m_nSpiritAdded * -LEVELUP_STAT_PER_POINT);
-    m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(nTotal));
+    m_lblChiDisplay.GetText()->m_cParams.SetText(CExoString(nTotal));
 
     BOOL bCanRemove = FALSE;
     BOOL bCanAdd = FALSE;
@@ -2285,9 +2285,9 @@ void CPanelCharacterLevelUp::ApplyAdvancement()
         unsigned long nHealth = pPlayer->GetHealthBase();
         pPlayer->SetHealth((float)nHealth, FALSE);
         unsigned long nChi = pPlayer->GetChiBase();
-        pPlayer->SetChi((float)nChi, FALSE);
-        pPlayer->m_cFocus.SetStat(pPlayer->m_cFocus.m_fStatMax + m_nMindAdded * LEVELUP_STAT_PER_POINT, TRUE);
-        pPlayer->m_cFocus.SetStatCur(pPlayer->m_cFocus.m_fStatMax);
+        pPlayer->SetChi((float)nChi);
+        pPlayer->m_cFocus.SetStat(pPlayer->m_cFocus.GetStatMax() + m_nMindAdded * LEVELUP_STAT_PER_POINT, TRUE);
+        pPlayer->m_cFocus.SetStatCur(pPlayer->m_cFocus.GetStatMax());
         pPlayer->m_nUnspentStylePoints = m_nPointsRemaining;
     }
 }
@@ -2323,14 +2323,14 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
 
     cExtent = m_lbMain.m_cItemExtent;
     CGuiButton* pProto = (CGuiButton*)m_lbMain.m_pProtoItem;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         CGuiButton* pButton = new CGuiButton;
         pButton->Initialize(cExtent, pProto);
         sValue.Format("%d", pPlayer->m_cPlayerStats.m_nKills);
         g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE);
         CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         pTlkTable->m_pObject = NULL;
         pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
@@ -2348,7 +2348,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             pButton->Initialize(cExtent, pProto);
             sValue.Format("%d", pPlayer->m_cPlayerStats.m_lStatEntries[nEntry]->m_nValue);
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
-            g_pExoBase->GetTlkTable()->Fetch(pPlayer->m_cPlayerStats.m_lStatEntries[nEntry]->m_nRef, strText, 0, FALSE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(pPlayer->m_cPlayerStats.m_lStatEntries[nEntry]->m_nRef, strText, 0, FALSE);
             CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
@@ -2386,7 +2386,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
 
             CGuiButton* pButton = new CGuiButton;
             pButton->Initialize(cExtent, pProto);
-            g_pExoBase->GetTlkTable()->Fetch(nTypeStrRef, strText, 0, FALSE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(nTypeStrRef, strText, 0, FALSE);
             CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
             pTlkTable->m_pObject = NULL;
             pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
@@ -2457,7 +2457,7 @@ void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
 
 void CPanelCharacterRecord::ShowInventory()
 {
-    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
+    m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY);
     ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_TECHNIQUES);
     ((CPanelInventory*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_FLYER);
 }
@@ -2553,8 +2553,8 @@ CPanelPaused::CPanelPaused(CManagerWarriors* pManager)
 void CPanelPaused::ResizeHorizontally()
 {
     CGuiExtent cExtent = m_cExtent;
-    cExtent.m_nWidth = m_lblPaused.m_cText.GetIdealWidth(1) + 50;
-    cExtent.m_nHeight = m_lblPaused.m_cText.GetIdealHeight(-1) + 14;
+    cExtent.m_nWidth = m_lblPaused.GetText()->GetIdealWidth(1) + 50;
+    cExtent.m_nHeight = m_lblPaused.GetText()->GetIdealHeight() + 14;
     cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
     SetExtent(cExtent);
 
@@ -2825,7 +2825,7 @@ void CManagerWarriors::ShowWorldMap(CExoString sArea)
 {
     if (!g_pAppBase->IsPlayerInCombatState())
     {
-        NewPanel(PANEL_IN_GAME_LOOP, 0);
+        NewPanel(PANEL_IN_GAME_LOOP);
         if (m_pPanels[PANEL_IN_GAME_LOOP])
         {
             GetInGameLoopPanel()->SetActivePage(PANEL_WORLD_MAP);
@@ -2841,7 +2841,7 @@ void CManagerWarriors::ClearSelfDestroyingPanels()
 // PC 0x0055D9A0
 void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     if (pCampaign && pCampaign->m_nHexGridSize > 0)
     {
         if ((nEvent == GUIEVENT_X && nParam > 0) || (nEvent == GUIACTION_MOUSE_LEFT && nParam > 0) || (nEvent == GUIACTION_MOUSE_RIGHT && nParam > 0))
@@ -6813,7 +6813,7 @@ void CManagerWarriors::SaveGameScene()
     if (pScene != NULL && pArea != NULL)
     {
         CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        CRoom* pRoom = pArea->GetRoom(pPlayerCreature->m_cPositional.m_vPosition, NULL, NULL);
+        CRoom* pRoom = pArea->GetRoom(pPlayerCreature->m_cPositional.m_vPosition, NULL);
         if (pRoom != NULL)
         {
             if (m_pSavedRoom == NULL)

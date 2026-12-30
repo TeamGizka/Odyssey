@@ -176,7 +176,7 @@ void CPanelESRB::ShowESRB()
     }
     m_pBackground->SetFillImage("ui_ratings");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = FALSE;
+    m_lblLegal.SetVisible(FALSE);
     m_fPanelTime = 4.0f;
 }
 
@@ -185,7 +185,7 @@ void CPanelESRB::ShowLegal()
 {
     m_pBackground->SetFillImage("black");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = TRUE;
+    m_lblLegal.SetVisible(TRUE);
     m_lblLegal.m_cText.m_cParams.SetStrRef(STRREF_LEGAL);
     m_fPanelTime = 5.0f;
     m_bCanSkip = TRUE;
@@ -219,8 +219,8 @@ void CPanelESRB::ShowLTI_BLANK()
 {
     m_pBackground->SetFillImage("black");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = FALSE;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    m_lblLegal.SetVisible(FALSE);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("GrayMatr");
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
@@ -235,8 +235,8 @@ void CPanelESRB::Show2KG()
 {
     m_pBackground->SetFillImage("black");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = FALSE;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    m_lblLegal.SetVisible(FALSE);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("publisher");
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
@@ -251,8 +251,8 @@ void CPanelESRB::ShowLTIGM()
 {
     m_pBackground->SetFillImage("black");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = FALSE;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    m_lblLegal.SetVisible(FALSE);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("black");
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
@@ -267,8 +267,8 @@ void CPanelESRB::ShowBioware()
 {
     m_pBackground->SetFillImage("black");
     ShowScrollingLabel(FALSE);
-    m_lblLegal.m_bVisible = FALSE;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    m_lblLegal.SetVisible(FALSE);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieName("BWlogo");
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;

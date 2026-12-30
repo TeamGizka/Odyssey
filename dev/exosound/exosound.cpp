@@ -475,14 +475,14 @@ CExoSound::CExoSound()
     }
     ActivateWaveBank("GUI", FALSE);
     ActivateSoundBank("GUI", FALSE);
-    ActivateWaveBank("GUISTREAM", TRUE);
-    ActivateSoundBank("GUISTREAM", TRUE);
-    ActivateWaveBank("COMBATBANK", TRUE);
-    ActivateSoundBank("COMBATBANK", TRUE);
-    ActivateWaveBank("VFX", TRUE);
-    ActivateSoundBank("VFX", TRUE);
-    ActivateWaveBank("MUSICBANK", TRUE);
-    ActivateSoundBank("MUSICBANK", TRUE);
+    ActivateWaveBank("GUISTREAM");
+    ActivateSoundBank("GUISTREAM");
+    ActivateWaveBank("COMBATBANK");
+    ActivateSoundBank("COMBATBANK");
+    ActivateWaveBank("VFX");
+    ActivateSoundBank("VFX");
+    ActivateWaveBank("MUSICBANK");
+    ActivateSoundBank("MUSICBANK");
     SetEnvironment(0);
 }
 
@@ -609,7 +609,7 @@ CExoSound::~CExoSound()
 void CExoSound::StartAudio()
 {
     bool bRestartCues = m_bRestartCues;
-    SetMusicVolume(g_pAppBase->GetGameOptions()->m_nMusicVolume * 0.01f);
+    SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
     if (WindowActive)
     {
         m_bRestartCues = false;
@@ -811,14 +811,14 @@ void CExoSound::PartialShutdown()
     }
     ActivateWaveBank("GUI", FALSE);
     ActivateSoundBank("GUI", FALSE);
-    ActivateWaveBank("GUISTREAM", TRUE);
-    ActivateSoundBank("GUISTREAM", TRUE);
-    ActivateWaveBank("COMBATBANK", TRUE);
-    ActivateSoundBank("COMBATBANK", TRUE);
-    ActivateWaveBank("VFX", TRUE);
-    ActivateSoundBank("VFX", TRUE);
-    ActivateWaveBank("MUSICBANK", TRUE);
-    ActivateSoundBank("MUSICBANK", TRUE);
+    ActivateWaveBank("GUISTREAM");
+    ActivateSoundBank("GUISTREAM");
+    ActivateWaveBank("COMBATBANK");
+    ActivateSoundBank("COMBATBANK");
+    ActivateWaveBank("VFX");
+    ActivateSoundBank("VFX");
+    ActivateWaveBank("MUSICBANK");
+    ActivateSoundBank("MUSICBANK");
     SetEnvironment(0);
     ActivateUpdateThread();
 }
@@ -848,7 +848,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
             if (HasNotification(m_cMusicCue.m_pCue))
             {
                 SOUNDAPI_Stop(nSound);
-                BOOL bLoaded = m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL;
+                BOOL bLoaded = m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->GetData() != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL;
                 if (bLoaded)
                 {
                     if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
@@ -864,7 +864,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
             }
         }
         SetMusicVariation(0);
-        Play2DCue(&m_cMusicCue, "mg_music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+        Play2DCue(&m_cMusicCue, "mg_music", SOUND_CUE_DEFAULT_FLAGS, TRUE);
         bSetVolume = true;
     }
     else
@@ -881,7 +881,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
         }
         else
         {
-            CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].m_pData;
+            CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].GetData();
             _PCSoundCue* pMusic = pMusicBank->m_lCues[0];
             CSoundCueBank* pCueBank = pMusic->m_pCueData;
             for (unsigned int j = 0; j < pCueBank->m_nNumTransitions; j++)
@@ -931,7 +931,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 if (HasNotification(pCue))
                 {
                     SOUNDAPI_Stop(pCue->m_nNotification);
-                    BOOL bLoaded = m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL;
+                    BOOL bLoaded = m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->GetData() != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL;
                     if (bLoaded)
                     {
                         if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
@@ -952,7 +952,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 if (pMusic->m_pCueData != NULL)
                     pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
                 SetMusicVariation(m_pMusicTransition->m_nVariation);
-                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE);
                 SetMusicVariation(m_pMusicTransition->m_nToVariation);
                 _PCSoundCue* pCue = m_cMusicCue.m_pCue;
                 if (pCue->m_nNotification != SOUND_INVALID)
@@ -966,7 +966,7 @@ void CExoSound::InitMusic(BOOL bMiniGame)
                 if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[0].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                     pMusic->m_pCueData->m_bLooping = TRUE;
                 SetMusicVariation(0);
-                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+                Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE);
             }
             if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
             {
@@ -1139,7 +1139,7 @@ BOOL CExoSound::LoadSoundCueList()
     char szLineEnd[2] = { '\r', 0 };
     CExoString sLine;
 
-    CExoFile* pFile = new CExoFile("SOUND:cuesheet", RESTYPE_TXT, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    CExoFile* pFile = new CExoFile("SOUND:cuesheet", RESTYPE_TXT, CExoFile::ACCESSMODE_READ);
     if (pFile == NULL) { LOG_CUE_LIST_FAIL(); return FALSE; }
     if (!pFile->FileOpened()) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
 
@@ -1622,13 +1622,13 @@ void CExoSound::DoXACTWork()
         if (pNotifyCue == NULL || pNotifyCue == (_PCSoundCue*)FREED_MEMORY || pNotifyBank == NULL || pNotifyBank == (CSoundBank*)FREED_MEMORY)
             continue;
 
-        CSoundBankData* pData = pNotifyBank->m_pData;
+        CSoundBankData* pData = pNotifyBank->GetData();
         BOOL bSearching;
         if (nType >= 0)
         {
             // The sound has started
             bSearching = TRUE;
-            for (int i = 0; i < m_l2DSoundCues.num && bSearching; i++)
+            for (int i = 0; i < m_l2DSoundCues.GetSize() && bSearching; i++)
             {
                 CSoundCue* pSoundCue = m_l2DSoundCues[i];
                 if (pSoundCue != NULL && pSoundCue->m_pCue == pNotifyCue)
@@ -1728,7 +1728,7 @@ void CExoSound::DoXACTWork()
                     if (pMusic != NULL && pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[0].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                         pMusic->m_pCueData->m_bLooping = TRUE;
                     SetMusicVariation(m_pMusicTransition->m_nToVariation);
-                    Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+                    Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE);
                     if (m_pMusicTransition->m_nFadeInTime != 0)
                     {
                         if (m_cMusicCue.m_pCue == NULL)
@@ -1850,7 +1850,7 @@ void CExoSound::DoXACTWork()
         unsigned long nNow = GetTickCount();
         if (nNow - m_nLastDelayUpdate > SOUND_DELAY_UPDATE_TIME)
         {
-            int nNumCues = g_pExoSound->m_lDelayedCues.num;
+            int nNumCues = g_pExoSound->m_lDelayedCues.GetSize();
             m_nLastDelayUpdate = nNow;
             for (int i = 0; i < nNumCues; i++)
             {
@@ -1892,12 +1892,12 @@ void CExoSound::DoXACTWork()
         m_fCutsceneSoundTime += g_pAppBase->m_fFrameTime;
         if (m_pCutsceneLipList != NULL)
         {
-            if (m_fCutsceneSoundTime >= m_pCutsceneLipList->m_pLips[m_cCutsceneCue.m_nCutsceneLip].m_fTime)
+            if (m_fCutsceneSoundTime >= m_pCutsceneLipList->m_pLips[m_cCutsceneCue.GetCutsceneLip()].m_fTime)
             {
                 m_cCutsceneCue.GetNextCutsceneLip();
                 m_cCutsceneCue.StartLipSync();
             }
-            if (m_cCutsceneCue.m_nCutsceneLip == m_pCutsceneLipList->m_nNumLips)
+            if (m_cCutsceneCue.GetCutsceneLip() == m_pCutsceneLipList->m_nNumLips)
                 m_bCutsceneSoundReady = FALSE;
         }
     }
@@ -1993,7 +1993,7 @@ void CExoSound::SetMusicVolume(float fVolume)
         }
         for (unsigned int i = 0; i < m_nNumSoundBanks; i++)
         {
-            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            CSoundBankData* pData = m_pSoundBanks[i].GetData();
             if (pData != NULL)
             {
                 for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2092,7 +2092,7 @@ void CExoSound::SetSoundFXVolume(float fVolume)
         unsigned int i;
         for (i = 0; i < m_nNumSoundBanks; i++)
         {
-            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            CSoundBankData* pData = m_pSoundBanks[i].GetData();
             if (pData != NULL)
             {
                 for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2137,7 +2137,7 @@ void CExoSound::SetSoundFXVolume(float fVolume)
             CSoundSet* pSoundSet = m_lSoundSets[i];
             if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2157,7 +2157,7 @@ void CExoSound::SetSoundFXVolume(float fVolume)
             CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
             if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2181,7 +2181,7 @@ void CExoSound::SetVoiceVolume(float fVolume)
         unsigned int i;
         for (i = 0; i < m_nNumSoundBanks; i++)
         {
-            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            CSoundBankData* pData = m_pSoundBanks[i].GetData();
             if (pData != NULL)
             {
                 for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2200,7 +2200,7 @@ void CExoSound::SetVoiceVolume(float fVolume)
             CSoundSet* pSoundSet = m_lSoundSets[i];
             if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2220,7 +2220,7 @@ void CExoSound::SetVoiceVolume(float fVolume)
             CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
             if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2246,7 +2246,7 @@ void CExoSound::SetSliderVolume(float fVolume)
         unsigned int i;
         for (i = 0; i < m_nNumSoundBanks; i++)
         {
-            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            CSoundBankData* pData = m_pSoundBanks[i].GetData();
             if (pData != NULL)
             {
                 for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2265,7 +2265,7 @@ void CExoSound::SetSliderVolume(float fVolume)
             CSoundSet* pSoundSet = m_lSoundSets[i];
             if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2285,7 +2285,7 @@ void CExoSound::SetSliderVolume(float fVolume)
             CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
             if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
             {
-                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->GetData();
                 if (pData != NULL)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
@@ -2449,7 +2449,7 @@ BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosit
     }
     if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
     {
-        return Play2DCue(pCue, sCue, nVariation, FALSE, FALSE);
+        return Play2DCue(pCue, sCue, nVariation, FALSE);
     }
     CSoundSource* pSource = new CSoundSource;
     if (pSource == NULL)
@@ -6418,7 +6418,7 @@ void CExoSound::Stats()
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Active:");
     for (i = 0; i < m_nNumSoundBanks; i++)
     {
-        if (m_pSoundBanks[i].m_pData && m_pSoundBanks[i].m_pData->m_pWaveBankData->m_bPrepared)
+        if (m_pSoundBanks[i].GetData() && m_pSoundBanks[i].GetData()->m_pWaveBankData->m_bPrepared)
         {
             sLine.Format("%d:%s", i, m_pSoundBanks[i].m_sName.CStr());
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sLine.CStr());
@@ -6428,7 +6428,7 @@ void CExoSound::Stats()
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "InActive:");
     for (i = 0; i < m_nNumSoundBanks; i++)
     {
-        if (!m_pSoundBanks[i].m_pData || !m_pSoundBanks[i].m_pData->m_pWaveBankData->m_bPrepared)
+        if (!m_pSoundBanks[i].GetData() || !m_pSoundBanks[i].GetData()->m_pWaveBankData->m_bPrepared)
         {
             sLine.Format("%d:%s", i, m_pSoundBanks[i].m_sName.CStr());
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sLine.CStr());
@@ -6497,7 +6497,7 @@ void CExoSound::RemoveFromMutedLoopingList(CSoundSource* pSource)
 // PC 0x0066CA20
 void CExoSound::Stop2DCue(CSoundCue* pCue, BOOL bImmediate)
 {
-    if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->m_bPlaying)
+    if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->IsPlaying())
     {
         unsigned int nIndex = pCue->m_nSourceIndex;
         if (m_l2DSoundCues[nIndex] != pCue)
@@ -6517,7 +6517,7 @@ void CExoSound::Stop2DCue(CSoundCue* pCue, BOOL bImmediate)
 // PC 0x0066BF20
 void CExoSound::Remove2DSoundCue(unsigned long nCue)
 {
-    if (nCue != -1 && m_l2DSoundCues.num > (int)nCue)
+    if (nCue != -1 && m_l2DSoundCues.GetSize() > (int)nCue)
     {
         m_l2DSoundCues[nCue] = NULL;
     }
@@ -6567,7 +6567,7 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
             delete pGFF;
             return;
         }
-        if (sArea == pGFF->ReadFieldCExoString(&cArea, "Name", bSuccess, ""))
+        if (sArea == pGFF->ReadFieldCExoString(&cArea, "Name", bSuccess))
         {
             if (!pGFF->GetList(&cCutscenes, &cArea, "Cutscenes"))
             {
@@ -6588,7 +6588,7 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
                     delete pGFF;
                     return;
                 }
-                m_pCutsceneLipLists[j].m_sName = pGFF->ReadFieldCExoString(&cCutscene, "Name", bSuccess, "");
+                m_pCutsceneLipLists[j].m_sName = pGFF->ReadFieldCExoString(&cCutscene, "Name", bSuccess);
                 if (!pGFF->GetList(&cLips, &cCutscene, "Lips"))
                 {
                     delete pGFF;
@@ -6610,10 +6610,10 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
                             delete pGFF;
                             return;
                         }
-                        m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess, 0);
-                        m_pCutsceneLipLists[j].m_pLips[k].m_bAlien = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
-                        m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess, "");
-                        m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess, 0.0f);
+                        m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess);
+                        m_pCutsceneLipLists[j].m_pLips[k].m_bAlien = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess) == 1;
+                        m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess);
+                        m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess);
                     }
                 }
             }
@@ -6714,7 +6714,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
 
     int nVariation = -1;
     bool bTransition = false;
-    CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].m_pData;
+    CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].GetData();
     _PCSoundCue* pMusic = pMusicBank->m_lCues[0];
     CSoundCueBank* pCueBank = pMusic->m_pCueData;
     int nNumVariations = pCueBank->m_nNumVariations;
@@ -6781,7 +6781,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
             if (HasNotification(m_cMusicCue.m_pCue))
             {
                 SOUNDAPI_Stop(nSound);
-                if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+                if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->GetData() != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
                 {
                     if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed)
                     {
@@ -6809,7 +6809,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
             if (pMusic->m_pCueData != NULL)
                 pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
             SetMusicVariation(m_pMusicTransition->m_nVariation);
-            Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+            Play2DCue(&m_cMusicCue, "music", SOUND_CUE_DEFAULT_FLAGS, TRUE);
             SetMusicVariation(m_pMusicTransition->m_nToVariation);
             _PCSoundCue* pCue = m_cMusicCue.m_pCue;
             if (pCue != NULL)
@@ -6827,7 +6827,7 @@ void CExoSound::SetInteractiveAudioVariable(unsigned long nVariable, unsigned sh
             if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
                 pMusic->m_pCueData->m_bLooping = TRUE;
             SetMusicVariation(nVariation);
-            Play2DCue(&m_cMusicCue, pMusic->m_pCueData->m_sName, SOUND_CUE_DEFAULT_FLAGS, TRUE, FALSE);
+            Play2DCue(&m_cMusicCue, pMusic->m_pCueData->m_sName, SOUND_CUE_DEFAULT_FLAGS, TRUE);
         }
         if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
         {
@@ -6890,7 +6890,7 @@ void CExoSound::PlayCutsceneAudio(const CExoString& sSoundCue)
             m_pCutsceneLipList = &m_pCutsceneLipLists[i];
         }
     }
-    m_cCutsceneCue.Stop(TRUE);
+    m_cCutsceneCue.Stop();
     Play2DCue(&m_cCutsceneCue, sSoundCue, SOUND_CUE_DEFAULT_FLAGS, FALSE, TRUE);
 }
 

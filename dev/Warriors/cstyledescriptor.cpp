@@ -134,15 +134,15 @@ BOOL CStyleDescriptorSimple::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
-    m_nStyle = pRes->ReadFieldDWORD(pStruct, "StyleId", bSuccess, 0);
-    m_nType = pRes->ReadFieldBYTE(pStruct, "StyleSchool", bSuccess, 0);
+    m_nStyle = pRes->ReadFieldDWORD(pStruct, "StyleId", bSuccess);
+    m_nType = pRes->ReadFieldBYTE(pStruct, "StyleSchool", bSuccess);
     m_nLevel = pRes->ReadFieldBYTE(pStruct, "StyleLevel", bSuccess, 1);
     if (m_nLevel < 1)
     {
         m_nLevel = 1;
     }
-    m_cAdvanceInfo.SetMovesLearned(pRes->ReadFieldDWORD(pStruct, "StyleAdvanceInfo", bSuccess, 0));
-    m_cLevelInfo.m_nChoices = pRes->ReadFieldDWORD64(pStruct, "StyleLevelInfo", bSuccess, 0);
+    m_cAdvanceInfo.SetMovesLearned(pRes->ReadFieldDWORD(pStruct, "StyleAdvanceInfo", bSuccess));
+    m_cLevelInfo.m_nChoices = pRes->ReadFieldDWORD64(pStruct, "StyleLevelInfo", bSuccess);
     m_fHealthMod = pRes->ReadFieldFLOAT(pStruct, "StyleHealthMod", bSuccess, 1.0f);
     m_fChiMod = pRes->ReadFieldFLOAT(pStruct, "StyleChiMod", bSuccess, 1.0f);
     m_fFocusMod = pRes->ReadFieldFLOAT(pStruct, "StyleFocusMod", bSuccess, 1.0f);
@@ -172,16 +172,16 @@ BOOL CStyleDescriptorSimple::Load(CResGFF* pRes, CResStruct* pStruct)
     m_fHealSpeed = __max(1.0f, m_fHealSpeed);
     m_fChiHealCost = pRes->ReadFieldFLOAT(pStruct, "ChiHealCost", bSuccess, 1.0f);
     m_fChiChargeMod = pRes->ReadFieldFLOAT(pStruct, "ChiChMult", bSuccess, 1.0f);
-    m_bFillByChoices = pRes->GetFieldType(pStruct, "FillByChoices", 0) == CResGFF::FIELD_INT ? pRes->ReadFieldINT(pStruct, "FillByChoices", bSuccess, FALSE) : pRes->ReadFieldBYTE(pStruct, "FillByChoices", bSuccess, FALSE);
-    m_fUsage = pRes->ReadFieldFLOAT(pStruct, "TimeSpentInStyle", bSuccess, 0.0f);
-    m_nNameStrRef = pRes->ReadFieldINT(pStruct, "NameRef", bSuccess, 0);
-    m_nDescriptionStrRef = pRes->ReadFieldINT(pStruct, "DescRef", bSuccess, 0);
-    m_sIcon = pRes->ReadFieldCExoString(pStruct, "IconRef", bSuccess, "");
-    m_nDuration = pRes->ReadFieldINT(pStruct, "Duration", bSuccess, 0);
-    m_nWeaponCount = pRes->ReadFieldINT(pStruct, "WeaponCount", bSuccess, 0);
-    m_sWeapon = pRes->ReadFieldCExoString(pStruct, "WeaponRef", bSuccess, "");
-    m_nSecondaryWeaponCount = pRes->ReadFieldINT(pStruct, "SecWeaponCount", bSuccess, 0);
-    m_sSecondaryWeapon = pRes->ReadFieldCExoString(pStruct, "SecWeaponRef", bSuccess, "");
+    m_bFillByChoices = pRes->GetFieldType(pStruct, "FillByChoices", 0) == CResGFF::FIELD_INT ? pRes->ReadFieldINT(pStruct, "FillByChoices", bSuccess) : pRes->ReadFieldBYTE(pStruct, "FillByChoices", bSuccess);
+    m_fUsage = pRes->ReadFieldFLOAT(pStruct, "TimeSpentInStyle", bSuccess);
+    m_nNameStrRef = pRes->ReadFieldINT(pStruct, "NameRef", bSuccess);
+    m_nDescriptionStrRef = pRes->ReadFieldINT(pStruct, "DescRef", bSuccess);
+    m_sIcon = pRes->ReadFieldCExoString(pStruct, "IconRef", bSuccess);
+    m_nDuration = pRes->ReadFieldINT(pStruct, "Duration", bSuccess);
+    m_nWeaponCount = pRes->ReadFieldINT(pStruct, "WeaponCount", bSuccess);
+    m_sWeapon = pRes->ReadFieldCExoString(pStruct, "WeaponRef", bSuccess);
+    m_nSecondaryWeaponCount = pRes->ReadFieldINT(pStruct, "SecWeaponCount", bSuccess);
+    m_sSecondaryWeapon = pRes->ReadFieldCExoString(pStruct, "SecWeaponRef", bSuccess);
     m_fDurationMod = pRes->ReadFieldFLOAT(pStruct, "DurationMult", bSuccess, m_fDurationMod);
     m_fRangeMod = pRes->ReadFieldFLOAT(pStruct, "RangeMult", bSuccess, m_fRangeMod);
     m_fAreaMod = pRes->ReadFieldFLOAT(pStruct, "AOEMult", bSuccess, m_fAreaMod);
@@ -1005,10 +1005,10 @@ BOOL CStyleDescriptor::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->GetListElement(&cElement, &cList, nResist);
         CStyleResist* pResist = new CStyleResist;
-        pResist->m_nStyle = pRes->ReadFieldINT(&cElement, "ResistStyle", bRead, 0);
+        pResist->m_nStyle = pRes->ReadFieldINT(&cElement, "ResistStyle", bRead);
         if (bRead)
         {
-            pResist->m_fAmount = pRes->ReadFieldFLOAT(&cElement, "ResistAmount", bRead, 0.0f);
+            pResist->m_fAmount = pRes->ReadFieldFLOAT(&cElement, "ResistAmount", bRead);
         }
         if (bRead)
         {

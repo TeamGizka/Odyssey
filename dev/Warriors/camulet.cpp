@@ -94,9 +94,9 @@ BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cGemStruct;
     BOOL bSuccess;
 
-    m_bActive = pRes->ReadFieldINT(pStruct, "Active", bSuccess, 0);
-    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
-    m_bChanged = pRes->ReadFieldINT(pStruct, "Changed", bSuccess, 0);
+    m_bActive = pRes->ReadFieldINT(pStruct, "Active", bSuccess);
+    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess);
+    m_bChanged = pRes->ReadFieldINT(pStruct, "Changed", bSuccess);
 
     if (!pRes->GetList(&cGemList, pStruct, "OpenGemsList"))
     {

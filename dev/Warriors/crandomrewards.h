@@ -32,7 +32,7 @@ public:
     void Load(C2DA* p2DA, const CExoString& sRow);
     int CreateTreasure(int nWeight, CGameObject* pObject);
     void CreatePowerup(CGameObject* pObject);
-    void DoRewardPass(CGameObject* pObject, int nWeight, int bScripted);
+    void DoRewardPass(CGameObject* pObject, int nWeight, BOOL bScripted);
     void Load(CGameObject* pObject);
 
     CExoString m_sTreasureTable;            // +0

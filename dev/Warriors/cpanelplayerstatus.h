@@ -57,7 +57,7 @@ public:
     virtual ~CPanelPlayerStatus();
     virtual void Draw(float fElapsed);
 
-    void AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount);
+    void AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon = NULL, int nAmount = -1);
     void RemoveStatus(ePlayerStatus nStatus);
     BOOL IsStatusActive(ePlayerStatus nStatus);
     int GetIndexOfStatus(ePlayerStatus nStatus);

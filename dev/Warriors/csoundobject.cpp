@@ -79,9 +79,9 @@ BOOL CSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    m_sSoundCue = pRes->ReadFieldCExoString(pStruct, "SoundCue", bSuccess, "");
+    m_sSoundCue = pRes->ReadFieldCExoString(pStruct, "SoundCue", bSuccess);
     m_fVolume = pRes->ReadFieldFLOAT(pStruct, "Volume", bSuccess, -1.0f);
-    m_bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
+    m_bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess);
     return TRUE;
 }
 
@@ -117,7 +117,7 @@ void CSoundObject::Activate()
 {
     if (!m_cSoundCue.IsPlaying())
     {
-        m_cSoundCue.Stop(TRUE);
+        m_cSoundCue.Stop();
         SoundSource_PlayCue(&m_cSoundCue, m_sSoundCue, 0xFFFFFFFF, m_fVolume);
         m_bActive = TRUE;
     }
@@ -126,7 +126,7 @@ void CSoundObject::Activate()
 // PC 0x004F9A00
 void CSoundObject::Stop()
 {
-    m_cSoundCue.Stop(TRUE);
+    m_cSoundCue.Stop();
     m_bActive = FALSE;
     if (m_bShowDebugModel)
     {

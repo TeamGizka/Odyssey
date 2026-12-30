@@ -575,7 +575,7 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
                 afConstant[1] = 0.0f;
                 afConstant[2] = 0.0f;
                 afConstant[3] = fAlpha;
-                D3DRender::SetPixelShaderConstant(1, afConstant, 1);
+                D3DRender::SetPixelShaderConstant(1, afConstant);
                 D3DRender::SetActiveTexture(1);
                 m_pAABB->m_pTexture1->Bind();
                 D3DRender::SetActiveTexture(0);

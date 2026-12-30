@@ -465,7 +465,7 @@ void CProjectile::Clean()
     CGameObject::Clean();
     m_n2DAEffect = EFFECT_2DA_NONE;
     m_n2DAEffectRow = EFFECT_2DA_NONE;
-    for (int i = 0; i < m_lstBehaviors.num; i++)
+    for (int i = 0; i < m_lstBehaviors.GetSize(); i++)
     {
         delete m_lstBehaviors[i];
     }
@@ -498,7 +498,7 @@ void CProjectile::SetPosition(const Vector& vPosition)
     m_cPositional.SetPosition(vPosition);
     if (m_pAnimBase)
     {
-        m_pAnimBase->SetPosition(m_cPositional.m_vPosition, TRUE);
+        m_pAnimBase->SetPosition(m_cPositional.GetPosition());
     }
 }
 
@@ -520,7 +520,7 @@ BOOL CProjectile::Load(CResGFF* pRes, CResStruct* pStruct)
     if (CGameObject::Load(pRes, pStruct))
     {
         BOOL bSuccess = TRUE;
-        m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess, 0);
+        m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess);
         m_vDesiredPosition = pRes->ReadFieldVector(pStruct, "DesiredPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
         m_oidTarget = pRes->ReadFieldDWORD(pStruct, "DesiredTarget", bSuccess, CObjectId::INVALID_ID);
         g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
@@ -609,7 +609,7 @@ BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, con
     }
     if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
     {
-        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f, -1.0f, NULL);
+        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
     }
 
     int nType = 0;
@@ -925,7 +925,7 @@ BOOL CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectI
     }
     if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
     {
-        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f, -1.0f, NULL);
+        m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("travel01", 1.0f, 0, 0.0f);
     }
 
     int nType = 0;
@@ -1026,7 +1026,7 @@ void CProjectile::Deactivate(BOOL bKeepActive)
 // Dead code: not in the PC executable
 CProjectileBehavior* CProjectile::GetCurrentBehavior()
 {
-    if (m_lstBehaviors.num > 0)
+    if (m_lstBehaviors.GetSize() > 0)
     {
         return m_lstBehaviors[0];
     }
@@ -1053,7 +1053,7 @@ void CProjectile::Update()
     Vector vImpact(0.0f, 0.0f, 0.0f);
     if (m_nRoom >= 0)
     {
-        if (m_lstBehaviors.num > 0)
+        if (m_lstBehaviors.GetSize() > 0)
         {
             CProjectileBehavior* pBehavior = m_lstBehaviors[0];
             if (pBehavior)
@@ -1113,12 +1113,12 @@ void CProjectile::Update()
                 int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactVisualVFXId(m_nMove, m_nStyle);
                 if (nImpactEffect >= 0 && GetArea())
                 {
-                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
+                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition());
                 }
                 int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactVisualEffectId(m_nMove, m_nStyle);
                 if (nImpactCrust >= 0 && GetArea())
                 {
-                    CCrustEffect::Create(nImpactCrust, pImpact->GetId(), EFFECT_LOD_ALWAYS, IMPACT_CRUST_DURATION, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(nImpactCrust, pImpact->GetId(), EFFECT_LOD_ALWAYS, IMPACT_CRUST_DURATION);
                 }
             }
             else if (m_n2DAEffect != EFFECT_2DA_NONE)
@@ -1126,11 +1126,11 @@ void CProjectile::Update()
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_n2DAEffect, m_n2DAEffectRow);
                 pEffect->SetCreator(m_oidCreator);
                 pEffect->m_nSubType |= CGameEffect::SUBTYPE_UNBLOCKABLE;
-                pImpact->ApplyEffect(pEffect, FALSE, FALSE);
+                pImpact->ApplyEffect(pEffect);
             }
             else if (m_pImpactEffect)
             {
-                pImpact->ApplyEffect(m_pImpactEffect, FALSE, FALSE);
+                pImpact->ApplyEffect(m_pImpactEffect);
             }
         }
         else
@@ -1165,7 +1165,7 @@ void CProjectile::Update()
             g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
             if (nTargetEffect > 0 && GetArea())
             {
-                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
+                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition());
             }
         }
         if (m_pBeamModel)
@@ -1193,18 +1193,18 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
             {
                 if (m_bExpired && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
                 }
                 else if (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
                 }
             }
 
             CExoString sImpactScript;
             C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
             pSpells->GetCExoStringEntry(m_nSpellId, "ImpactScript", &sImpactScript);
-            m_cSoundCue.Stop(TRUE);
+            m_cSoundCue.Stop();
             if (sImpactScript.GetLength())
             {
                 g_pAppBase->GetVirtualMachine()->RunScript(&sImpactScript, GetId().GetId(), TRUE);
@@ -1224,10 +1224,10 @@ BOOL CProjectile::AIUpdate()
 // PC 0x004F6200
 void CProjectile::EndCurrentBehavior()
 {
-    if (m_lstBehaviors.num > 0)
+    if (m_lstBehaviors.GetSize() > 0)
     {
         delete m_lstBehaviors[0];
-        if (m_lstBehaviors.num > 0)
+        if (m_lstBehaviors.GetSize() > 0)
         {
             m_lstBehaviors.DelIndex(0);
         }
@@ -1326,7 +1326,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
             CAurScene* pScene = pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene();
             if (pScene)
             {
-                CHitInfo cHitInfo(0, 0);
+                CHitInfo cHitInfo(0);
                 cHitInfo.m_nType = CHitInfo::HIT_STATIC;
                 cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
                 cHitInfo.m_bIgnoreCharacters = TRUE;
@@ -1406,7 +1406,7 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned long& nParts)
                         {
                             if (nParts & (1 << nPart))
                             {
-                                m_vImpactPoint = pTree->m_ppParts[nPart]->m_vIntersectionPoint;
+                                m_vImpactPoint = pTree->GetPartList()[nPart]->m_vIntersectionPoint;
                                 break;
                             }
                         }
@@ -1531,7 +1531,7 @@ BOOL CProjectileBehaviorChain::Update(float fFrameTime)
         CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
         if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
-            CHitInfo cHitInfo(0, 0);
+            CHitInfo cHitInfo(0);
             cHitInfo.m_nType = CHitInfo::HIT_STATIC;
             cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
             Vector vHit(0.0f, 0.0f, 0.0f);

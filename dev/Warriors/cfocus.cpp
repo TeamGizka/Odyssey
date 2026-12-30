@@ -77,9 +77,9 @@ BOOL CFocusInternal::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
-    m_fStatMax = pRes->ReadFieldFLOAT(pStruct, "STAT_MAX", bSuccess, 0.0f);
-    m_fStatCur = pRes->ReadFieldFLOAT(pStruct, "STAT_CUR", bSuccess, 0.0f);
-    m_fPacketsMax = pRes->ReadFieldFLOAT(pStruct, "PACKETS", bSuccess, 0.0f);
+    m_fStatMax = pRes->ReadFieldFLOAT(pStruct, "STAT_MAX", bSuccess);
+    m_fStatCur = pRes->ReadFieldFLOAT(pStruct, "STAT_CUR", bSuccess);
+    m_fPacketsMax = pRes->ReadFieldFLOAT(pStruct, "PACKETS", bSuccess);
     Resync();
     return TRUE;
 }
@@ -144,12 +144,12 @@ BOOL CFocus::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess;
 
     CFocusInternal::Load(pRes, pStruct);
-    m_fTimeFactor = pRes->ReadFieldFLOAT(pStruct, "TIMEFACTOR", bSuccess, 0.0f);
-    m_fDamage = pRes->ReadFieldFLOAT(pStruct, "DAMAGE", bSuccess, 0.0f);
-    m_fSwing = pRes->ReadFieldFLOAT(pStruct, "SWING", bSuccess, 0.0f);
-    m_fDazed = pRes->ReadFieldFLOAT(pStruct, "DAZED", bSuccess, 0.0f);
-    m_bInvulnerable = pRes->ReadFieldINT(pStruct, "INVUL", bSuccess, 0);
-    m_bVulnerable = pRes->ReadFieldINT(pStruct, "VUL", bSuccess, 0);
+    m_fTimeFactor = pRes->ReadFieldFLOAT(pStruct, "TIMEFACTOR", bSuccess);
+    m_fDamage = pRes->ReadFieldFLOAT(pStruct, "DAMAGE", bSuccess);
+    m_fSwing = pRes->ReadFieldFLOAT(pStruct, "SWING", bSuccess);
+    m_fDazed = pRes->ReadFieldFLOAT(pStruct, "DAZED", bSuccess);
+    m_bInvulnerable = pRes->ReadFieldINT(pStruct, "INVUL", bSuccess);
+    m_bVulnerable = pRes->ReadFieldINT(pStruct, "VUL", bSuccess);
     return TRUE;
 }
 

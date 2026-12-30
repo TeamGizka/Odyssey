@@ -6,9 +6,9 @@ BSPNode::BSPNode(Vector vNormal, float fDistance)
     : m_Plane(vNormal, fDistance),
       m_vMinimum(0.0f, 0.0f, 0.0f),
       m_vMaximum(0.0f, 0.0f, 0.0f),
-      m_lstNegativePlanes(0),
-      m_lstPositivePlanes(0),
-      m_lstVertices(0)
+      m_lstNegativePlanes(),
+      m_lstPositivePlanes(),
+      m_lstVertices()
 {
     m_pNegative = NULL;
     m_pPositive = NULL;
@@ -85,7 +85,7 @@ void BSPTraverse(BSPNode* pNode, Vector vPoint, BSPPlaneCallback pCallback,
         return;
     }
 
-    List<Plane> planes(0);
+    List<Plane> planes;
     pCallback(pNode, pData, planes);
 
     float fDistance =

@@ -80,13 +80,13 @@ void CConversation::ClearConversationOwnerInObject(unsigned long oidObject)
         {
             if (pObject->AsCCreature())
             {
-                pObject->AsCCreature()->LookAt(OBJECT_INVALID, CONVERSATION_LOOK_AT_RANGE, FALSE);
+                pObject->AsCCreature()->LookAt(OBJECT_INVALID, CONVERSATION_LOOK_AT_RANGE);
             }
             pObject->SetLockOrientationToObject(OBJECT_INVALID);
 
             if (m_oidPlayer != OBJECT_INVALID && pObject->GetTag() == "j00h_wflower")
             {
-                pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
+                pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE);
             }
         }
     }
@@ -111,7 +111,7 @@ void CConversation::Cleanup()
     }
     else
     {
-        g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+        g_pAppBase->GetCampaign()->EndCutscene();
         g_pAppBase->GetAIMaster()->SetOnClickDeadTime(CONVERSATION_CLICK_DEAD_TIME);
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
         {
@@ -234,7 +234,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
     unsigned long j;
 
     pGFF->GetTopLevelStruct(&cTopLevel);
-    m_cEndConversation = pGFF->ReadFieldCResRef(&cTopLevel, "EndConversation", bSuccess, "");
+    m_cEndConversation = pGFF->ReadFieldCResRef(&cTopLevel, "EndConversation", bSuccess);
 
     pGFF->GetList(&lList, &cTopLevel, "TagList");
     m_nTags = pGFF->GetListCount(&lList);
@@ -245,7 +245,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
     for (i = 0; i < m_nTags; i++)
     {
         pGFF->GetListElement(&cEntry, &lList, i);
-        m_pTags[i].m_sTag = pGFF->ReadFieldCExoString(&cEntry, "Tag", bSuccess, "").LowerCase();
+        m_pTags[i].m_sTag = pGFF->ReadFieldCExoString(&cEntry, "Tag", bSuccess).LowerCase();
     }
 
     pGFF->GetList(&lList, &cTopLevel, "ReplyList");
@@ -259,15 +259,15 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
         pGFF->GetListElement(&cEntry, &lList, i);
         m_pEntries[i].m_nSpeakerIndex = pGFF->ReadFieldINT(&cEntry, "SpeakerIndex", bSuccess, CONVERSATION_INDEX_OWNER);
         m_pEntries[i].m_nListenerIndex = pGFF->ReadFieldINT(&cEntry, "ListenerIndex", bSuccess, CONVERSATION_INDEX_PLAYER);
-        m_pEntries[i].m_lsText = pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
+        m_pEntries[i].m_lsText = pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess);
         m_pEntries[i].m_lsText.SetTlkFlags(0);
-        m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess, "").GetResRefStr();
+        m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess).GetResRefStr();
         m_pEntries[i].m_sScriptCamEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamEntry", bSuccess, "camscrentdef").GetResRefStr();
-        m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, "").LowerCase();
-        m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
+        m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess).LowerCase();
+        m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess).GetResRefStr();
         m_pEntries[i].m_sScriptCamReplies = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamReplies", bSuccess, "camscrrepdef").GetResRefStr();
-        m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess, "").LowerCase();
-        m_pEntries[i].m_sVoiceOver = pGFF->ReadFieldCExoString(&cEntry, "VoiceOver", bSuccess, "");
+        m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess).LowerCase();
+        m_pEntries[i].m_sVoiceOver = pGFF->ReadFieldCExoString(&cEntry, "VoiceOver", bSuccess);
         m_pEntries[i].m_bSkippable = pGFF->ReadFieldBYTE(&cEntry, "Skippable", bSuccess, TRUE);
 
         pGFF->GetList(&lSubList, &cEntry, "RepliesList");
@@ -281,10 +281,10 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
             for (j = 0; j < m_pEntries[i].m_nReplies; j++)
             {
                 pGFF->GetListElement(&cLink, &lSubList, j);
-                m_pEntries[i].m_pReplies[j].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
-                m_pEntries[i].m_pReplies[j].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
-                m_pEntries[i].m_pReplies[j].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess, 0);
-                m_pEntries[i].m_pReplies[j].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess, 0);
+                m_pEntries[i].m_pReplies[j].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess).GetResRefStr();
+                m_pEntries[i].m_pReplies[j].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess) != 0;
+                m_pEntries[i].m_pReplies[j].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess);
+                m_pEntries[i].m_pReplies[j].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess);
                 EXOWARNING(m_pEntries[i].m_pReplies[j].m_nIndex <= m_nReplies, "Bad conversation reply index in file");
             }
         }
@@ -302,9 +302,9 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
             m_pEntries[i].m_pAnimations[j].m_nIndex =
                 pGFF->ReadFieldINT(&cLink, "Index", bSuccess, 0x7FFFFFFF);
             m_pEntries[i].m_pAnimations[j].m_nAnimation =
-                pGFF->ReadFieldWORD(&cLink, "Animation", bSuccess, 0);
+                pGFF->ReadFieldWORD(&cLink, "Animation", bSuccess);
             m_pEntries[i].m_pAnimations[j].m_nEmotion =
-                pGFF->ReadFieldWORD(&cLink, "Emotion", bSuccess, 0);
+                pGFF->ReadFieldWORD(&cLink, "Emotion", bSuccess);
         }
     }
 
@@ -317,14 +317,14 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
         {
             pGFF->GetListElement(&cEntry, &lList, i);
             m_pReplies[i].m_lsText =
-                pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
+                pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess);
             m_pReplies[i].m_lsText.SetTlkFlags(0);
             m_pReplies[i].m_sScript =
-                pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
+                pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess).GetResRefStr();
             m_pReplies[i].m_nAnimation =
                 pGFF->ReadFieldWORD(&cEntry, "Animation", bSuccess, CONVERSATION_ANIMATION_NONE);
             m_pReplies[i].m_nEmotion =
-                pGFF->ReadFieldWORD(&cEntry, "Emotion", bSuccess, 0);
+                pGFF->ReadFieldWORD(&cEntry, "Emotion", bSuccess);
 
             pGFF->GetList(&lSubList, &cEntry, "EntriesList");
             m_pReplies[i].m_nEntries = pGFF->GetListCount(&lSubList);
@@ -336,13 +336,13 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
             {
                 pGFF->GetListElement(&cLink, &lSubList, j);
                 m_pReplies[i].m_pEntries[j].m_sActive =
-                    pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
+                    pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess).GetResRefStr();
                 m_pReplies[i].m_pEntries[j].m_bReverseCond =
-                    pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
+                    pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess) != 0;
                 m_pReplies[i].m_pEntries[j].m_nDesignerNumber =
-                    pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess, 0);
+                    pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess);
                 m_pReplies[i].m_pEntries[j].m_nIndex =
-                    pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess, 0);
+                    pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess);
                 EXOWARNING(m_pReplies[i].m_pEntries[j].m_nIndex <= m_nEntries, "Bad conversation entry index in file");
             }
         }
@@ -365,10 +365,10 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
     for (i = 0; i < m_nStartingEntries; i++)
     {
         pGFF->GetListElement(&cLink, &lSubList, i);
-        m_pStartingEntries[i].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
-        m_pStartingEntries[i].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
-        m_pStartingEntries[i].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess, 0);
-        m_pStartingEntries[i].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess, 0);
+        m_pStartingEntries[i].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess).GetResRefStr();
+        m_pStartingEntries[i].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess) != 0;
+        m_pStartingEntries[i].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess);
+        m_pStartingEntries[i].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess);
         EXOWARNING(m_pStartingEntries[i].m_nIndex <= m_nEntries, "Bad conversation entry index in file");
     }
 
@@ -526,7 +526,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
         unsigned long oidFound;
         do
         {
-            oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++, 0);
+            oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++);
             CGameObject* pFound = g_pAppBase->GetCampaign()->GetGameObject(oidFound);
             if (pFound)
             {
@@ -634,7 +634,7 @@ int CConversation::GetStartEntry(CGameObject* pOwner)
         {
             if (m_pEntries[m_pStartingEntries[i].m_nIndex].m_nReplies == 0 && m_oidPlayer != OBJECT_INVALID)
             {
-                g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+                g_pAppBase->GetCampaign()->EndCutscene();
                 SetPlayer(OBJECT_INVALID, 0);
             }
             return m_pStartingEntries[i].m_nIndex;
@@ -654,7 +654,7 @@ BOOL CConversation::GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oi
             CheckScript(pOwner, m_pStartingEntries[i].m_sActive, m_pStartingEntries[i].m_bReverseCond, m_pStartingEntries[i].m_nDesignerNumber) &&
             m_pEntries[m_pStartingEntries[i].m_nIndex].m_nReplies == 0)
         {
-            oidSpeaker = pSpeaker->GetId().m_nId;
+            oidSpeaker = pSpeaker->GetId().GetId();
             m_oidSpeaker = oidSpeaker;
             lsText = m_pEntries[m_pStartingEntries[i].m_nIndex].m_lsText;
             sVoiceOver = m_pEntries[m_pStartingEntries[i].m_nIndex].m_sVoiceOver;
@@ -853,7 +853,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         CAnimation* pAnimation = pAnimationSystem->GetCurrentAnimation(pSpeaker);
         if (pAnimation && (pAnimation->m_nFlags & ANIMATION_FLAG_LOOPING))
         {
-            pSpeaker->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
+            pSpeaker->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS);
         }
     }
 
@@ -865,7 +865,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
             !pObject->GetAnimationLocked())
         {
             if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown() ||
-                pObject->GetId().GetId() == pSpeaker->GetId().m_nId || pObject->GetId().m_nId == pListener->GetId().m_nId)
+                pObject->GetId().GetId() == pSpeaker->GetId().GetId() || pObject->GetId().GetId() == pListener->GetId().m_nId)
             {
                 if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation != CONVERSATION_ANIMATION_NONE)
                 {
@@ -874,7 +874,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                     {
                         nAnimation -= CONVERSATION_ANIMATION_OFFSET;
                     }
-                    CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
+                    CAnimation cAnimation(0, CObjectId(0));
                     cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;
                     pObject->AsCCreature()->SetAnimation(nAnimation, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, &cAnimation);
                     pObject->AsCCreature();
@@ -888,16 +888,16 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                     m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetEmotionalState())
                 {
                     if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
-                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, TRUE, 0.0f);
+                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, TRUE);
                     else
-                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, FALSE, 0.0f);
+                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, FALSE);
                 }
                 else if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion == CONVERSATION_EMOTION_NONE)
                 {
                     if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
-                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE, 0.0f);
+                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE);
                     else
-                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
+                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE);
                 }
             }
         }
@@ -906,7 +906,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     sVoiceOver = m_pEntries[nEntry].m_sVoiceOver;
 
     float fDuration;
-    unsigned long oidSpeaker = pSpeaker->GetId().m_nId;
+    unsigned long oidSpeaker = pSpeaker->GetId().GetId();
     if (m_oidPlayer != OBJECT_INVALID)
     {
         m_oidLastEntrySpeaker = oidSpeaker;
@@ -926,7 +926,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         fDuration = 0.0f;
     }
 
-    pOwner->SetConversationDelay(fDuration, pSpeaker->GetId().m_nId);
+    pOwner->SetConversationDelay(fDuration, pSpeaker->GetId().GetId());
 
     if (m_oidPlayer != OBJECT_INVALID)
     {
@@ -1309,11 +1309,11 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
 {
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_ENTRY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_ENTRY);
     }
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_REPLY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_REPLY);
     }
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     ModifyNonConversationGUIs(FALSE);
@@ -1374,11 +1374,11 @@ void CConversation::SetPlayerReplyAnimation(unsigned long nReply)
 
     if (m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nAnimation == CONVERSATION_ANIMATION_NONE)
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS);
     }
     else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->GetControllerAnimation() != nAnimation)
     {
-        CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
+        CAnimation cAnimation(0, CObjectId(0));
         cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;
         g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(nAnimation, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, &cAnimation);
     }

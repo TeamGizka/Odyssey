@@ -20,9 +20,9 @@ enum RequirementListCombinationType
 class CRoomSurfaceMeshHitInfo
 {
 public:
-    CRoomSurfaceMeshHitInfo(unsigned long nMask, RequirementListCombinationType nCombination);
+    CRoomSurfaceMeshHitInfo(unsigned long nMask = 0xFFFFFFFF, RequirementListCombinationType nCombination = REQUIREMENT_LIST_ALL);
 
-    void ClearAll(unsigned long nMask, RequirementListCombinationType nCombination);
+    void ClearAll(unsigned long nMask = 0xFFFFFFFF, RequirementListCombinationType nCombination = REQUIREMENT_LIST_ALL);
     void ClearOutput();
     int GetMaterialMask() { return m_nMaterialMask; } // inferred: the mask is read ahead of each mask getter
 

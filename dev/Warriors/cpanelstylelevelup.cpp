@@ -1217,13 +1217,13 @@ void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
 // PC 0x00587D90
 void CPanelStyleLevelUp::DisplayErrorMessage(STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pConfirm->SetTextLabel(nStrRef);
     pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
     pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
     pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
-    pConfirm->HideCancelButton(TRUE);
+    pConfirm->HideCancelButton();
 }
 
 // PC 0x005877B0
@@ -1266,7 +1266,7 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
     {
         if (m_nPointsAvailable != m_nStartPoints)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
             EXOASSERT(pConfirm != NULL);
             pConfirm->SetTextLabel(STRREF_CONFIRM_SAVE);
@@ -1345,10 +1345,10 @@ void CPanelStyleLevelUp::OnDescriptionButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirm->SetTextLabel(g_pAppBase->GetCombat()->GetStyleGroup(m_pStyle->m_nStyle)->m_nDescriptionStrRef);
-        pConfirm->HideCancelButton(TRUE);
+        pConfirm->HideCancelButton();
     }
 }
 
@@ -1431,9 +1431,9 @@ void CPanelStyleLevelUp::SetupDescription()
     pLabel->Initialize(pProto->m_cExtent, pProto);
     pLabel->m_cText.m_cParams.SetStrRef(m_pStyle->m_nDescriptionStrRef);
     CGuiExtent cExtent = pLabel->m_cExtent;
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    pListBox->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    pListBox->AddControls((CGuiControl**)&pLabel, 1, TRUE);
     if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
     {
         pListBox->SetItemsOversized(TRUE);

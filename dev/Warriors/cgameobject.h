@@ -138,7 +138,7 @@ public:
     virtual void CreateStaticCResObject() = 0;
     virtual BOOL IsUpdateable() { return IsActive(); }
     virtual BOOL IsActive() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ACTIVE) & 1; }
-    virtual void SetId(const CObjectId& oidSelf) { m_oidSelf.m_nId = oidSelf.m_nId; }
+    virtual void SetId(const CObjectId& oidSelf) { m_oidSelf.m_nId = oidSelf.GetId(); }
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay) {}
     virtual void DetermineRoom();
     virtual BOOL GetDead() { return FALSE; }
@@ -295,7 +295,7 @@ public:
 
     void SoundObject_UpdateSoundSourcePosition() { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundObject_UpdateSoundSourcePosition() Object does not have soundobject data"); GetCGameObject_SoundSource()->UpdatePosition(); }
     BOOL SoundSource_PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayCue() Object does not have soundobject data"); return GetCGameObject_SoundSource()->PlayCue(pCue, sCue, nFlags, fVolume, FALSE); }
-    void SoundSource_PlayOneShotCue(const CExoString& sCue, unsigned long nFlags) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayOneShotCue() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlayOneShotCue(sCue, nFlags); }
+    void SoundSource_PlayOneShotCue(const CExoString& sCue, unsigned long nFlags = SOUND_CUE_DEFAULT_FLAGS) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayOneShotCue() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlayOneShotCue(sCue, nFlags); }
     BOOL SoundSource_SetSoundSet(const CExoString& sSoundSet) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_SetSoundSet() Object does not have soundobject data"); return GetCGameObject_SoundSource()->SetSoundSet(sSoundSet); }
     void SoundSource_PlayStyleSwitchSound(const CExoString& sEntry) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayStyleSwitchSound() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlaySoundSet(sEntry, TRUE, 10); }
     void SoundSource_PlaySoundSetEntry(const CExoString& sEntry) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayStyleSwitchSound() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlaySoundSet(sEntry, FALSE, 10); }
@@ -305,7 +305,7 @@ public:
     //
     //
     BOOL VisualEffect_Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Create() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->Create(nVisualEffect, bOneShot, eLod, nDuration, nAngle, oidCreator, sCreatorNode, sTargetNode, vOffset); }
-    BOOL VisualEffect_CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_CreateInArea() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->CreateInArea(nVisualEffect, bOneShot, eLod, vPosition, nDuration, nAngle); }
+    BOOL VisualEffect_CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration = 0, int nAngle = 0) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_CreateInArea() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->CreateInArea(nVisualEffect, bOneShot, eLod, vPosition, nDuration, nAngle); }
     void VisualEffect_Destroy(unsigned short nVisualEffect) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Destroy() Object does not have visual effect data"); GetCGameObject_VisualEffects()->Destroy(nVisualEffect); }
     void VisualEffect_DestroyAll() { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_DestroyAll() Object does not have visual effect data"); GetCGameObject_VisualEffects()->KillAllVisualEffects(); }
 };

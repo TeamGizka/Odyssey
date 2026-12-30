@@ -51,7 +51,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         }
         if (pScene != NULL)
         {
-            CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
+            CHitInfo cHitInfo(CHitInfo::HIT_STATIC);
             int nHit = pScene->HitCheck(g_pAppBase->GetCampaign()->GetCamera()->GetPosition(), vPosition, NULL, &cHitInfo);
             if (!nHit)
             {

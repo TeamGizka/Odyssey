@@ -318,7 +318,7 @@ int CAnimation::Update(float fFrameTime)
                 }
                 m_nPlayFlags |= ANIMATION_PLAY_QUEUED;
                 CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-                pModel->PlayAnimation(pSystem->GetAnimationName(m_nAnimation, m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
+                pModel->PlayAnimation(pSystem->GetAnimationName(m_nAnimation, m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE);
                 m_nPlayFlags |= ANIMATION_PLAY_RESTART;
                 m_fRepeatDelay = pSystem->Get2DAInt(*this, ANIMATION_COLUMN_REPEAT_DELAY);
                 m_fRepeatDelay *= (rand() / 16383.0f - 1.0f) * ANIMATION_REPEAT_VARIATION + 1.0f;
@@ -406,7 +406,7 @@ CAnimationSystem::~CAnimationSystem()
 
     for (int i = 0; i < m_Animations.num; i++)
     {
-        int nAnimations = m_Animations[i]->m_lAnimations.num;
+        int nAnimations = m_Animations[i]->m_lAnimations.GetSize();
         for (int j = 0; j < nAnimations; j++)
         {
             delete m_Animations[i]->m_lAnimations[j];
@@ -1087,15 +1087,15 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
             nResult = ANIMATION_RESULT_PLAYED;
             if (pHead && pHead != pModel)
             {
-                pHead->PlayAnimation(sName.CStr(), cAnimation.m_fSpeed, cAnimation.m_nPlayFlags, cAnimation.m_fStart, cAnimation.m_fBlend, NULL);
+                pHead->PlayAnimation(sName.CStr(), cAnimation.m_fSpeed, cAnimation.m_nPlayFlags, cAnimation.m_fStart, cAnimation.m_fBlend);
             }
         }
         if (bPlayDefault && cAnimation.m_nAnimation != cAnimation.m_nDefaultAnimation)
         {
-            CAnimation cDefault(cAnimation.m_nDefaultAnimation, cAnimation.m_oidObject, cAnimation.m_nMode);
+            CAnimation cDefault(cAnimation.m_nDefaultAnimation, cAnimation.GetObjectId(), cAnimation.m_nMode);
             cDefault.m_nPlayFlags |= ANIMATION_PLAY_QUEUED;
             cDefault.m_nFlags |= ANIMATION_FLAG_NO_CLEANUP;
-            pModel->PlayAnimation(GetAnimationName(cDefault.m_nAnimation, cDefault.m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
+            pModel->PlayAnimation(GetAnimationName(cDefault.m_nAnimation, cDefault.m_nMode).CStr(), 1.0f, ANIMATION_PLAY_REPLACE);
             if (!(cAnimation.m_nPlayFlags & ANIMATION_PLAY_QUEUED))
             {
                 RemoveAllQueuedAnims(pModel);
@@ -1279,7 +1279,7 @@ void CAnimationSystem::RemoveAllQueuedAnims(CAurObject* pModel)
 {
     if (pModel)
     {
-        pModel->PlayAnimation(NULL, 1.0f, ANIMATION_PLAY_REPLACE, 0.0f, -1.0f, NULL);
+        pModel->PlayAnimation(NULL, 1.0f, ANIMATION_PLAY_REPLACE);
     }
 }
 
@@ -1324,7 +1324,7 @@ void CAnimationSystem::CleanOutObject(CObjectId oidObject)
     int nIndex = GetIndexOfID(oidObject);
     if (nIndex >= 0)
     {
-        int nAnimations = m_Animations[nIndex]->m_lAnimations.num;
+        int nAnimations = m_Animations[nIndex]->m_lAnimations.GetSize();
         for (int i = 0; i < nAnimations; i++)
         {
             delete m_Animations[nIndex]->m_lAnimations[i];
@@ -1444,7 +1444,7 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
         return NULL;
     }
     CExoArrayList<CAnimation*>& lAnimations = m_Animations[nIndex]->m_lAnimations;
-    if (lAnimations.num >= ANIMATION_MAX_STORED && !(cAnimation.m_nFlags & ANIMATION_FLAG_NO_CLEANUP))
+    if (lAnimations.GetSize() >= ANIMATION_MAX_STORED && !(cAnimation.m_nFlags & ANIMATION_FLAG_NO_CLEANUP))
     {
         CleanAnimList(GetAnimatedObject(cAnimation.GetObjectId()), lAnimations);
     }
@@ -2052,7 +2052,7 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
 // PC 0x00408790
 void CAnimationSystem::Update(float fFrameTime)
 {
-    for (int i = 0; i < m_lActiveAnimations.num; i++)
+    for (int i = 0; i < m_lActiveAnimations.GetSize(); i++)
     {
         EXOWARNING(m_lActiveAnimations[i]->m_nAnimation < ANIMATION_MAX, NULL);
         m_bUpdating = TRUE;

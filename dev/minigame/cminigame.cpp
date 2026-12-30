@@ -274,7 +274,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
             CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
 
             pGuiManager->GetPanel(PANEL_PAUSED)->SetVisible(FALSE);
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
         }
         else if (ppTriggers[0][MGACTION_PAUSE].m_nState == TRIGGER_PRESSED)
         {
@@ -369,7 +369,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
 
                     if (ppTriggers[nPlayer][MGACTION_OPTIONS].m_nState == TRIGGER_PRESSED)
                     {
-                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS);
                     }
                 }
             }
@@ -420,7 +420,7 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
         bHasSpecial = pnSpecials[i] != MGWEAPON_NONE;
     }
 
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIALS, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIALS);
     m_pSpecials = (CMGSpecials*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIALS);
 
     if (m_pSpecials != NULL)
@@ -458,7 +458,7 @@ void CMiniGame::Stop()
 
     if (m_pPlayerShips->GetLives() == 0 && m_pPlayerShips->m_nNumDeaths > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_DEATH) == NULL)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_DEATH, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_DEATH);
         return;
     }
 
@@ -471,14 +471,14 @@ void CMiniGame::Stop()
             m_cStats.m_nScore = m_pPlayerShips->GetScorePoints();
             m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
             pRebootInfo->m_cMiniGameStats = m_cStats;
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
             MG_LOADING_SCREEN->SetScreenSet(0);
             pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
             MG_LOADING_SCREEN->UpdateLabel(STRREF_INVALID, TRUE);
             pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
-            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+            g_pAppBase->SetRebootInfo(pRebootInfo);
         }
         else
         {
@@ -489,14 +489,14 @@ void CMiniGame::Stop()
             m_cStats.m_nScore = m_pPlayerShips->GetScorePoints();
             m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
             pRebootInfo->SetMiniGameStats(m_cStats);
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
             MG_LOADING_SCREEN->SetScreenSet(0);
             pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
             MG_LOADING_SCREEN->UpdateLabel(STRREF_INVALID, TRUE);
             pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
-            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+            g_pAppBase->SetRebootInfo(pRebootInfo);
         }
     }
     else
@@ -508,7 +508,7 @@ void CMiniGame::Stop()
 
         if (g_pAppBase->m_pRebootInfo == NULL)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
             MG_LOADING_SCREEN->SetSteps(0);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             MG_LOADING_SCREEN->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
@@ -518,7 +518,7 @@ void CMiniGame::Stop()
 
             pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
             pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
-            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+            g_pAppBase->SetRebootInfo(pRebootInfo);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
             g_pAppBase->GetGuiManager()->SetFade(TRUE, 0.0f, 0.0f, Vector(1.0f, 1.0f, 1.0f));
         }
@@ -794,7 +794,7 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
         {
             if (g_pExoResMan->GetResourceImageFileState(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")) != RESOURCE_IMAGE_FILE_LOADED)
             {
-                if (!g_pExoResMan->AddResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a"), FALSE, FALSE, TRUE))
+                if (!g_pExoResMan->AddResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a"), FALSE))
                 {
                     CExoString sWarning;
 
@@ -1319,9 +1319,9 @@ void CMiniGame::LoadResources()
 {
     CExoString sImage("HD0:\\Data\\");
     sImage = sImage + CExoString(m_cResRef.GetResRefStr());
-    g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile(sImage, FALSE);
     sImage = sImage + "-a";
-    g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile(sImage, FALSE);
 }
 
 // PC 0x00681B70
@@ -1413,7 +1413,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     unsigned short nType;
     int i;
 
-    g_pExoResMan->AddResourceImageFile("HD0:\\Data\\Minigame-a", FALSE, FALSE, TRUE);
+    g_pExoResMan->AddResourceImageFile("HD0:\\Data\\Minigame-a", FALSE);
 
     CResGFF* pGFF = new CResGFF(RESTYPE_MINIGAME, "MIN ", "FlyerMinigame");
 
@@ -1438,8 +1438,8 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         return FALSE;
     }
 
-    g_fMiniGameShipSpeedBase = pGFF->ReadFieldFLOAT(&cGlobals, "SpeedBase", bSuccess, 0.0f);
-    g_fMiniGameShipSpeedIncrement = pGFF->ReadFieldFLOAT(&cGlobals, "SpeedIncrement", bSuccess, 0.0f);
+    g_fMiniGameShipSpeedBase = pGFF->ReadFieldFLOAT(&cGlobals, "SpeedBase", bSuccess);
+    g_fMiniGameShipSpeedIncrement = pGFF->ReadFieldFLOAT(&cGlobals, "SpeedIncrement", bSuccess);
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
     m_cEndMovie = "";
@@ -1459,8 +1459,8 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         return FALSE;
     }
 
-    m_cStats.SetResumeScript(pGFF->ReadFieldCResRef(&cLevel, "ResumeScript", bSuccess, ""));
-    cLayout = pGFF->ReadFieldCResRef(&cLevel, "Layout", bSuccess, "");
+    m_cStats.SetResumeScript(pGFF->ReadFieldCResRef(&cLevel, "ResumeScript", bSuccess));
+    cLayout = pGFF->ReadFieldCResRef(&cLevel, "Layout", bSuccess);
 
     //
     //
@@ -1554,12 +1554,12 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     m_asRims[0] = CExoString("HD0:\\Data\\") + CExoString(cLayout.GetResRefStr());
     m_asRims[1] = CExoString("HD0:\\Data\\") + CExoString(cLayout.GetResRefStr()) + CExoString("-a");
 
-    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[0]) && !g_pExoResMan->AddResourceImageFile(m_asRims[0], FALSE, FALSE, TRUE))
+    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[0]) && !g_pExoResMan->AddResourceImageFile(m_asRims[0], FALSE))
     {
         EXOWARNING(FALSE, "CMiniGame::Load(): Could not find layout RIM");
     }
 
-    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[1]) && !g_pExoResMan->AddResourceImageFile(m_asRims[1], FALSE, FALSE, TRUE))
+    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[1]) && !g_pExoResMan->AddResourceImageFile(m_asRims[1], FALSE))
     {
         EXOWARNING(FALSE, "CMiniGame::Load(): Could not find layout -a RIM");
     }
@@ -1593,9 +1593,9 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
-    CMGBomb::SetReticle(pGFF->ReadFieldCResRef(&cLevel, "ReticleModelBomb", bReticle, ""));
+    CMGBomb::SetReticle(pGFF->ReadFieldCResRef(&cLevel, "ReticleModelBomb", bReticle));
 
-    CResRef cReticle = pGFF->ReadFieldCResRef(&cLevel, "ReticleModel", bReticle, "");
+    CResRef cReticle = pGFF->ReadFieldCResRef(&cLevel, "ReticleModel", bReticle);
 
     if (!pGFF->GetList(&lstShips, &cTopLevel, "Ships"))
     {
@@ -1651,7 +1651,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         }
     }
 
-    float fCameraAngle = pGFF->ReadFieldFLOAT(&cLevel, "CameraAngle", bSuccess, 0.0f);
+    float fCameraAngle = pGFF->ReadFieldFLOAT(&cLevel, "CameraAngle", bSuccess);
 
     m_fCameraAngle = fCameraAngle;
     SetCameraAngle(fCameraAngle);
@@ -1667,13 +1667,13 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     UpdateScreen(FALSE, TRUE);
     m_fScrollSpeed = pGFF->ReadFieldFLOAT(&cLevel, "ScrollSpeed", bSuccess, 1.0f);
     m_fTargetScrollSpeed = m_fScrollSpeed;
-    m_cMusic = pGFF->ReadFieldCResRef(&cLevel, "Music", bSuccess, "");
+    m_cMusic = pGFF->ReadFieldCResRef(&cLevel, "Music", bSuccess);
     m_nEnemiesToEnd = pGFF->ReadFieldINT(&cLevel, "EnemiesToEnd", bSuccess, -1);
     m_nFriendliesToEnd = pGFF->ReadFieldINT(&cLevel, "FriendliesToEnd", bSuccess, -1);
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
     m_cTimeLine.Reset();
-    m_cTimeLineResRef = pGFF->ReadFieldCResRef(&cLevel, "TimeLine", bSuccess, "");
+    m_cTimeLineResRef = pGFF->ReadFieldCResRef(&cLevel, "TimeLine", bSuccess);
 
     unsigned int nDifficulty = g_pAppBase->GetGameOptions()->m_nMinigameDifficulty;
 
@@ -1687,7 +1687,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     sTimeLine.Format("%s%u", m_cTimeLineResRef.GetResRefStr(), nDifficulty);
     m_cTimeLine.ReadFromResource(sTimeLine.CStr());
     m_cObjManager.LoadParams();
-    cCameraTracker = pGFF->ReadFieldCResRef(&cLevel, "CameraTracker", bSuccess, "");
+    cCameraTracker = pGFF->ReadFieldCResRef(&cLevel, "CameraTracker", bSuccess);
 
     //
     //
@@ -1718,7 +1718,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         {
             m_pCameraTracker->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
 
-            if (!m_pCameraTracker->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
+            if (!m_pCameraTracker->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
             {
                 EXOWARNING(FALSE, "MINIGAME - Camera tracker has no \"default\" animation");
             }
@@ -1728,12 +1728,12 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     g_pExoSound->SetNormalMusicState(MUSIC_STATE_MINIGAME_NORMAL);
     g_pExoSound->SetCombatMusicState(MUSIC_STATE_MINIGAME_COMBAT);
     g_pExoSound->StartMusic();
-    m_sAmbientSound = pGFF->ReadFieldCExoString(&cLevel, "AmbientSound", bSuccess, "");
-    g_pExoSound->Play2DCue(&m_cAmbientSound, m_sAmbientSound, SOUND_CUE_DEFAULT_FLAGS, FALSE, FALSE);
+    m_sAmbientSound = pGFF->ReadFieldCExoString(&cLevel, "AmbientSound", bSuccess);
+    g_pExoSound->Play2DCue(&m_cAmbientSound, m_sAmbientSound, SOUND_CUE_DEFAULT_FLAGS, FALSE);
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
 
-    CResRef cVOBank = pGFF->ReadFieldCResRef(&cLevel, "VOBank", bSuccess, "");
+    CResRef cVOBank = pGFF->ReadFieldCResRef(&cLevel, "VOBank", bSuccess);
 
     g_pExoSound->AcquireVOSoundBank(cVOBank.GetResRefStr(), &m_pVOSoundBank);
 
@@ -1747,8 +1747,8 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
             {
                 CMGDamageBark cBark;
 
-                cBark.m_nPercent = pGFF->ReadFieldINT(&cDamageBark, "DamagePercent", bSuccess, 0);
-                cBark.m_nStrRef = pGFF->ReadFieldDWORD(&cDamageBark, "DamageText", bSuccess, 0);
+                cBark.m_nPercent = pGFF->ReadFieldINT(&cDamageBark, "DamagePercent", bSuccess);
+                cBark.m_nStrRef = pGFF->ReadFieldDWORD(&cDamageBark, "DamageText", bSuccess);
                 m_lstDamageBarks.Add(cBark);
             }
         }
@@ -1882,7 +1882,7 @@ BOOL CMiniGame::CollidePlayer(CMGObject* pObject, int nPlayer)
 float CMiniGame::ComputeHeight(Vector vPosition, bool bWalkable)
 {
     CRoom* pRoom = NULL;
-    CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
+    CRoomSurfaceMeshHitInfo cHitInfo;
     Vector vStart(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
     Vector vEnd(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
 
@@ -1897,7 +1897,7 @@ float CMiniGame::ComputeHeight(Vector vPosition, bool bWalkable)
 
     if (pRoom != NULL)
     {
-        return pRoom->ComputeHeight(vPosition, bWalkable, FALSE);
+        return pRoom->ComputeHeight(vPosition, bWalkable);
     }
 
     return 0.0f;

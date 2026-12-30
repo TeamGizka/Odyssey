@@ -159,7 +159,7 @@ CDurationStatus::CDurationStatus(unsigned short nStatus, float fDuration, unsign
 void CStatusList::NotifyFloatyManager(CStatus* pStatus)
 {
     CFloatyManager cFloatyManager;
-    cFloatyManager.KillElementManaged(pStatus->m_nFloatyElement, CObjectId::INVALID_OID);
+    cFloatyManager.KillElementManaged(pStatus->m_nFloatyElement);
 }
 
 // PC 0x0058B520

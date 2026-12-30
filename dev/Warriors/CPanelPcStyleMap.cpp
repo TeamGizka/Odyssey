@@ -386,12 +386,12 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             if (m_nSelectedStyle >= 0)
             {
                 m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT_SLOT);
-                pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
+                pList->SetTopVisible(pOther->m_nTopVisibleItem);
                 pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
             else
             {
-                pOther->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pOther->SetTopVisible(pList->m_nTopVisibleItem);
                 pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedSlot >= 0)
                 {
@@ -428,14 +428,14 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             if (m_nSelectedSlot >= 0)
             {
                 m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_SELECT_STYLE);
-                pList->SetTopVisible(pOther->m_nTopVisibleItem, false);
+                pList->SetTopVisible(pOther->m_nTopVisibleItem);
                 pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
             else
             {
-                pOther->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pOther->SetTopVisible(pList->m_nTopVisibleItem);
                 pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
-                pThird->SetTopVisible(pList->m_nTopVisibleItem, false);
+                pThird->SetTopVisible(pList->m_nTopVisibleItem);
                 pThird->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedStyle >= 0)
                 {
@@ -640,10 +640,10 @@ void CPanelPcStyleMap::FillStyleLists()
     m_lStyles.num = 0;
     if (pPlayer)
     {
-        int nNumStyles = pPlayer->GetStyleList().num;
+        int nNumStyles = pPlayer->GetStyleList().GetSize();
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
+            CStyleDescriptor* pStyle = pPlayer->GetStyleList()[nStyle];
             unsigned int nStyleId = pStyle->m_nStyle;
             if (pStyle->IsValid())
             {
@@ -659,13 +659,13 @@ void CPanelPcStyleMap::FillStyleLists()
 
     CExoArrayList<CGuiControl*> lIcons;
     CExoArrayList<CGuiControl*> lNames;
-    lIcons.SetSize(m_lStyles.num);
-    lNames.SetSize(m_lStyles.num);
-    for (int nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+    lIcons.SetSize(m_lStyles.GetSize());
+    lNames.SetSize(m_lStyles.GetSize());
+    for (int nIndex = 0; nIndex < m_lStyles.GetSize(); nIndex++)
     {
         CStyleDescriptor* pStyle = m_lStyles[nIndex];
-        CGuiBorderParams cBorder(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-        CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
+        CGuiBorderParams cBorder(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
+        CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
         CGuiTextParams cText;
 
         CGuiButton* pProto = m_lbStyleIcons.GetProtoItem()->AsButton();
@@ -692,8 +692,8 @@ void CPanelPcStyleMap::FillStyleLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lNames[nIndex] = pButton;
     }
-    m_lbStyleIcons.AddControls(lIcons, lIcons.num, FALSE, FALSE, TRUE);
-    m_lbStyleNames.AddControls(lNames, lNames.num, FALSE, FALSE, TRUE);
+    m_lbStyleIcons.AddControls(lIcons, lIcons.GetSize(), FALSE, FALSE, TRUE);
+    m_lbStyleNames.AddControls(lNames, lNames.GetSize(), FALSE, FALSE, TRUE);
 }
 
 // PC 0x00579E00
@@ -716,8 +716,8 @@ void CPanelPcStyleMap::FillQuickLists()
     for (int nSlot = 0; nSlot < nSlots; nSlot++)
     {
         CStyleDescriptor* pStyle = NULL;
-        CGuiBorderParams cBorder(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-        CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
+        CGuiBorderParams cBorder(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
+        CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f));
         CGuiTextParams cText;
 
         int nMapped = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
@@ -896,7 +896,7 @@ void CPanelPcStyleMap::DoStyleRemap()
     {
 
         RenderSystem::Log("CPanelPcStyleMap: Style \"%s\" mapped to QuickSlot[%i]\n",
-                          g_pExoBase->GetTlkTable()->GetSimpleString(m_lStyles[m_nSelectedStyle]->m_nNameStrRef, TRUE, 0),
+                          g_pExoBase->GetTlkTable()->GetSimpleString(m_lStyles[m_nSelectedStyle]->m_nNameStrRef),
                           m_nSelectedSlot + 1);
         EXOASSERT(m_nSelectedSlot < STYLEMAPPING_NUM_SLOTS);
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

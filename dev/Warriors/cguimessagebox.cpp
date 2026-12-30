@@ -67,7 +67,7 @@ void CPanelConfirmation::OnSelectButton(CGuiControl* pControl, long nParam)
                 int anWeapons[10];
                 if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetUnlockedSpecialWeapons(anWeapons) > 3)
                 {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT);
                     CPanelMGSpecialSelect* pSelect = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
                     pSelect->SetMGData(m_nMGGroupId, m_sMGArea, m_sMGWaypoint, false, -1, false);
                 }
@@ -124,7 +124,7 @@ void CPanelConfirmation::InitSize()
     CGuiExtent cLabel = m_lblConfirmation.m_cExtent;
     cLabel.m_nWidth = nWidth;
     m_lblConfirmation.SetExtent(cLabel);
-    cLabel.m_nHeight = m_lblConfirmation.m_cText.GetIdealHeight(-1) + 10;
+    cLabel.m_nHeight = m_lblConfirmation.m_cText.GetIdealHeight() + 10;
     cLabel.m_nWidth += 10;
     m_lblConfirmation.SetExtent(cLabel);
 
@@ -156,7 +156,7 @@ void CPanelConfirmation::SetTextLabel(STRREF nStrRef)
     m_lblConfirmation.m_cText.m_cParams.SetStrRef(nStrRef);
     InitSize();
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, TRUE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, TRUE);
 }
 
 // PC 0x00533BA0

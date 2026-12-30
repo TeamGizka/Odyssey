@@ -4023,7 +4023,7 @@ int CExoResMan::Release(CRes* pRes)
 
     if (pRes->m_nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
-        Dump(pRes, FALSE);
+        Dump(pRes);
         pRes->m_nFlags &= ~RES_STATUS_DEMANDED_IN_OLD_TABLE;
         if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
                 pTable->m_pExoPackedFile[0]->m_nRefCount <= 0)
@@ -4308,7 +4308,7 @@ BOOL CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
             sFullPath = pTable->m_sName + "\\" + sResRef;
 
             CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
-                                           CExoFile::ACCESSMODE_READ, TRUE, FALSE);
+                                           CExoFile::ACCESSMODE_READ, TRUE);
 
             if (pFile == NULL)
             {
@@ -5220,7 +5220,7 @@ BOOL CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
             sFullPath = pTable->m_sName + "\\" + sResRef;
 
             CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
-                                           CExoFile::ACCESSMODE_READ, TRUE, FALSE);
+                                           CExoFile::ACCESSMODE_READ, TRUE);
 
             if (pFile != NULL)
             {
@@ -5456,7 +5456,7 @@ BOOL CExoResMan::CreateDirectory2(CExoString sPath)
 {
     CExoString sFullPath;
 
-    sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+    sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID);
 
     if (sFullPath.GetLength() == 0)
     {
@@ -5547,7 +5547,7 @@ BOOL CExoResMan::WipeDirectory(CExoString sPath, BOOL bDeleteFiles,
 
     if (bRemoveDirectory)
     {
-        sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID, FALSE);
+        sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, RESTYPE_INVALID);
 
         if (sFullPath.GetLength() == 0)
         {
@@ -5566,7 +5566,7 @@ BOOL CExoResMan::RemoveFile(CExoString sFileName, RESTYPE nType)
     CExoString sFullPath;
     struct stat stStatus;
 
-    sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, nType, FALSE);
+    sFullPath = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, nType);
 
     if (sFullPath.GetLength() == 0)
     {

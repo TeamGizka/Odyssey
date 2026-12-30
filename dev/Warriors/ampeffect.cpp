@@ -26,7 +26,7 @@ BOOL CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     unsigned char nGreen[AMP_CURVE_SIZE];
     unsigned char nBlue[AMP_CURVE_SIZE];
 
-    if (!g_pAppBase->m_pCampaign || !g_pAppBase->GetCampaign()->GetActiveArea())
+    if (!g_pAppBase->GetCampaign() || !g_pAppBase->GetCampaign()->GetActiveArea())
     {
         return FALSE;
     }

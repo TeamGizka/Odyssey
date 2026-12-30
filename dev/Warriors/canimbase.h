@@ -63,7 +63,7 @@ public:
     virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, int nPlayFlags, unsigned char nBlend);
     virtual BOOL SetOrientationFar(Vector vOrientation);
     virtual BOOL SetOrientation(Vector vOrientation);
-    virtual BOOL SetPosition(Vector vPosition, BOOL bHeightCheck);
+    virtual BOOL SetPosition(Vector vPosition, BOOL bHeightCheck = TRUE);
     virtual BOOL SetPositionFar(Vector& vPosition);
     virtual Vector GetPosition();
     virtual Vector GetOrientation();

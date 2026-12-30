@@ -50,7 +50,7 @@ CWorldTimer::CWorldTimer()
     m_nSnapshotTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     m_nLastTimer = m_nSnapshotTime;
     m_nPreviousSnapshotTime = m_nSnapshotTime;
-    SetWorldTime(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY, DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0, FALSE);
+    SetWorldTime(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY, DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0);
     m_bPaused = FALSE;
 }
 //
@@ -550,7 +550,7 @@ void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillis
         }
     }
     SetWorldTime(ConvertToCalendarDay(nYear, nMonth, nDay),
-                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond), FALSE);
+                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond));
 }
 
 // PC 0x004A5F40

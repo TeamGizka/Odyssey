@@ -270,7 +270,7 @@ void unbindall()
 {
     while (bindings.m_nCount)
     {
-        Binding* pBinding = bindings[bindings.m_nCount - 1];
+        Binding* pBinding = bindings[bindings.GetSize() - 1];
         if (pBinding)
         {
             delete pBinding;
@@ -522,7 +522,7 @@ void AurCloseWindow()
 {
     while (bindings.m_nCount)
     {
-        Binding* pBinding = bindings[bindings.m_nCount - 1];
+        Binding* pBinding = bindings[bindings.GetSize() - 1];
         if (pBinding)
         {
             delete pBinding;

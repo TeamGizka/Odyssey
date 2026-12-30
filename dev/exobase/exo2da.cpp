@@ -1195,7 +1195,7 @@ BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
 BOOL C2DA::Load2DArray(const CExoString& sFileName, const CExoString& sSheetName)
 {
     CExoString sFile = CExoString("Override4:\\") + sFileName;
-    CExoString sResolvedFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, RESTYPE_XLS, FALSE);
+    CExoString sResolvedFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, RESTYPE_XLS);
     CExcelReader* pReader = new CExcelReader(sResolvedFile.CStr());
 
     if (!pReader->FileIsOpen())

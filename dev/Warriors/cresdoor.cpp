@@ -34,16 +34,16 @@ BOOL CResDoor::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_nAppearance = ReadFieldINT(&cTopLevel, "AppearType", bSuccess, 0);
-    m_nGenericType = ReadFieldINT(&cTopLevel, "GenericType", bSuccess, 0);
-    m_nKeyItemId = ReadFieldINT(&cTopLevel, "KeyName", bSuccess, 0);
-    m_nLinkedToFlags = ReadFieldBYTE(&cTopLevel, "LinkedToFlags", bSuccess, 0);
-    m_sLinkedToTag = ReadFieldCExoString(&cTopLevel, "LinkedToTag", bSuccess, "");
-    m_sLinkedToArea = ReadFieldCExoString(&cTopLevel, "LinkedToArea", bSuccess, "");
-    m_nLoadScreen = ReadFieldWORD(&cTopLevel, "LoadScreen", bSuccess, 0);
-    m_bInvulnerable = ReadFieldBYTE(&cTopLevel, "Invunerable", bSuccess, 0);
-    m_bAreaTransition = ReadFieldBYTE(&cTopLevel, "IsAreaTrans", bSuccess, 0);
-    m_cConversation = ReadFieldCResRef(&cTopLevel, "Conversation", bSuccess, "");
+    m_nAppearance = ReadFieldINT(&cTopLevel, "AppearType", bSuccess);
+    m_nGenericType = ReadFieldINT(&cTopLevel, "GenericType", bSuccess);
+    m_nKeyItemId = ReadFieldINT(&cTopLevel, "KeyName", bSuccess);
+    m_nLinkedToFlags = ReadFieldBYTE(&cTopLevel, "LinkedToFlags", bSuccess);
+    m_sLinkedToTag = ReadFieldCExoString(&cTopLevel, "LinkedToTag", bSuccess);
+    m_sLinkedToArea = ReadFieldCExoString(&cTopLevel, "LinkedToArea", bSuccess);
+    m_nLoadScreen = ReadFieldWORD(&cTopLevel, "LoadScreen", bSuccess);
+    m_bInvulnerable = ReadFieldBYTE(&cTopLevel, "Invunerable", bSuccess);
+    m_bAreaTransition = ReadFieldBYTE(&cTopLevel, "IsAreaTrans", bSuccess);
+    m_cConversation = ReadFieldCResRef(&cTopLevel, "Conversation", bSuccess);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;

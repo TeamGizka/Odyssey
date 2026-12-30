@@ -78,11 +78,11 @@ public:
     CCrustEffect();
     ~CCrustEffect();
 
-    static CCrustEffect* IsEffectActive(CObjectId oidTarget, int nEffect, BOOL bAny);
+    static CCrustEffect* IsEffectActive(CObjectId oidTarget, int nEffect, BOOL bAny = TRUE);
     static CCrustEffect* IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
     static void FinishAllEffects(CObjectId oidTarget);
-    static void Finish(CObjectId oidTarget, int nEffect, BOOL bInstant);
-    static void Finish(CCrustEffect* pEffect, BOOL bInstant);
+    static void Finish(CObjectId oidTarget, int nEffect, BOOL bInstant = FALSE);
+    static void Finish(CCrustEffect* pEffect, BOOL bInstant = FALSE);
     static void FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, BOOL bInstant);
     static void PostponeAllEffects(CObjectId oidTarget);
     static void RestorePostponedEffects(CObjectId oidTarget);
@@ -90,7 +90,7 @@ public:
     static void Destroy(CCrustEffect* pEffect);
     static void UpdateCrustEffects(float fFrameTime);
     static void Clean();
-    static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, BOOL bLoop, BOOL bInstant, BOOL bAttach);
+    static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, BOOL bLoop = TRUE, BOOL bInstant = FALSE, BOOL bAttach = TRUE);
     static CCrustEffect* CreateFireAndForget(CResRef cResRef, Vector& vPosition, EffectLodability nLod, int nDuration, Vector vOrientation);
     static void InitializeColumnIndexLUTs();
 

@@ -174,7 +174,7 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
         if (g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             CStyleDescriptor* pStyle = m_lStyles[nIndex];
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_PC_STYLE_MAP);
         }
     }
 }
@@ -303,7 +303,7 @@ int CPanelStyle::LoadPage()
             m_lbStances[nList].AddControls(alControls[nList], TRUE, FALSE, FALSE, TRUE);
             if (nList == STYLE_LIST_ICONS)
             {
-                for (int nItem = 0; nItem < alControls[STYLE_LIST_ICONS].num; nItem++)
+                for (int nItem = 0; nItem < alControls[STYLE_LIST_ICONS].GetSize(); nItem++)
                 {
                     CGuiControl* pControl = m_lbStances[STYLE_LIST_ICONS].GetControl(nItem);
                     pControl->SetHilightOnOver(FALSE);
@@ -321,14 +321,14 @@ void CPanelStyle::ReportStylePoints()
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     if (pManager->GetPanel(PANEL_CONFIRMATION) == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION);
         CExoString sText;
         int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints;
-        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_POINTS, TRUE, 0);
+        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STYLE_POINTS);
         sText.Format(sFormat.CStr(), nPoints);
         pManager = m_pManager->AsWarriorsManager();
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)pManager->GetPanel(PANEL_CONFIRMATION);
-        pConfirmation->HideCancelButton(TRUE);
+        pConfirmation->HideCancelButton();
         pConfirmation->SetTextLabel(sText);
         m_nNumReminderCountdown = 4;
     }
@@ -344,7 +344,7 @@ void CPanelStyle::PopulateListWithStyleID()
         int nNumStyles = pPlayer->GetStyleList().num;
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
+            CStyleDescriptor* pStyle = pPlayer->GetStyleList()[nStyle];
             if (pStyle->IsValid())
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
@@ -391,7 +391,7 @@ void CPanelStyle::SortListByName()
         lNames.SetSize(nNumStyles);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            lNames[nStyle] = pTlkTable->GetSimpleString(m_lStyles[nStyle]->m_nNameStrRef, TRUE, 0);
+            lNames[nStyle] = pTlkTable->GetSimpleString(m_lStyles[nStyle]->m_nNameStrRef);
         }
         SortListsByFirstList(lNames, m_lStyles);
     }
@@ -429,11 +429,11 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         CGuiExtent cExtent = cItemExtent;
         cExtent.m_nHeight = cm_nStyleRowHeight;
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, 0);
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight);
         pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
         CResRef cIcon(pStyle->m_sIcon);
         CResRef cIconHilite = cIcon;
-        pButton->InitializeIcon(cIcon.GetResRefStr(), cIconHilite.GetResRefStr(), FALSE);
+        pButton->InitializeIcon(cIcon.GetResRefStr(), cIconHilite.GetResRefStr());
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
         plControls[STYLE_LIST_NAMES].Add(pButton);
     }
@@ -532,7 +532,7 @@ void CPanelStyle::SortListBySchool()
             }
             int nNameStrRef;
             STRREF nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
-            lSchools[nStyle] = pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
+            lSchools[nStyle] = pTlkTable->GetSimpleString(nStrRef);
         }
         SortListsByFirstList(lSchools, m_lStyles);
     }
@@ -623,7 +623,7 @@ void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
             if (pPlayer->GetCombatState() && pPlayer->CanAffordStyleSwitch(pStyle->m_nStyle, TRUE) &&
                 !pPlayer->GetStatus(STATUS_TRANSFORMATION_DONE))
             {
-                pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);
+                pPlayer->StartStyleSwitch(pStyle->m_nStyle);
             }
             else
             {

@@ -1350,8 +1350,8 @@ public:
     virtual char* GetModelName();
     virtual void Render();
     virtual void AnimateExternal(float fTimeStep);
-    virtual int PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, float fStart, int* pnHandle);
-    virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName);
+    virtual int PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, float fStart = -1.0f, int* pnHandle = NULL);
+    virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName = NULL);
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet);
     virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength);
     virtual int LoadAddInAnimations(char* sName, int nPriority);
@@ -1386,7 +1386,7 @@ public:
         return 0.0f;
     }
     virtual char* GetName() { return m_sName; }  // PC 0x005B4AC0
-    virtual StringCallBack* RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat);
+    virtual StringCallBack* RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay = 10.0f, bool bRepeat = true);
     virtual void DeregisterStringCallback(StringCallBack* pCallBack);
     virtual IDCallBack* RegisterIDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat);
     virtual void DeregisterIDCallback(IDCallBack* pCallBack);
@@ -1399,7 +1399,7 @@ public:
     virtual int AttachToScene(CAurScene* pScene, int nFlags);
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType);
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags);
-    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete);
+    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete = true);
     virtual Vector SetPosition(Vector vPosition);
     virtual Quaternion SetOrientation(Quaternion qOrientation);
     virtual Vector SetPositionFar(Vector vPosition);
@@ -1534,7 +1534,7 @@ public:
     {
         if (fSpeed != m_fBaseAnimationSpeed)
         {
-            for (int i = 0; i < m_lstCloths.m_nCount; i++)
+            for (int i = 0; i < m_lstCloths.GetSize(); i++)
                 m_lstCloths[i]->SetNewAnimationSpeed(fSpeed, m_fBaseAnimationSpeed);
             m_fBaseAnimationSpeed = fSpeed;
             if (bNotify)

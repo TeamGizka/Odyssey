@@ -226,26 +226,26 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    m_nRandomEncounter = pRes->ReadFieldINT(pStruct, "RandomEncounter", bSuccess, 0);
+    m_nRandomEncounter = pRes->ReadFieldINT(pStruct, "RandomEncounter", bSuccess);
     if (!m_cGeometry.Load(pRes, pStruct))
     {
         return FALSE;
     }
-    BOOL bCombatArea = pRes->ReadFieldBYTE(pStruct, "CombatArea", bSuccess, 0);
+    BOOL bCombatArea = pRes->ReadFieldBYTE(pStruct, "CombatArea", bSuccess);
     if (bCombatArea)
     {
         m_pCombatAreaInfo = new CCombatAreaInfo(m_oidSelf);
-        m_pCombatAreaInfo->SetStartActive(pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess, 0));
-        m_pCombatAreaInfo->SetCombatMusicState(pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess, 0));
+        m_pCombatAreaInfo->SetStartActive(pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess));
+        m_pCombatAreaInfo->SetCombatMusicState(pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess));
         CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
-        pInfo->m_cRandomRewards.m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess, 0);
-        pInfo->m_cRandomRewards.m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess, 0);
-        pInfo->m_cRandomRewards.m_nTreasure = pRes->ReadFieldINT(pStruct, "RRewardTreasure", bSuccess, 0);
-        pInfo->m_cRandomRewards.m_nPowerUpChance = pRes->ReadFieldINT(pStruct, "RRewardPUpChance", bSuccess, 0);
-        pInfo->m_cRandomRewards.m_sPowerUpClass = pRes->ReadFieldCExoString(pStruct, "RRewardPUpClass", bSuccess, "");
-        pInfo->m_cRandomRewards.m_nWeight = pRes->ReadFieldINT(pStruct, "RRewardWeight", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess);
+        pInfo->m_cRandomRewards.m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess);
+        pInfo->m_cRandomRewards.m_nTreasure = pRes->ReadFieldINT(pStruct, "RRewardTreasure", bSuccess);
+        pInfo->m_cRandomRewards.m_nPowerUpChance = pRes->ReadFieldINT(pStruct, "RRewardPUpChance", bSuccess);
+        pInfo->m_cRandomRewards.m_sPowerUpClass = pRes->ReadFieldCExoString(pStruct, "RRewardPUpClass", bSuccess);
+        pInfo->m_cRandomRewards.m_nWeight = pRes->ReadFieldINT(pStruct, "RRewardWeight", bSuccess);
         pInfo->m_cRandomRewards.m_nRefresh = pRes->ReadFieldINT(pStruct, "RRewardRefresh", bSuccess, 1);
-        pInfo->m_cRandomRewards.m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess);
         pInfo->m_cRandomRewards.m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
         BOOL bFlatCombat;
@@ -399,7 +399,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         CVirtualMachineScript* pScript = cData.GetAsCVirtualMachineScript();
         if (pScript)
         {
-            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pScript, GetId().GetId(), TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pScript, GetId().GetId());
             cData.SetNull();
         }
     }
@@ -810,7 +810,7 @@ void CTrigger::OnEnterAreaTransition()
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP);
         }
         ((CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(PANEL_WORLD_MAP);
         ((CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->LockCurrentPage(TRUE);
@@ -855,7 +855,7 @@ void CTrigger::Hilite()
     bool bShowText = GetTransitionText().GetString(0) != "" && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0;
     if (bShowText && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION);
         ((CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(GetTransitionText());
         g_pAppBase->GetGuiManager()->SendPanelToBack(g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION));
     }
@@ -1357,7 +1357,7 @@ BOOL CCombatAreaInfo::ShouldBeInCombat()
 CObjectId CCombatAreaInfo::GetParticipant(int nIndex)
 {
     CObjectId oidParticipant = CObjectId::INVALID_OID;
-    if (m_lParticipants.num > nIndex)
+    if (m_lParticipants.GetSize() > nIndex)
     {
         oidParticipant = m_lParticipants[nIndex];
     }
@@ -1406,7 +1406,7 @@ void CCombatAreaInfo::SetActive(int nActive)
 BOOL CCombatAreaInfo::IsPlayerInCombatArea()
 {
     BOOL bInCombatArea = FALSE;
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_lParticipants[i]);
         if (pObject && pObject->AsCPlayerCreature())
@@ -1458,7 +1458,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
 BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
 {
     BOOL bParticipant = FALSE;
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         if (m_lParticipants[i] == oidObject)
         {
@@ -1473,16 +1473,16 @@ BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
 BOOL CCombatAreaInfo::IsHostileInCombatArea(BOOL bCheckTargets)
 {
     BOOL bHostile = FALSE;
-    if (m_lParticipants.num > 1)
+    if (m_lParticipants.GetSize() > 1)
     {
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (!pCreature)
         {
             continue;
         }
-        for (int j = i + 1; j < m_lParticipants.num; j++)
+        for (int j = i + 1; j < m_lParticipants.GetSize(); j++)
         {
             CCreature* pOther = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(j));
             if (!pOther)
@@ -1565,24 +1565,24 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         if (pPlayer->GetStatus(STATUS_TRANSFORMED))
         {
             // Turn the player back before the script plays
-            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE);
             m_bSubCombatActive = FALSE;
-            pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE, (unsigned int)-1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE);
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT;
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
             if (pStyle && pStyle->AsCTransformation())
             {
-                pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+                pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1);
                 if (pPlayer->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_TRANSFORMED, -1))
                 {
-                    pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->GetEffectId(), FALSE);
+                    pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->GetEffectId());
                 }
                 else
                 {
-                    pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);
-                    pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+                    pPlayer->StartStyleSwitch(pStyle->m_nStyle);
+                    pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE);
                 }
             }
             return;
@@ -1604,7 +1604,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer->GetStatus(STATUS_NO_TRANSFORMATION))
         {
-            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE);
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATEND;
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -1618,25 +1618,25 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         }
         if (pPlayer->GetCombatState())
         {
-            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE);
         }
         m_bSubCombatActive = FALSE;
-        pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE, (unsigned int)-1, 2.0f);
+        pPlayer->SetStatus(STATUS_TRANSFORM_ENDING, FALSE);
         CScriptEvent* pEvent = new CScriptEvent();
         pEvent->m_nType = SCRIPTEVENT_TYPE_STOPSUBCOMBAT;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 4500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
         if (pStyle && pStyle->AsCTransformation())
         {
-            pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+            pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1);
             if (pPlayer->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_TRANSFORMED, -1))
             {
-                pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->GetEffectId(), FALSE);
+                pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->GetEffectId());
             }
             else
             {
-                pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);
-                pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+                pPlayer->StartStyleSwitch(pStyle->m_nStyle);
+                pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE);
             }
         }
     }
@@ -1710,7 +1710,7 @@ void CCombatAreaInfo::StopSubCombat()
 void CCombatAreaInfo::DeactivateParticipantsCombat()
 {
     CExoArrayList<CObjectId> lParticipants(m_lParticipants);
-    for (int i = 0; i < lParticipants.num; i++)
+    for (int i = 0; i < lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(lParticipants[i]);
         if (pCreature && pCreature->GetTriggerList()->GetCombatActiveAreaCount(m_oidTrigger) <= 0)
@@ -1723,7 +1723,7 @@ void CCombatAreaInfo::DeactivateParticipantsCombat()
 
 void CCombatAreaInfo::TimeStop(CObjectId& oidCreator, float fDuration)
 {
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (pCreature && !pCreature->GetStatus(STATUS_TIME_STOPPED))
@@ -1732,7 +1732,7 @@ void CCombatAreaInfo::TimeStop(CObjectId& oidCreator, float fDuration)
             pEffect->SetCreator(oidCreator);
             pEffect->SetDuration(fDuration);
             pEffect->m_bShowFloaties = FALSE;
-            pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+            pCreature->ApplyEffect(pEffect);
         }
     }
 }
@@ -1746,7 +1746,7 @@ void CCombatAreaInfo::ActivateParticipantsCombat()
 {
     BOOL bPlayer = IsParticipant(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
     CExoArrayList<CObjectId> lParticipants(m_lParticipants);
-    for (int i = 0; i < lParticipants.num; i++)
+    for (int i = 0; i < lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(lParticipants[i]);
         if (pCreature)
@@ -1760,7 +1760,7 @@ void CCombatAreaInfo::ActivateParticipantsCombat()
 // PC 0x004FBCF0
 void CCombatAreaInfo::SetParticipantsCombatAI(BOOL bEnable)
 {
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (pCreature)
@@ -1778,7 +1778,7 @@ void CCombatAreaInfo::CalculateCombatAreaRewards()
     {
         pRewards->m_nWeight = 0;
     }
-    for (int i = 0; i < m_lParticipants.num; i++)
+    for (int i = 0; i < m_lParticipants.GetSize(); i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (pCreature)
@@ -1812,7 +1812,7 @@ BOOL CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubArea
     // Whatever the creature is still in is not left
     if (plSubAreas && plPrevious)
     {
-        for (int i = 0; i < plSubAreas->num; i++)
+        for (int i = 0; i < plSubAreas->GetSize(); i++)
         {
             CObjectId* pSubAreas = plSubAreas->element;
             CObjectId oidSubArea = pSubAreas[i];
@@ -1825,7 +1825,7 @@ BOOL CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubArea
 
     if (plPrevious)
     {
-        for (int i = 0; i < plPrevious->num; i++)
+        for (int i = 0; i < plPrevious->GetSize(); i++)
         {
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_EXIT;
@@ -1850,7 +1850,7 @@ BOOL CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubArea
 
     if (plSubAreas)
     {
-        for (int i = 0; i < plSubAreas->num; i++)
+        for (int i = 0; i < plSubAreas->GetSize(); i++)
         {
             CObjectId* pSubAreas = plSubAreas->element;
             CObjectId oidSubArea = pSubAreas[i];
@@ -1892,7 +1892,7 @@ void CTriggerList::AddToCombatAreas(BOOL bActiveOnly)
 // PC 0x004FD830
 void CTriggerList::RemoveFromCombatAreas(BOOL bActiveOnly)
 {
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)
@@ -1905,12 +1905,12 @@ void CTriggerList::RemoveFromCombatAreas(BOOL bActiveOnly)
 // PC 0x004FCCC0
 void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, BOOL bActiveOnly)
 {
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)
         {
-            pTrigger->GetRandomRewards()->DoRewardPass(pObject, 1, 0);
+            pTrigger->GetRandomRewards()->DoRewardPass(pObject, 1, FALSE);
         }
     }
 }
@@ -1919,7 +1919,7 @@ void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, BOOL bActiveOnly)
 CTrigger* CTriggerList::GetCombatArea(int nIndex, BOOL bActiveOnly)
 {
     CTrigger* pTrigger = NULL;
-    if (nIndex < m_lTriggers.num)
+    if (nIndex < m_lTriggers.GetSize())
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetTriggerAtIndex(nIndex));
         if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->GetCombatAreaInfo())
@@ -1945,7 +1945,7 @@ CTrigger* CTriggerList::GetCombatArea(int nIndex, BOOL bActiveOnly)
 CObjectId CTriggerList::GetTriggerAtIndex(int nIndex)
 {
     CObjectId oidTrigger = CObjectId::INVALID_ID;
-    if (nIndex >= 0 && nIndex < m_lTriggers.num)
+    if (nIndex >= 0 && nIndex < m_lTriggers.GetSize())
     {
         oidTrigger = m_lTriggers[nIndex];
     }
@@ -1956,7 +1956,7 @@ CObjectId CTriggerList::GetTriggerAtIndex(int nIndex)
 CTrigger* CTriggerList::GetFirstCombatArea(BOOL bActiveOnly)
 {
     CTrigger* pTrigger = NULL;
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)
@@ -1980,7 +1980,7 @@ BOOL CTriggerList::IsInCombatArea(int bActiveOnly)
 
 BOOL CTriggerList::IsInCombatArea(const CObjectId& oidObject)
 {
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, FALSE);
         if (pTrigger && pTrigger->GetId() == oidObject)
@@ -1995,7 +1995,7 @@ BOOL CTriggerList::IsInCombatArea(const CObjectId& oidObject)
 BOOL CTriggerList::IsParticipant(BOOL bActiveOnly)
 {
     BOOL bParticipant = FALSE;
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)
@@ -2015,7 +2015,7 @@ BOOL CTriggerList::IsParticipant(BOOL bActiveOnly)
 BOOL CTriggerList::IsInCombatAreaCutsceneMode(BOOL bCheckAll)
 {
     BOOL bCutsceneMode = FALSE;
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, FALSE);
         if (pTrigger && (!bCheckAll || pTrigger->GetCombatAreaInfo()->m_bActive) &&
@@ -2030,7 +2030,7 @@ BOOL CTriggerList::IsInCombatAreaCutsceneMode(BOOL bCheckAll)
 
 BOOL CTriggerList::IsInCombatAreaSuspended()
 {
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, FALSE);
         if (pTrigger && pTrigger->GetCombatAreaInfo()->GetSubCombat())
@@ -2045,7 +2045,7 @@ BOOL CTriggerList::IsInCombatAreaSuspended()
 int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
 {
     int nCount = 0;
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, TRUE);
         if (pTrigger && pTrigger->GetId() != oidExclude &&
@@ -2061,7 +2061,7 @@ int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
 int CTriggerList::GetCombatAreaCount(BOOL bActiveOnly)
 {
     int nCount = 0;
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         if (GetCombatArea(i, bActiveOnly))
         {
@@ -2084,17 +2084,17 @@ void CTriggerList::TimeStopAllCombatAreas(BOOL bStop)
     for (int i = 0; i < nCreatures; i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(i);
-        pCreature->m_fTimeFactor = fFactor * pCreature->m_fTimeFactor;
-        pCreature->m_cAI.m_fTimeFactor = pCreature->m_fTimeFactor;
+        pCreature->m_fTimeFactor = fFactor * pCreature->GetTimeFactor();
+        pCreature->m_cAI.m_fTimeFactor = pCreature->GetTimeFactor();
     }
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTimeFactor(fFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTimeFactor());
     if (bStop)
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned int)-1, 2.0f);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE);
     }
     else
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, FALSE, (unsigned int)-1, 2.0f);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, FALSE);
     }
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     pArea->GetScene()->MultiplySceneSpeed(fFactor, 3, true);

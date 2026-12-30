@@ -157,7 +157,7 @@ char* DisplayVersion(char* sArguments)
     {
         return "No text display during load movie";
     }
-    CExoFile cFile("SCRATCH:\\Version", RESTYPE_TXT, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
+    CExoFile cFile("SCRATCH:\\Version", RESTYPE_TXT, CExoFile::ACCESSMODE_WRITE);
     CExoString sText;
     sText.Format("Version: %d S\n", g_pAppBase->m_nBuildNumber);
     sText.Format("Version: %d R\n", g_pAppBase->m_nBuildNumber);
@@ -305,7 +305,7 @@ Failed:
     CPanelStatic* pStatic = NULL;
     if (!g_pAppBase->m_pRebootInfo)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STATIC, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STATIC);
         pStatic = (CPanelStatic*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC);
         pStatic->SetRandomStaticImage();
         pStatic->m_pBackground->SetExtent(pStatic->m_cExtent);
@@ -360,7 +360,7 @@ Failed:
     {
         g_cOverrideLayout = sArea;
         g_bArtistOverride = TRUE;
-        g_pAppBase->GetXbInput()->SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
+        g_pAppBase->GetXbInput()->SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
         CCampaign* pCampaign = g_pAppBase->GetCampaign();
         pCampaign->New();
         CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
@@ -393,7 +393,7 @@ Failed:
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC))
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);
             g_pAppBase->m_bInMainMenu = TRUE;
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU);
             g_pAppBase->GetGuiManager()->GetMenu()->ShowMenu(TRUE, 0.0f);
         }
     }
@@ -408,9 +408,9 @@ Failed:
     if (g_pAppBase && g_pAppBase->GetGameOptions() && g_pAppBase->GetGameOptions()->m_nLoadResult != 0 &&
         g_pAppBase->GetGameOptions()->m_nLoadResult != 1)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
-        pConfirmation->HideCancelButton(TRUE);
+        pConfirmation->HideCancelButton();
         g_pExoBase->GetTlkTable()->SetCustomToken(0, "JadeGO");
         pConfirmation->SetTextLabel(TLK_STRREF_OPTIONS_NOT_LOADED);
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))
@@ -535,7 +535,7 @@ Failed:
             if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
             {
                 OutputDebugString("SETTING COMBAT PAUSE BECAUSE RENDERING DEVICE IS LOST!\n");
-                g_pAppBase->SetCombatPaused(TRUE, FALSE);
+                g_pAppBase->SetCombatPaused(TRUE);
                 bWindowPaused = TRUE;
                 RenderSystem::Log("WinMain.cpp NULL #1!!!\n");
                 ClipCursor(NULL);
@@ -550,7 +550,7 @@ Failed:
                 if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->GetGamePaused())
                 {
                     OutputDebugString("SETTING COMBAT PAUSE BECAUSE WINDOW ISN'T ACTIVE!\n");
-                    g_pAppBase->SetCombatPaused(TRUE, FALSE);
+                    g_pAppBase->SetCombatPaused(TRUE);
                     bWindowPaused = TRUE;
                     RenderSystem::Log("WinMain.cpp NULL #2!!!\n");
                     ClipCursor(NULL);
@@ -559,7 +559,7 @@ Failed:
             else if (bWindowPaused)
             {
                 OutputDebugString("SETTING COMBAT UNPAUSED BECAUSE WINDOW IS NOW ACTIVE AND WE ARE IN SCENE!\n");
-                g_pAppBase->SetCombatPaused(FALSE, FALSE);
+                g_pAppBase->SetCombatPaused(FALSE);
                 bWindowPaused = FALSE;
                 RECT cClip;
                 cClip.top = 0;
@@ -668,7 +668,7 @@ Failed:
                     if (g_ltiQuickSave)
                     {
                         STR_RES strRes;
-                        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, strRes, 0, FALSE, TRUE);
+                        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, strRes, 0, FALSE);
                         WCHAR wszName[522];
                         MultiByteToWideChar(CP_UTF8, 0, strRes.m_sString.CStr(), strlen(strRes.m_sString.CStr()) + 1, wszName, 522);
                         g_pAppBase->GetCampaign()->Delete(wszName);
@@ -710,7 +710,7 @@ Failed:
         {
             CExoString sSaveName;
             sSaveName.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
-            sSaveName = g_pExoBase->GetExoAliasList()->ResolveFileName(sSaveName, RESTYPE_INVALID, FALSE);
+            sSaveName = g_pExoBase->GetExoAliasList()->ResolveFileName(sSaveName, RESTYPE_INVALID);
             // [INFERRED] A dead statement. The image keeps two objects alive together here, and PlayGame is the first
             // function of the file to name the safe pointer built from a pointer. The callee is not known.
             // DEBT: the name SetDebugObjects and the form of a call are inferred
@@ -721,7 +721,7 @@ Failed:
             pRebootInfo->m_nBuildType = E3;
             pRebootInfo->SetGamepad(g_pAppBase->GetXbInput()->m_anActiveGamepads[0]);
             int nMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(1);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
             unsigned long nVisited = g_pAppBase->GetCampaign()->GetAreaVisitedByTag(g_pAppBase->GetCampaign()->GetPendingAreaTag());
@@ -731,15 +731,15 @@ Failed:
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, FALSE);
             pRebootInfo->m_nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
             pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
-            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie);
             pRebootInfo->m_nLoadMovie = nMovie;
-            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+            g_pAppBase->SetRebootInfo(pRebootInfo);
             g_pAppBase->GetCampaign()->m_bPendingNewArea = FALSE;
             if (g_pAppBase->GetCampaign()->GetPlayerCreature())
             {
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameAreaTag(g_pAppBase->GetCampaign()->GetPendingAreaTag());
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameWaypoint(g_pAppBase->GetCampaign()->GetPendingWayPoint());
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection();
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
                 g_pAppBase->m_pAIMaster->ClearAllEvents(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf);
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearAllActions();
@@ -752,7 +752,7 @@ Failed:
         if (g_pAppBase->m_bInGameMenuRequested)
         {
             if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP);
             g_pAppBase->m_bInGameMenuRequested = 0;
         }
     }

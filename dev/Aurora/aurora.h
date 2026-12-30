@@ -56,7 +56,7 @@ public:
     virtual void Render() = 0;
     virtual void AnimateExternal(float fTimeStep) = 0;
     virtual int PlayAnimation(char* sName, float fSpeed, int nFlags,
-                              float fBlend, float fStart, int* pnHandle) = 0;
+                              float fBlend = 0.0f, float fStart = -1.0f, int* pnHandle = NULL) = 0;
     virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName) = 0;
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet) = 0;
     virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength) = 0;
@@ -78,8 +78,8 @@ public:
     virtual void SetObjectFlags(unsigned int nFlags) = 0;
     virtual bool GetObjectFlags(unsigned int nFlags) const = 0;
     virtual StringCallBack* RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*),
-                                                   char* sEvent, void* pData, float fDelay,
-                                                   bool bRepeat) = 0;
+                                                   char* sEvent, void* pData, float fDelay = 10.0f,
+                                                   bool bRepeat = true) = 0;
     virtual void DeregisterStringCallback(StringCallBack* pCallBack) = 0;
     virtual IDCallBack* RegisterIDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*),
                                            AuroraEvent nEvent, void* pData, float fDelay,
@@ -94,7 +94,7 @@ public:
     virtual int AttachToScene(CAurScene* pScene, int nFlags) = 0;
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType) = 0;
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nType) = 0;
-    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete) = 0;
+    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete = true) = 0;
     virtual Vector SetPosition(Vector vPosition) = 0;
     virtual Quaternion SetOrientation(Quaternion qOrientation) = 0;
     virtual Vector SetPositionFar(Vector vPosition) = 0;

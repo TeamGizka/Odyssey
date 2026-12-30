@@ -22,7 +22,7 @@ static float gustWave(float fSine)
 }
 
 // PC 0x005F3EF0
-WindManager::WindManager() : m_lstWindyEmitters(0)
+WindManager::WindManager() : m_lstWindyEmitters()
 {
     m_vGlobalWind = m_vWindVelocity = Vector();
 
@@ -41,7 +41,7 @@ WindManager::WindManager() : m_lstWindyEmitters(0)
     m_pNextNoiseField = m_fNoiseFields[1];
     m_fGustInterval = 2.0f;
 }
-WindManager::WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval) : m_lstWindyEmitters(0)
+WindManager::WindManager(const Vector& vWind, float fMaximumDeviation, float fVariation, float fNoiseInterval) : m_lstWindyEmitters()
 {
     m_vGlobalWind = vWind;
     Vector vFlat(vWind.m_fX, vWind.m_fY, 0.0f);

@@ -1942,14 +1942,14 @@ void CSoundBank::ShutDown()
     {
         int i;
         bDontFreePCSoundCue = true;
-        for (i = 0; i < m_pData->m_lOneShotCues.num; i++)
+        for (i = 0; i < m_pData->m_lOneShotCues.GetSize(); i++)
         {
             if (m_pData->m_lOneShotCues[i] != NULL)
             {
                 StopCue(m_pData->m_lOneShotCues[i]);
             }
         }
-        for (i = 0; i < m_pData->m_lCues.num; i++)
+        for (i = 0; i < m_pData->m_lCues.GetSize(); i++)
         {
             if (m_pData->m_lCues[i] != NULL)
             {
@@ -1962,7 +1962,7 @@ void CSoundBank::ShutDown()
         {
             m_pData->m_bVoiceOverNotificationRegistered = false;
         }
-        int nNumCues = m_pData->m_lCues.num;
+        int nNumCues = m_pData->m_lCues.GetSize();
         if (m_pData->m_nNumCategories > 0 && m_pData->m_pCategories != NULL)
         {
             delete[] m_pData->m_pCategories;
@@ -2036,7 +2036,7 @@ void CSoundBank::AddCue(CSoundCueBank* pCueBank)
     pCue->m_nNotification = -1;
     pCue->m_pWave = NULL;
     pCue->m_pVariation = NULL;
-    int nNumCues = m_pData->m_lCues.num;
+    int nNumCues = m_pData->m_lCues.GetSize();
     if (nNumCues <= (int)pCueBank->m_nCue)
     {
         int nNewSize = pCueBank->m_nCue + 1;
@@ -2641,7 +2641,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
 // PC 0x006797B0
 void CSoundBank::StopCue(_PCSoundCue* pCue)
 {
-    if (!g_pExoSound->m_bAudioStarted || pCue == NULL || pCue->m_nNotification == -1)
+    if (!g_pExoSound->IsAudioStarted() || pCue == NULL || pCue->m_nNotification == -1)
     {
         return;
     }
@@ -2700,7 +2700,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
 // Dead code: not in the PC executable
 BOOL CSoundBank::RegisterNotification()
 {
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
     {
         return FALSE;
     }
@@ -2715,7 +2715,7 @@ BOOL CSoundBank::RegisterNotification()
 // PC 0x006793C0
 BOOL CSoundBank::RegisterCutsceneNotification(unsigned long nCue)
 {
-    return g_pExoSound->m_bAudioStarted != FALSE;
+    return g_pExoSound->IsAudioStarted() != FALSE;
 }
 
 void CSoundBank::UnRegisterCutsceneNotification(unsigned long nCue)
@@ -2726,7 +2726,7 @@ void CSoundBank::UnRegisterCutsceneNotification(unsigned long nCue)
 BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue** ppCue, BOOL bMusic, BOOL bSlowMode, unsigned long& nResult)
 {
     nResult = 0;
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
         return FALSE;
     if (m_pData == NULL)
         return FALSE;
@@ -2740,9 +2740,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
     // The pitch follows the slow mode only when it is asked for
     if (bSlowMode)
     {
-        if ((int)nCue >= m_pData->m_lCues.num)
+        if ((int)nCue >= m_pData->m_lCues.GetSize())
         {
-            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
+            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.GetSize());
             return FALSE;
         }
         if (!bDelayed && !bPlayingWaitSounds)
@@ -3215,9 +3215,9 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue*
 //
 //
 //
-        if ((int)nCue >= m_pData->m_lCues.num)
+        if ((int)nCue >= m_pData->m_lCues.GetSize())
         {
-            RenderSystem::Log("PlayCue2(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
+            RenderSystem::Log("PlayCue2(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.GetSize());
             return FALSE;
         }
         if (!bDelayed && !bPlayingWaitSounds)
@@ -4186,7 +4186,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
 {
     if (m_pData == NULL)
         return FALSE;
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
         return FALSE;
     if (!SelectSoundVariation(nCue, nVariation))
         return FALSE;
@@ -4194,9 +4194,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
     _PCSoundCue* pCue;
     if (bSlowMode)
     {
-        if ((int)nCue >= m_pData->m_lCues.num)
+        if ((int)nCue >= m_pData->m_lCues.GetSize())
         {
-            RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
+            RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.GetSize());
             return FALSE;
         }
         if (m_pData->m_pWaveBankData->m_bStreamed)
@@ -5045,9 +5045,9 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsig
 //
 //
 //
-        if ((int)nCue >= m_pData->m_lCues.num)
+        if ((int)nCue >= m_pData->m_lCues.GetSize())
         {
-            RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
+            RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.GetSize());
             return FALSE;
         }
         if (m_pData->m_pWaveBankData->m_bStreamed)
@@ -5339,7 +5339,7 @@ BOOL CSoundBank::ActivateSoundAndWaveBanks()
     if (!m_bLoaded)
     {
         m_bActive = TRUE;
-        if (!g_pExoSound->ActivateWaveBank(m_sName, TRUE))
+        if (!g_pExoSound->ActivateWaveBank(m_sName))
         {
             RenderSystem::Log("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! WAVE(%s)\n", m_sName.CStr());
             ShutDown();

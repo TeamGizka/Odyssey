@@ -87,7 +87,7 @@ public:
     // PC 0x00543010
     virtual void ShowStyleName(BOOL bShow)
     {
-        m_lblStyleName.m_bVisible = bShow;
+        m_lblStyleName.SetVisible(bShow);
     }
     virtual int GetTopOfStyleName();
     virtual void ResyncToPlayer();

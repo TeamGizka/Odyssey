@@ -34,10 +34,10 @@ BOOL CWaypoint::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    m_lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess, CExoLocString());
-    m_bMapNoteEnabled = pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess, 0);
-    m_bMapNoteDisplay = pRes->ReadFieldBYTE(pStruct, "MapNoteDisplay", bSuccess, 0);
-    m_nMapNoteType = pRes->ReadFieldINT(pStruct, "MapNoteType", bSuccess, 0);
+    m_lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess);
+    m_bMapNoteEnabled = pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess);
+    m_bMapNoteDisplay = pRes->ReadFieldBYTE(pStruct, "MapNoteDisplay", bSuccess);
+    m_nMapNoteType = pRes->ReadFieldINT(pStruct, "MapNoteType", bSuccess);
     return TRUE;
 }
 

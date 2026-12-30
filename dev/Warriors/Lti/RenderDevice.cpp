@@ -298,9 +298,9 @@ void RenderDevice::SetWindowedMode(UINT nWidth, UINT nHeight)
     m_cPresent.FullScreen_RefreshRateInHz = 0;
     if (m_pWindowedMode->GetBestStencilFormat())
         m_cPresent.AutoDepthStencilFormat = m_pWindowedMode->GetBestStencilFormat()->m_eFormat;
-    else if (m_pWindowedMode->m_nBitsPerPixel == 32)
+    else if (m_pWindowedMode->GetBitsPerPixel() == 32)
         m_cPresent.AutoDepthStencilFormat = D3DFMT_D24S8;
-    else if (m_pWindowedMode->m_nBitsPerPixel == 16)
+    else if (m_pWindowedMode->GetBitsPerPixel() == 16)
         m_cPresent.AutoDepthStencilFormat = D3DFMT_D16;
 
     RECT cRect;
@@ -324,28 +324,28 @@ void RenderDevice::SetWindowedMode(UINT nWidth, UINT nHeight)
     m_bWindowed = TRUE;
     m_pCurMode = m_pWindowedMode;
     LogMode("  Setting Windowed Mode: %ux%ux%sx%sx%uHz\r\n", m_pCurMode->m_nWidth, m_pCurMode->m_nHeight, m_pCurMode->m_eFormat,
-            m_cPresent.AutoDepthStencilFormat, m_pCurMode->m_nRefreshRate);
+            m_cPresent.AutoDepthStencilFormat, m_pCurMode->GetRefreshRate());
 }
 
 // PC 0x00595FE0
 void RenderDevice::SetFullscreenMode(DisplayMode* pMode)
 {
     m_pCurMode = pMode;
-    m_cPresent.BackBufferWidth = pMode->m_nWidth;
-    m_cPresent.BackBufferHeight = pMode->m_nHeight;
+    m_cPresent.BackBufferWidth = pMode->GetWidth();
+    m_cPresent.BackBufferHeight = pMode->GetHeight();
     m_cPresent.BackBufferFormat = pMode->m_eFormat;
     m_cPresent.Windowed = FALSE;
     m_cPresent.PresentationInterval = SettingsSerializer::GetSetting("Render", "PresentImmediate", 0, false, true) ? D3DPRESENT_INTERVAL_IMMEDIATE : D3DPRESENT_INTERVAL_ONE;
-    m_cPresent.FullScreen_RefreshRateInHz = pMode->m_nRefreshRate;
+    m_cPresent.FullScreen_RefreshRateInHz = pMode->GetRefreshRate();
     if (pMode->GetBestStencilFormat())
         m_cPresent.AutoDepthStencilFormat = pMode->GetBestStencilFormat()->m_eFormat;
-    else if (pMode->m_nBitsPerPixel == 32)
+    else if (pMode->GetBitsPerPixel() == 32)
         m_cPresent.AutoDepthStencilFormat = D3DFMT_D24S8;
-    else if (pMode->m_nBitsPerPixel == 16)
+    else if (pMode->GetBitsPerPixel() == 16)
         m_cPresent.AutoDepthStencilFormat = D3DFMT_D16;
     m_bWindowed = FALSE;
     LogMode("  Setting FullScreen Mode: %ux%ux%sx%sx%uHz\r\n", pMode->m_nWidth, pMode->m_nHeight, pMode->m_eFormat,
-            m_cPresent.AutoDepthStencilFormat, pMode->m_nRefreshRate);
+            m_cPresent.AutoDepthStencilFormat, pMode->GetRefreshRate());
 
     RECT cRect;
     cRect.left = 0;
@@ -440,7 +440,7 @@ UINT RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPix
     UINT nRates = 0;
     for (DisplayMode* pMode = m_pModes; pMode; pMode = pMode->GetNext())
     {
-        if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel)
+        if (pMode->GetWidth() == nWidth && pMode->GetHeight() == nHeight && pMode->GetBitsPerPixel() == nBitsPerPixel)
             nRates++;
     }
     return nRates;

@@ -402,8 +402,8 @@ public:
     {
         return this;
     }
-    void SetEdgeImage(const CResRef& cImage) { m_cBorder.m_cParams.SetEdgeImage(cImage); }
-    void SetCornerImage(const CResRef& cImage) { m_cBorder.m_cParams.SetCornerImage(cImage); }
+    void SetEdgeImage(const CResRef& cImage) { m_cBorder.GetParams().SetEdgeImage(cImage); }
+    void SetCornerImage(const CResRef& cImage) { m_cBorder.GetParams().SetCornerImage(cImage); }
     virtual void Initialize(const CGuiExtent& cExtent,
                             const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder);
@@ -794,8 +794,8 @@ public:
                      BOOL bRestoreExtents, BOOL bUnequalItems,
                      BOOL bCheckDuplicates);
     void AddControls(CGuiControl** pControls, int nCount, BOOL bOwnsItems,
-                     BOOL bRestoreExtents, BOOL bUnequalItems,
-                     BOOL bCheckDuplicates);
+                     BOOL bRestoreExtents = FALSE, BOOL bUnequalItems = FALSE,
+                     BOOL bCheckDuplicates = TRUE);
     void SetSelectedControl(CGuiControl* pControl, BOOL bPlaySound);
     void SetSelectedControl(int nIndex, BOOL bPlaySound);
     void SetClickSelectItems(BOOL bClickSelect);
@@ -820,7 +820,7 @@ public:
     {
         return m_lItems.GetSize();
     }
-    void SetTopVisible(short nTopItem, bool bOrganize) // PC 0x00522CB0
+    void SetTopVisible(short nTopItem, bool bOrganize = false) // PC 0x00522CB0
     {
         m_nTopVisibleItem = nTopItem;
         if (bOrganize)
@@ -1064,9 +1064,9 @@ public:
     { EXOASSERTMSG(FALSE, "CGuiInGameItemEntry::Initialize - don't call this"); }
     virtual void Initialize(CGuiText& cText, CGuiBorder& cBorder,
                             CGuiBorder& cHilite, int nWidth, int nHeight,
-                            BOOL bPulsing);
+                            BOOL bPulsing = FALSE);
 
-    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing);
+    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing = FALSE);
     void InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon,
                         BOOL bPulsing, int nFillMode);
     BOOL IsDimmed();

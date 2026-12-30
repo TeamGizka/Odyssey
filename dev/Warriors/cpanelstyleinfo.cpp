@@ -65,8 +65,8 @@ void CPanelStyleInfo::SetStyle(int nStyle)
     CGuiControl* pControl = pLabel;
     pLabel->Initialize(cExtent, pProto);
     pLabel->m_cText.m_cParams.SetStrRef(nDescription);
-    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
     pLabel->SetExtent(cExtent);
-    m_lbDesc.AddControls(&pControl, 1, TRUE, FALSE, FALSE, TRUE);
+    m_lbDesc.AddControls(&pControl, 1, TRUE);
     m_lbDesc.m_bItemsOversized = cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight;
 }

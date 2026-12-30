@@ -97,7 +97,7 @@ int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipM
 int AurTextureSizeofMipLevel(int nWidth, int nHeight, int nBlockSize);
 extern int g_nImagesDownSampled;
 
-unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int bCompressed)
+unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP, BOOL bCompressed)
 {
     int nSize;
 
@@ -405,7 +405,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, 0x12, 1, pFile);
     nSize = nBPP * nHeight * nWidth;
-    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, 0);
+    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
     ImageFlipRB(pBuffer, nWidth, nHeight, nBPP);
     fwrite(pBuffer, 1, nSize, pFile);

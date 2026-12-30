@@ -38,8 +38,8 @@ BOOL CCameraWaypoint::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    m_fFieldOfView = pRes->ReadFieldFLOAT(pStruct, "FieldOfView", bSuccess, 0.0f);
-    m_fMicDistance = pRes->ReadFieldFLOAT(pStruct, "MicDistance", bSuccess, 0.0f);
+    m_fFieldOfView = pRes->ReadFieldFLOAT(pStruct, "FieldOfView", bSuccess);
+    m_fMicDistance = pRes->ReadFieldFLOAT(pStruct, "MicDistance", bSuccess);
     return TRUE;
 }
 

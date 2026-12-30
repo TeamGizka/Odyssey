@@ -59,10 +59,10 @@ void CAnimationController::Init(CCreature* pCreature)
 // PC 0x00405B30
 int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, BOOL bLoop, float fBlend, float fLength)
 {
-    int nResult = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, NULL);
+    int nResult = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength);
     if (nResult && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
     {
-        m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, NULL);
+        m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength);
     }
     return nResult;
 }
@@ -131,7 +131,7 @@ BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed,
     }
     CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
     EXOASSERT(pAnimationSystem);
-    CAnimation cAnimation(nAnimation, m_pCreature->GetId(), ANIMATION_MODE_CONVERSATION);
+    CAnimation cAnimation(nAnimation, m_pCreature->GetId());
     if (pAnimation)
     {
         cAnimation.m_fBlend = pAnimation->m_fBlend;
@@ -157,7 +157,7 @@ BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed,
         {
             if (m_pCreature->GetStatus(STATUS_EVASION))
             {
-                m_pCreature->SetStatus(STATUS_EVASION, FALSE, -1, 2.0f);
+                m_pCreature->SetStatus(STATUS_EVASION, FALSE);
             }
         }
     }
@@ -338,7 +338,7 @@ BOOL CAnimationController::PlayAnimationBySpeed(int nDirection, int nPlayFlags)
         {
             float fScale = m_pCreature->m_fAnimationSpeedScale;
             fScale /= pModel->GetAnimationSpeed();
-            bResult = m_pCreature->SetAnimation(nAnimation, fScale, nPlayFlags, fBlend * fLength, NULL);
+            bResult = m_pCreature->SetAnimation(nAnimation, fScale, nPlayFlags, fBlend * fLength);
         }
     }
     return bResult;

@@ -385,7 +385,7 @@ void CGuiBorderParams::SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha,
 // PC 0x00528630
 CGuiBorder::CGuiBorder()
     : m_cParams(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH,
-                0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0)
+                0, 1.0f, Vector(1.0f, 1.0f, 1.0f))
 {
     m_bRotateCentered = false;
     m_pCornerImage = NULL;
@@ -504,25 +504,25 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
         BOOL bSuccess;
 
         m_cParams.SetCornerImage(pGFF->ReadFieldCResRef(&cBorder, "CORNER",
-                                                        bSuccess, ""));
+                                                        bSuccess));
         CGuiBorderParams& cParams = m_cParams;
         cParams.SetEdgeImage(pGFF->ReadFieldCResRef(&cBorder, "EDGE",
-                                                    bSuccess, ""));
+                                                    bSuccess));
         cParams.SetFillImage(pGFF->ReadFieldCResRef(&cBorder, "FILL",
-                                                    bSuccess, ""));
+                                                    bSuccess));
         cParams.m_nFillStyle = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
                                                  bSuccess,
                                                  GUI_BORDER_FILL_MODE_STRETCH);
         cParams.m_nBorderDim = pGFF->ReadFieldINT(&cBorder, "DIMENSION",
-                                                  bSuccess, 0);
+                                                  bSuccess);
         m_cParams.m_nInnerOffset = pGFF->ReadFieldINT(&cBorder, "INNEROFFSET",
-                                                      bSuccess, 0);
+                                                      bSuccess);
         m_cParams.m_vColor = pGFF->ReadFieldVector(&cBorder, "COLOR", bSuccess,
                                                    Vector(1.0f, 1.0f, 1.0f));
         m_cParams.m_b6VertexPoly = pGFF->ReadFieldBYTE(&cBorder, "Obj_6VertexPoly",
-                                                       bSuccess, 0);
+                                                       bSuccess);
         unsigned char nPulsing = pGFF->ReadFieldBYTE(&cBorder, "PULSING",
-                                                     bSuccess, 0);
+                                                     bSuccess);
         cParams.SetPulsingAlpha(nPulsing > 0, nPulsing & 1,
                                 (nPulsing >> 1) & 1);
     }
@@ -711,7 +711,7 @@ void CGuiBorder::Draw(float fElapsed)
 
         if (m_pEdgeImage != NULL)
         {
-            cData.SetTransforms(0, 0.0f, false);
+            cData.SetTransforms(0, 0.0f);
             if (bColumns)
             {
                 cData.SetTiles((float)nColumns, 1.0f);
@@ -1045,9 +1045,9 @@ void CGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
         m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
                                                 ""));
         m_cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
-                                                bSuccess, 0));
+                                                bSuccess));
         m_cParams.SetFlipStyle(pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
-                                                  bSuccess, 0));
+                                                  bSuccess));
         m_cParams.m_fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess,
                                                    0.0f);
         m_cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
@@ -1070,7 +1070,7 @@ void CGuiImage::Draw(float fElapsed)
         AurGUIDrawData cData;
         cData.SetExtent(m_cImageExtent.m_nLeft, m_cImageExtent.m_nTop,
                         m_cImageExtent.m_nWidth, m_cImageExtent.m_nHeight);
-        cData.SetTransforms(m_cParams.m_nFlipStyle, m_cParams.m_fRotation, false);
+        cData.SetTransforms(m_cParams.m_nFlipStyle, m_cParams.m_fRotation);
         cData.SetColor(m_cParams.m_vColor, fAlpha);
         m_pImageObject->Draw(cData);
     }
@@ -1196,7 +1196,7 @@ void CGuiTextParams::SetStrRef(STRREF nStrRef)
         STR_RES strRes;
 
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(m_nStrRef, strRes, 0, TRUE, TRUE);
+        pTlkTable->Fetch(m_nStrRef, strRes, 0, TRUE);
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
         {
@@ -1306,11 +1306,11 @@ void CGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         CGuiTextParams& cParams = m_cParams;
         cParams.SetColor(pGFF->ReadFieldVector(&cText, "COLOR", bSuccess,
                                                Vector(1.0f, 1.0f, 1.0f)));
-        cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess, ""));
+        cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess));
         cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess,
                                                 GUI_TEXT_ALIGNMENT_DEFAULT));
-        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
+        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess);
         cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {
@@ -2100,17 +2100,17 @@ void CGuiIndicator::DrawStraightHorzLine()
         if (bLeft)
         {
             cData.SetExtent(m_cExtent.m_nLeft, nLine, nLength, nThickness);
-            cData.SetTransforms(0, 270.0f, false);
+            cData.SetTransforms(0, 270.0f);
             m_pTerminatorImage->Draw(cData);
         }
         if (bRight)
         {
             cData.SetExtent(m_cExtent.m_nWidth + m_cExtent.m_nLeft - nLength, nLine, nLength, nThickness);
-            cData.SetTransforms(0, 90.0f, false);
+            cData.SetTransforms(0, 90.0f);
             m_pTerminatorImage->Draw(cData);
         }
         int nPosition = m_cExtent.m_nLeft + (bLeft ? nLength : 0);
-        cData.SetTransforms(0, 0.0f, false);
+        cData.SetTransforms(0, 0.0f);
         cData.m_bBuffered = true;
         for (int nTile = 0; nTile < nTiles; nTile++)
         {
@@ -2130,13 +2130,13 @@ void CGuiIndicator::DrawStraightHorzLine()
         if (bLeft)
         {
             cData.SetExtent(m_cExtent.m_nLeft, nLine, nHalf, nThickness);
-            cData.SetTransforms(0, 270.0f, false);
+            cData.SetTransforms(0, 270.0f);
             m_pTerminatorImage->Draw(cData);
         }
         if (bRight)
         {
             cData.SetExtent(nHalf, nLine, nHalf + (m_cExtent.m_nWidth & 1), nThickness);
-            cData.SetTransforms(0, 0.0f, false);
+            cData.SetTransforms(0, 0.0f);
             m_pTerminatorImage->Draw(cData);
         }
     }
@@ -2195,18 +2195,18 @@ void CGuiIndicator::DrawStraightVertLine()
         if (bTop)
         {
             cData.SetExtent(nLine, m_cExtent.m_nTop, nThickness, nLength);
-            cData.SetTransforms(0, 180.0f, false);
+            cData.SetTransforms(0, 180.0f);
             m_pTerminatorImage->Draw(cData);
         }
         if (bBottom)
         {
             cData.SetExtent(nLine, m_cExtent.m_nHeight + m_cExtent.m_nTop - nLength, nThickness, nLength);
-            cData.SetTransforms(0, 0.0f, false);
+            cData.SetTransforms(0, 0.0f);
             m_pTerminatorImage->Draw(cData);
         }
         int nPosition = m_cExtent.m_nTop + (bTop ? nLength : 0);
         cData.m_bBuffered = true;
-        cData.SetTransforms(0, 270.0f, false);
+        cData.SetTransforms(0, 270.0f);
         for (int nTile = 0; nTile < nTiles; nTile++)
         {
             int nTileLength = nLength + nExtra;
@@ -2225,13 +2225,13 @@ void CGuiIndicator::DrawStraightVertLine()
         if (bTop)
         {
             cData.SetExtent(nLine, m_cExtent.m_nTop, nThickness, nHalf);
-            cData.SetTransforms(0, 180.0f, false);
+            cData.SetTransforms(0, 180.0f);
             m_pTerminatorImage->Draw(cData);
         }
         if (bBottom)
         {
             cData.SetExtent(nLine, nHalf, nThickness, nHalf + (m_cExtent.m_nHeight & 1));
-            cData.SetTransforms(0, 0.0f, false);
+            cData.SetTransforms(0, 0.0f);
             m_pTerminatorImage->Draw(cData);
         }
     }
@@ -2455,7 +2455,7 @@ void CGuiIndicator::DrawJointedLine()
     }
 
     AurGUIDrawData cData;
-    cData.SetTransforms(0, 0.0f, false);
+    cData.SetTransforms(0, 0.0f);
     cData.SetColor(CGuiDrawable::NO_COLOURING, fAlpha);
     cData.m_bBuffered = true;
     cData.m_fRotation = fColumnRotation;
@@ -2887,7 +2887,7 @@ void CGuiScene::Draw(float fElapsed)
     if (m_pActiveRoom != NULL)
     {
         Vector vFocus = m_pCamera->GetPosition();
-        vFocus.m_fZ = m_pActiveRoom->ComputeHeight(vFocus, FALSE, FALSE);
+        vFocus.m_fZ = m_pActiveRoom->ComputeHeight(vFocus);
         if (m_pActiveRoom->GetAuroraRoom()->RoomGobCount() > 0)
         {
             CAurObject* pRoomModel = m_pActiveRoom->GetAuroraRoom()->GetRoomGob(0);
@@ -3058,7 +3058,7 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
         if (!sLayout.ComparePrefixNoCase("aeg", 3) ||
             g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
-            g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+            g_pExoResMan->AddResourceImageFile(sImage, FALSE);
         }
         m_szActiveLayouts[nFree] = sLayout;
         ++m_nNumActiveLayouts;
@@ -3228,7 +3228,7 @@ BOOL CGuiScene::ActivateCameraParms(CRoom* pRoom)
             pTrack->BezierGetPointOnCurve(0, 0.0f, &vPosition);
             m_pCamera->SetPosition(vPosition);
             pRoom->SetRoomSettings(this, NULL, FALSE, FALSE);
-            pRoomModel->PlayAnimation("ACTION", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_RESTART, 0.0f, -1.0f, NULL);
+            pRoomModel->PlayAnimation("ACTION", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_RESTART);
             m_pActiveRoom = pRoom;
             m_pCamera->SetViewAngle(pParameters->m_fViewAngle);
             return TRUE;

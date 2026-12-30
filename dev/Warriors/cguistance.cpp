@@ -141,12 +141,12 @@ void CPanelStyleChoices::OnActionButton(CGuiControl* pControl, long nParam)
             }
             break;
         case STYLE_CHOICE_MAP:
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_PC_STYLE_MAP);
             break;
         case STYLE_CHOICE_INFO:
             if (!Kiosk)
             {
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_INFO, 0);
+                m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_INFO);
                 ((CPanelStyleInfo*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_STYLE_INFO))->SetStyle(m_pStyle->m_nStyle);
             }
             break;
@@ -164,12 +164,12 @@ void CPanelStyleChoices::OnControlSelect(CGuiControl* pControl, long nParam)
 
 void CPanelStyleChoices::DisplayErrorMessage(STRREF nStrRef)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirmation = g_pAppBase->GetGuiManager()->GetConfirmation();
     pConfirmation->SetTextLabel(nStrRef);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleChoices::OnErrorMessageConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelStyleChoices::OnErrorMessageConfirmation);
-    pConfirmation->HideCancelButton(TRUE);
+    pConfirmation->HideCancelButton();
 }
 
 void CPanelStyleChoices::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)

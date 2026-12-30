@@ -395,7 +395,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 }
                 if (!m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_RIGHT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_LEFT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_TURN))
                 {
-                    m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE, 0.0f, NULL);
+                    m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE);
                 }
             }
             else
@@ -466,10 +466,10 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 m_pCreature->SetPosition(vPosition, FALSE);
                 m_pCreature->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
             }
-            m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->GetTimeFactor(), 0.0f);
+            m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->GetTimeFactor());
             if ((nDirection != COMBAT_DIRECTION_FORWARD && !pCreature->GetCombatState()) || (pCreature->GetCombatState() && pCreature->GetMainCombatTarget() == CObjectId::INVALID_OID))
             {
-                m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->GetTimeFactor() * 0.5f, 0.0f);
+                m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->GetTimeFactor() * 0.5f);
             }
             m_pCreature->PlayAnimationBySpeed(nDirection, FALSE);
         }
@@ -566,7 +566,7 @@ BOOL CMoveDataCreature::UseTurnAnim()
     if (radiandifference_fast(GetOrientation(), GetDesiredOrientation()) > HALF_PI)
     {
         unsigned short nAnimation;
-        m_pCreature->SetStatus(STATUS_REORIENTING, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_REORIENTING, FALSE);
         float fRunSpeed = m_pCreature->GetAppearance()->GetDriveAnimRun();
         if (magnitude(m_vVelocity) > fRunSpeed)
         {
@@ -591,7 +591,7 @@ BOOL CMoveDataCreature::UseTurnAnim()
         bTurning = TRUE;
         if (!m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_RIGHT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_TURN_LEFT) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_TURN) && !m_pCreature->GetAnimBase()->IsAnimationPlaying(ANIMATION_RUN_START_TURN))
         {
-            bTurning = m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE, 0.0f, NULL);
+            bTurning = m_pCreature->m_cAnimationController.SetAnimation(nAnimation, 1.0f, FALSE);
         }
     }
     return bTurning;

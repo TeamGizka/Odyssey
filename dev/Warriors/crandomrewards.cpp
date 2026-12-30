@@ -177,10 +177,10 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         if (pObject->GetPositional())
         {
             CGameObject_Positional* pPositional = pObject->GetCGameObject_Positional();
-            vPosition = pPositional->m_vPosition;
-            vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
+            vPosition = pPositional->GetPosition();
+            vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
         }
-        pGroundPile->Init(nWeight, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+        pGroundPile->Init(nWeight, 1, vPosition, vOrientation, 0);
         pGroundPile->Activate();
         return nWeight;
     }
@@ -230,7 +230,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                 vPosition = pObject->GetCGameObject_Positional()->GetPosition();
                 vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
             }
-            pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+            pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0);
             pGroundPile->Activate();
         }
     }
@@ -278,7 +278,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                         vPosition = pObject->GetCGameObject_Positional()->GetPosition();
                         vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
                     }
-                    pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+                    pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0);
                     pGroundPile->Activate();
                     bCreated = TRUE;
                 }
@@ -322,7 +322,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                             vPosition = pObject->GetCGameObject_Positional()->GetPosition();
                             vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
                         }
-                        pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+                        pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0);
                         pGroundPile->Activate();
                     }
                 }
@@ -332,7 +332,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 }
 
 // PC 0x00467600
-void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, int bScripted)
+void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, BOOL bScripted)
 {
     if (m_bActive && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
     {

@@ -99,7 +99,7 @@ void CPanelInventory::BuildItemList()
     CInventorySlot* pSlot = pPlayer->GetCGameObject_Inventory()->GetFirst();
     if (m_nFilter == FILTER_PLOT)
     {
-        m_btnFilter.m_bVisible = FALSE;
+        m_btnFilter.SetVisible(FALSE);
         CGuiExtent cExtent = m_btnBack.m_cExtent;
         cExtent.m_nLeft = (m_cExtent.m_nWidth - cExtent.m_nWidth) / 2;
         m_btnBack.SetExtent(cExtent);
@@ -237,7 +237,7 @@ void CPanelInventory::AddFilter(eFilter nFilter)
     if (m_lFilters.IndexOf(nFilter) < 0)
     {
         m_lFilters.Add(nFilter);
-        if (m_lFilters.num == 1)
+        if (m_lFilters.GetSize() == 1)
         {
             ApplyFilter(TRUE);
         }
@@ -275,11 +275,11 @@ void CPanelInventory::SetDescription(STRREF nStrRef)
         STR_RES strRes;
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-        pTlkTable->Fetch(nStrRef, strRes, pPlayer->GetGender(), FALSE, TRUE);
+        pTlkTable->Fetch(nStrRef, strRes, pPlayer->GetGender(), FALSE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString);
-        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight();
         pLabel->SetExtent(cExtent);
-        pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+        pList->AddControls((CGuiControl**)&pLabel, 1, TRUE);
         if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
         {
             pList->SetItemsOversized(TRUE);
@@ -334,14 +334,14 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     CExoString sIconHilite(sIcon);
     CGuiButton* pProto = (CGuiButton*)m_lbItems.GetProtoItem();
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
-    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, INVENTORY_ICON_SIZE, FALSE);
+    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, INVENTORY_ICON_SIZE);
     pButton->m_bFixedIconSize = TRUE;
     pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
     CGuiExtent cExtent = pButton->m_cExtent;
-    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1) + INVENTORY_ITEM_SPACING;
+    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight() + INVENTORY_ITEM_SPACING;
     pButton->SetExtent(cExtent);
     pButton->SetUserData(pSlot->GetItemId());
-    pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
+    pButton->InitializeIcon(sIcon, sIconHilite);
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
     return pButton;
 }
@@ -350,14 +350,14 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
 void CPanelInventory::ApplyFilter(BOOL bNext)
 {
     eFilter nOldFilter = m_nFilter;
-    if (m_lFilters.num == 0)
+    if (m_lFilters.GetSize() == 0)
     {
         m_nFilter = FILTER_ALL;
     }
     else if (bNext)
     {
-        int nIndex = (m_lFilters.IndexOf(m_nFilter) + 1) % m_lFilters.num;
-        m_nFilter = nIndex < m_lFilters.num ? m_lFilters[nIndex] : FILTER_ALL;
+        int nIndex = (m_lFilters.IndexOf(m_nFilter) + 1) % m_lFilters.GetSize();
+        m_nFilter = nIndex < m_lFilters.GetSize() ? m_lFilters[nIndex] : FILTER_ALL;
     }
     if (nOldFilter != m_nFilter)
     {

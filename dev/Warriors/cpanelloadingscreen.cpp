@@ -260,7 +260,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned lo
         InitControl(m_lblHint, "lLoadHint", TRUE);
         InitControl(m_lblSkip, "LabelSkip", TRUE);
         STR_RES strSkip;
-        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE);
         CAurGUIStringInternal* pString = m_lblSkip.m_cText.m_pString;
         pString->SetString(strSkip.m_sString.CStr());
         InitControl(m_lblLoading, "lLoading", TRUE);
@@ -341,9 +341,9 @@ void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, BOOL bThreaded)
         {
             CExoString sImage("black");
             SetBackground(sImage);
-            m_lblLogo.m_bVisible = FALSE;
-            m_pbProgress.m_bVisible = FALSE;
-            m_lblShade.m_bVisible = FALSE;
+            m_lblLogo.SetVisible(FALSE);
+            m_pbProgress.SetVisible(FALSE);
+            m_lblShade.SetVisible(FALSE);
         }
         delete pMovies;
     }
@@ -433,7 +433,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
     int nResult = 0;
     int nHintNum = 0;
     int nOverride = -1;
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     if (pCampaign != NULL)
     {
         nHintNum = pCampaign->m_nHintNum;
@@ -464,7 +464,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
                         pGeneralHints->GetINTEntry(0, nChapter - 1, &nHint);
                         nHintNum = 1;
                     }
-                    if (g_pAppBase->m_pCampaign != NULL)
+                    if (g_pAppBase->GetCampaign() != NULL)
                     {
                         g_pAppBase->GetCampaign()->m_nHintNum = nHintNum;
                     }
@@ -509,7 +509,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
 // PC 0x0055A490
 void CPanelLoadingScreen::UpdateLabel(STRREF nStrRef, BOOL bTechnical)
 {
-    m_lblLoading.m_bVisible = FALSE;
+    m_lblLoading.SetVisible(FALSE);
     if (nStrRef == STRREF_INVALID)
     {
         nStrRef = GetNextLoadScreenHint(bTechnical);
@@ -562,7 +562,7 @@ void CPanelLoadingScreen::Update(float fElapsed)
         return;
     }
     CGuiPanel::Update(fElapsed);
-    if (m_nMovieIndex != -1 && g_pAppBase->m_pCampaign != NULL)
+    if (m_nMovieIndex != -1 && g_pAppBase->GetCampaign() != NULL)
     {
         unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         if (nTime - m_nLastHintTime > LOADING_HINT_TIME)
@@ -587,11 +587,11 @@ void CPanelLoadingScreen::InitializeThreadedMovie()
     {
         m_pGamePause = new CGamePause;
         g_pAppBase->m_bThreadedMovie = TRUE;
-        m_lblLoading.m_bVisible = FALSE;
-        m_lblHint.m_bVisible = FALSE;
-        m_lblLogo.m_bVisible = FALSE;
-        m_lblShade.m_bVisible = FALSE;
-        m_pbProgress.m_bVisible = FALSE;
+        m_lblLoading.SetVisible(FALSE);
+        m_lblHint.SetVisible(FALSE);
+        m_lblLogo.SetVisible(FALSE);
+        m_lblShade.SetVisible(FALSE);
+        m_pbProgress.SetVisible(FALSE);
         CExoString sImage;
         SetBackground(sImage);
         m_hMovieThread = (HANDLE)1;
@@ -612,7 +612,7 @@ DWORD WINAPI ProgressThreadProc2(void* pParam)
             break;
         }
         UpdateScreen(TRUE, TRUE);
-        if (g_pAppBase->m_pControllerRumble != NULL)
+        if (g_pAppBase->GetControllerRumble() != NULL)
         {
             g_pAppBase->GetControllerRumble()->UpdateRumble(LOADING_MOVIE_FRAME_TIME, LOADING_MOVIE_FRAME_TIME);
         }
@@ -643,8 +643,8 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     }
     if (m_pMoviePlayer->CanSkip())
     {
-        m_lblSkip.m_bVisible = TRUE;
-        m_lblButtonX.m_bVisible = TRUE;
+        m_lblSkip.SetVisible(TRUE);
+        m_lblButtonX.SetVisible(TRUE);
     }
     if (m_hMovieDone != INVALID_HANDLE_VALUE)
     {
@@ -662,11 +662,11 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     m_lblSkip.SetVisible(FALSE);
     m_lblButtonX.SetVisible(FALSE);
     SetScreenIndex(GetScreenIndex());
-    m_pbProgress.m_bVisible = TRUE;
-    m_lblShade.m_bVisible = TRUE;
-    m_lblLogo.m_bVisible = TRUE;
-    m_lblHint.m_bVisible = TRUE;
-    m_lblLoading.m_bVisible = TRUE;
+    m_pbProgress.SetVisible(TRUE);
+    m_lblShade.SetVisible(TRUE);
+    m_lblLogo.SetVisible(TRUE);
+    m_lblHint.SetVisible(TRUE);
+    m_lblLoading.SetVisible(TRUE);
     g_pAppBase->m_bThreadedMovie = FALSE;
     delete m_pGamePause;
     m_pGamePause = NULL;
@@ -674,7 +674,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     {
         CExoString sScript;
         unsigned long nAreaId = (unsigned long)-1;
-        if (g_pAppBase->m_pCampaign != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
+        if (g_pAppBase->GetCampaign() != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
             nAreaId = g_pAppBase->GetCampaign()->GetActiveArea()->m_oidSelf.m_nId;
         }
@@ -697,9 +697,9 @@ void CPanelLoadingScreen::UpdateMovies(float fElapsed)
         {
             if (nError != 0)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
-                pPanel->HideCancelButton(TRUE);
+                pPanel->HideCancelButton();
                 pPanel->SetTextLabel(nError);
                 pPanel->DoAutoPause();
             }

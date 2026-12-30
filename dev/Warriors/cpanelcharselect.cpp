@@ -721,7 +721,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     CGuiExtent cExtent = m_cExtent;
     SetExtent(cExtent);
     SetValidRangesOnProgressBars();
-    int nCount = m_lPlayers.num;
+    int nCount = m_lPlayers.GetSize();
     int nStart = rand() % nCount;
     m_nCurrentPlayer = nStart;
     if (Kiosk)
@@ -732,7 +732,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
             {
                 break;
             }
-            m_nCurrentPlayer = (m_nCurrentPlayer + 1) % m_lPlayers.num;
+            m_nCurrentPlayer = (m_nCurrentPlayer + 1) % m_lPlayers.GetSize();
         } while (m_nCurrentPlayer != nStart);
     }
     m_nStatOffset = 0;
@@ -764,7 +764,7 @@ void CPanelCharacterSelect::Draw(float fElapsed)
 {
     if (m_pModel != NULL && m_pModel->GetNumberAnimations() <= 1)
     {
-        m_pModel->PlayAnimation(GetRandomAnimation().CStr(), 1.0f, 'a', 0.0f, 0.5f, NULL);
+        m_pModel->PlayAnimation(GetRandomAnimation().CStr(), 1.0f, 'a', 0.0f, 0.5f);
     }
     if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHARACTER_MODEL_SELECT) == NULL && m_pManager->AsWarriorsManager()->GetPanel(PANEL_CHAR_SUMMARY) == NULL)
     {
@@ -788,12 +788,12 @@ void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
         CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
         pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_SELECT);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU);
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
         ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
         if (E3 != BUILDTYPE_NORMAL)
         {
-            g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START);
             ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
         }
         else
@@ -823,7 +823,7 @@ void CPanelCharacterSelect::OnMaster(CGuiControl* pControl, long nParam)
     {
         if (g_pAppBase->m_bJadeMasterSaveExists)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_MASTER, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_MASTER);
         }
         else
         {
@@ -908,7 +908,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
             CPlayerSelectData* pPlayer = m_lPlayers[m_nCurrentPlayer];
-            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, 0);
+            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);
@@ -932,7 +932,7 @@ void CPanelCharacterSelect::OnCustomizeButton(CGuiControl* pControl, long nParam
     {
         if (E3 != BUILDTYPE_E3)
         {
-            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS, 0);
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS);
             if (m_pCustomData != NULL)
             {
                 m_pCustomData->Reset();
@@ -970,7 +970,7 @@ void CPanelCharacterSelect::OnKeyboardOK(const CExoString& sText)
 {
     g_pAppBase->GetGuiManager()->DeleteKeyBoard();
     m_sName = sText;
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHAR_SUMMARY, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHAR_SUMMARY);
     CPanelCharSummary* pSummary = (CPanelCharSummary*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY);
     if (pSummary != NULL)
     {
@@ -1034,14 +1034,14 @@ void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
 // PC 0x0053E3C0
 void CPanelCharacterSelect::UpdateStats(int nDirection)
 {
-    int nPlayer = (m_nCurrentPlayer + nDirection) % m_lPlayers.num;
+    int nPlayer = (m_nCurrentPlayer + nDirection) % m_lPlayers.GetSize();
     if (nPlayer < 0)
     {
-        nPlayer = m_lPlayers.num - 1;
+        nPlayer = m_lPlayers.GetSize() - 1;
     }
     if (Kiosk)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
         if (pModelView != NULL)
         {
@@ -1134,7 +1134,7 @@ void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
 {
     if (m_pCustomData != NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STYLE);
         m_pManager->AsWarriorsManager()->GetCustomStyle()->SetCustomData(m_pCustomData);
     }
 }
@@ -1142,7 +1142,7 @@ void CPanelCharacterSelect::OnKeyboardCancel(const CExoString& sText)
 // PC 0x0053E030
 void CPanelCharacterSelect::SetToPlayer(int nPlayer)
 {
-    if (nPlayer >= 0 && nPlayer < m_lPlayers.num)
+    if (nPlayer >= 0 && nPlayer < m_lPlayers.GetSize())
     {
         m_nCurrentPlayer = nPlayer;
         CPlayerSelectData* pPlayer = m_lPlayers[nPlayer];
@@ -1160,9 +1160,9 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
             nStyle1StrRef = pPlayer->m_nStyle1StrRef;
             nStyle2StrRef = pPlayer->m_nStyle2StrRef;
         }
-        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1StrRef, TRUE, 0);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1StrRef);
         m_lblStyle1.m_cText.m_cParams.SetText(sText);
-        sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2StrRef, TRUE, 0);
+        sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2StrRef);
         m_lblStyle2.m_cText.m_cParams.SetText(sText);
         int nBody = m_pCustomData != NULL ? m_pCustomData->m_nBody : pPlayer->m_nBody;
         int nMind = m_pCustomData != NULL ? m_pCustomData->m_nMind : pPlayer->m_nMind;
@@ -1224,18 +1224,18 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
             nStyle2Name = 0;
         }
         CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        sText = pTlkTable->GetSimpleString(nDescription, TRUE, 0);
+        sText = pTlkTable->GetSimpleString(nDescription);
         if (nStyle1Description != 0)
         {
             sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, 0) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, 0);
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Name) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Description);
         }
         if (nStyle2Description != 0)
         {
             sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, 0) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, 0);
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Name) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Description);
         }
     }
     else
@@ -1246,7 +1246,7 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
     m_lblDescription.SetExtent(cExtent);
     m_lblDescription.m_cText.m_cParams.SetText(sText);
-    int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);
+    int nHeight = m_lblDescription.m_cText.GetIdealHeight();
     if (nHeight == 0)
     {
         nHeight = 1;
@@ -1254,7 +1254,7 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     cExtent.m_nHeight = nHeight;
     m_lblDescription.SetExtent(cExtent);
     CGuiControl* pLabel = &m_lblDescription;
-    m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
+    m_lbDescription.AddControls(&pLabel, 1, FALSE);
     if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
     {
         m_lbDescription.SetItemsOversized(TRUE);
@@ -1285,7 +1285,7 @@ void CPanelCharacterSelect::ClearCustomData()
 // PC 0x0053D060
 void CPanelCharacterSelect::SetValidRangesOnProgressBars()
 {
-    int nCount = m_lPlayers.num;
+    int nCount = m_lPlayers.GetSize();
     int nMax = 0;
     for (int nPlayer = 0; nPlayer < nCount; nPlayer++)
     {
@@ -1331,7 +1331,7 @@ CExoString CPanelCharacterSelect::GetRandomAnimation()
 // PC 0x0053E2C0
 void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, BOOL bForce)
 {
-    int nCount = m_lPlayers.num;
+    int nCount = m_lPlayers.GetSize();
     for (int nPlayer = 0; nPlayer < nCount; nPlayer++)
     {
         if (m_lPlayers[nPlayer]->m_nAppearance == nAppearance)
@@ -1410,7 +1410,7 @@ void CPanelCharacterSelect::PlaceModelView()
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)
     {
-        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW);
         pModelView = m_pManager->AsWarriorsManager()->GetModelView();
         pModelView->AddParentPanel(this);
         pModelView->SetBorder("ui_cg_backbor");

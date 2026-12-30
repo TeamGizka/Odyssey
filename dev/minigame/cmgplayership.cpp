@@ -104,19 +104,19 @@ void CMGPlayerShip::Load(CResGFF* pGFF, CResStruct* pStruct)
     BOOL bSuccess = FALSE;
     CResRef cWeaponStyle;
 
-    float fSpeed = (float)pGFF->ReadFieldINT(pStruct, "Speed", bSuccess, 0);
+    float fSpeed = (float)pGFF->ReadFieldINT(pStruct, "Speed", bSuccess);
 
     m_fMoveSpeed = fSpeed * g_fMiniGameShipSpeedIncrement + g_fMiniGameShipSpeedBase;
-    m_fBaseArmor = (float)pGFF->ReadFieldINT(pStruct, "BaseArmor", bSuccess, 0);
-    m_fMaxHealth = (float)pGFF->ReadFieldINT(pStruct, "MaxArmor", bSuccess, 0);
+    m_fBaseArmor = (float)pGFF->ReadFieldINT(pStruct, "BaseArmor", bSuccess);
+    m_fMaxHealth = (float)pGFF->ReadFieldINT(pStruct, "MaxArmor", bSuccess);
     m_nMaxDamage = (int)m_fMaxHealth;
     m_nDamage = m_nMaxDamage - (int)m_fBaseArmor;
-    m_nHitDamage = pGFF->ReadFieldINT(pStruct, "InflictDamage", bSuccess, 0);
+    m_nHitDamage = pGFF->ReadFieldINT(pStruct, "InflictDamage", bSuccess);
 
-    cWeaponStyle = pGFF->ReadFieldCResRef(pStruct, "WeaponStyle", bSuccess, "");
+    cWeaponStyle = pGFF->ReadFieldCResRef(pStruct, "WeaponStyle", bSuccess);
     m_cWeaponStyle.Load(cWeaponStyle);
 
-    m_cResRef = pGFF->ReadFieldCResRef(pStruct, "Model", bSuccess, "");
+    m_cResRef = pGFF->ReadFieldCResRef(pStruct, "Model", bSuccess);
     m_pModel = NewCAurObject(m_cResRef.GetResRefStr(), "", NULL, NULL, NULL);
 
     Vector vMinimum;
@@ -339,8 +339,8 @@ void CMGPlayerShip::Update(float fDeltaTime)
         break;
 
     case MGOBJECT_STATE_INACTIVE:
-        m_cEngineSound.Stop(TRUE);
-        m_cThrustSound.Stop(TRUE);
+        m_cEngineSound.Stop();
+        m_cThrustSound.Stop();
         ((Camera*)g_pMiniGame->m_pCamera)->SetupRenderTransforms();
         ((Camera*)g_pMiniGame->m_pCamera)->UnSetupRenderTransforms();
         Activate();
@@ -411,7 +411,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
 
             if (cBark.m_nStrRef != 0)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION);
 
                 CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
                 CGuiExtent cExtent = pPanel->m_cExtent;
@@ -435,7 +435,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
 
                 int nBorder = pPanel->m_lblAreaTrans.m_cBorder.m_cParams.GetBorderDim() + MGSHIP_TEXT_BORDER;
 
-                cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight(-1) + 2 * nBorder;
+                cExtent.m_nHeight = pPanel->m_lblAreaTrans.m_cText.GetIdealHeight() + 2 * nBorder;
                 pPanel->SetExtent(cExtent);
 
                 CGuiExtent cLabelExtent(nBorder, nBorder, cExtent.m_nWidth - nBorder, cExtent.m_nHeight - nBorder);
@@ -530,8 +530,8 @@ void CMGPlayerShip::PlayDamageAnimation()
             sAnimation[7] = '0' + nLevel;
         }
 
-        m_pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
-        m_pModel->PlayAnimation(sAnimation, 1.0f, 0, 0.0f, -1.0f, NULL);
+        m_pModel->PlayAnimation(NULL, 1.0f, 0);
+        m_pModel->PlayAnimation(sAnimation, 1.0f, 0);
         m_nDamageLevel = nLevel;
     }
 }
@@ -567,8 +567,8 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
 
         if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
         {
-            m_cThrustSound.Stop(TRUE);
-            m_cEngineSound.Stop(TRUE);
+            m_cThrustSound.Stop();
+            m_cEngineSound.Stop();
         }
     }
 
@@ -583,8 +583,8 @@ void CMGPlayerShip::Activate()
 
     vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_BOTTOM_CENTER, m_fRadius);
 
-    m_cThrustSound.Stop(TRUE);
-    m_cEngineSound.Stop(TRUE);
+    m_cThrustSound.Stop();
+    m_cEngineSound.Stop();
     g_pExoSound->Play3DCue(&m_cEngineSound, m_sEngineSound, m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
     m_nState = MGOBJECT_STATE_SPAWNING;
     m_fRoll = 0.0f;
@@ -596,7 +596,7 @@ void CMGPlayerShip::Activate()
 
     CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pMGInGameStats;
 
-    m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
+    m_pModel->PlayAnimation("pause", 1.0f, 0);
     PlayDamageAnimation();
     m_nLives--;
     pPanel->SetLives(m_nLives);

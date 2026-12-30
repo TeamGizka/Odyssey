@@ -157,7 +157,7 @@ unsigned long CRules::GetXpNeededForLevel(unsigned char nLevel)
 int CRules::GetVisualEffectRowIndex(int nEffectId)
 {
     int nLow = 0;
-    int nHigh = m_lVisualEffects.num;
+    int nHigh = m_lVisualEffects.GetSize();
     while (nLow < nHigh)
     {
         int nMiddle = (nLow + nHigh) >> 1;

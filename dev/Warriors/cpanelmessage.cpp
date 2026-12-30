@@ -156,7 +156,7 @@ void CPanelMessage::OnListDown(CGuiControl* pControl, long nParam)
 // PC 0x0056B4B0
 CPanelMessage::~CPanelMessage()
 {
-    m_cSoundCue.Stop(TRUE);
+    m_cSoundCue.Stop();
     g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
 }
 
@@ -190,7 +190,7 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
         pButton->m_cText.m_cParams.SetText(sSpeaker + ": " + sText);
         pButton->m_cText.m_cParams.SetColor(Vector(0.91f, 0.91f, 0.91f));
     }
-    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
+    cExtent.m_nHeight = pButton->m_cText.GetIdealHeight();
     pButton->SetExtent(cExtent);
     return pButton;
 }
@@ -205,7 +205,7 @@ void CPanelMessage::OnSelectButton(CGuiControl* pControl, long nParam)
         CExoString sVoiceOver;
         if (lHistory[nIndex]->m_cSoundBank.IsValid())
         {
-            m_cSoundCue.Stop(TRUE);
+            m_cSoundCue.Stop();
             g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
             sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
             if (!sVoiceOver.IsEmpty())

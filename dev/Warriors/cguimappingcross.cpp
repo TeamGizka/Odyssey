@@ -95,7 +95,7 @@ void CPanelMappingCross::PerformAction(unsigned char nSlot)
             int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
             if (nStyle != -1)
             {
-                pPlayer->StartStyleSwitch(nStyle, FALSE, TRUE);
+                pPlayer->StartStyleSwitch(nStyle);
             }
             SetupIcons();
         }
@@ -131,7 +131,7 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
 
 void CPanelMappingCross::OnDelete(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pConfirmation->SetTextLabel(STRREF_NEW_GAME);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingRemoveConfirmation);
@@ -278,7 +278,7 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
             int nMapped = pPlayer->m_cStyleMapping.m_anStyle[m_nSlot];
             if (nMapped != -1 && nMapped != m_cCurrent.m_nStyle)
             {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
                 CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pConfirmation->SetTextLabel(STRREF_REPLACE_STYLE);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
@@ -302,10 +302,10 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
     }
     else if (m_nSlot == MAPPINGCROSS_NO_SLOT)
     {
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(STRREF_PRESS_STYLE_KEYS);
-        pConfirmation->HideCancelButton(TRUE);
+        pConfirmation->HideCancelButton();
     }
 }
 

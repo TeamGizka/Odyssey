@@ -21,11 +21,11 @@ BOOL CResCrowdObject::ParseFile(void* pData)
         return FALSE;
     }
 
-    m_nAppearance = ReadFieldINT(&cTopLevelStruct, "Appearance", bSuccess, 0);
-    m_nActionNone = ReadFieldINT(&cTopLevelStruct, "ActionNone", bSuccess, 0);
-    m_nActionTalk = ReadFieldINT(&cTopLevelStruct, "ActionTalk", bSuccess, 0);
-    m_nActionScratch = ReadFieldINT(&cTopLevelStruct, "ActionScratch", bSuccess, 0);
-    m_nActionBrowse = ReadFieldINT(&cTopLevelStruct, "ActionBrowse", bSuccess, 0);
-    m_nActionWalk = ReadFieldINT(&cTopLevelStruct, "ActionWalk", bSuccess, 0);
+    m_nAppearance = ReadFieldINT(&cTopLevelStruct, "Appearance", bSuccess);
+    m_nActionNone = ReadFieldINT(&cTopLevelStruct, "ActionNone", bSuccess);
+    m_nActionTalk = ReadFieldINT(&cTopLevelStruct, "ActionTalk", bSuccess);
+    m_nActionScratch = ReadFieldINT(&cTopLevelStruct, "ActionScratch", bSuccess);
+    m_nActionBrowse = ReadFieldINT(&cTopLevelStruct, "ActionBrowse", bSuccess);
+    m_nActionWalk = ReadFieldINT(&cTopLevelStruct, "ActionWalk", bSuccess);
     return TRUE;
 }

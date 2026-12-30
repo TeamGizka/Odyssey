@@ -184,7 +184,7 @@ public:
     virtual void ClearSelfDestroyingPanels();
     virtual ~CManagerWarriors();
 
-    void NewPanel(ePanelTypes nPanel, unsigned long nParam);
+    void NewPanel(ePanelTypes nPanel, unsigned long nParam = 0);
     void OpenDebugPanel(char* szFile);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
@@ -216,7 +216,7 @@ public:
     void SetHelpBarText(const CExoString& sText);
     void SetHelpBarText(STRREF nStrRef);
     void ShowAllInGameGUIs(BOOL bShow, int nReason);
-    BOOL AreInGameGUIsHidden() { return m_cHiddenInGameGUIs.IsHidden() && m_cHiddenInGameGUIs.m_nReasons != HIDE_GUI_COMBAT; }
+    BOOL AreInGameGUIsHidden() { return m_cHiddenInGameGUIs.IsHidden() && m_cHiddenInGameGUIs.GetReasons() != HIDE_GUI_COMBAT; }
     void ShowSplashScreens(const CResRef& c2DA);
     void ShowMGInGameStats();
     void ShowMessagePanel();

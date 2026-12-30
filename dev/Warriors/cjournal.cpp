@@ -362,7 +362,7 @@ BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
         return FALSE;
     }
 
-    for (int nTask = 0; nTask < m_lstTaskGroups.num; nTask++)
+    for (int nTask = 0; nTask < m_lstTaskGroups.GetSize(); nTask++)
     {
         if (m_lstTasks[nTask] == pTask)
         {
@@ -371,7 +371,7 @@ BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
         }
     }
 
-    if (m_lstTasks.num < 0)
+    if (m_lstTasks.GetSize() < 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CQuest::AddTaskToTaskGroup(): Cannot Add Task!");
         return FALSE;
@@ -395,7 +395,7 @@ CTask* CQuest::GetTaskFromTaskGroupByIdentifier(int nTaskGroup, int nTaskIdentif
 // PC 0x00459CF0
 CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
 {
-    for (int nIndex = 0; nIndex < m_lstTaskGroups.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstTaskGroups.GetSize(); nIndex++)
     {
         if (m_lstTaskGroups[nIndex]->m_nIdentifier == nTaskGroup)
         {
@@ -412,7 +412,7 @@ CTaskGroup* CQuest::GetTaskGroupByIdentifier(int nTaskGroup)
 // PC 0x00459D70
 CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
 {
-    if (nTaskGroup >= 0 && nTaskGroup < m_lstTaskGroups.num)
+    if (nTaskGroup >= 0 && nTaskGroup < m_lstTaskGroups.GetSize())
     {
         return m_lstTaskGroups[nTaskGroup];
     }
@@ -437,7 +437,7 @@ CTaskGroup::CTaskGroup()
 // PC 0x0045A450
 CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
 {
-    if (nTaskGroup < 0 || nTaskGroup > m_lstTaskGroups.num)
+    if (nTaskGroup < 0 || nTaskGroup > m_lstTaskGroups.GetSize())
     {
         char sBuffer[80];
         _snprintf(sBuffer, 80, "GetTaskFromTaskGroup(): Task \"%d\" in TaskGroup \"%d\" Not Found!\n", nTask, nTaskGroup);
@@ -471,7 +471,7 @@ CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
 // PC 0x00459DF0
 CTask* CQuest::GetTask(int nTask)
 {
-    if (nTask < 0 || nTask > m_lstTasks.num)
+    if (nTask < 0 || nTask > m_lstTasks.GetSize())
     {
         char sBuffer[80];
         _snprintf(sBuffer, 80, "GetTask(): Task \"%d\" Not Found!\n", nTask);
@@ -485,7 +485,7 @@ CTask* CQuest::GetTask(int nTask)
 
 CTask* CQuest::GetTaskByName(CExoLocString& lsName)
 {
-    for (int nIndex = 0; nIndex < m_lstTasks.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstTasks.GetSize(); nIndex++)
     {
         if (m_lstTasks[nIndex]->m_lsName == lsName)
         {
@@ -502,7 +502,7 @@ CTask* CQuest::GetTaskByName(CExoLocString& lsName)
 // PC 0x00459E90
 CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
 {
-    for (int nIndex = 0; nIndex < m_lstTasks.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstTasks.GetSize(); nIndex++)
     {
         if (m_lstTasks[nIndex]->m_nIdentifier == nTaskIdentifier)
         {
@@ -520,7 +520,7 @@ CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
 // PC 0x0045A500
 void CQuest::FailQuest()
 {
-    for (int nIndex = 0; nIndex < m_lstTaskGroups.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstTaskGroups.GetSize(); nIndex++)
     {
         m_lstTaskGroups[nIndex]->SetActive(FALSE);
     }
@@ -534,7 +534,7 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
     CTask* pTask = new CTask();
     pTask->SetComplete(FALSE);
     pTask->m_lsName = lsName;
-    pTask->m_nIndex = (char)m_lstTasks.num;
+    pTask->m_nIndex = (char)m_lstTasks.GetSize();
     pTask->m_nQuestIndex = (char)m_nIndex;
     m_lstTasks.Add(pTask);
     return pTask;
@@ -544,7 +544,7 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
 int CQuest::GetNumTasksCompleted()
 {
     int nCompleted = 0;
-    for (int nTask = 0; nTask < m_lstTasks.num; nTask++)
+    for (int nTask = 0; nTask < m_lstTasks.GetSize(); nTask++)
     {
         if (m_lstTasks[nTask]->m_bComplete)
         {
@@ -558,7 +558,7 @@ int CQuest::GetNumTasksCompleted()
 int CQuest::GetNumTaskGroupsCompleted()
 {
     int nCompleted = 0;
-    for (int nTaskGroup = 0; nTaskGroup < m_lstTaskGroups.num; nTaskGroup++)
+    for (int nTaskGroup = 0; nTaskGroup < m_lstTaskGroups.GetSize(); nTaskGroup++)
     {
         if (m_lstTaskGroups[nTaskGroup]->IsComplete())
         {
@@ -579,7 +579,7 @@ CJournal::CJournal(CPlayerCreature* pPlayerCreature)
 CJournal::~CJournal()
 {
     m_lstSortedQuests.SetSize(0);
-    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         delete m_lstQuests[nIndex];
     }
@@ -589,7 +589,7 @@ CJournal::~CJournal()
 // PC 0x0045A640
 BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
 {
-    if (nQuest < 0 || nQuest >= m_lstQuests.num)
+    if (nQuest < 0 || nQuest >= m_lstQuests.GetSize())
     {
         return FALSE;
     }
@@ -621,7 +621,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     pGFF->WriteFieldINT(pStruct, pQuest->m_bUpdated, "QuestUpdated", 0);
 
     pGFF->AddList(&lTaskList, pStruct, "TaskList");
-    int nTasks = pQuest->m_lstTasks.num;
+    int nTasks = pQuest->m_lstTasks.GetSize();
     for (nIndex = 0; nIndex < nTasks; nIndex++)
     {
         CTask* pTask = pQuest->GetTask(nIndex);
@@ -638,7 +638,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     }
 
     pGFF->AddList(&lTaskGroupList, pStruct, "TaskGroupList");
-    int nTaskGroups = pQuest->m_lstTaskGroups.num;
+    int nTaskGroups = pQuest->m_lstTaskGroups.GetSize();
     for (nIndex = 0; nIndex < nTaskGroups; nIndex++)
     {
         pGFF->AddListElement(&cTaskGroupStruct, &lTaskGroupList, 0);
@@ -761,18 +761,18 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
 
     pQuest = new CQuest();
     pQuest->m_nIndex = m_lstQuests.GetSize();
-    pQuest->m_bMainQuest = pGFF->ReadFieldINT(pStruct, "QuestType", bSuccess, 0);
-    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString());
+    pQuest->m_bMainQuest = pGFF->ReadFieldINT(pStruct, "QuestType", bSuccess);
+    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess);
     pQuest->m_lsName = lsText;
-    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString());
+    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess);
     pQuest->SetDescription(lsText);
-    cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, "");
+    cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess);
     pQuest->m_cResRef = cResRef;
-    pQuest->m_bActive = pGFF->ReadFieldINT(pStruct, "QuestActive", bSuccess, 0);
-    pQuest->m_bComplete = pGFF->ReadFieldINT(pStruct, "QuestComplete", bSuccess, 0);
+    pQuest->m_bActive = pGFF->ReadFieldINT(pStruct, "QuestActive", bSuccess);
+    pQuest->m_bComplete = pGFF->ReadFieldINT(pStruct, "QuestComplete", bSuccess);
     pQuest->m_bFailed = FALSE;
-    pQuest->m_ftTimestamp.dwHighDateTime = pGFF->ReadFieldDWORD(pStruct, "TimeHi", bSuccess, 0);
-    pQuest->m_ftTimestamp.dwLowDateTime = pGFF->ReadFieldDWORD(pStruct, "TimeLo", bSuccess, 0);
+    pQuest->m_ftTimestamp.dwHighDateTime = pGFF->ReadFieldDWORD(pStruct, "TimeHi", bSuccess);
+    pQuest->m_ftTimestamp.dwLowDateTime = pGFF->ReadFieldDWORD(pStruct, "TimeLo", bSuccess);
 
     if (!pQuest->m_bComplete)
     {
@@ -784,7 +784,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
         {
             pGFF->GetListElement(&cTaskStruct, &lTaskList, nIndex);
 
-            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskName", bSuccess, CExoLocString());
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskName", bSuccess);
             CTask* pTask = pQuest->AddTask(lsText);
             if (pTask == NULL)
             {
@@ -792,20 +792,20 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
                 return NULL;
             }
 
-            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskSummary", bSuccess, CExoLocString());
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskSummary", bSuccess);
             pTask->m_lsSummary = lsText;
 
-            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPost", bSuccess, CExoLocString());
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPost", bSuccess);
             pTask->m_lsQuestSummaryPost = lsText;
 
-            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPre", bSuccess, CExoLocString());
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPre", bSuccess);
             pTask->m_lsQuestSummaryPre = lsText;
 
-            pTask->SetComplete(pGFF->ReadFieldINT(&cTaskStruct, "Complete", bSuccess, 0));
-            pTask->m_nNextTaskGroup = (char)pGFF->ReadFieldINT(&cTaskStruct, "NextTaskGroup", bSuccess, 0);
-            pTask->m_nIdentifier = (short)pGFF->ReadFieldINT(&cTaskStruct, "Identifier", bSuccess, 0);
-            pTask->m_bNotifyActive = pGFF->ReadFieldINT(&cTaskStruct, "NotifyActive", bSuccess, 0);
-            pTask->m_bNotifyComplete = pGFF->ReadFieldINT(&cTaskStruct, "NotifyComplete", bSuccess, 0);
+            pTask->SetComplete(pGFF->ReadFieldINT(&cTaskStruct, "Complete", bSuccess));
+            pTask->m_nNextTaskGroup = (char)pGFF->ReadFieldINT(&cTaskStruct, "NextTaskGroup", bSuccess);
+            pTask->m_nIdentifier = (short)pGFF->ReadFieldINT(&cTaskStruct, "Identifier", bSuccess);
+            pTask->m_bNotifyActive = pGFF->ReadFieldINT(&cTaskStruct, "NotifyActive", bSuccess);
+            pTask->m_bNotifyComplete = pGFF->ReadFieldINT(&cTaskStruct, "NotifyComplete", bSuccess);
         }
 
         // Each task group lists the indices of its tasks.
@@ -825,19 +825,19 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             for (int nTask = 0; nTask < nCount; nTask++)
             {
                 pGFF->GetListElement(&cTaskStruct, &lTaskIndexList, nTask);
-                int nTaskIndex = pGFF->ReadFieldINT(&cTaskStruct, "Task", bSuccess, 0);
+                int nTaskIndex = pGFF->ReadFieldINT(&cTaskStruct, "Task", bSuccess);
                 pQuest->AddTaskToTaskGroup(nIndex, nTaskIndex);
                 pQuest->GetTask(nTaskIndex)->m_pTaskGroup = pTaskGroup;
             }
             pTaskGroup->m_pQuest = pQuest;
-            pTaskGroup->SetActive(pGFF->ReadFieldINT(&cTaskGroupStruct, "Active", bSuccess, 0));
-            pTaskGroup->m_bANDGroup = pGFF->ReadFieldINT(&cTaskGroupStruct, "ANDGroup", bSuccess, 0);
-            pTaskGroup->SetOnComplete(pGFF->ReadFieldCResRef(&cTaskGroupStruct, "OnComplete", bSuccess, ""));
-            pTaskGroup->m_nIdentifier = (short)pGFF->ReadFieldINT(&cTaskGroupStruct, "Identifier", bSuccess, 0);
+            pTaskGroup->SetActive(pGFF->ReadFieldINT(&cTaskGroupStruct, "Active", bSuccess));
+            pTaskGroup->m_bANDGroup = pGFF->ReadFieldINT(&cTaskGroupStruct, "ANDGroup", bSuccess);
+            pTaskGroup->SetOnComplete(pGFF->ReadFieldCResRef(&cTaskGroupStruct, "OnComplete", bSuccess));
+            pTaskGroup->m_nIdentifier = (short)pGFF->ReadFieldINT(&cTaskGroupStruct, "Identifier", bSuccess);
         }
     }
 
-    pQuest->m_bUpdated = pGFF->ReadFieldINT(pStruct, "QuestUpdated", bSuccess, 0);
+    pQuest->m_bUpdated = pGFF->ReadFieldINT(pStruct, "QuestUpdated", bSuccess);
     m_lstQuests.Insert(pQuest, m_lstQuests.GetSize());
     return pQuest;
 }
@@ -893,7 +893,7 @@ CQuest* CJournal::AddQuest(CResRef& cResRef)
 // PC 0x0045BC10
 CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
 {
-    if (nQuest < 0 || nQuest >= m_lstQuests.num)
+    if (nQuest < 0 || nQuest >= m_lstQuests.GetSize())
     {
         char sBuffer[80];
         _snprintf(sBuffer, 80, "CJournal::GetQuest(): \"%d\" Invalid Quest Index!\n", nQuest);
@@ -907,7 +907,7 @@ CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
         return m_lstQuests[nQuest];
     }
 
-    if (m_lstSortedQuests.num != m_lstQuests.num)
+    if (m_lstSortedQuests.GetSize() != m_lstQuests.GetSize())
     {
         Sort(CJOURNAL_SORT_NONE);
     }
@@ -917,7 +917,7 @@ CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
 // PC 0x00459F80
 CQuest* CJournal::GetQuestByResRef(CResRef& cResRef)
 {
-    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         if (m_lstQuests[nIndex]->m_cResRef == cResRef)
         {
@@ -956,7 +956,7 @@ BOOL CJournal::RemoveQuest(CResRef& cResRef)
 CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
 {
     CExoString sName = lsName.GetString(0);
-    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         if (m_lstQuests[nIndex]->m_lsName.GetString(0) == sName)
         {
@@ -974,7 +974,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
 // Dead code: not in the PC executable
 CTask* CJournal::GetTaskByName(CExoLocString& lsName)
 {
-    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         CTask* pTask = m_lstQuests[nIndex]->GetTaskByName(lsName);
         if (pTask != NULL)
@@ -1030,7 +1030,7 @@ BOOL CJournal::GetQuestComplete(CResRef& cResRef)
 // Dead code: not in the PC executable
 CTask* CJournal::AddTask(int nQuest, CExoLocString& lsName)
 {
-    if (nQuest >= 0 && nQuest < m_lstQuests.num)
+    if (nQuest >= 0 && nQuest < m_lstQuests.GetSize())
     {
         return m_lstQuests[nQuest]->AddTask(lsName);
     }

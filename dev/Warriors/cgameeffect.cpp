@@ -538,13 +538,13 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
         if (pEffect->m_pLinkLeft)
         {
             m_pLinkLeft = new CGameEffect(FALSE);
-            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft, FALSE);
+            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft);
         }
 
         if (pEffect->m_pLinkRight)
         {
             m_pLinkRight = new CGameEffect(FALSE);
-            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight, FALSE);
+            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight);
         }
 
         if (!bIgnoreArrayLists)
@@ -572,7 +572,7 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
 
 CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
 {
-    CopyEffect(&cEffect, FALSE);
+    CopyEffect(&cEffect);
     return *this;
 }
 
@@ -676,36 +676,36 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CResList cList;
     CExoString sValue;
 
-    m_nID = pRes->ReadFieldDWORD64(pStruct, "Id", bSuccess, 0);
-    int nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess, 0);
+    m_nID = pRes->ReadFieldDWORD64(pStruct, "Id", bSuccess);
+    int nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess);
     m_nType = nType;
-    m_nSubType = pRes->ReadFieldWORD(pStruct, "Subtype", bSuccess, 0);
-    m_fDuration = pRes->ReadFieldFLOAT(pStruct, "Duration", bSuccess, 0.0f);
-    int nSkip = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess, 0);
+    m_nSubType = pRes->ReadFieldWORD(pStruct, "Subtype", bSuccess);
+    m_fDuration = pRes->ReadFieldFLOAT(pStruct, "Duration", bSuccess);
+    int nSkip = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess);
     m_bSkipOnLoad = nSkip;
-    unsigned long nCalendarDay = pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess, 0);
-    unsigned long nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess, 0);
+    unsigned long nCalendarDay = pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess);
+    unsigned long nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess);
     SetExpiryTime(nCalendarDay, nTimeOfDay);
-    SetCreator(pRes->ReadFieldDWORD(pStruct, "Creator", bSuccess, 0));
-    m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess, 0);
-    m_nEffectiveDamage = pRes->ReadFieldDWORD(pStruct, "EffectiveDamage", bSuccess, 0);
-    m_bExpose = pRes->ReadFieldINT(pStruct, "Exposed", bSuccess, 0);
-    m_nRowIndex = pRes->ReadFieldINT(pStruct, "RowIndex", bSuccess, 0);
-    m_n2DAEffect = pRes->ReadFieldINT(pStruct, "2DA", bSuccess, 0);
-    m_fDelay = pRes->ReadFieldFLOAT(pStruct, "Delay", bSuccess, 0.0f);
-    m_bShowFloaties = pRes->ReadFieldINT(pStruct, "ShowFloaties", bSuccess, 0);
-    m_bScripted = pRes->ReadFieldINT(pStruct, "Scripted", bSuccess, 0);
-    m_fOverrideDuration = pRes->ReadFieldFLOAT(pStruct, "OverrideDuration", bSuccess, 0.0f);
-    m_bImmediatePulse = pRes->ReadFieldINT(pStruct, "ImmediatePulse", bSuccess, 0);
-    m_nManagedFloatyID = pRes->ReadFieldDWORD(pStruct, "ManagedFloatyID", bSuccess, 0);
-    m_bKeepBlockEffect = pRes->ReadFieldINT(pStruct, "KeepBlockEffect", bSuccess, 0);
+    SetCreator(pRes->ReadFieldDWORD(pStruct, "Creator", bSuccess));
+    m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess);
+    m_nEffectiveDamage = pRes->ReadFieldDWORD(pStruct, "EffectiveDamage", bSuccess);
+    m_bExpose = pRes->ReadFieldINT(pStruct, "Exposed", bSuccess);
+    m_nRowIndex = pRes->ReadFieldINT(pStruct, "RowIndex", bSuccess);
+    m_n2DAEffect = pRes->ReadFieldINT(pStruct, "2DA", bSuccess);
+    m_fDelay = pRes->ReadFieldFLOAT(pStruct, "Delay", bSuccess);
+    m_bShowFloaties = pRes->ReadFieldINT(pStruct, "ShowFloaties", bSuccess);
+    m_bScripted = pRes->ReadFieldINT(pStruct, "Scripted", bSuccess);
+    m_fOverrideDuration = pRes->ReadFieldFLOAT(pStruct, "OverrideDuration", bSuccess);
+    m_bImmediatePulse = pRes->ReadFieldINT(pStruct, "ImmediatePulse", bSuccess);
+    m_nManagedFloatyID = pRes->ReadFieldDWORD(pStruct, "ManagedFloatyID", bSuccess);
+    m_bKeepBlockEffect = pRes->ReadFieldINT(pStruct, "KeepBlockEffect", bSuccess);
 
     unsigned int nLocation;
     pRes->GetList(&cList, pStruct, "IntegerList");
     for (nLocation = 0; nLocation < pRes->GetListCount(&cList); nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        int nValue = pRes->ReadFieldINT(&cElement, "Value", bSuccess, 0);
+        int nValue = pRes->ReadFieldINT(&cElement, "Value", bSuccess);
         SetInteger(nLocation, nValue);
     }
 
@@ -713,7 +713,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_FLOATS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        float fValue = pRes->ReadFieldFLOAT(&cElement, "Value", bSuccess, 0.0f);
+        float fValue = pRes->ReadFieldFLOAT(&cElement, "Value", bSuccess);
         SetFloat(nLocation, fValue);
     }
 
@@ -721,7 +721,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_STRINGS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        sValue = pRes->ReadFieldCExoString(&cElement, "Value", bSuccess, "");
+        sValue = pRes->ReadFieldCExoString(&cElement, "Value", bSuccess);
         SetString(nLocation, sValue);
     }
 
@@ -729,7 +729,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        unsigned long oidValue = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
+        unsigned long oidValue = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess);
         SetObjectID(nLocation, oidValue);
     }
 }

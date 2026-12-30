@@ -45,7 +45,7 @@ public:
     void StopBlocking();
     void Reset();
     void Initialize(CObjectId oidCreature);
-    BOOL SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial);
+    BOOL SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial = FALSE);
     void SetInitialProbabilities();
     BOOL SetAttackPattern(int nPattern);
     void SetCreature(unsigned long oidCreature, CCreature* pCreature)
@@ -54,7 +54,7 @@ public:
         m_pCreature = pCreature;
     }
     BOOL SetAvoidState(int nState, BOOL bAvoid);
-    BOOL GetIsMoving(BOOL bIncludeRotate);
+    BOOL GetIsMoving(BOOL bIncludeRotate = TRUE);
     void CleanMovementVariables();
     BOOL ShouldMoveToPowerUp();
     int FindTargetOrientation(Vector vTarget, Vector vPosition, BOOL bSideOnly);

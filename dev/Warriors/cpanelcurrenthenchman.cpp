@@ -94,7 +94,7 @@ void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, BOO
     for (int nItem = 0; nItem < nCount; nItem++)
     {
         CGuiLabel* pLabel = m_lbStatus.GetControl(nItem)->AsLabel();
-        STRREF nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+        STRREF nStrRef = pLabel->GetText()->m_cParams.m_nStrRef;
         lStatuses[nItem] = nStrRef;
         if (lStatuses[nItem] == nStatus)
         {
@@ -132,10 +132,10 @@ void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned lon
     {
         CGuiLabel* pLabel = new CGuiLabel;
         pLabel->Initialize(pProto->m_cExtent, pProto);
-        pLabel->m_cText.m_cParams.SetStrRef(lStatuses[nStatus]);
+        pLabel->GetText()->m_cParams.SetStrRef(lStatuses[nStatus]);
         lControls[nStatus] = pLabel;
         CGuiExtent cExtent = pLabel->m_cExtent;
-        cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = pLabel->GetText()->GetIdealHeight();
         pLabel->SetExtent(cExtent);
     }
     m_lbStatus.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);

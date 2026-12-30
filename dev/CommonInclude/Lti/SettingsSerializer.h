@@ -9,8 +9,8 @@ public:
     static void Init(const char* sGame);
     static char* GetSetting(const char* sSection, const char* sName, const char* sDefault, bool bUseRegistry, bool bReadOnly);
     static int GetSetting(const char* sSection, const char* sName, int nDefault, bool bUseRegistry, bool bReadOnly);
-    static void WriteSetting(const char* sSection, const char* sName, const char* sValue, bool bUseRegistry);
-    static void WriteSetting(const char* sSection, const char* sName, int nValue, bool bUseRegistry);
+    static void WriteSetting(const char* sSection, const char* sName, const char* sValue, bool bUseRegistry = false);
+    static void WriteSetting(const char* sSection, const char* sName, int nValue, bool bUseRegistry = false);
     static void GetGameDrive(char* sDrive);
     static void Shutdown();
     static int getRegistryInt(const char* sName, int nDefault);

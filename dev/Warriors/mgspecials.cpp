@@ -77,7 +77,7 @@ void CMGSpecials::Cycle(int nDirection)
         if (m_anPositions[i] == 0)
         {
             m_albSpecial[i].m_cEventScheduler.AddEventFade(m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha, 1.0f, MGSPECIALS_FADE_STEP, MGSPECIALS_CYCLE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblName.m_cText.m_cParams.SetStrRef(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[i]].m_nNameStrRef);
+            m_lblName.m_cText.m_cParams.SetStrRef(g_pMiniGame->m_cObjManager.GetWeaponParams()[m_anIndices[i]].m_nNameStrRef);
             CGuiExtent cExtent = m_lblName.m_cExtent;
             int nBorder = m_lblName.m_cBorder.m_cParams.GetBorderDim();
             cExtent.m_nWidth = m_lblName.m_cText.GetIdealWidth(1) + 2 * nBorder;

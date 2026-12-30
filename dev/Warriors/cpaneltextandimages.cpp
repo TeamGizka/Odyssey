@@ -28,7 +28,7 @@ CPanelTextAndImages::CPanelTextAndImages(CManagerWarriors* pManager)
 void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
 {
     m_lblImage1.SetVisible(TRUE);
-    m_lblImage1.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
+    m_lblImage1.m_cBorder.GetParams().SetFillImage(cImage, FALSE);
     m_bTextSet = TRUE;
     if (bResize)
     {
@@ -39,7 +39,7 @@ void CPanelTextAndImages::SetImage1(CResRef cImage, BOOL bResize)
 void CPanelTextAndImages::SetImage2(CResRef cImage, BOOL bResize)
 {
     m_lblImage2.SetVisible(TRUE);
-    m_lblImage2.m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
+    m_lblImage2.m_cBorder.GetParams().SetFillImage(cImage, FALSE);
     m_bTextSet = TRUE;
     if (bResize)
     {
@@ -87,7 +87,7 @@ void CPanelTextAndImages::Reorganize()
     }
     cTextExtent.m_nWidth = nWidth;
     m_lblText.SetExtent(cTextExtent);
-    cTextExtent.m_nHeight = m_lblText.m_cText.GetIdealHeight(-1);
+    cTextExtent.m_nHeight = m_lblText.m_cText.GetIdealHeight();
     cTextExtent.m_nWidth = nWidth;
 
     cExtent.m_nHeight = cTextExtent.m_nTop + cTextExtent.m_nHeight + nBottom;
@@ -115,7 +115,7 @@ int CPanelTextAndImages::GetOptimalHeight()
     {
         nImages += m_lblImage2.m_cExtent.m_nHeight;
     }
-    int nText = m_lblText.m_cText.GetIdealHeight(-1);
+    int nText = m_lblText.m_cText.GetIdealHeight();
     if (nImages > nText)
     {
         return nImages + nBorders;

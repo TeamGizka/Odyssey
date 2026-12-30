@@ -127,7 +127,7 @@ void RoomSceneManager::SetScene(Scene* pScene)
     m_pLocalNode = NULL;
     for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
     {
-        for (int i = 0; i < pScene->m_alstObjects[nList].m_nCount; i++)
+        for (int i = 0; i < pScene->m_alstObjects[nList].GetSize(); i++)
         {
             AddGob(pScene->m_alstObjects[nList][i]);
         }
@@ -510,15 +510,15 @@ void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
 void RoomSceneManager::GetAllEmitters(List<PartEmitter*>& lstEmitters)
 {
     lstEmitters.m_nCount = 0;
-    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    for (int i = 0; i < m_plstRooms->GetSize(); i++)
     {
         CAurRoom* pRoom = (*m_plstRooms)[i];
-        for (int j = 0; j < pRoom->m_lstEmitters.m_nCount; j++)
+        for (int j = 0; j < pRoom->m_lstEmitters.GetSize(); j++)
         {
             lstEmitters.Add(pRoom->m_lstEmitters[j]);
         }
     }
-    for (int j = 0; j < m_lstDynamicEmitters.m_nCount; j++)
+    for (int j = 0; j < m_lstDynamicEmitters.GetSize(); j++)
     {
         lstEmitters.Add(m_lstDynamicEmitters[j]);
     }
@@ -528,15 +528,15 @@ void RoomSceneManager::GetAllEmitters(List<PartEmitter*>& lstEmitters)
 void RoomSceneManager::GetAllLights(List<PartLight*>& lstLights)
 {
     lstLights.m_nCount = 0;
-    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    for (int i = 0; i < m_plstRooms->GetSize(); i++)
     {
         CAurRoom* pRoom = (*m_plstRooms)[i];
-        for (int j = 0; j < pRoom->m_lstLights.m_nCount; j++)
+        for (int j = 0; j < pRoom->m_lstLights.GetSize(); j++)
         {
             lstLights.Add(pRoom->m_lstLights[j]);
         }
     }
-    for (int j = 0; j < m_lstDynamicLights.m_nCount; j++)
+    for (int j = 0; j < m_lstDynamicLights.GetSize(); j++)
     {
         lstLights.Add(m_lstDynamicLights[j]);
     }
@@ -546,15 +546,15 @@ void RoomSceneManager::GetAllLights(List<PartLight*>& lstLights)
 void RoomSceneManager::GetAllCloths(List<PartCloth*>& lstCloths)
 {
     lstCloths.m_nCount = 0;
-    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    for (int i = 0; i < m_plstRooms->GetSize(); i++)
     {
         CAurRoom* pRoom = (*m_plstRooms)[i];
-        for (int j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
+        for (int j = 0; j < pRoom->m_lstCloths.GetSize(); j++)
         {
             lstCloths.Add(pRoom->m_lstCloths[j]);
         }
     }
-    for (int j = 0; j < m_lstDynamicCloths.m_nCount; j++)
+    for (int j = 0; j < m_lstDynamicCloths.GetSize(); j++)
     {
         lstCloths.Add(m_lstDynamicCloths[j]);
     }
