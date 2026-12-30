@@ -11,6 +11,7 @@
 #include "cportrait.h"
 #include "AnimationEvent.h"
 #include "ceffect.h"
+#include "GameModeController.h"
 
 int CCCreature::s_nGlobalMaxTimeBeforeDecay = 60000;
 
@@ -390,6 +391,51 @@ bool CCCreature::ReleasePortrait()
     return true;
 }
 
+// PC 0x0069F530
+int CCCreature::CombineAttackResults(int a_nMainResult, int a_nOffResult)
+{
+    int nResult = COMBAT_RESULT_INVALID;
+    if (a_nMainResult == COMBAT_RESULT_CRITICALHIT)
+    {
+        a_nMainResult = COMBAT_RESULT_HIT;
+    }
+    if (a_nOffResult == COMBAT_RESULT_CRITICALHIT)
+    {
+        a_nOffResult = COMBAT_RESULT_HIT;
+    }
+    else if (a_nOffResult == COMBAT_RESULT_INVALID)
+    {
+        return a_nMainResult;
+    }
+    if (a_nMainResult == COMBAT_RESULT_INVALID)
+    {
+        return a_nOffResult;
+    }
+    if (a_nMainResult == COMBAT_RESULT_HIT)
+    {
+        if (a_nOffResult == COMBAT_RESULT_HIT || a_nOffResult == COMBAT_RESULT_MISS)
+        {
+            nResult = COMBAT_RESULT_HIT;
+        }
+    }
+    else if (a_nMainResult == COMBAT_RESULT_MISS)
+    {
+        if (a_nOffResult == COMBAT_RESULT_HIT)
+        {
+            nResult = COMBAT_RESULT_HIT;
+        }
+        else if (a_nOffResult == COMBAT_RESULT_MISS)
+        {
+            nResult = COMBAT_RESULT_MISS;
+        }
+    }
+    else if (a_nMainResult == COMBAT_RESULT_DEATHBLOW)
+    {
+        nResult = COMBAT_RESULT_HIT;
+    }
+    return nResult;
+}
+
 // PC 0x0069F590
 void CCCreature::SetEffectsVisible(bool bVisible)
 {
@@ -632,6 +678,16 @@ void CCCreature::ApplyToWeapons(void (*a_pFunction)(CCItem* a_pItem))
     }
 }
 
+// PC 0x006A2150
+void CCCreature::StopMotion()
+{
+    AnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase != NULL)
+    {
+        pAnimBase->m_MotionController.StopMotion();
+    }
+}
+
 // PC 0x006A2170
 void CCCreature::SetTag(const ECBase::ECString& a_sTag)
 {
@@ -747,6 +803,19 @@ BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const
         return TRUE;
     }
     return FALSE;
+}
+
+// PC 0x006A2960
+bool CCCreature::IsInDialog()
+{
+    bool bResult = false;
+    GameModeController* pController = g_pAppManager->m_pGameModeController;
+    GameMode* pMode = pController->m_pCurrentMode;
+    if (pMode != NULL && pMode->m_nMode == GM_DIALOG)
+    {
+        bResult = static_cast<GameModeDialog*>(pController->GetMode(GM_DIALOG))->IsParticipant(GetId());
+    }
+    return bResult;
 }
 
 // PC 0x006A29A0
@@ -984,6 +1053,47 @@ void CCCreature::ClearMotion()
     }
 }
 
+// PC 0x006A40D0
+bool CCCreature::GetAttackResult(int* a_pResult, int* a_pHands)
+{
+    int nMainResult = COMBAT_RESULT_INVALID;
+    int nOffResult = COMBAT_RESULT_INVALID;
+    AttackImpactData* pMainImpact = GetMainHandAttackImpact();
+    if (pMainImpact != NULL)
+    {
+        nMainResult = pMainImpact->m_nAttackResult;
+    }
+    AttackImpactData* pOffImpact = GetOffHandAttackImpact();
+    if (pOffImpact != NULL)
+    {
+        nOffResult = pOffImpact->m_nAttackResult;
+    }
+    if (nMainResult == COMBAT_RESULT_INVALID && nOffResult == COMBAT_RESULT_INVALID)
+    {
+        return false;
+    }
+    if (nMainResult == COMBAT_RESULT_DEATHBLOW || nOffResult == COMBAT_RESULT_DEATHBLOW)
+    {
+        return false;
+    }
+    if (nMainResult == COMBAT_RESULT_CRITICALHIT)
+    {
+        nMainResult = COMBAT_RESULT_HIT;
+    }
+    if (nOffResult == COMBAT_RESULT_CRITICALHIT)
+    {
+        nOffResult = COMBAT_RESULT_HIT;
+    }
+    *a_pHands = ATTACK_HAND_BOTH;
+    if (GetWeaponStyle() == WEAPONSTYLE_DUAL)
+    {
+        *a_pHands = ((nMainResult == COMBAT_RESULT_HIT) | (nMainResult == COMBAT_RESULT_MISS) | (nMainResult == COMBAT_RESULT_BACKSTAB))
+            | (((nOffResult == COMBAT_RESULT_HIT) | (nOffResult == COMBAT_RESULT_MISS) | (nOffResult == COMBAT_RESULT_BACKSTAB)) << 1);
+    }
+    *a_pResult = CombineAttackResults(nMainResult, nOffResult);
+    return true;
+}
+
 // PC 0x006A4270
 int CCCreature::GetMapPinFlags() const
 {
@@ -992,6 +1102,12 @@ int CCCreature::GetMapPinFlags() const
     return nFlags + (m_attrShowAsAllyOnMap.GetValue() ? MAP_PIN_FLAG_ALLY : 0) +
         (m_attrIsInParty.GetValue() ? MAP_PIN_FLAG_PARTY : 0) +
         (m_attrIsHostile.GetValue() ? MAP_PIN_FLAG_HOSTILE : 0);
+}
+
+// PC 0x006A4440
+static bool IsDroppable(CCItem* a_pItem)
+{
+    return a_pItem->m_bDroppable;
 }
 
 // PC 0x006A44D0
@@ -1133,6 +1249,24 @@ void CCCreature::SwitchWeaponSet(int a_nWeaponSet)
         pEquipment->SetActiveWeaponSet(a_nWeaponSet);
         SetAnimationRoom();
     }
+}
+
+// PC 0x006A90D0
+bool CCCreature::HasDroppableItems()
+{
+    if (m_attrInventory.GetValue()->m_attrMoney.GetValue()->m_attrTotal.GetValue() > 0)
+    {
+        return true;
+    }
+    if (m_attrEquipment.GetValue()->CountItemsIf(IsDroppable) > 0)
+    {
+        return true;
+    }
+    if (m_attrInventory.GetValue()->CountItemsIf(IsDroppable) > 0)
+    {
+        return true;
+    }
+    return false;
 }
 
 // PC 0x006A9390

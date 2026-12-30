@@ -182,6 +182,22 @@ public:
     SmartData::IAttribute* operator[](unsigned int a_nIndex) const;
     CCItem* FindItemWithTag(const ECBase::ECString& a_sTag) const;
 
+    // PC 0x0069FA00
+    template <class Predicate>
+    int CountItemsIf(Predicate a_Predicate) const
+    {
+        int nCount = 0;
+        for (ItemIterator it(this); it.IsValid(); it.Next())
+        {
+            CCItem* pItem = it.GetItem();
+            if (pItem != NULL && a_Predicate(pItem))
+            {
+                nCount++;
+            }
+        }
+        return nCount;
+    }
+
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget);
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget, const ItemPosition& a_Position);
     static ItemLocationResult MoveAllItems(ItemLocation* a_pSource, ItemLocation* a_pTarget);

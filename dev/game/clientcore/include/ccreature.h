@@ -144,6 +144,21 @@ enum
     COMBAT_RESULT_BACKSTAB = 9
 };
 
+enum
+{
+    WEAPONSTYLE_NONE = 0,
+    WEAPONSTYLE_SINGLE = 1,
+    WEAPONSTYLE_DUAL = 2,
+    WEAPONSTYLE_TWOHANDED = 3
+};
+
+enum
+{
+    ATTACK_HAND_MAIN = 1,
+    ATTACK_HAND_OFF = 2,
+    ATTACK_HAND_BOTH = 3
+};
+
 
 class PlaySoundSetEntryMessage : public Messages::Message
 {
@@ -347,6 +362,11 @@ public:
     void ClearTactics();
     void ResetInventory();
     int GetWeaponStyle() const;
+    int CombineAttackResults(int a_nMainResult, int a_nOffResult);
+    bool GetAttackResult(int* a_pResult, int* a_pHands);
+    bool IsInDialog();
+    void StopMotion();
+    bool HasDroppableItems();
     void GetEquippedWeaponIds(unsigned int& a_oidMainHand, unsigned int& a_oidOffHand);
     void CreateTactics();
     void SetInventory(Inventory* a_pInventory);
@@ -633,7 +653,7 @@ public:
     bool HandleMessage(const DetachRuneFromItemMessage& a_Message);
 
     unsigned char m_aItemData[8];
-    unsigned char m_bDroppable;
+    bool          m_bDroppable;
     unsigned char m_bStealable;
     int           m_nBodyTintMask;
     int           m_nBodyTint;

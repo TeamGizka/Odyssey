@@ -24,6 +24,7 @@ class MotionController
 public:
     bool Update(Math::Vector3f& vPosition, Math::Vector3f& vOrientation, int nMilliseconds);
     void ResetPosition(const Math::Vector3f& vPosition, const Math::Vector3f& vOrientation);
+    void StopMotion();
 
     unsigned char m_aState[60];
 };
