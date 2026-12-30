@@ -244,13 +244,13 @@ int CCameraLooseFollow::Control(float fTimeStep)
                 }
                 m_fTurn = fSide < 0.0f ? -fAngle : fAngle;
             }
-            Plane cRight = m_pCamera->GetViewVolume(3);
+            Plane cRight = m_pCamera->GetViewVolume(Camera::VIEW_PLANE_RIGHT);
             if (cRight.m_vNormal * m_pTarget->GetPosition() + cRight.m_fDistance + m_fViewBorder > 0.0f)
             {
                 m_fTurn = -LOOSE_FOLLOW_CAMERA_TURN;
                 AurPostString("Outside right plane!!", 0, 7, 0.2f);
             }
-            Plane cLeft = m_pCamera->GetViewVolume(2);
+            Plane cLeft = m_pCamera->GetViewVolume(Camera::VIEW_PLANE_LEFT);
             if (cLeft.m_vNormal * m_pTarget->GetPosition() + cLeft.m_fDistance + m_fViewBorder > 0.0f)
             {
                 m_fTurn = LOOSE_FOLLOW_CAMERA_TURN;
@@ -489,7 +489,7 @@ int CCameraOnAStick::Control(float fTimeStep)
         vDesired.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDesired, FALSE, FALSE) +
             ON_A_STICK_CAMERA_START_HEIGHT + m_fHeight;
         Vector vLine = vTarget - vDesired;
-        float fPitch = (float)asin(vLine.m_fZ / magnitude(vLine)) * 180.0f / 3.14159265f + 90.0f;
+        float fPitch = (float)asin(vLine.m_fZ / magnitude(vLine)) * 180.0f / PI + 90.0f;
         char szText[256];
         sprintf(szText, "%f", fPitch);
         AurPostString(szText, 2, 0, 5.0f);

@@ -85,7 +85,7 @@ void CCombatAdvAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
 void CCombatAdvAnimQueue::RemoveElement(int nIndex)
 {
     m_aQueue[nIndex].m_nAnimation = -1;
-    m_aQueue[nIndex].m_nMove = -1;
+    m_aQueue[nIndex].m_nMove = MOVE_NONE;
     m_aQueue[nIndex].m_nStyle = 0;
     m_aQueue[nIndex].m_nStyleLevel = 0;
     m_aQueue[nIndex].m_fSpeed = 1.0f;

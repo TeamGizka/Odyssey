@@ -26,7 +26,7 @@
 #define STRREF_NO                   35201
 
 //
-#define ASPECT_RATIO_NORMAL         1.3343333f
+#define ASPECT_RATIO_NORMAL         (4.0f / 3.0f + 0.001f)
 
 #define PCI_VENDOR_ATI              0x1002
 #define STRREF_RESOLUTION                129746

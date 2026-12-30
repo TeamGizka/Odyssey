@@ -469,7 +469,7 @@ int CAurGUIStringInternal::GetCharacterWidth(wchar_t wChar, int nFont)
     cPair.m_nFontID = pMetaFont->GetFontID(wChar);
     cPair.m_wChar = wChar;
     CharInfo* pInfo = pFontCache->GetChar(cPair);
-    if (pInfo && pInfo->m_nCacheState != 0xFF)
+    if (pInfo && pInfo->m_nCacheState != FONTCACHE_CHAR_NOT_LOADED)
     {
         nWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
         if (nWidth == 0)
@@ -533,7 +533,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
                     cPair.m_wChar = *pChar;
                     CharInfo* pInfo = pFontCache->GetChar(cPair);
-                    if (pInfo == NULL || pInfo->m_nCacheState == 0xFF)
+                    if (pInfo == NULL || pInfo->m_nCacheState == FONTCACHE_CHAR_NOT_LOADED)
                         return;
 
                     float fFontScale;
@@ -996,7 +996,7 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
     float fScaleY = (float)nViewportHeight;
     float fScaleX = (float)nViewportWidth;
     D3DRender::Scale(1.0f / fScaleX, 1.0f / fScaleY, 1.0f);
-    D3DRender::Rotate(fRotation * 0.017453292f, 0.0f, 0.0f, 1.0f);
+    D3DRender::Rotate(fRotation * DEG_TO_RAD, 0.0f, 0.0f, 1.0f);
     D3DRender::Scale(fScaleX, fScaleY, 1.0f);
     D3DRender::Translate(-fCenterX, -fCenterY, 0.0f);
 }

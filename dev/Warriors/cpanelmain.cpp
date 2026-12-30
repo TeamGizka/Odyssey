@@ -6200,19 +6200,19 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned long nParam)
         m_pPanels[PANEL_AMULET] = new CPanelAmulet2(this);
         AddPanel(m_pPanels[PANEL_AMULET], 0, TRUE);
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && pPlayer->GetAmulet().GetState() != 0)
+        if (pPlayer != NULL && pPlayer->GetAmulet().GetState() != AMULET_STATE_NOT_FOUND)
         {
             switch (pPlayer->GetAmulet().GetState())
             {
-            case 0:
-            case 1:
-            case 4:
+            case AMULET_STATE_NOT_FOUND:
+            case AMULET_STATE_3_SLOTS:
+            case AMULET_STATE_9_SLOTS:
                 nTutorial = STRREF_TUTORIAL_AMULET;
                 break;
-            case 2:
+            case AMULET_STATE_5_SLOTS:
                 nTutorial = STRREF_TUTORIAL_AMULET_SECOND_PIECE;
                 break;
-            case 3:
+            case AMULET_STATE_7_SLOTS:
                 nTutorial = STRREF_TUTORIAL_AMULET_THIRD_PIECE;
                 break;
             }

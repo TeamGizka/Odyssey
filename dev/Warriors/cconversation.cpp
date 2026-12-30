@@ -30,7 +30,7 @@
 #define CONVERSATION_CLICK_DEAD_TIME    500
 #define CONVERSATION_LOOK_AT_RANGE      4.0f
 
-//
+#include <limits.h>
 //
 //
 //
@@ -300,7 +300,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
         {
             pGFF->GetListElement(&cLink, &lSubList, j);
             m_pEntries[i].m_pAnimations[j].m_nIndex =
-                pGFF->ReadFieldINT(&cLink, "Index", bSuccess, 0x7FFFFFFF);
+                pGFF->ReadFieldINT(&cLink, "Index", bSuccess, INT_MAX);
             m_pEntries[i].m_pAnimations[j].m_nAnimation =
                 pGFF->ReadFieldWORD(&cLink, "Animation", bSuccess);
             m_pEntries[i].m_pAnimations[j].m_nEmotion =
@@ -769,7 +769,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
 
     if (nEntry >= m_nEntries)
     {
-        EXOWARNING(nEntry == 0xFFFFFFFF, "Bad conversation entry index");
+        EXOWARNING(nEntry == DIALOG_INDEX_INVALID, "Bad conversation entry index");
         return FALSE;
     }
 

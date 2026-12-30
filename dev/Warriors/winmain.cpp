@@ -365,7 +365,7 @@ Failed:
         pCampaign->New();
         CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
         pPlayer->m_oidSelf.SetArea(0);
-        pCampaign->SetActiveArea(pPlayer->GetId().GetArea(), CExoString(), 0xFFFFFFFF);
+        pCampaign->SetActiveArea(pPlayer->GetId().GetArea(), CExoString(), STRREF_INVALID);
     }
     else
     {
@@ -728,7 +728,7 @@ Failed:
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nHintsUsed = nVisited;
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetAreaTag(g_pAppBase->GetCampaign()->GetPendingAreaTag());
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateBackground();
-            g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, FALSE);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, FALSE);
             pRebootInfo->SetScreenIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex());
             pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie);

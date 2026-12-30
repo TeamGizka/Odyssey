@@ -38,7 +38,7 @@ float g_fWorldMapSpeedUpMax = 2.25f;
 static CGuiExtent s_cMapCoords(63, 129, 512, 256);
 float g_fWorldMapSpeedUpAmount;
 
-//
+#include <limits.h>
 //
 //
 //
@@ -1282,7 +1282,7 @@ int CPanelWorldMap::FindClosestArea()
         return -1;
     }
     int nClosest = 0;
-    int nClosestDistance = 0x7fffffff;
+    int nClosestDistance = INT_MAX;
     int nAreas = m_lAreas.GetSize();
     for (int nArea = 0; nArea < nAreas; nArea++)
     {
@@ -1313,7 +1313,7 @@ int CPanelWorldMap::FindClosestMapNote()
         return -1;
     }
     int nClosest = 0;
-    int nClosestDistance = 0x7fffffff;
+    int nClosestDistance = INT_MAX;
     for (int nNote = 0; nNote < nNotes; nNote++)
     {
         CGuiExtent cExtent = m_lMapNotes[nNote].m_cExtent;

@@ -20,10 +20,10 @@
 #define TLK_STRREF_TUTORIAL_NO_FOCUS    122731
 #define TLK_STRREF_TUTORIAL_NO_CHI      122732
 
-#define COMBAT_TIMER_DOWN               0
-#define COMBAT_TIMER_OFF                1
-#define COMBAT_TIMER_UP                 2
-#define COMBAT_TIMER_START              3
+//
+//
+//
+//
 
 #define COMBAT_TIMER_SECONDS_PER_MINUTE         60.0
 #define COMBAT_TIMER_MICROSECONDS_PER_SECOND    1000000.0f

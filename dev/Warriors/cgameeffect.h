@@ -51,7 +51,7 @@ class CGameObject;
 #define EFFECT_2DA_PROJECTILE           63
 #define EFFECT_2DA_TIMESTOP             108
 
-//
+#define SPELL_ID_INVALID                0xFFFFFFFF
 //
 //
 

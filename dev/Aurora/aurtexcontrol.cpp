@@ -653,10 +653,10 @@ void WaterTextureController::Control()
             {1.0f, 0.0f, 1.0f},
             {0.5f, 1.0f, 0.5f}
         };
-        afKernel[0][0] += cosineLUT(fDirection - 0.7853982f) * fAmplitude;
-        afKernel[0][2] += cosineLUT(fDirection - 2.3561945f) * fAmplitude;
-        afKernel[2][2] += cosineLUT(fDirection - 3.9269907f) * fAmplitude;
-        afKernel[2][0] += cosineLUT(fDirection - 5.497787f) * fAmplitude;
+        afKernel[0][0] += cosineLUT(fDirection - 45.0f * DEG_TO_RAD) * fAmplitude;
+        afKernel[0][2] += cosineLUT(fDirection - 135.0f * DEG_TO_RAD) * fAmplitude;
+        afKernel[2][2] += cosineLUT(fDirection - 225.0f * DEG_TO_RAD) * fAmplitude;
+        afKernel[2][0] += cosineLUT(fDirection - 315.0f * DEG_TO_RAD) * fAmplitude;
 
         int nTextureWidth = m_pTexture->GetWidth();
         float fYScale = (float)m_nWaterHeight / m_pTexture->GetHeight();

@@ -1718,15 +1718,15 @@ void CArtPlaceable::Unhilite()
         BOOL bAreaTransition = m_lsAreaTransition.GetString(0) != "";
         if (bAreaTransition && g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
-        if (m_nNameFloaty != -1)
+        if (m_nNameFloaty != FLOATY_ID_NONE)
         {
             CFloatyManager().KillElementManaged(m_nNameFloaty);
-            m_nNameFloaty = -1;
+            m_nNameFloaty = FLOATY_ID_NONE;
         }
-        if (m_nHiliteFloaty != -1)
+        if (m_nHiliteFloaty != FLOATY_ID_NONE)
         {
             CFloatyManager().KillElementManaged(m_nHiliteFloaty);
-            m_nHiliteFloaty = -1;
+            m_nHiliteFloaty = FLOATY_ID_NONE;
         }
     }
 }
@@ -1834,7 +1834,7 @@ BOOL CArtPlaceable::EvaluateLock(CObjectId oidOpener)
         if (pOpener->AsCCreature())
         {
             m_cLockedSound.Stop();
-            g_pExoSound->Play2DCue(&m_cLockedSound, "pl_locked", -1, FALSE);
+            g_pExoSound->Play2DCue(&m_cLockedSound, "pl_locked", SOUND_CUE_DEFAULT_FLAGS, FALSE);
         }
     }
     return TRUE;

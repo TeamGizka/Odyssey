@@ -24,7 +24,7 @@
 #define INPUT_TAP_TIME                  250
 #define THUMB_SCALE                     32768.0f
 #define MOUSE_SCALE                     0.02475f
-#define TRIGGER_SCALE                   0.0039215689f
+#define TRIGGER_SCALE                   (1.0f / 255.0f)
 #define TRIGGER_THRESHOLD               160
 #define BUTTON_THRESHOLD                40
 

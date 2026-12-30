@@ -125,7 +125,7 @@
 #define STRREF_JADE_MASTER_NEW_GAME       130285
 #define STRREF_JADE_MASTER_COMPLETE_GAME  130286
 #define STRREF_CREDITS_DISABLED           130644
-
+#define VIDEOSCROLL_COLUMN_SCREENRESREF   1
 const STRREF CPanelOptions::aButtonStrRefOptions[NUM_OPTIONS_BUTTONS] =
 {
     STRREF_AUDIO_SETTINGS, STRREF_VIDEO_SETTINGS, STRREF_DIFFICULTY, STRREF_FEEDBACK, STRREF_CONTROL, STRREF_QUIT_GAME, STRREF_CREDITS
@@ -2915,7 +2915,7 @@ void CPanelOptionsVideo::InitScreensSetup()
     m_nScreenScroll = rand() % pScreens->GetNumRows();
     for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
     {
-        pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
+        pScreens->GetCExoStringEntry(m_nScreenScroll, VIDEOSCROLL_COLUMN_SCREENRESREF, &sImage);
         m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
         m_nScreenScroll++;
         m_nScreenScroll %= pScreens->GetNumRows();
@@ -2955,7 +2955,7 @@ void CPanelOptionsVideo::CheckScreenScroll()
             CExoString sImage;
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, 14.0f, GUI_EVENT_TYPE_APPEND);
-            pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
+            pScreens->GetCExoStringEntry(m_nScreenScroll, VIDEOSCROLL_COLUMN_SCREENRESREF, &sImage);
             m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
             m_nScreenScroll++;
             m_nScreenScroll = m_nScreenScroll % pScreens->GetNumRows();

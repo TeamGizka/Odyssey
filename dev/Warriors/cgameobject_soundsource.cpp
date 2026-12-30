@@ -606,7 +606,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 else
                 {
                     pCue->m_pCue = pPCCue;
-                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pSoundBank);
                     AddSoundCue(pCue);
                     pCue->m_bPlaying = TRUE;
                     pVOSoundBank->m_nReferences++;

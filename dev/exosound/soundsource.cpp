@@ -623,7 +623,7 @@ void CSoundSource::UpdatePosition(Vector vPosition)
     {
         m_vPosition = vPosition;
         m_vPosition.m_fZ += 0.5f;
-        if (m_pVoice != NULL && m_pSoundCue != NULL && m_pSoundCue->m_pCue != NULL && m_pSoundCue->m_pCue->m_nNotification != -1)
+        if (m_pVoice != NULL && m_pSoundCue != NULL && m_pSoundCue->m_pCue != NULL && m_pSoundCue->m_pCue->m_nNotification != SOUND_INVALID)
         {
             SOUNDAPI_Set3DParam(m_pSoundCue->m_pCue->m_nNotification, SOUND_PARAM_3D_POSITION, m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, 0);
         }
@@ -747,7 +747,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         }
                         pCue->m_pCue = pPCCue;
                         SOUNDAPI_SetNotification(pPCCue->m_nNotification, 0, pPCCue, pSoundBank);
-                        SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                        SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pSoundBank);
                     }
                     AddSoundCue(pCue);
                     if (!pCue->m_bMuted)
@@ -1089,7 +1089,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                     return;
                 }
                 pCue->m_pCue = pPCCue;
-                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pCue->m_pSoundBank);
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, SOUND_NOTIFY_STOPPED, pPCCue, pCue->m_pSoundBank);
                 pCue->m_bMuted = FALSE;
                 pCue->m_bPlaying = TRUE;
             }
@@ -1406,7 +1406,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
             return;
 
         char* szParameter = sParameter.CStr();
-        if (pPCCue->m_nNotification != -1)
+        if (pPCCue->m_nNotification != SOUND_INVALID)
         {
             CSoundVariation* pVariation = pPCCue->m_pVariation;
             _PCSoundSound* pProperties = pVariation->m_pProperties;
@@ -1427,7 +1427,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
                 {
                     nVolume = 0;
                 }
-                if (pPCCue->m_nNotification != -1)
+                if (pPCCue->m_nNotification != SOUND_INVALID)
                 {
                     if (NoSoundFlag)
                     {
@@ -1495,7 +1495,7 @@ void CSoundSource::CalculateObstruction(BOOL bForce)
             m_fObstruction = fObstruction;
             m_nObstructionVolume = m_nObstructionFade - (int)(g_pExoSound->m_nObstructionVolume * fObstruction);
             CSoundCue* pCue = GetSoundCue(0);
-            if (pCue != NULL && pCue->m_pCue != NULL && pCue->m_pCue->m_nNotification != -1)
+            if (pCue != NULL && pCue->m_pCue != NULL && pCue->m_pCue->m_nNotification != SOUND_INVALID)
             {
                 int nVolume = pCue->m_pCue->m_nVolume + m_nObstructionVolume;
                 if (NoSoundFlag)

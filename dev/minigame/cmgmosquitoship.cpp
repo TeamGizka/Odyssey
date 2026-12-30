@@ -16,7 +16,7 @@
 #include "mgobjmanager.h"
 #include "cminigame.h"
 
-#define MG_TEAM_PLAYER                  1
+//
 
 
 #define MGSPREAD_ANGLE                  15.0f

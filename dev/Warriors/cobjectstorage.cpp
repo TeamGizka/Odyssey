@@ -31,7 +31,7 @@
 
 #define MAX_SELECTABLE_OBJECTS      32
 #define SELECTABLE_NEAR_RANGE       0.5f
-#define SELECTABLE_ANGLE_BIAS       0.017453292f
+#define SELECTABLE_ANGLE_BIAS       DEG_TO_RAD
 
 //
 #define GFF_FILE_CORRUPT            3
@@ -730,7 +730,7 @@ void CObjectStorageLists::CalculateRoom()
         }
         else
         {
-            m_pObjects[nObject]->m_nRoom = -1;
+            m_pObjects[nObject]->m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
         }
     }
 }
@@ -1522,7 +1522,7 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
         //
         CExoString sFileName;
         sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF);
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID);
         pGFF = new CResGFF();
         int nResult = pGFF->GetFileData(sFileName.CStr());
         if (nResult != 0)
@@ -1926,7 +1926,7 @@ CGameObject* CObjectStorage::GetElementAt(unsigned long nArea, unsigned long nOb
 // PC 0x00461360
 CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned long nArea, unsigned long nObjectType)
 {
-    if (nArea == 0xFFFFFFFF)
+    if (nArea == OBJECT_INVALID)
     {
         nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     }

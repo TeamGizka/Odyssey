@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define WIND_TWO_PI 6.2831855f
+//
 
 extern const int oldwind = 0;
 //
@@ -129,7 +129,7 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
         fPhase = fDistance / WIND_WAVE_LENGTH;
     }
 
-    float fSine = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * WIND_TWO_PI);
+    float fSine = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * TWO_PI);
     float fWave = gustWave(fSine);
 
     vWind = *pGlobalWind;

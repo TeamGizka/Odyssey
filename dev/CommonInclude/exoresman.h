@@ -85,8 +85,8 @@ enum ExoResourceType
 
 
 #define RESTYPE_RSV 3009
-
-
+#define LTR_FILE_TYPE                    0x2052544C
+#define LTR_FILE_VERSION                 0x302E3156
 
 #define RESTYPE_INVALID 0xFFFF
 

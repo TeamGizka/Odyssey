@@ -243,7 +243,7 @@ CMGEnemy::CMGEnemy()
     m_nMaxDamage = 0;
     m_bGroundUnit = false;
     m_pTarget = NULL;
-    m_nPowerUp = 0;
+    m_nPowerUp = MGPOWERUP_NONE;
     m_pParams = NULL;
     m_fPrimaryTimer = 0.0f;
     m_fSecondaryTimer = 0.0f;
@@ -371,7 +371,7 @@ void CMGEnemy::FirePrimary()
             pProjectile->m_vVelocity = vDirection;
             pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * atan2(vDirection.m_fX, vDirection.m_fY), asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             pProjectile->SetOwner(this, (Part*)m_lstPrimWeapHooks[nHook]);
-            pProjectile->m_nTeam = 0;
+            pProjectile->m_nTeam = MG_TEAM_ENEMY;
         }
     }
 }
@@ -447,7 +447,7 @@ void CMGEnemy::FireSecondary()
                 pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             }
             pProjectile->SetOwner(this);
-            pProjectile->m_nTeam = 0;
+            pProjectile->m_nTeam = MG_TEAM_ENEMY;
         }
     }
 }
@@ -484,7 +484,7 @@ bool CMGEnemy::TakeDamage(int nDamage)
     if (bKilled == true)
     {
         g_pMiniGame->AddAllegiancePoints(m_pParams->m_nAllegiancePoints);
-        if (m_nPowerUp != 0)
+        if (m_nPowerUp != MGPOWERUP_NONE)
         {
             CMGObjManager* pObjManager = &g_pMiniGame->m_cObjManager;
             pObjManager->AddPowerUp(CMGPowerUp::GetModelFromType(m_nPowerUp), vPosition, m_nPowerUp);
@@ -1296,7 +1296,7 @@ int CMGSpiritBossBall::Spawn(char* sModel, Vector& vPosition, float fSpeed, int 
         m_bGroundUnit = false;
         m_fFrequency = 1.0f;
         m_pTarget = NULL;
-        m_nPowerUp = 0;
+        m_nPowerUp = MGPOWERUP_NONE;
         m_fAngle = 0.0f;
         m_fSpin = (float)(rand() % 270) + 90.0f;
         m_pModel->SetObjectScale(1.0f, true);
@@ -1370,7 +1370,7 @@ void CMGSpiritBossBall::FirePrimary()
             float fYaw = atan2(vDirection.m_fX, vDirection.m_fY);
             pModel->SetOrientation(YawPitchRoll(-RAD_TO_DEG * fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             pProjectile->SetOwner(this, (Part*)m_lstPrimWeapHooks[nHook]);
-            pProjectile->m_nTeam = 0;
+            pProjectile->m_nTeam = MG_TEAM_ENEMY;
             pProjectile->m_fRadius = 113.0f;
         }
     }
@@ -1398,7 +1398,7 @@ void CMGSpiritBossBall::FireSecondary()
                 pModel->SetOrientation(YawPitchRoll(fYaw, asin(vDirection.m_fZ) * RAD_TO_DEG, 0.0f));
             }
             pProjectile->SetOwner(this);
-            pProjectile->m_nTeam = 0;
+            pProjectile->m_nTeam = MG_TEAM_ENEMY;
             if (!pProjectile->IsOnScreen())
             {
                 pProjectile->TakeDamage(MG_DESTROY_DAMAGE);

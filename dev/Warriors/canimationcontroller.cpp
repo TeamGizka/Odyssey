@@ -268,7 +268,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int nPlayFlags, fl
             nAnimation = ANIMATION_WALKL;
             fAnimationSpeed = fWalkSpeed;
             break;
-        case 3:
+        case COMBAT_DIRECTION_RIGHT:
             nAnimation = ANIMATION_WALKR;
             fAnimationSpeed = fWalkSpeed;
             break;

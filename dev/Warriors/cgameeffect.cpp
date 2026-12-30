@@ -222,7 +222,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     m_nExpiryCalendarDay = 0;
     m_nExpiryTimeOfDay = 0;
     m_oidCreator = OBJECT_INVALID;
-    m_nSpellId = 0xFFFFFFFF;
+    m_nSpellId = SPELL_ID_INVALID;
     m_bShowFloaties = TRUE;
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
@@ -270,7 +270,7 @@ CGameEffect::CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility)
     m_nExpiryCalendarDay = 0;
     m_nExpiryTimeOfDay = 0;
     m_oidCreator = OBJECT_INVALID;
-    m_nSpellId = 0xFFFFFFFF;
+    m_nSpellId = SPELL_ID_INVALID;
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
     m_nEffectiveDamage = 0;

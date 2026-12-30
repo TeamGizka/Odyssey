@@ -405,7 +405,7 @@ void CAurTriangleBin::CreateArrays()
             float fU = nKind % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             float fV = nKind / 2 % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             CAurGrassInfo& grass = g_GrassInfo[m_nGrassInfo];
-            float fVariation = rand() * (1.0f / 32767.0f) - 0.5f;
+            float fVariation = rand() * (1.0f / RAND_MAX) - 0.5f;
             float fSize = ((fVariation + fVariation) * grass.m_fSizeVariation + 1.0f) * fQuadSize;
 
             m_pVertices[nVertex] = qOrientation * vCorner0 * fSize + vPosition;

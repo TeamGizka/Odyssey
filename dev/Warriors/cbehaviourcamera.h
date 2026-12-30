@@ -27,8 +27,8 @@ class CWalkHitInfo;
 #define BEHAVIOUR_TYPE_FIXED_CAMERA             4212
 
 //
-#define CAMERA_SHAKE_PERIOD             0.20943952f
-#define CAMERA_SHAKE_ANGLE              0.34906584f
+#define CAMERA_SHAKE_PERIOD             (TWO_PI / 30.0f)
+#define CAMERA_SHAKE_ANGLE              (20.0f * DEG_TO_RAD)
 
 //
 #define CAMERA_BLEND_LINEAR             0

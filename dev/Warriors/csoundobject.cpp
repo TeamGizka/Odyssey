@@ -118,7 +118,7 @@ void CSoundObject::Activate()
     if (!m_cSoundCue.IsPlaying())
     {
         m_cSoundCue.Stop();
-        SoundSource_PlayCue(&m_cSoundCue, m_sSoundCue, 0xFFFFFFFF, m_fVolume);
+        SoundSource_PlayCue(&m_cSoundCue, m_sSoundCue, SOUND_CUE_DEFAULT_FLAGS, m_fVolume);
         m_bActive = TRUE;
     }
 }

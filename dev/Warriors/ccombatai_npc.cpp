@@ -31,7 +31,7 @@
 #include "cgroundpile.h"
 #include "../Aurora/aurcamera.h"
 
-//
+#include <limits.h>
 #define POWERUP_RANGE           20.0f
 
 //
@@ -76,7 +76,7 @@
 #define DIFFMODIFY_COLUMN_AIDISTANCEPADDING 11
 #define DIFFMODIFY_COLUMN_AGGRESSIVENESS 9
 #define DIFFMODIFY_COLUMN_IDLETIME      10
-#define COMBATAI_MAX_AGGRESSIVENESS     9
+//
 
 //
 #define SPELLS_COLUMN_RANGE             4
@@ -829,7 +829,7 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
                         }
                     }
                     break;
-                case 5:
+                case PROBABILITY_MODIFIER_TARGETSTYLE:
                     if (nTargetStyle == (unsigned short)nRow)
                     {
                         bApplies = TRUE;
@@ -1297,7 +1297,7 @@ void CCombatAI::DoEvasion(int nDirection)
                 nDirection = (rand() * RAND_SCALE <= 0.5f) ? COMBATAI_EVADE_LEFT : COMBATAI_EVADE_RIGHT;
             }
         }
-        m_pCombatQueue->AddElement(nDirection, 1, 0.0f, Vector(0.0f, 0.0f, 0.0f));
+        m_pCombatQueue->AddElement(nDirection, COMBATAI_ELEMENT_BLOCK, 0.0f, Vector(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -1580,13 +1580,13 @@ BOOL CCombatAI::VerifyNPCPosition(Vector& vPosition)
 // PC 0x0043B130
 void CCombatAI::MoveToPosition(Vector vPosition, int nMove)
 {
-    if (nMove == -1)
+    if (nMove == COMBATAI_MOVE_TO_POSITION)
     {
-        m_pCombatQueue->AddElement(-1, 0, 0.0f, vPosition);
+        m_pCombatQueue->AddElement(COMBATAI_MOVE_TO_POSITION, COMBATAI_ELEMENT_MOVE, 0.0f, vPosition);
     }
     else
     {
-        m_pCombatQueue->AddElement(nMove, 0, 0.0f, vPosition);
+        m_pCombatQueue->AddElement(nMove, COMBATAI_ELEMENT_MOVE, 0.0f, vPosition);
     }
 }
 
@@ -1632,7 +1632,7 @@ void CCombatAI::MoveAway(float fDistance)
 {
     if (m_pCreature->GetAppearance() != NULL && !(m_pCreature->GetAppearance()->m_fDriveAnimWalk * g_pAppBase->GetFrameTime() > fDistance))
     {
-        m_pCombatQueue->AddElement(COMBATAI_MOVE_AWAY, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
+        m_pCombatQueue->AddElement(COMBATAI_MOVE_AWAY, COMBATAI_ELEMENT_MOVE, fDistance, Vector(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -1652,7 +1652,7 @@ void CCombatAI::MoveCloser(float fDistance)
                 return;
             }
         }
-        m_pCombatQueue->AddElement(COMBATAI_MOVE_CLOSER, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
+        m_pCombatQueue->AddElement(COMBATAI_MOVE_CLOSER, COMBATAI_ELEMENT_MOVE, fDistance, Vector(0.0f, 0.0f, 0.0f));
     }
 }
 
@@ -1663,11 +1663,11 @@ void CCombatAI::Rotate(float fDistance, BOOL bLeft)
     {
         if (bLeft)
         {
-            m_pCombatQueue->AddElement(COMBATAI_MOVE_ROTATE_LEFT, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
+            m_pCombatQueue->AddElement(COMBATAI_MOVE_ROTATE_LEFT, COMBATAI_ELEMENT_MOVE, fDistance, Vector(0.0f, 0.0f, 0.0f));
         }
         else
         {
-            m_pCombatQueue->AddElement(COMBATAI_MOVE_ROTATE_RIGHT, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
+            m_pCombatQueue->AddElement(COMBATAI_MOVE_ROTATE_RIGHT, COMBATAI_ELEMENT_MOVE, fDistance, Vector(0.0f, 0.0f, 0.0f));
         }
     }
 }
@@ -2775,7 +2775,7 @@ void CCombatAI::AvoidObstacle()
             CCombatAIElement cElement;
             if (m_pCreature->IsPointInActiveCombatAreas(m_vMovePosition) && m_pCreature->SafePoint(m_vMovePosition, TRUE, (unsigned long)-1))
             {
-                cElement.m_nMove = -1;
+                cElement.m_nMove = COMBATAI_MOVE_TO_POSITION;
                 cElement.m_nType = COMBATAI_ELEMENT_MOVE;
                 cElement.m_fDistance = 0.0f;
                 cElement.m_vPosition = m_vMovePosition;
@@ -2783,7 +2783,7 @@ void CCombatAI::AvoidObstacle()
             }
             else
             {
-                cElement.m_nMove = -1;
+                cElement.m_nMove = COMBATAI_MOVE_TO_POSITION;
                 cElement.m_nType = COMBATAI_ELEMENT_MOVE;
                 cElement.m_fDistance = 0.0f;
                 cElement.m_vPosition = m_pTarget->m_cPositional.GetPosition();
@@ -2952,7 +2952,7 @@ void CCombatAI::SetDamageRanges()
     CStyleAdvanceInfo* pAdvanceInfo = &m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
     unsigned int nMovesLearned = pAdvanceInfo->m_nMovesLearned;
     m_bCheckChi = FALSE;
-    m_nChiThreshold = 0x7FFFFFFF;
+    m_nChiThreshold = INT_MAX;
     for (int nMove = 0; nMove < nNumMoves; nMove++)
     {
         if (pStyleTree->GetStyleStorage(nStyle)->GetMoveExists(nMove))
@@ -3009,7 +3009,7 @@ void CCombatAI::SetDamageRanges()
             }
         }
     }
-    if (m_nChiThreshold == 0x7FFFFFFF)
+    if (m_nChiThreshold == INT_MAX)
     {
         m_nChiThreshold = 0;
     }

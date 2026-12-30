@@ -629,7 +629,7 @@ void CGameObject_Effects::ClearSpellEffectsOnOthers()
 // PC 0x004E0130
 BOOL CGameObject_Effects::HasSpellEffectApplied(unsigned long nSpellId)
 {
-    if (nSpellId != 0xFFFFFFFF)
+    if (nSpellId != SPELL_ID_INVALID)
     {
         for (int i = 0; i < m_lEffects.GetSize(); i++)
         {

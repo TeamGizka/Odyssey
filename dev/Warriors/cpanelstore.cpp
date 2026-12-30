@@ -49,8 +49,8 @@
 #define STRREF_HELP_SELL            130266
 #define STRREF_HELP_BACK            130267
 
-//
-//
+#define ITEM_LONGSWORD_UPGRADE      367
+#define ITEM_STAFF_UPGRADE          369
 //
 //
 //
@@ -390,11 +390,11 @@ void CPanelStore::SetStore(CStore* pStore)
         m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
         if (bHasStyle1)
         {
-            m_pStoreInventory->RemoveItem(367, 1);
+            m_pStoreInventory->RemoveItem(ITEM_LONGSWORD_UPGRADE, 1);
         }
         if (bHasStyle2)
         {
-            m_pStoreInventory->RemoveItem(369, 1);
+            m_pStoreInventory->RemoveItem(ITEM_STAFF_UPGRADE, 1);
         }
     }
 }

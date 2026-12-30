@@ -1700,10 +1700,10 @@ void CWaveBank::ShutDown()
         for (unsigned int i = 0; i < m_pData->m_nNumWaves; i++)
         {
             CWaveData* pWave = &m_pData->m_pWaves[i];
-            if (pWave != NULL && pWave->m_nSound != -1)
+            if (pWave != NULL && pWave->m_nSound != SOUND_INVALID)
             {
                 SOUNDAPI_Unload(pWave->m_nSound);
-                pWave->m_nSound = -1;
+                pWave->m_nSound = SOUND_INVALID;
             }
         }
         m_pData->m_nNumWaves = 0;
@@ -2033,7 +2033,7 @@ void CSoundBank::AddCue(CSoundCueBank* pCueBank)
     pCue->m_bDelayed = false;
     pCue->m_bStreamed = false;
     pCue->m_pCueData = pCueBank;
-    pCue->m_nNotification = -1;
+    pCue->m_nNotification = SOUND_INVALID;
     pCue->m_pWave = NULL;
     pCue->m_pVariation = NULL;
     int nNumCues = m_pData->m_lCues.GetSize();
@@ -2641,7 +2641,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
 // PC 0x006797B0
 void CSoundBank::StopCue(_PCSoundCue* pCue)
 {
-    if (!g_pExoSound->IsAudioStarted() || pCue == NULL || pCue->m_nNotification == -1)
+    if (!g_pExoSound->IsAudioStarted() || pCue == NULL || pCue->m_nNotification == SOUND_INVALID)
     {
         return;
     }
@@ -2657,9 +2657,9 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
         pFade->m_nSteps = SOUND_FADE_STEPS;
         pFade->m_nVolume = nVolume;
         g_pExoSound->m_lSoundFades.Add(pFade);
-        if (pCue->m_bStreamed && pCue->m_pWave != NULL && pCue->m_pWave->m_nSound != -1)
+        if (pCue->m_bStreamed && pCue->m_pWave != NULL && pCue->m_pWave->m_nSound != SOUND_INVALID)
         {
-            pCue->m_pWave->m_nSound = -1;
+            pCue->m_pWave->m_nSound = SOUND_INVALID;
             pCue->m_pWave = NULL;
         }
     }
@@ -2671,13 +2671,13 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
             if (pCue->m_bDuplicated == true)
             {
                 SOUNDAPI_Unload(pCue->m_nNotification);
-                pCue->m_nNotification = -1;
+                pCue->m_nNotification = SOUND_INVALID;
                 pCue->m_pWave = NULL;
             }
-            else if (pCue->m_pWave != NULL && pCue->m_pWave->m_nSound != -1)
+            else if (pCue->m_pWave != NULL && pCue->m_pWave->m_nSound != SOUND_INVALID)
             {
                 SOUNDAPI_Unload(pCue->m_pWave->m_nSound);
-                pCue->m_pWave->m_nSound = -1;
+                pCue->m_pWave->m_nSound = SOUND_INVALID;
                 pCue->m_pWave = NULL;
             }
             else
@@ -2686,7 +2686,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
             }
         }
     }
-    pCue->m_nNotification = -1;
+    pCue->m_nNotification = SOUND_INVALID;
     if (pCue->m_bOneShot && !pCue->m_bDelayed && !bDontFreePCSoundCue && m_pData != NULL && m_pData->m_lOneShotCues.Contains(pCue))
     {
         m_pData->m_lOneShotCues.Remove(pCue);

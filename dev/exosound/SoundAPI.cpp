@@ -3370,7 +3370,7 @@ unsigned long SOUNDAPI_DuplicateLoad(unsigned long nSound, SOUNDAPI_TYPE nNewTyp
 
 
 
-            CHECK_DSOUND(pSource->m_ppBuffers[1]->GetFormat(&cFormat, 18, NULL));
+            CHECK_DSOUND(pSource->m_ppBuffers[1]->GetFormat(&cFormat, sizeof(cFormat), NULL));
             DSBUFFERDESC cDescription;
             memset(&cDescription, 0, sizeof(cDescription));
             cDescription.dwSize = sizeof(cDescription);

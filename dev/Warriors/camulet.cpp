@@ -18,7 +18,7 @@
 CAmulet::CAmulet()
 {
     m_bActive = FALSE;
-    m_nType = 0;
+    m_nType = AMULET_STATE_NOT_FOUND;
     m_bChanged = FALSE;
     m_pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
 
@@ -206,13 +206,13 @@ int CAmulet::GetMaxNumOpenSlots()
 {
     switch (m_nType)
     {
-        case 1:
+        case AMULET_STATE_3_SLOTS:
             return 3;
-        case 2:
+        case AMULET_STATE_5_SLOTS:
             return 5;
-        case 3:
-        case 4:
-        case 5:
+        case AMULET_STATE_7_SLOTS:
+        case AMULET_STATE_9_SLOTS:
+        case AMULET_STATE_SPIRIT_FORM:
             return 7;
     }
     return 0;
@@ -269,5 +269,5 @@ void CAmulet::AddGemEffects()
 void CAmulet::SetState(int nState)
 {
     m_nType = (unsigned char)nState;
-    m_bActive = m_nType != 0;
+    m_bActive = m_nType != AMULET_STATE_NOT_FOUND;
 }

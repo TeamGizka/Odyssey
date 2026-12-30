@@ -28,7 +28,7 @@ class CCombatAIQueue;
 
 #define NEUTRAL_ANIMATION_DEFAULT       8
 
-//
+#define COMBATAI_MAX_AGGRESSIVENESS     9
 //
 //
 //

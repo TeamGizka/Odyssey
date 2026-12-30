@@ -20,10 +20,10 @@ BOOL CTlkTable::STRREF_ON = FALSE;
 #define TLK_STRREF_EVADE_HOLD 130678
 #define TLK_STRREF_EVADE_OFF 130679
 
-//
-//
-//
-//
+#define STRINGTOKENS_COLUMN_TOKEN 0
+#define STRINGTOKENS_COLUMN_ACTIONCODE 1
+#define STRINGTOKENS_COLUMN_DEFAULT 2
+#define STRINGTOKENS_COLUMN_STRREF1 3
 //
 //
 //
@@ -1353,14 +1353,14 @@ BOOL CTlkTable::OpenFile(const CExoString& sFileName)
     m_pTokens = new CTlkTableToken[m_nTokens];
     for (unsigned long nRow = 0; nRow < m_nTokens; nRow++)
     {
-        c2DA.GetCExoStringEntry(nRow, 0, &m_pTokens[nRow].m_sToken);
-        c2DA.GetINTEntry(nRow, 1, &nValue);
+        c2DA.GetCExoStringEntry(nRow, STRINGTOKENS_COLUMN_TOKEN, &m_pTokens[nRow].m_sToken);
+        c2DA.GetINTEntry(nRow, STRINGTOKENS_COLUMN_ACTIONCODE, &nValue);
         m_pTokens[nRow].m_nActionCode = nValue;
-        c2DA.GetINTEntry(nRow, 2, &nValue);
+        c2DA.GetINTEntry(nRow, STRINGTOKENS_COLUMN_DEFAULT, &nValue);
         m_pTokens[nRow].m_nStrRefDefault = nValue;
         for (unsigned long nCol = 0; nCol < 4; nCol++)
         {
-            c2DA.GetINTEntry(nRow, nCol + 3, &nValue);
+            c2DA.GetINTEntry(nRow, nCol + STRINGTOKENS_COLUMN_STRREF1, &nValue);
             m_pTokens[nRow].m_nStrRef[nCol] = nValue;
         }
         m_pTokens[nRow].m_nHash = CExoHash::Hash(m_pTokens[nRow].m_sToken.CStr(), m_pTokens[nRow].m_sToken.GetLength());

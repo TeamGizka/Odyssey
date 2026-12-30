@@ -336,7 +336,7 @@ static const float cosLookUpTable[32] = {
 inline float cosineLUT(float fAngle)
 {
     int nIndex;
-    roundToInt(nIndex, fAngle * 5.092958f);
+    roundToInt(nIndex, fAngle * (16.0f / PI));
     return cosLookUpTable[nIndex & 31];
 }
 static const float sinLookUpTable[32] = {
@@ -351,7 +351,7 @@ static const float sinLookUpTable[32] = {
 inline float sineLUT(float fAngle)
 {
     int nIndex;
-    roundToInt(nIndex, fAngle * 5.092958f);
+    roundToInt(nIndex, fAngle * (16.0f / PI));
     return sinLookUpTable[nIndex & 31];
 }
 static inline void roundToInt(int& iResult, float fValue)

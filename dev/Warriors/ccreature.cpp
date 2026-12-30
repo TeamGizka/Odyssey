@@ -27,7 +27,6 @@
 #define MAX_EFFECT_DURATION_PLAYER      5.0f
 #define MAX_EFFECT_DURATION             20.0f
 
-//
 #define MAX_TURN_PER_FRAME              10.0f
 #define EFFECT_2DA_DECAPITATION         2
 #define DEATH_REGULAR                   1
@@ -36,6 +35,7 @@
 #define MATERIAL_MASK_NONBLOCKING_PLAYER 3
 #define ITEMS_COLUMN_TYPE               1
 #define ITEMS_COLUMN_ID                 2
+#define ITEMS_COLUMN_NAME               6
 #define ITEMS_COLUMN_SCRIPT             8
 #define OVERMATERIALS_COLUMN_MAT        1
 #define STYLESUPERLIST_COLUMN_STYLEDATA 4
@@ -168,11 +168,11 @@ float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 #define STYLE_FIRE              5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
-//
-//
-//
-//
-//
+#define IMPROVEMENTS_COLUMN_EFFECT0     1
+#define IMPROVEMENTS_COLUMN_PARAMETER0  2
+#define IMPROVEMENTS_COLUMN_EFFECT1     3
+#define IMPROVEMENTS_COLUMN_PARAMETER1  4
+#define COMBAT_ANIMATION_BLOCK          74
 //
 //
 //
@@ -676,7 +676,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
         {
             if (nSwing < SWING_SOUND_APPEARANCE_1 || nSwing > SWING_SOUND_APPEARANCE_3)
             {
-                ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(CExoString(asSwingCues[nSwing]), -1);
+                ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(CExoString(asSwingCues[nSwing]), SOUND_CUE_DEFAULT_FLAGS);
                 g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
             }
             else
@@ -684,7 +684,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
                 CExoString sCue;
                 g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), "SwingSound", &sCue);
                 sCue = sCue + CExoString(nSwing - (SWING_SOUND_APPEARANCE_1 - 1));
-                ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, -1);
+                ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, SOUND_CUE_DEFAULT_FLAGS);
                 g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
             }
         }
@@ -694,7 +694,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 // PC 0x004B6200
 void WeaponHitGroundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
 {
-    ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue("SND_wpn_gnd", -1);
+    ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue("SND_wpn_gnd", SOUND_CUE_DEFAULT_FLAGS);
 }
 
 // PC 0x004BA1D0
@@ -739,15 +739,15 @@ void AmbientSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void
     int nSound = (int)pEventData;
     if (nSound == AMBIENT_SOUND_CLAP)
     {
-        pCreature->m_cSoundSource.PlayOneShotCue("amb_clap", -1);
+        pCreature->m_cSoundSource.PlayOneShotCue("amb_clap", SOUND_CUE_DEFAULT_FLAGS);
     }
     else if (nSound == AMBIENT_SOUND_MUSKET)
     {
-        pCreature->m_cSoundSource.PlayOneShotCue("pl_musket_fire", -1);
+        pCreature->m_cSoundSource.PlayOneShotCue("pl_musket_fire", SOUND_CUE_DEFAULT_FLAGS);
     }
     else if (nSound == AMBIENT_SOUND_DOG)
     {
-        pCreature->m_cSoundSource.PlayOneShotCue("dog", -1);
+        pCreature->m_cSoundSource.PlayOneShotCue("dog", SOUND_CUE_DEFAULT_FLAGS);
     }
 }
 
@@ -805,8 +805,8 @@ CCreature::CCreature()
     m_nAttackSoundDelay = 2 * (rand() % 5) + 15;
     m_eEmotion = 0;
     m_bEmotionHeld = FALSE;
-    m_nSpawnAnimation = 0xFFFF;
-    m_nDespawnAnimation = 0xFFFF;
+    m_nSpawnAnimation = CREATURE_SPAWN_ANIMATION_NONE;
+    m_nDespawnAnimation = CREATURE_SPAWN_ANIMATION_NONE;
     m_pCombatAnimation = NULL;
     m_fDespawnTime = 0.0f;
     m_pDeathCallBack = NULL;
@@ -822,7 +822,7 @@ CCreature::CCreature()
     m_nOverrideHead = 0;
     m_nLastHitStyle = -1;
     m_nNeutralBehavior = 0;
-    m_nTurnAnimation = 0xFFFF;
+    m_nTurnAnimation = TURN_ANIMATION_NONE;
     m_nFavoredMove = 0;
     m_nCutsceneMove = -1;
     m_nTemporaryStyleDuration = 0;
@@ -843,7 +843,7 @@ CCreature::CCreature()
     m_pTravelGiverEffect = NULL;
     m_bHexGridValid = TRUE;
     m_fTurnAngle = 60.0f;
-    m_nAlignment = 127;
+    m_nAlignment = ALIGNMENT_NEUTRAL;
     m_oidLastCombatTarget = CObjectId::INVALID_OID;
     m_nCastVFXCrust = -1;
     m_nHarmonicComboStyle = -1;
@@ -904,7 +904,7 @@ void CCreature::Clean()
     m_fTimeFactor = 1.0f;
     m_fChiCharge = 0.0f;
     m_fHealth = 0.0f;
-    m_nAlignment = 127;
+    m_nAlignment = ALIGNMENT_NEUTRAL;
     m_bTemporaryStyle = 0;
     if (m_pCombatAI)
     {
@@ -968,9 +968,9 @@ void CCreature::DeleteReplayModelAnimState()
     }
 }
 
-#define HENCHMAN_SELECTED               1
-#define HENCHMAN_LEAVING                2
-#define HENCHMAN_GONE                   3
+//
+//
+//
 #define ANIMATION_RUN_COMBAT            6
 #define CORPSE_DEACTIVATE_DELAY         3000
 #define MIN_CREATURE_ALPHA              0.4f
@@ -1019,7 +1019,7 @@ void CCreature::Init()
     m_fAnimationStrafe = 0.0f;
     m_bResistanceOverridden = 0;
     m_fDamageScale = 1.0f;
-    m_nAlignment = 127;
+    m_nAlignment = ALIGNMENT_NEUTRAL;
     m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
     m_fTimeFactor = 1.0f;
 
@@ -1327,7 +1327,7 @@ void CCreature::UpdateOrientation()
             {
                 CCombatAnimationElement cElement;
                 cElement.m_nType = COMBAT_ANIM_TYPE_TRANSITION;
-                cElement.m_nAnimation = 3;
+                cElement.m_nAnimation = META_ANIMATION_BLOCK;
                 cElement.m_nMove = m_nTurnAnimation;
                 cElement.m_fSpeed = fAngle;
                 m_pCombatAnimation->QueueCombatAnimation(cElement);
@@ -1856,7 +1856,7 @@ void CCreature::Activate()
     {
         SetPositionFar(m_cPositional.GetPosition());
     }
-    m_nRoom = -1;
+    m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
     DetermineRoom();
     SetOrientationFar(m_cPositional.GetOrientation());
     m_fAnimationStrafe = 0.0f;
@@ -1962,11 +1962,11 @@ void CCreature::Activate()
     if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(m_pAppearance->GetAppearance(), "DefaultSoundCue", &sSoundCue))
     {
         m_pLoopingSoundCue = new CSoundCue;
-        PlayLoopingSound(m_pLoopingSoundCue, sSoundCue, (unsigned long)-1);
+        PlayLoopingSound(m_pLoopingSoundCue, sSoundCue, SOUND_CUE_DEFAULT_FLAGS);
     }
     m_vFarPosition = m_cPositional.GetPosition();
     SetChiMode(CHI_MODE_STRIKE);
-    if (m_nSpawnAnimation != 0xFFFF)
+    if (m_nSpawnAnimation != CREATURE_SPAWN_ANIMATION_NONE)
     {
         SetAnimation(m_nSpawnAnimation, 1.0f, 2050);
     }
@@ -2013,7 +2013,7 @@ void CCreature::Activate()
 // PC 0x004C7680
 void CCreature::Deactivate(BOOL bKeepActive)
 {
-    if (m_nDespawnAnimation != 0xFFFF)
+    if (m_nDespawnAnimation != CREATURE_SPAWN_ANIMATION_NONE)
     {
         if (m_bEnableOrientationChange)
         {
@@ -2172,7 +2172,7 @@ BOOL CCreature::PlayAnimationBySpeed(int nAnimation, int nPlayFlags)
     {
         return FALSE;
     }
-    if (m_nTurnAnimation != 0xFFFF)
+    if (m_nTurnAnimation != TURN_ANIMATION_NONE)
     {
         return FALSE;
     }
@@ -2339,7 +2339,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     }
     if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
     {
-        m_nAlignment = pRes->ReadFieldINT(&cStats, "Alignment", bSuccess, 127);
+        m_nAlignment = pRes->ReadFieldINT(&cStats, "Alignment", bSuccess, ALIGNMENT_NEUTRAL);
     }
     if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
     {
@@ -3199,7 +3199,7 @@ BOOL CCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldINT(&cStats, m_nIntimidate, "Intimidate", 0);
     pRes->WriteFieldINT(&cStats, m_nIntuition, "Intuition", 0);
     pRes->WriteFieldINT(&cStats, m_nMinimumHealth, "MinimumHealth", 0);
-    pRes->WriteFieldINT(&cStats, m_nAlignment, "Alignment", 127);
+    pRes->WriteFieldINT(&cStats, m_nAlignment, "Alignment", ALIGNMENT_NEUTRAL);
     CResStruct cFocus;
     pRes->AddStructToStruct(&cFocus, &cStats, "Focus", 0);
     m_cFocus.Save(pRes, &cFocus);
@@ -3468,7 +3468,7 @@ void CCreature::HandleLandingEvent()
                 C2DA* pBodyFallSounds = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYFALLSOUNDS);
                 if (pBodyFallSounds->GetCExoStringEntry(nBodyFallType, sMaterial, &sCue))
                 {
-                    m_cSoundSource.PlayOneShotCue(sCue, (unsigned long)-1);
+                    m_cSoundSource.PlayOneShotCue(sCue, SOUND_CUE_DEFAULT_FLAGS);
                     g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_LANDING);
                 }
             }
@@ -3538,7 +3538,7 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
         pFootsteps->GetINTEntry(nFootstepType, "Rolling", &bRolling);
         if (!bRolling && pFootsteps->GetCExoStringEntry(nFootstepType, sMaterial, &sSound))
         {
-            m_cSoundSource.PlayOneShotCue(sSound, 0xFFFFFFFF);
+            m_cSoundSource.PlayOneShotCue(sSound, SOUND_CUE_DEFAULT_FLAGS);
             g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_FOOTSTEP);
         }
     }
@@ -3928,7 +3928,7 @@ void CCreature::Update()
         m_fDespawnTime -= g_pAppBase->GetFrameTime();
         if (m_fDespawnTime < 0.0f)
         {
-            m_nDespawnAnimation = 0xFFFF;
+            m_nDespawnAnimation = CREATURE_SPAWN_ANIMATION_NONE;
             m_fDespawnTime = 0.0f;
             Deactivate();
         }
@@ -4410,7 +4410,7 @@ void CCreature::UpdateState()
         }
         if (!m_aSoundCues[0].IsPlaying())
         {
-            PlayLoopingSound(&m_aSoundCues[0], g_pCreatureSounds[0], 0xFFFFFFFF);
+            PlayLoopingSound(&m_aSoundCues[0], g_pCreatureSounds[0], SOUND_CUE_DEFAULT_FLAGS);
         }
     }
     else if (m_bHealingEffect)
@@ -7996,7 +7996,7 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
                     pCombos->GetINTEntry(nCombo, "ScreenShake", &nShake);
                     if (nShake > 0)
                     {
-                        AsCPlayerCreature()->VisualEffect_Create(nShake, TRUE, EFFECT_LOD_NEVER, 0, 0, 0xFFFFFFFF, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                        AsCPlayerCreature()->VisualEffect_Create(nShake, TRUE, EFFECT_LOD_NEVER, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                     }
                     if (m_pCombatAI->ThrowCoin(0.25f))
                     {
@@ -10116,7 +10116,7 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, BOOL bInstant, BOOL bForc
         {
             CCombatAnimationElement cElement;
             cElement.m_nType = COMBAT_ANIM_TYPE_TRANSITION;
-            cElement.m_nAnimation = 2;
+            cElement.m_nAnimation = META_ANIMATION_SWITCH_STYLE;
             cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
             cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
             cElement.m_nMove = nIndex;
@@ -11268,9 +11268,9 @@ int CCreature::GetStatusFlag(unsigned short nStatus)
 // PC 0x004B8240
 void CCreature::SetAggressivenessValue(unsigned short nAggressiveness)
 {
-    if (nAggressiveness > 9)
+    if (nAggressiveness > COMBATAI_MAX_AGGRESSIVENESS)
     {
-        m_nAggressiveness = 9;
+        m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
     }
     else
     {
@@ -11612,7 +11612,7 @@ void CCreature::AcquireGem(int nItem, int nCount, BOOL bSilent)
             CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
             CExoLocString lsText;
 
-            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
+            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_NAME));
             g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
         }
     }
@@ -11756,10 +11756,10 @@ void CCreature::AcquireImprovement(int nItem, int nCount, BOOL bSilent)
         int nImprovement;
         g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ID, &nImprovement);
         C2DA* pImprovements = g_pRules->Get2DArrays()->Get2DA(TWODA_IMPROVEMENTS);
-        int nFirstEffect = pImprovements->GetINTEntry(nImprovement, 1);
-        int nFirstParameter = pImprovements->GetINTEntry(nImprovement, 2);
-        int nSecondEffect = pImprovements->GetINTEntry(nImprovement, 3);
-        int nSecondParameter = pImprovements->GetINTEntry(nImprovement, 4);
+        int nFirstEffect = pImprovements->GetINTEntry(nImprovement, IMPROVEMENTS_COLUMN_EFFECT0);
+        int nFirstParameter = pImprovements->GetINTEntry(nImprovement, IMPROVEMENTS_COLUMN_PARAMETER0);
+        int nSecondEffect = pImprovements->GetINTEntry(nImprovement, IMPROVEMENTS_COLUMN_EFFECT1);
+        int nSecondParameter = pImprovements->GetINTEntry(nImprovement, IMPROVEMENTS_COLUMN_PARAMETER1);
         if (nFirstEffect > 0)
         {
             CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nFirstEffect, nFirstParameter);
@@ -11941,7 +11941,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
 {
     if (IsBlocking() && !nDamage)
     {
-        BOOL bLarge = m_nBlockAnimation == 74;
+        BOOL bLarge = m_nBlockAnimation == COMBAT_ANIMATION_BLOCK;
         if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_ID || GetId() == g_pAppBase->GetFocusCreature())
         {
             *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LEFT : DAMAGE_ANIMATION_BLOCK_RIGHT;
@@ -12084,7 +12084,7 @@ void CCreature::PlayLoopingSound(unsigned long nSound, BOOL bPlay)
     {
         if (!m_aSoundCues[nSound].IsPlaying())
         {
-            PlayLoopingSound(&m_aSoundCues[nSound], g_pCreatureSounds[nSound], 0xFFFFFFFF);
+            PlayLoopingSound(&m_aSoundCues[nSound], g_pCreatureSounds[nSound], SOUND_CUE_DEFAULT_FLAGS);
         }
     }
     else
@@ -14507,8 +14507,8 @@ int CCreature::GetChiModeCrustEffect()
 {
     if (AsCPlayerCreature())
     {
-        int nAlignment = m_nAlignment - 127;
-        if (m_nAlignment < 127)
+        int nAlignment = m_nAlignment - ALIGNMENT_NEUTRAL;
+        if (m_nAlignment < ALIGNMENT_NEUTRAL)
         {
             nAlignment--;
         }

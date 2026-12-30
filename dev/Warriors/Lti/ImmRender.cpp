@@ -167,7 +167,7 @@ void ImmRender::End(unsigned long nVertices)
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
     m_pVertex = NULL;
     Dx9State::SetStreamSource(0, m_pBuffer, 0, m_nStride);
-    if (nVertices != -1)
+    if (nVertices != IMMRENDER_NO_COUNT)
         m_nVertices = nVertices;
     switch (m_nType)
     {

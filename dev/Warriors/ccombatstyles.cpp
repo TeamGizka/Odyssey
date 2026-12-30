@@ -27,7 +27,7 @@
 #include "cbehaviourcamera.h"
 
 #define CHI_MODE_STRIKE                 2
-#define MOVE_NONE                       -1
+//
 #define MOVE_BLOCK                      0
 #define MOVE_CHARGE                     1
 #define MOVE_MAX_CHAIN                  10
@@ -40,13 +40,13 @@
 #define MOVE_INPUT_CHARGE               0x1000
 #define MOVE_INPUT_ALL                  0x1111
 
-#define ACTION_COMBAT_PUNCH             0
-#define ACTION_COMBAT_KICK              1
-#define ACTION_COMBAT_BLOCK             2
-#define ACTION_COMBAT_SLAM              11
-#define ACTION_COMBAT_CLEAR             12
+//
+//
+//
+//
+//
 
-#define ACTION_COMBAT_NONE              -1
+//
 #define ACTION_COMBAT_DOUBLEPUNCH       15
 #define ACTION_COMBAT_TRIPLEPUNCH       16
 #define ACTION_COMBAT_QUADPUNCH         17

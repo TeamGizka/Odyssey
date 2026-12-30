@@ -35,10 +35,10 @@
 #define STRREF_MIND_DESCRIPTION     61468
 #define STRREF_SPIRIT_DESCRIPTION   61471
 
-//
-//
-//
-//
+#define GUICHARMODEL_COLUMN_LEFT    1
+#define GUICHARMODEL_COLUMN_TOP     2
+#define GUICHARMODEL_COLUMN_WIDTH   3
+#define GUICHARMODEL_COLUMN_HEIGHT  4
 //
 //
 //
@@ -249,10 +249,10 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
 
     for (int nMove = 0; nMove < NUM_CHAR_MODEL_MOVES; nMove++)
     {
-        pMoves->GetINTEntry(nMove, 1, &m_lMoves[nMove].m_cExtent.m_nLeft);
-        pMoves->GetINTEntry(nMove, 2, &m_lMoves[nMove].m_cExtent.m_nTop);
-        pMoves->GetINTEntry(nMove, 3, &m_lMoves[nMove].m_cExtent.m_nWidth);
-        pMoves->GetINTEntry(nMove, 4, &m_lMoves[nMove].m_cExtent.m_nHeight);
+        pMoves->GetINTEntry(nMove, GUICHARMODEL_COLUMN_LEFT, &m_lMoves[nMove].m_cExtent.m_nLeft);
+        pMoves->GetINTEntry(nMove, GUICHARMODEL_COLUMN_TOP, &m_lMoves[nMove].m_cExtent.m_nTop);
+        pMoves->GetINTEntry(nMove, GUICHARMODEL_COLUMN_WIDTH, &m_lMoves[nMove].m_cExtent.m_nWidth);
+        pMoves->GetINTEntry(nMove, GUICHARMODEL_COLUMN_HEIGHT, &m_lMoves[nMove].m_cExtent.m_nHeight);
         m_lMoves[nMove].m_fTimeAway = 0.0f;
         m_lMoves[nMove].m_fTimeBack = 0.0f;
     }

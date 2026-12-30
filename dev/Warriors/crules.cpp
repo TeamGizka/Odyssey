@@ -8,9 +8,9 @@
 #include "exo2da.h"
 #include "crules.h"
 
+#include <limits.h>
 //
-//
-//
+#define LEVELXP_COLUMN_XP               0
 //
 //
 //
@@ -146,11 +146,11 @@ unsigned long CRules::GetXpNeededForLevel(unsigned char nLevel)
 {
     if (nLevel >= g_pRules->Get2DArrays()->Get2DA(TWODA_LEVELXP)->GetNumRows())
     {
-        return 0x7FFFFFFF;
+        return INT_MAX;
     }
 
     C2DA* pXPTable = g_pRules->Get2DArrays()->Get2DA(TWODA_LEVELXP);
-    return pXPTable->GetINTEntry(nLevel, 0);
+    return pXPTable->GetINTEntry(nLevel, LEVELXP_COLUMN_XP);
 }
 
 // PC 0x0046A050

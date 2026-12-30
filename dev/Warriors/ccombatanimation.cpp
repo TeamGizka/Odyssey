@@ -51,11 +51,11 @@
 #define COMBAT_ANIM_TYPE_NONE           15
 
 //
-#define META_ANIMATION_RESET            0
-#define META_ANIMATION_RESET_IF_ALIVE   1
-#define META_ANIMATION_SWITCH_STYLE     2
-#define META_ANIMATION_BLOCK            3
-#define META_ANIMATION_IGNORE           4
+//
+//
+//
+//
+//
 
 //
 #define MOVE_INPUT_LIGHT                1
@@ -2097,7 +2097,7 @@ void CCombatAnimQueue::Reset()
 void CCombatAnimQueue::RemoveElement(int nIndex)
 {
     m_aQueue[nIndex].m_nAnimation = -1;
-    m_aQueue[nIndex].m_nMove = -1;
+    m_aQueue[nIndex].m_nMove = MOVE_NONE;
     m_aQueue[nIndex].m_nStyle = 0;
     m_aQueue[nIndex].m_nStyleLevel = 0;
     m_aQueue[nIndex].m_fSpeed = 1.0f;

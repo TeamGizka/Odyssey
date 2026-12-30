@@ -490,11 +490,11 @@ int CAurBehaviorNavigate::Control(float fTimeStep)
             qOrientation = Quaternion(vForward, fAngle) * qOrientation;
             vRight = qOrientation * cross(m_vUp, m_vForward);
         }
-        Quaternion qTurn(zaxis, m_fTurn * fTimeStep * 0.017453292f);
+        Quaternion qTurn(zaxis, m_fTurn * fTimeStep * DEG_TO_RAD);
         m_fTurn = 0.0f;
         vRight.m_fZ = 0.0f;
         vRight = normalize(vRight);
-        Quaternion qTilt(vRight, m_fTilt * fTimeStep * 0.017453292f);
+        Quaternion qTilt(vRight, m_fTilt * fTimeStep * DEG_TO_RAD);
         m_fTilt = 0.0f;
         if (m_fSpeed != 0.0f)
         {

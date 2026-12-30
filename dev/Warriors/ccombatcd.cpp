@@ -250,7 +250,7 @@ int CCombatCDElement::Init()
     m_oidAttacker = CObjectId::INVALID_ID;
     m_oidTarget = CObjectId::INVALID_ID;
     m_nAnimation = 0;
-    m_nMove = -1;
+    m_nMove = MOVE_NONE;
     m_nStyle = 0;
     m_nStyleLevel = 1;
     m_bActive = FALSE;

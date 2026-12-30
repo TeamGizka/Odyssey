@@ -654,7 +654,7 @@ void CPlayerCreature::Init()
     {
         m_pJournal = new CJournal(this);
     }
-    m_nDriveState = 0;
+    m_nDriveState = PLAYER_DRIVE_NONE;
     m_bCameraTransition = 0;
     m_bWalking = 0;
     m_fPreviousLookInput = 0.0f;
@@ -1203,7 +1203,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 
 
     BOOL bVisibility = FALSE;
-    m_nRoom = -1;
+    m_nRoom = GAMEOBJECT_ROOM_UNKNOWN;
     if (pArea->m_nRooms > 0)
     {
         CAurScene* pScene = pArea->GetScene();
@@ -2590,11 +2590,11 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
     {
         if (fMoveX == 0.0f && fMoveY == 0.0f)
         {
-            if (m_nDriveState == 1)
+            if (m_nDriveState == PLAYER_DRIVE_DRIVING)
             {
                 ClearAllActions();
             }
-            m_nDriveState = 0;
+            m_nDriveState = PLAYER_DRIVE_NONE;
             if (GetStatus(STATUS_EVASION))
             {
                 return;
@@ -2620,9 +2620,9 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
         }
 
         m_nSelectionNth = 0;
-        if (m_nDriveState != 1)
+        if (m_nDriveState != PLAYER_DRIVE_DRIVING)
         {
-            if (m_nDriveState == 0)
+            if (m_nDriveState == PLAYER_DRIVE_NONE)
             {
                 ClearAllActions();
                 if (GetAIActive())
@@ -2932,7 +2932,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_INVALID, TRUE);
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
                     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
                     {
@@ -5430,7 +5430,7 @@ BOOL CPlayerCreature::GetHenchmanAvailable(int nHenchman, int nType)
 STRREF CPlayerCreature::GetHenchmanLockStrRef(int nHenchman)
 {
     int nStrRef = TLK_STRREF_HENCHMAN_LOCKED;
-    if (m_aHenchmen[nHenchman].m_nLockStrRef != -1)
+    if (m_aHenchmen[nHenchman].m_nLockStrRef != STRREF_INVALID)
     {
         nStrRef = m_aHenchmen[nHenchman].m_nLockStrRef;
     }
@@ -10162,7 +10162,7 @@ void CPlayerCreature::UpdateHeartbeatFeedback()
     {
         if (!m_cHeartbeatCue.IsPlaying())
         {
-            g_pExoSound->Play2DCue(&m_cHeartbeatCue, "gui_heartbeat", 0xFFFFFFFF, FALSE);
+            g_pExoSound->Play2DCue(&m_cHeartbeatCue, "gui_heartbeat", SOUND_CUE_DEFAULT_FLAGS, FALSE);
         }
         g_pExoSound->SetParameter(&m_cHeartbeatCue, "health", fRatio, 0);
         if (m_nHeartbeatRumble >= 0)

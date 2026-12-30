@@ -27,10 +27,11 @@ class CReplayAnimState;
 #define STAT_CHI        1
 #define STAT_FOCUS      2
 #define STAT_DRUNK      3
-//
+#define ALIGNMENT_NEUTRAL   127
 #define FAVORED_MOVE_COUNT  4
 //
 #define CREATURE_SPAWN_ANIMATION_DEFAULT    37
+#define CREATURE_SPAWN_ANIMATION_NONE       0xFFFF
 class Part;
 class CGameEffect;
 class CForcedAction;
@@ -41,7 +42,6 @@ class C2DA;
 class CStyleDescriptor;
 class CStyleDescriptorSimple;
 class CCreatureAppearance;
-
 
 class CKnockbackInfo;
 class CCombatAI;
@@ -107,9 +107,9 @@ enum ECreatureEmotions
 #define CREATURE_EMOTION_SCARED         4
 #define CREATURE_EMOTION_SLUTTY         5
 
-//
-//
-//
+#define HENCHMAN_SELECTED               1
+#define HENCHMAN_LEAVING                2
+#define HENCHMAN_GONE                   3
 //
 //
 //

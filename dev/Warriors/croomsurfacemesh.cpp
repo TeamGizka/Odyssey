@@ -130,8 +130,8 @@ BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMesh
             return TRUE;
         }
 
-        vStart += Vector(0.00070710678f, 0.00070710678f, 0.0f);
-        vEnd += Vector(0.00070710678f, 0.00070710678f, 0.0f);
+        vStart += Vector(0.0007071068f, 0.0007071068f, 0.0f);
+        vEnd += Vector(0.0007071068f, 0.0007071068f, 0.0f);
         if (pWalkMesh->HitCheckGeom(vStart, vEnd, &vHit, &cHitInfo, 1.0f) > 0)
         {
             hitInfo.m_bHit = TRUE;

@@ -46,10 +46,10 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define LINKED_SIDE_OFFSET 0.01f
 #define LINKED_MIN_LENGTH 0.001f
 #define BLURRED_MIN_LENGTH 0.0000001f
-#define EMITTER_FULL_TURN 6.2831855f
+//
 
 //
-#define LIGHTNING_BRANCH_TILT 0.7853982f
+#define LIGHTNING_BRANCH_TILT (PI / 4.0f)
 #define LIGHTNING_POSITION_TOLERANCE 0.001f
 #define LIGHTNING_MOVE_TOLERANCE 0.1
 
@@ -404,7 +404,7 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     m_fFrameStartAge = 0.0f;
     m_fFrameAge = 0.0f;
 
-    m_vVelocity = m_vHeading * ((((float)rand() / 32767.0f - 0.5f) * m_pEmitter->m_fVelocityRandom) * 2.0f + m_pEmitter->m_fVelocity);
+    m_vVelocity = m_vHeading * ((((float)rand() / RAND_MAX - 0.5f) * m_pEmitter->m_fVelocityRandom) * 2.0f + m_pEmitter->m_fVelocity);
     m_bSettled = false;
     m_fAge = 0.0f;
 }
@@ -447,8 +447,8 @@ void Particle::SetRandomDirection()
 // PC 0x00630260
 void Particle::SetRandomPosition(float fWidth, float fHeight)
 {
-    float fX = ((float)rand() / 32767.0f - 0.5f) * fWidth;
-    float fY = ((float)rand() / 32767.0f - 0.5f) * fHeight;
+    float fX = ((float)rand() / RAND_MAX - 0.5f) * fWidth;
+    float fY = ((float)rand() / RAND_MAX - 0.5f) * fHeight;
     m_vPosition = fX * 0.01f * m_pEmitter->m_vXAxis + m_pEmitter->m_vOrigin +
                   fY * 0.01f * m_pEmitter->m_vYAxis;
 }
@@ -841,9 +841,9 @@ void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
     if (m_fTargetSize != 0.0f)
     {
         Vector vRandom;
-        vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-        vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-        vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fX = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+        vRandom.m_fY = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+        vRandom.m_fZ = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
         vTarget += vRandom;
     }
     Vector vTargetDirection = m_pTarget->GetOrientation().zdir();
@@ -925,9 +925,9 @@ void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
     if (m_fTargetSize != 0.0f)
     {
         Vector vRandom;
-        vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-        vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-        vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+        vRandom.m_fX = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+        vRandom.m_fY = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+        vRandom.m_fZ = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
         vTarget += vRandom;
     }
 
@@ -2452,9 +2452,9 @@ void PartEmitter::AgeParticles(float fTimeStep)
         if (m_fTargetSize != 0.0f)
         {
             Vector vRandom;
-            vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-            vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
-            vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+            vRandom.m_fX = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+            vRandom.m_fY = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
+            vRandom.m_fZ = ((float)rand() / RAND_MAX - 0.5f) * m_fTargetSize;
             vTarget += vRandom;
         }
     }
@@ -2498,13 +2498,13 @@ void PartEmitter::AgeParticles(float fTimeStep)
         }
 
         pParticle->m_fRotation += fRotationStep;
-        if (pParticle->m_fRotation > EMITTER_FULL_TURN)
+        if (pParticle->m_fRotation > TWO_PI)
         {
-            pParticle->m_fRotation -= EMITTER_FULL_TURN;
+            pParticle->m_fRotation -= TWO_PI;
         }
-        else if (pParticle->m_fRotation < -EMITTER_FULL_TURN)
+        else if (pParticle->m_fRotation < -TWO_PI)
         {
-            pParticle->m_fRotation += EMITTER_FULL_TURN;
+            pParticle->m_fRotation += TWO_PI;
         }
         if (m_nRenderMode == MotionBlurred)
         {
@@ -2970,7 +2970,7 @@ void LightningEmitter::UpdateBranches()
             pBranch->m_fTargetSize = m_fTargetSize;
             pBranch->m_lstControlPoints[1] = m_pTarget->GetPosition();
             qTilt = Quaternion(vPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
-            qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
+            qTurn = Quaternion(vDirection, TWO_PI * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents[0] = qTurn * (qTilt * vDirection) * m_fTangentLength;
             pBranch->m_lstTangents[1] = m_lstTangents[m_lstTangents.GetSize() - 1];
         }
@@ -2979,7 +2979,7 @@ void LightningEmitter::UpdateBranches()
             float fReach = fLength * 0.5f;
             float fAlong = (0.5f * ((float)rand() / 32768.0f + 1.0f)) * fReach;
             float fAside = (0.75f * ((float)rand() / 32768.0f) + 0.25f) * fReach;
-            qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
+            qTurn = Quaternion(vDirection, TWO_PI * ((float)rand() / 32768.0f));
             Vector vAside = qTurn * vPerpendicular;
             pBranch->m_lstControlPoints[1] = pBranch->m_lstControlPoints[0] + vDirection * fAlong +
                                                      vAside * fAside;
@@ -2987,7 +2987,7 @@ void LightningEmitter::UpdateBranches()
             Vector vBranchDirection = normalize(pBranch->m_lstControlPoints[1] - pBranch->m_lstControlPoints[0]);
             Vector vBranchPerpendicular = Orth(vBranchDirection);
             qTilt = Quaternion(vBranchPerpendicular, LIGHTNING_BRANCH_TILT * (((float)rand()) / 32768.0f));
-            qTurn = Quaternion(vBranchDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
+            qTurn = Quaternion(vBranchDirection, TWO_PI * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents[0] = qTurn * (qTilt * vBranchDirection) * m_fTangentLength;
             pBranch->m_lstTangents[1] = -pBranch->m_lstTangents[0];
         }
@@ -3076,7 +3076,7 @@ void LightningEmitter::UpdateControlPoints()
         {
             if (m_fControlPointRadius != 0.0f)
             {
-                float fRandom = (float)rand() / 32767.0f;
+                float fRandom = (float)rand() / RAND_MAX;
                 float fRadius = (fRandom - 0.5f) * m_fControlPointRadius;
                 float fOffset = 2.0f * fRadius;
                 float fYaw = (float)rand() / 32768.0f;
@@ -3187,7 +3187,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             {
                 if (fZigZag != 0.0f)
                 {
-                    vJitterDirection = Quaternion(vDistance, (((float)rand() / 32767.0f - 0.5f) * 2.0f) * fZigZag * 0.017453292f) *
+                    vJitterDirection = Quaternion(vDistance, (((float)rand() / RAND_MAX - 0.5f) * 2.0f) * fZigZag * DEG_TO_RAD) *
                                        vJitterDirection;
                 }
                 float fPosition = (float)i / (float)m_lstActive.m_nCount;
@@ -3197,7 +3197,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
                 }
                 float fRandom = (float)rand() / 32768.0f;
                 float fOffset = fRandom * (m_fLightningRadius * (fPosition * 2.0f));
-                float fAlong = ((float)rand() / 32767.0f - 0.5f) * 2.0f;
+                float fAlong = ((float)rand() / RAND_MAX - 0.5f) * 2.0f;
                 Vector vOffset;
                 vOffset = vLongitudinal * fAlong;
                 m_lstActive[i]->m_vPosition += vJitterDirection * fOffset + vOffset;

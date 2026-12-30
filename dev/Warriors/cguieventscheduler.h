@@ -29,7 +29,7 @@ enum GuiEventType
 #define GUI_EVENT_LIST_SOUND    0x10
 #define GUI_EVENT_LIST_ALL      0xFFFF
 
-#define GUI_EVENT_TIME_FOREVER  3.4028235e38f
+#define GUI_EVENT_TIME_FOREVER  FLT_MAX
 
 struct CGuiEventScheduleMoveData;
 struct CGuiEventScheduleAnimateImage;

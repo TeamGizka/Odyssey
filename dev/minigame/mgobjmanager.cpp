@@ -19,8 +19,8 @@
 #include "cmgplayership.h"
 #include "cminigame.h"
 
-#define MG_TEAM_ENEMY                   0
-#define MG_TEAM_PLAYER                  1
+//
+//
 
 //
 
@@ -30,7 +30,7 @@
 
 #define MGWEAPON_SHOCKWAVE              38
 //
-
+#define MG2DA_COLUMN_NAME               0
 #define MG2DA_COLUMN_SCALE              1
 
 
@@ -102,7 +102,7 @@ int CMGObjManager::LoadParams()
 
         for (int nRow = 0; nRow < pModels->GetNumRows(); nRow++)
         {
-            if (pModels->GetCExoStringEntry(nRow, 0, &sModel) && pModels->GetFLOATEntry(nRow, MG2DA_COLUMN_SCALE, &fScale))
+            if (pModels->GetCExoStringEntry(nRow, MG2DA_COLUMN_NAME, &sModel) && pModels->GetFLOATEntry(nRow, MG2DA_COLUMN_SCALE, &fScale))
             {
                 sModel = sModel.LowerCase();
 
@@ -405,7 +405,7 @@ int CMGObjManager::FindModel(CExoString& sModel, C2DA* pModels)
 
     for (int nRow = 0; nRow < pModels->GetNumRows(); nRow++)
     {
-        pModels->GetCExoStringEntry(nRow, 0, &sEntry);
+        pModels->GetCExoStringEntry(nRow, MG2DA_COLUMN_NAME, &sEntry);
 
         if (_stricmp(sEntry.CStr(), sModel.CStr()) == 0)
         {

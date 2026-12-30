@@ -45,7 +45,7 @@
 
 //
 #define AWAY_DIRECTION_COUNT                16
-#define AREA_AWAY_ANGLE_STEP                0.39269909f
+#define AREA_AWAY_ANGLE_STEP                (TWO_PI / AWAY_DIRECTION_COUNT)
 #define AREA_AWAY_LINE_HEIGHT               0.5f
 #define AREA_AWAY_MINIMUM_FRACTION          0.005f
 #define AREA_AWAY_REVERSE_WEIGHT            256.0f

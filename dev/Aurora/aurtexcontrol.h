@@ -6,7 +6,7 @@
 
 class CAurTexture;
 
-#define DISTORT_ANGLE_SCALE 0.024543693f
+#define DISTORT_ANGLE_SCALE (TWO_PI / 256.0f)
 
 class TextureController
 {

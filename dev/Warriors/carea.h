@@ -42,7 +42,7 @@ class CEngineAnimation;
 #define FOG_OF_WAR_MAP_WIDTH            512.0f
 #define FOG_OF_WAR_MAP_HEIGHT           256.0f
 
-//
+#define MUSIC_OVERRIDE_NONE             0xFFFF
 //
 //
 //

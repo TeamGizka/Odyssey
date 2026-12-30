@@ -7,11 +7,11 @@
 class CCreature;
 
 
-//
-//
-//
-//
-//
+#define META_ANIMATION_RESET            0
+#define META_ANIMATION_RESET_IF_ALIVE   1
+#define META_ANIMATION_SWITCH_STYLE     2
+#define META_ANIMATION_BLOCK            3
+#define META_ANIMATION_IGNORE           4
 
 class CCombatAnimation
 {

@@ -30,7 +30,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #define LOADSCREEN_IMAGE                1
 #define LOADSCREEN_SET                  2
 #define LOADMOVIE_MOVIE                 1
-
+#define HINTSTECH_COLUMN_GAMEPLAYHINT   0
 //
 #define AREAS_TAG                       1
 #define AREAS_LOADSCREEN_SET            21
@@ -479,7 +479,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
             {
                 int nRow = g_pAppBase->GetGameOptions()->m_nTechnicalHint;
                 nRow = nRow % pTechHints->GetNumRows();
-                if (pTechHints->GetINTEntry(nRow, 0, &nHint))
+                if (pTechHints->GetINTEntry(nRow, HINTSTECH_COLUMN_GAMEPLAYHINT, &nHint))
                 {
                     nResult = nHint;
                 }

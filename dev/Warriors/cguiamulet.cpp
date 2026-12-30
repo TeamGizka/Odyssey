@@ -362,7 +362,7 @@ void CPanelAmulet::SetAmuletType(int nType)
     }
     switch (nType)
     {
-    case 0:
+    case AMULET_STATE_NOT_FOUND:
     {
         InitControl(m_lblNoAmulet, "LabelNoAmulet", TRUE);
         CGuiExtent cExtent;
@@ -374,7 +374,7 @@ void CPanelAmulet::SetAmuletType(int nType)
         BringControlToFront(&m_lblNoAmulet);
         break;
     }
-    case 3:
+    case AMULET_STATE_7_SLOTS:
         m_pOpenButtons[3].SetVisible(TRUE);
         m_pOpenButtons[4].SetVisible(TRUE);
         m_pOpenButtons[3].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmulet::OnSelectOpenButton);
@@ -382,8 +382,8 @@ void CPanelAmulet::SetAmuletType(int nType)
         SendControlToBack(&m_pOpenButtons[4]);
         SendControlToBack(&m_pOpenButtons[3]);
         //
-    case 1:
-    case 2:
+    case AMULET_STATE_3_SLOTS:
+    case AMULET_STATE_5_SLOTS:
         m_pOpenButtons[0].SetVisible(TRUE);
         m_pOpenButtons[1].SetVisible(TRUE);
         m_pOpenButtons[2].SetVisible(TRUE);

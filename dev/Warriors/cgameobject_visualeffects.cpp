@@ -38,7 +38,7 @@
 #define PIXELFLARE_COLUMN_TIME      5
 #define PIXELFLARE_COLUMN_BLENDTYPE 6
 
-#define DEGREES_TO_RADIANS          0.017453292f
+//
 
 //
 
@@ -119,7 +119,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, BOOL bOneSh
         return FALSE;
     }
     m_lVisualEffects.AddTail(pEffect);
-    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEGREES_TO_RADIANS);
+    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEG_TO_RAD);
     if (pEffect->m_pAnimBase)
     {
         pEffect->m_pAnimBase->SetOrientation(qOrientation);
@@ -152,7 +152,7 @@ BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, BOOL 
         return FALSE;
     }
     m_lVisualEffects.AddTail(pEffect);
-    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEGREES_TO_RADIANS);
+    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEG_TO_RAD);
     if (pEffect->m_pAnimBase)
     {
         pEffect->m_pAnimBase->SetOrientation(qOrientation);

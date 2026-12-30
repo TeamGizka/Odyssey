@@ -35,23 +35,23 @@
 #include "exoresman.h"
 #include "resgff.h"
 
-#define STYLE_NONE                  -1
+//
 #define EFFECT_2DA_NONE             -1
 
 #define IMPACT_DISTANCE             0.5f
-#define ONE_THIRD                   0.33333334f
-#define TEN_DEGREES                 0.17453292f
-#define ZOT_START_ANGLE             0.78539819f
+#define ONE_THIRD                   (1.0f / 3.0f)
+#define TEN_DEGREES                 (10.0f * DEG_TO_RAD)
+#define ZOT_START_ANGLE             (PI / 4.0f)
 #define ZOT_RADIUS_STEP             0.75f
 #define ZOT_FREAKY_RADIUS_STEP      0.1f
 #define ZOT_MAX_RADIUS              1.0f
-#define BOLT_MAX_TARGET_ANGLE       0.5235988f
+#define BOLT_MAX_TARGET_ANGLE       (30.0f * DEG_TO_RAD)
 #define BOLT_MIN_TARGET_DISTANCE    6.0f
 #define BOLT_COLLISION_RANGE        2.0f
 #define TARGET_CHEST_HEIGHT         1.3f
 #define IMPACT_CRUST_DURATION       1000
 #define MAX_FAKE_REFERENCES         3
-#define MOVE_NONE                   -1
+//
 #define ZOT_RADIUS_DRIFT_BACK       -5
 
 

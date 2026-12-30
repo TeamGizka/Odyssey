@@ -1568,7 +1568,7 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
         fTotalWeight += lTwitchGroups[nGroup].m_fTotalWeight;
     }
 
-    float fFirst = rand() * fTotalWeight / 32767.0f;
+    float fFirst = rand() * fTotalWeight / RAND_MAX;
     float fWeight = 0.0f;
     float fGroupWeight = 0.0f;
     for (i = 0; i < lGroups.GetSize(); i++)
@@ -1582,7 +1582,7 @@ BOOL CAnimationSystem::FindRandomTwitchAnimation(CAnimation& cAnimation, int nGr
         fWeight += lTwitchGroups[nGroup].m_fTotalWeight;
     }
 
-    float fSecond = rand() * fGroupWeight / 32767.0f + fWeight;
+    float fSecond = rand() * fGroupWeight / RAND_MAX + fWeight;
     if (fSecond < fFirst)
     {
         float fSwap = fSecond;

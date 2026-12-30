@@ -45,7 +45,7 @@ float g_fLastRequestedAngle = 0.0f;
 float g_fTimeUntilDirectionChangeAllowed = 0.0f;
 
 const float COMBAT_JITTER_HOLD_TIME = 1.0f;
-const float COMBAT_JITTER_ANGLE = 0.087266460f;
+const float COMBAT_JITTER_ANGLE = 5.0f * DEG_TO_RAD;
 
 // Dead code: not in the PC executable
 void PreventCombatMoveJittering(const Vector& vOrientation, const Vector& vMovement, float& fAngle, int& nDirection)

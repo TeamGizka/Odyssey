@@ -456,7 +456,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN);
                         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(30);
                         g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
-                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(-1, TRUE);
+                        g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
                         ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
                         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
                         {
@@ -623,7 +623,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         }
                         else if (g_pAppBase->m_cSelectModes.m_nSelectNextMode == 1)
                         {
-                            if (g_pAppBase->m_nInputClass == 0)
+                            if (g_pAppBase->m_nInputClass == INPUT_CLASS_COMBAT)
                             {
                                 g_pAppBase->SetGamePaused(TRUE, FALSE);
                                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE_SWITCH_BIG);
@@ -1026,7 +1026,7 @@ void CCombatInput::SetButtonActiveState(int nButton, BOOL bActive)
 // PC 0x00448A30
 void CCombatInput::FireMonitoredButtonEvent(int nEvent, int nMove)
 {
-    if (m_pCombat->GetSignalBlockBroken() && m_pCombat->m_nMonitoredButton != -1)
+    if (m_pCombat->GetSignalBlockBroken() && m_pCombat->m_nMonitoredButton != ACTION_COMBAT_NONE)
     {
         int nSignal = EVENT_TUTORIAL_BAD_EVENT;
         if (nEvent == m_pCombat->m_nMonitoredButton)

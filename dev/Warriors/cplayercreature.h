@@ -61,9 +61,9 @@ class CCutsceneCamera;
 #define COMBATLOG_MESSAGE_MONEY 15
 
 //
-//
-//
-//
+#define PLAYER_DRIVE_NONE               0
+#define PLAYER_DRIVE_DRIVING            1
+#define PLAYER_DRIVE_STOPPED            2
 //
 
 class CHenchmanInfo

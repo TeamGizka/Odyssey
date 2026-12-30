@@ -14,7 +14,7 @@
 #define RENDER_DEFAULT_REFRESH  60
 
 //
-#define RENDER_WIDTH_1152       1152
+//
 
 extern float g_fFontScale;
 
@@ -86,7 +86,7 @@ void RenderSettings::Load()
         g_fFontScale = 0.89f;
     else if (m_nHeight <= 600)
         g_fFontScale = 0.85f;
-    else if (m_nHeight <= 800 && m_nWidth != RENDER_WIDTH_1152)
+    else if (m_nHeight <= 800 && m_nWidth != 1152)
         g_fFontScale = 0.75f;
     else
         g_fFontScale = 0.7f;
@@ -114,7 +114,7 @@ void RenderSettings::Save()
         g_fFontScale = 0.89f;
     else if (m_nHeight <= 600)
         g_fFontScale = 0.85f;
-    else if (m_nHeight <= 800 && m_nWidth != RENDER_WIDTH_1152)
+    else if (m_nHeight <= 800 && m_nWidth != 1152)
         g_fFontScale = 0.75f;
     else
         g_fFontScale = 0.7f;

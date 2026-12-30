@@ -30,7 +30,7 @@
 #include "../exosound/exosound.h"
 #include "../script/script.h"
 
-//
+#include <limits.h>
 #define CONVERSATION_VIEW_ANGLE 55.0f
 
 #define ANIMATION_RESET_DIALOG          342
@@ -66,9 +66,9 @@
 #define SOUNDSET_HELLO                  6
 #define ANIMATION_CONVERSATION_LISTEN   8
 //
-#define PLAYER_DRIVE_NONE               0
-#define PLAYER_DRIVE_DRIVING            1
-#define PLAYER_DRIVE_STOPPED            2
+//
+//
+//
 //
 #define ANIMATION_PROGRAMMERDEFAULTLISTEN 331
 const int CGameObject_AI::ACTION_IN_PROGRESS = 1;
@@ -577,7 +577,7 @@ BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
 unsigned short CGameObject_AI::GetNewGroupID()
 {
     m_nCurrentGroupId = m_nNextGroupId++;
-    if (m_nNextGroupId == 0xFFFF)
+    if (m_nNextGroupId == ACTION_GROUP_NEW)
     {
         m_nNextGroupId = 0;
     }
@@ -1392,7 +1392,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     SetLockOrientationToObject(oidDoor);
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->GetId(), oidDoor, CAIMaster::EVENT_CLOSE_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
-    int nSemaphores = 0x7FFFFFFF;
+    int nSemaphores = INT_MAX;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
     return ACTION_COMPLETE;
 }
@@ -1662,7 +1662,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
 
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->GetId(), oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
-    int nSemaphores = 0x7FFFFFFF;
+    int nSemaphores = INT_MAX;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
     return ACTION_COMPLETE;
 }
@@ -2568,7 +2568,7 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
         memcpy(&vPosition.m_fX, &pNode->m_pParameter[1], sizeof(float));
         memcpy(&vPosition.m_fY, &pNode->m_pParameter[2], sizeof(float));
         memcpy(&vPosition.m_fZ, &pNode->m_pParameter[3], sizeof(float));
-        g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
+        g_pExoSound->Play3DOneShotCue(sSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
     }
     else
     {

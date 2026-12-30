@@ -14,12 +14,12 @@ class CCombatCD;
 class CCutsceneMoveSystem;
 
 
-//
-//
-//
-//
-//
-//
+#define ACTION_COMBAT_PUNCH             0
+#define ACTION_COMBAT_KICK              1
+#define ACTION_COMBAT_BLOCK             2
+#define ACTION_COMBAT_SLAM              11
+#define ACTION_COMBAT_CLEAR             12
+#define ACTION_COMBAT_NONE              -1
 
 //
 #define PROBABILITY_MODIFIER_STATES     6

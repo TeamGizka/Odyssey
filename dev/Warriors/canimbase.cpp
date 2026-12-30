@@ -21,7 +21,7 @@
 #define ANIMBASE_MIN_ORIENTATION    0.0001f
 #define ANIMBASE_ATTACH_FLAGS       3
 #define ANIMATION_FLAGS_VISEMES     6
-#define MATERIAL_PROPERTY_TINT      1
+//
 
 char* CAnimBase::ANIMATION_NAME_DEFAULT = "pause1";
 

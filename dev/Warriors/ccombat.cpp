@@ -37,7 +37,7 @@
 
 #define ARTPLACEABLE_STATE_DESTROYED    2
 
-//
+#define COMBATAIPROB_COLUMN_PRIORITY    1
 //
 
 //
@@ -1294,7 +1294,7 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
         int nLabel = (nState + 1) * PROBABILITY_MODIFIER_STATE_ROWS + nIndex;
         sLabel = CExoString(nLabel);
         nRow++;
-        if (p2DA->GetINTEntry(sLabel, 1, &nModifier))
+        if (p2DA->GetINTEntry(sLabel, COMBATAIPROB_COLUMN_PRIORITY, &nModifier))
         {
             m_lModifiers[nState].Add(nModifier);
             for (int i = 0; i < PROBABILITY_MODIFIER_TARGETS; i++)

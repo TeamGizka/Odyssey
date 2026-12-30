@@ -47,7 +47,7 @@
 #define MILLISECONDS                1000.0f
 #define REPOSITION_DISTANCE         0.25f
 #define GROUND_CHECK_HEIGHT         10.0f
-#define DEGREES_TO_RADIANS          0.017453292f
+//
 
 //
 #define CRUST_EFFECT_LOW_KEPT_FIRST 19
@@ -921,7 +921,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(CResRef& cResRef, int nMaterial, Ve
     pEffect->m_pModel->SetPosition(vPosition);
     if (vOrientation.m_fX != 0.0f || vOrientation.m_fY != 0.0f)
     {
-        Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), Yaw(vOrientation) * DEGREES_TO_RADIANS);
+        Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), Yaw(vOrientation) * DEG_TO_RAD);
         pEffect->m_pModel->SetOrientation(qOrientation);
     }
     m_lstVisualEffects.Add(pEffect);

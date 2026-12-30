@@ -673,7 +673,7 @@ void CArea::Init()
     m_pAreaAmbients = NULL;
     m_bOceanOverride = FALSE;
     m_bMusicOverride = FALSE;
-    m_nMusicOverride = 0xFFFF;
+    m_nMusicOverride = MUSIC_OVERRIDE_NONE;
 }
 
 //
@@ -1617,7 +1617,7 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
         m_bMusicOverride = TRUE;
         g_pExoSound->SetNormalMusicState(nMusic);
     }
-    m_nMusicOverride = pRes->ReadFieldWORD(pStruct, "OverrideMusic", bSuccess, 0xFFFF);
+    m_nMusicOverride = pRes->ReadFieldWORD(pStruct, "OverrideMusic", bSuccess, MUSIC_OVERRIDE_NONE);
     PreLoadVOBanks();
     g_pExoSound->LoadCutsceneLipList(m_sTag);
     AreaTrace(sAreaTag.CStr());
@@ -3689,7 +3689,7 @@ void CArea::ChangeSoundEnvironment(int nEnvironment)
         g_pExoSound->SetEnvironment(pEnvironment->m_nReverb);
         if (!m_bMusicOverride)
         {
-            if (m_nMusicOverride != 0xFFFF)
+            if (m_nMusicOverride != MUSIC_OVERRIDE_NONE)
             {
                 g_pExoSound->SetNormalMusicState(m_nMusicOverride);
             }
@@ -3707,7 +3707,7 @@ void CArea::ChangeSoundEnvironment(int nEnvironment)
 void CArea::OverrideMainAreaMusic(unsigned short nState)
 {
     m_nMusicOverride = nState;
-    if (nState != 0xFFFF)
+    if (nState != MUSIC_OVERRIDE_NONE)
     {
         g_pExoSound->SetNormalMusicState(nState);
     }
@@ -3867,7 +3867,7 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
             {
                 continue;
             }
-            if (nState == 2 && pFollower->m_bSelectedHenchman != 2)
+            if (nState == HENCHMAN_LEAVING && pFollower->m_bSelectedHenchman != HENCHMAN_LEAVING)
             {
                 pFollower->Activate();
                 return TRUE;

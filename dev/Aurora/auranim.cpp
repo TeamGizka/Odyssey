@@ -46,8 +46,8 @@ const float DANGLY_BONE_INERTIA = 0.2f;
 const float DANGLY_BONE_SLIDE_FRICTION = 0.9f;
 const float DANGLY_BONE_WIND_SCALE = 1.0f;
 //
-const float DANGLY_BONE_COLLISION_ANGLE_STEP = 0.08726646f;
-const float DANGLY_BONE_COLLISION_ANGLE_TOLERANCE = 0.0017453292f;
+const float DANGLY_BONE_COLLISION_ANGLE_STEP = 5.0f * DEG_TO_RAD;
+const float DANGLY_BONE_COLLISION_ANGLE_TOLERANCE = 0.1f * DEG_TO_RAD;
 const float DANGLY_BONE_COLLISION_ANGLE_DIVISOR = 2.0f;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
@@ -2729,7 +2729,7 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
         m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
         Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
         m_qOrientation = -qOrientation * qRotation;
-        m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+        m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -DEG_TO_RAD);
     }
 }
 
@@ -2918,7 +2918,7 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
                 fSpeed = (fSpeed > 0.0f ? 1 : -1) * DANGLY_BONE_MAXIMUM_SPEED;
             }
             m_qOrientation = RotationArc(xaxis, -qOrientation * vNewDirection);
-            m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+            m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -DEG_TO_RAD);
             m_vBoneDirection = vNewDirection;
             m_vAngularAxis = vAxis;
             m_fAngularSpeed = fSpeed;
@@ -3365,7 +3365,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
             fAngle = atan2f(sqrtf(1.0f - fCos * fCos), fCos);
             if (fAngle < 0.0f)
             {
-                fAngle += 6.2831855f;
+                fAngle += TWO_PI;
             }
         }
         else
@@ -3395,7 +3395,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
                     float fRootAngle = atan2f(fSin, fCos);
                     if (fRootAngle < 0.0f)
                     {
-                        fRootAngle += 6.2831855f;
+                        fRootAngle += TWO_PI;
                     }
                     if (fRootAngle < fAngle)
                     {
@@ -3415,7 +3415,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
         vDistance = vBoneEnd - vCenter;
         if (vDistance * vDistance <= fRadiusSquared)
         {
-            float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
+            float fHigh = fAngle + DEG_TO_RAD * 0.5f < fLength ? fAngle + DEG_TO_RAD * 0.5f : fLength;
             fCosine = cosf(fHigh);
             fSine = sinf(fHigh);
             vBoneEnd = fCosine * vBone + fSine * vPerpendicular;
@@ -3425,7 +3425,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
                 return 2;
             }
             float fLow = fAngle;
-            while (fLow + 0.00017453292f < fHigh)
+            while (fLow + DEG_TO_RAD * 0.01f < fHigh)
             {
                 fAngle = (fLow + fHigh) * 0.5f;
                 fCosine = cosf(fAngle);

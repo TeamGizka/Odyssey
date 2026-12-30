@@ -31,7 +31,7 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
             {
                 if (pEnvironment->GetAmbientSound(nCue)->m_bActive)
                 {
-                    g_pExoSound->Play2DCue(&m_pAreaCues[nCue], pEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE);
+                    g_pExoSound->Play2DCue(&m_pAreaCues[nCue], pEnvironment->GetAmbientSound(nCue)->GetSoundCue(), SOUND_CUE_DEFAULT_FLAGS, FALSE);
                 }
             }
         }
@@ -259,7 +259,7 @@ void CAreaAmbients::StartAmbients(unsigned long nEnvironment)
                 nSlot++;
                 EXOASSERT(nSlot < pRoomEnvironment->GetNumAmbientSounds());
             }
-            g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE);
+            g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), SOUND_CUE_DEFAULT_FLAGS, FALSE);
         }
     }
 }

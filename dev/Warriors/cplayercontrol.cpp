@@ -418,7 +418,7 @@ BOOL CPlayerControlCamRelative::Control(float fTime)
     {
         return ControlExplore(fTime);
     }
-    if (g_pAppBase->m_nInputClass == 0)
+    if (g_pAppBase->m_nInputClass == INPUT_CLASS_COMBAT)
     {
         return ControlExplore(fTime);
     }

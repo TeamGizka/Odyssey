@@ -177,7 +177,7 @@ CMGObject::CMGObject()
     m_pDoneDieCallBack = NULL;
     m_pDoneSpawnCallBack = NULL;
     m_nHitDamage = 0;
-    m_nTeam = 0;
+    m_nTeam = MG_TEAM_ENEMY;
     m_sDeathSound = NULL;
     m_eElement = MG_ELEMENT_NONE;
     m_nFlashTime = 0;
@@ -311,7 +311,7 @@ void CMGObject::Activate()
     m_pModel->AttachToScene(g_pScene, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
     m_pDoneSpawnCallBack = NULL;
     m_pDoneDieCallBack = m_pModel->RegisterStringCallBack(DoneDie, "donedie", this);
-    if (!m_pModel->PlayAnimation("spawn", 1.0f, 1))
+    if (!m_pModel->PlayAnimation("spawn", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
     {
         m_pModel->PlayAnimation("pause", 1.0f, 0);
     }
@@ -362,10 +362,10 @@ CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int 
         switch (eWeaponId)
         {
         case MG_WEAPON_PRIMARY:
-            m_pModel->PlayAnimation("Fire_prim", 1.0f, 1);
+            m_pModel->PlayAnimation("Fire_prim", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
             break;
         case MG_WEAPON_SECONDARY:
-            m_pModel->PlayAnimation("fire_sec", 1.0f, 1);
+            m_pModel->PlayAnimation("fire_sec", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
             break;
         }
     }
@@ -425,13 +425,13 @@ bool CMGObject::TakeDamage(int nDamage)
             }
             if (m_cResRef == "C_SiegeSAM_")
             {
-                m_pModel->PlayAnimation("die", 0.66f, 1);
+                m_pModel->PlayAnimation("die", 0.66f, Gob::ANIMATION_FLAG_NO_LOOP);
                 m_nState = MGOBJECT_STATE_DYING;
             }
             else
             {
                 m_pModel->DeleteLocalMaterial();
-                if (!m_pModel->PlayAnimation("die", 1.0f, 1))
+                if (!m_pModel->PlayAnimation("die", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP))
                 {
                     Deactivate();
                 }
@@ -449,7 +449,7 @@ bool CMGObject::TakeDamage(int nDamage)
             {
                 static char sAnimName[] = "damage0 ";
                 sAnimName[7] = '0' + nDamageLevel;
-                m_pModel->PlayAnimation(sAnimName, 1.0f, 1);
+                m_pModel->PlayAnimation(sAnimName, 1.0f, Gob::ANIMATION_FLAG_NO_LOOP);
                 m_nDamageLevel = nDamageLevel;
             }
 

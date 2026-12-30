@@ -2389,8 +2389,8 @@ void CCrowdObject::AssignVehicleActivityLevels()
             double fLength;
             do
             {
-                fFirst = 2.0f * (rand() / 32767.0f) - 1.0f;
-                fSecond = 2.0f * (rand() / 32767.0f) - 1.0f;
+                fFirst = 2.0f * (rand() / (float)RAND_MAX) - 1.0f;
+                fSecond = 2.0f * (rand() / (float)RAND_MAX) - 1.0f;
                 fLength = fFirst * fFirst + fSecond * fSecond;
             }
             while (fLength >= 1.0 || fLength < 1.0e-30);

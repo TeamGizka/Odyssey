@@ -7,12 +7,12 @@ class CPlayerCreature;
 class CResGFF;
 class CResStruct;
 
-//
-//
-//
-//
-//
-//
+#define AMULET_STATE_NOT_FOUND      0
+#define AMULET_STATE_3_SLOTS        1
+#define AMULET_STATE_5_SLOTS        2
+#define AMULET_STATE_7_SLOTS        3
+#define AMULET_STATE_9_SLOTS        4
+#define AMULET_STATE_SPIRIT_FORM    5
 
 //
 #define AMULET_NUM_PERMANENT_SLOTS  5

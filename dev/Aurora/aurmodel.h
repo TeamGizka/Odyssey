@@ -696,7 +696,7 @@ void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
 #define SKIN_BONE_FIRST_COUNT 51
 #define SKIN_BONE_SECOND_REGISTER 96
 
-//
+#define MATERIAL_PROPERTY_TINT      1
 #define GOB_FLAG_GATHER_BONES 0x200000
 
 class MdlNodeSkin : public MdlNodeTriMesh

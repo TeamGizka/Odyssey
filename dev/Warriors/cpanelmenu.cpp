@@ -61,8 +61,8 @@
 #define STRREF_NO_DISK_SPACE          122686
 #define STRREF_CONFIRM_QUIT           130248
 #define STRREF_CREDITS_DISABLED       130644
-
-
+#define STARTROOMS_COLUMN_ROOM        1
+#define STARTROOMS_COLUMN_SHOWBACKGROUND 2
 
 CExoArrayList<CPanelMenu::CMenuItem> CPanelMenu::aButtonStrRefPreGame;
 int CPanelMenu::m_nLastUsedButtonIndex = 0;
@@ -1164,9 +1164,9 @@ CExoString CPanelMenu::GetRoomToLoad()
     nChapter--;
 
     CExoString sRoom;
-    p2DA->GetCExoStringEntry(nChapter, 1, &sRoom);
+    p2DA->GetCExoStringEntry(nChapter, STARTROOMS_COLUMN_ROOM, &sRoom);
 
-    if (p2DA->GetINTEntry(nChapter, 2))
+    if (p2DA->GetINTEntry(nChapter, STARTROOMS_COLUMN_SHOWBACKGROUND))
     {
         m_lbButtons.m_cBorder.SetFillImage(m_cListBackground);
     }

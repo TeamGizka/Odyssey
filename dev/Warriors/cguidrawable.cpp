@@ -204,7 +204,7 @@ void CGuiDrawable::UpdatePulsing(float fElapsed)
         fEndAlpha = 1.0f;
     }
     m_fPulsingAlpha = fEndAlpha + (fStartAlpha - fEndAlpha) *
-                                      ((0.75f - m_fAlphaPulseTimer) * 1.3333334f);
+                                      ((0.75f - m_fAlphaPulseTimer) / 0.75f);
 }
 // PC 0x00526950
 void CGuiDrawable::Draw(float fElapsed)

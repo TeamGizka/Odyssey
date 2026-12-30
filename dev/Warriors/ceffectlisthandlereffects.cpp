@@ -708,7 +708,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
                 pTable->GetINTEntry(nRow, "ImpactVisualEffect", &nImpactEffect);
                 if (nImpactEffect > 0)
                 {
-                    pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                    pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                 }
                 int nCrust = 0;
                 if (pCreature->IsLarge())
@@ -1352,7 +1352,7 @@ int CEffectListHandler::OnApplyEffectTransformation(CGameObject* pObject, CGameE
             pTable->GetINTEntry(nRow, "StartFlareEffect", &nFlareEffect);
             if (nVisualEffect > 0)
             {
-                pCreature->VisualEffect_Create(nFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                pCreature->VisualEffect_Create(nFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                 CFloatyManager().ShowAllElements(FALSE, TRANSFORMATION_HIDE_REASON);
             }
             pCreature->SetStatus(STATUS_NO_TRANSFORMATION, TRUE, nAppearance);
@@ -2248,7 +2248,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                                 }
                                 else if (fMaxDelay > 0.0f)
                                 {
-                                    fDelay = (fMaxDelay - fMinDelay) * (rand() / 32767.0f) + fMinDelay;
+                                    fDelay = (fMaxDelay - fMinDelay) * (rand() / (float)RAND_MAX) + fMinDelay;
                                 }
                                 pNew->m_fDelay = fDelay;
                                 pTarget->ApplyEffect(pNew);
@@ -4490,9 +4490,9 @@ int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject,
         {
             pProjectile->m_oidCreator = pCreature->GetId();
             pProjectile->m_oidTarget = pEffect->GetObjectID(1);
-            pProjectile->m_nStyle = -1;
-            pProjectile->m_nMove = -1;
-            pProjectile->m_nSpellId = -1;
+            pProjectile->m_nStyle = STYLE_NONE;
+            pProjectile->m_nMove = MOVE_NONE;
+            pProjectile->m_nSpellId = SPELL_ID_INVALID;
             if (pProjectile->ResolveBehaviors(PROJECTILE_BEHAVIOR_STAT_BATTERY, pCreature->GetId(), pEffect->GetObjectID(1), 0.25f, 100.0f))
             {
                 pProjectile->Activate();
@@ -4583,7 +4583,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                 pTable->GetINTEntry(nRow, "ImpactVisualEffect", &nImpactEffect);
                 if (nImpactEffect > 0)
                 {
-                    pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                    pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, OBJECT_INVALID, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                 }
                 int nCrust = 0;
                 pTable->GetINTEntry(nRow, "DurationCrustEffect", &nCrust);
@@ -4607,7 +4607,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                         int nAggressiveness = pCreature->GetCombatAI()->m_nAggressiveness;
                         pCreature->GetCombatAI()->m_nPreviousAggressiveness = nAggressiveness;
                         pCreature->GetCGameObject_AI()->SetFaction(STANDARD_FACTION_LAST);
-                        pCreature->GetCombatAI()->m_nAggressiveness = 9;
+                        pCreature->GetCombatAI()->m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
                     }
                     pCreature->SetMainCombatTarget(CObjectId::INVALID_OID);
                 }

@@ -685,14 +685,14 @@ void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int n
                 pAction->m_nLastValue = nLastValue;
                 if (nControl == CONTROL_THUMB_LX)
                 {
-                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(2) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(3) > 0)
+                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(KEYACTION_MOVE_LEFT) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(KEYACTION_MOVE_RIGHT) > 0)
                         pAction->m_bOpposite = TRUE;
                     else
                         pAction->m_bOpposite = FALSE;
                 }
                 else if (nControl == CONTROL_THUMB_LY)
                 {
-                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(0) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(1) > 0)
+                    if (m_aGamepads[0].m_cInputSettings.GetKeyState(KEYACTION_MOVE_UP) > 0 && m_aGamepads[0].m_cInputSettings.GetKeyState(KEYACTION_MOVE_DOWN) > 0)
                         pAction->m_bOpposite = TRUE;
                     else
                         pAction->m_bOpposite = FALSE;

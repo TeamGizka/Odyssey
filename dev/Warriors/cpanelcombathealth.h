@@ -6,10 +6,10 @@
 
 class CManagerWarriors;
 
-//
-//
-//
-//
+#define COMBAT_TIMER_DOWN               0
+#define COMBAT_TIMER_OFF                1
+#define COMBAT_TIMER_UP                 2
+#define COMBAT_TIMER_START              3
 //
 //
 

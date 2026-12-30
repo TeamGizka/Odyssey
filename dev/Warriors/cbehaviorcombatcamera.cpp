@@ -55,7 +55,7 @@
 
 #define COMBAT_CAMERA_MAX_ANGLE             90.0f
 #define COMBAT_CAMERA_ANGLE_TOLERANCE       10.0f
-#define COMBAT_CAMERA_ANGLE_PER_METER       7.4166665f
+#define COMBAT_CAMERA_ANGLE_PER_METER       ((COMBAT_CAMERA_MAX_ANGLE - 1.0f) / COMBAT_CAMERA_MAX_DISTANCE)
 #define COMBAT_CAMERA_MAX_DISTANCE          12.0f
 #define COMBAT_CAMERA_MAX_ORBIT_SPEED       10.0f
 #define COMBAT_CAMERA_TIME_STEP             0.033f
@@ -985,7 +985,7 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
 // PC 0x00417420
 void CCameraCombat::Activate(BOOL bInstant)
 {
-    m_pMoveCamera->m_nBehavior = 0;
+    m_pMoveCamera->m_nBehavior = COMBAT_CAMERA_BEHAVIOR_DEFAULT;
     m_bFirstUpdate = 1;
     m_fWidth = COMBAT_CAMERA_WIDTH;
     SetBehaviorParameters(TRUE);
@@ -2348,7 +2348,7 @@ void CCameraCombat::SetCombatCameraBehavior(int nBehavior, BOOL bInstant)
 CCombatMoveCamera::CCombatMoveCamera(CAurObject* pCamera)
 {
     m_pCamera = pCamera;
-    m_nBehavior = 0;
+    m_nBehavior = COMBAT_CAMERA_BEHAVIOR_DEFAULT;
     m_fHeight = 0.0f;
     m_bPositiveAngle = 0;
     m_nResetEdgesFrames = 0;

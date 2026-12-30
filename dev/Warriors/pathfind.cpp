@@ -2096,7 +2096,7 @@ BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathI
     vFrom = m_pGrid->GetCenterOfCell(pFrom->m_nCell);
     Vector vTo;
     vTo = m_pGrid->GetCenterOfCell(pTo->m_nCell);
-    return IsLineWalkable(vFrom, vTo, pPathInfo, nCost, (unsigned long)-1);
+    return IsLineWalkable(vFrom, vTo, pPathInfo, nCost, OBJECT_INVALID);
 }
 
 // PC 0x00477230

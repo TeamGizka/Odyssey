@@ -141,12 +141,12 @@ BOOL CResLTR::OnResourceServiced()
     }
     m_nDataSize = m_nSize - 9;
     m_pLTRData = pHeader;
-    if (pHeader->m_nFileType != 0x2052544C)
+    if (pHeader->m_nFileType != LTR_FILE_TYPE)
     {
         OnResourceFreed();
         return FALSE;
     }
-    if (pHeader->m_nVersion != 0x302E3156)
+    if (pHeader->m_nVersion != LTR_FILE_VERSION)
     {
         OnResourceFreed();
         return FALSE;

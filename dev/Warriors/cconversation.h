@@ -8,7 +8,7 @@
 class CGameObject;
 class CResGFF;
 
-//
+#define DIALOG_INDEX_INVALID            0xFFFFFFFF
 //
 //
 //
@@ -22,7 +22,7 @@ public:
     {
         m_bReverseCond = FALSE;
         m_nDesignerNumber = 0;
-        m_nIndex = 0xFFFFFFFF;
+        m_nIndex = DIALOG_INDEX_INVALID;
     }
 
     CExoString m_sActive;                   // +0
@@ -49,7 +49,7 @@ public:
     {
         m_bReverseCond = FALSE;
         m_nDesignerNumber = 0;
-        m_nIndex = 0xFFFFFFFF;
+        m_nIndex = DIALOG_INDEX_INVALID;
     }
 
     CExoString m_sActive;                   // +0

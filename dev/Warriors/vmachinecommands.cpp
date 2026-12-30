@@ -85,7 +85,7 @@
 #include "crebootinfo.h"
 #include "ctutorial.h"
 
-
+#include <limits.h>
 
 //
 const Vector vSepiaColor(0.753f, 0.465f, 0.262f);
@@ -1197,7 +1197,7 @@ CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
         return CExoString("Step Into");
     }
     STR_RES strRes;
-    g_pExoBase->GetTlkTable()->Fetch(0xFFFFFFFF, strRes, 0, FALSE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_INVALID, strRes, 0, FALSE);
     CExoString sLabel = strRes.m_sString;
     return sLabel;
 }
@@ -2429,7 +2429,7 @@ int CVirtualMachineCommands::ExecuteCommandActionWait(int nCommandId, int nParam
 {
     float fSeconds;
     CGameObject* pObject;
-    int nSemaphoreCount = 0x7FFFFFFF;
+    int nSemaphoreCount = INT_MAX;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     if (!pVirtualMachine->StackPopFloat(&fSeconds))
@@ -2444,7 +2444,7 @@ int CVirtualMachineCommands::ExecuteCommandActionWait(int nCommandId, int nParam
         }
         if (nSemaphoreCount <= 0)
         {
-            nSemaphoreCount = 0x7FFFFFFF;
+            nSemaphoreCount = INT_MAX;
         }
     }
     if (m_bValidObjectRunScript == TRUE)
@@ -7831,7 +7831,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn(int nCommandId, int 
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        bOn = g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState != 1;
+        bOn = g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState != COMBAT_TIMER_OFF;
     }
     else
     {
@@ -19260,7 +19260,7 @@ int CVirtualMachineCommands::ExecuteCommandPlaySoundAtPosition(int nCommandId, i
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pExoSound->Play3DOneShotCue(sSoundCue, vPosition, 0xFFFFFFFF);
+    g_pExoSound->Play3DOneShotCue(sSoundCue, vPosition, SOUND_CUE_DEFAULT_FLAGS);
     return 0;
 }
 
@@ -21895,14 +21895,14 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn(int nCommandId, int 
         CPanelCombatHealth* pPanel;
         if (bOn)
         {
-            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = 3;
+            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = COMBAT_TIMER_START;
             pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
             pPanel->m_cTimerScript = sScript;
         }
         else
         {
             sScript = "";
-            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = 1;
+            g_pAppBase->GetGuiManager()->GetCombatHealth()->m_nTimerState = COMBAT_TIMER_OFF;
             pPanel = g_pAppBase->GetGuiManager()->GetCombatHealth();
             pPanel->m_cTimerScript = sScript;
         }
@@ -22008,7 +22008,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDecalTint(int nCommandId, int nPar
         Gob* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (pModel != NULL)
         {
-            pModel->SetLocalMaterialProperty(1, vColor);
+            pModel->SetLocalMaterialProperty(MATERIAL_PROPERTY_TINT, vColor);
         }
     }
     return 0;
@@ -25296,7 +25296,7 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSteps(1);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetCurrentStep(0);
     g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, TRUE);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(STRREF_INVALID, TRUE);
     int nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
     int nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
     UpdateScreen(FALSE, TRUE);
@@ -27333,7 +27333,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPCAlignment(int nCommandId, int nP
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     EXOWARNING(FALSE, "GetPCAlignment command should not be used! Use GetGoodEvilValue instead.");
-    return pVirtualMachine->StackPushInteger(127) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(ALIGNMENT_NEUTRAL) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 //

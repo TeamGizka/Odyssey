@@ -1300,7 +1300,7 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     SetPseudoRandomParametersAlternate(nShotType, nShotLength, nEmphasis, magnitude(pSpeaker->GetCGameObject_Positional()->GetPosition() - pListener->GetCGameObject_Positional()->GetPosition()),
         fabs(pSpeaker->GetCGameObject_Positional()->GetPosition().m_fZ - pListener->GetCGameObject_Positional()->GetPosition().m_fZ), pSpeaker,
         fabs(GetHeadPosition(pSpeaker, bAnimated).m_fZ - GetHeadPosition(pListener, bAnimated).m_fZ), bNewConversation, pListener);
-    if (nShotType == 1)
+    if (nShotType == DIALOGSHOT_SHOT_OVERTHESHOULDER)
     {
         bReactive = !bReactive;
     }
@@ -1349,9 +1349,9 @@ BOOL CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nS
     }
     else
     {
-        if ((!((pSpeaker == pLastListener && pListener == pLastSpeaker) || bReactive || m_bLastReactive || m_nRepeatedShots >= 2) || (m_nLastShotType == 0 && nShotType == 0)) && !bShotGiven)
+        if ((!((pSpeaker == pLastListener && pListener == pLastSpeaker) || bReactive || m_bLastReactive || m_nRepeatedShots >= 2) || (m_nLastShotType == DIALOGSHOT_SHOT_TWOSHOT && nShotType == DIALOGSHOT_SHOT_TWOSHOT)) && !bShotGiven)
         {
-            if ((pSpeaker == pLastSpeaker && pListener == pLastListener) || (pSpeaker == pLastListener && pListener == pLastSpeaker && m_nLastShotType == 0 && nShotType == 0))
+            if ((pSpeaker == pLastSpeaker && pListener == pLastListener) || (pSpeaker == pLastListener && pListener == pLastSpeaker && m_nLastShotType == DIALOGSHOT_SHOT_TWOSHOT && nShotType == DIALOGSHOT_SHOT_TWOSHOT))
             {
                 m_pCamera->SetPosition(m_vStartPosition);
                 m_pCamera->SetOrientation(m_qStartPose);
@@ -2220,7 +2220,7 @@ char* cutscenecam_targetobject(char* sArguments)
 {
     float fTime = 0.0f;
     float fOffset = 0.0f;
-    int nTrackStyle = 0;
+    int nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
     if (sscanf(sArguments, "%f %f %d", &fTime, &fOffset, &nTrackStyle) != 3)
     {
         return "Usage: cutscenecam_targetobject time(sec) offset trackstyle(0,1,2)";

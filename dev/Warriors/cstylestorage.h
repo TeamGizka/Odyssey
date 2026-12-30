@@ -8,8 +8,8 @@ class CStyleAnimStorage;
 
 //
 
-//
-//
+#define MOVE_NONE                       -1
+#define STYLE_NONE                      -1
 //
 //
 //

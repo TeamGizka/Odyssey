@@ -50,7 +50,7 @@ CTargetingSystem::CTargetingSystem()
     m_bCombatCookie = FALSE;
     m_bCombatCookiePassed = 0;
     m_pCreature = NULL;
-    m_nFavoredTargetClass = 0;
+    m_nFavoredTargetClass = TARGET_CLASS_NONE;
     m_nTargetChangeDelay = 0;
     m_nHenchmanTargetUpdates = 0;
     m_bStealthed = FALSE;
@@ -70,7 +70,7 @@ void CTargetingSystem::Init(CCreature* pCreature)
     m_bPlayerTarget = 0;
     m_bCombatCookie = FALSE;
     m_bCombatCookiePassed = 0;
-    m_nFavoredTargetClass = 0;
+    m_nFavoredTargetClass = TARGET_CLASS_NONE;
     m_nTargetChangeDelay = 0;
     m_nHenchmanTargetUpdates = 0;
     m_bStealthed = FALSE;
@@ -395,7 +395,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, BOOL bForce)
         {
             if (pTarget->AsCCreature() || pTarget->AsCArtPlaceable())
             {
-                pTarget->VisualEffect_Create(VFX_PAUSED_SELECTION, FALSE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+                pTarget->VisualEffect_Create(VFX_PAUSED_SELECTION, FALSE, EFFECT_LOD_NEVER, 0, 0, OBJECT_INVALID, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             }
             if (pTarget->AsCCreature())
             {

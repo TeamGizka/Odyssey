@@ -80,7 +80,7 @@ const float LENS_FLARE_FADE_SPEED = 3.0f;
 const float LENS_FLARE_MINIMUM_FACING = 0.7f;
 extern const int enablerenderdynamic = 1;
 //
-const float BOX_ROTATION_THRESHOLD = 0.12217305f;
+const float BOX_ROTATION_THRESHOLD = 7.0f * DEG_TO_RAD;
 extern const int allowunloadanyroom = 0;
 
 
@@ -95,7 +95,7 @@ extern int enable_crusteffects;
 
 //
 #define STENCIL_SHADOW_VERTICES         11
-#define STENCIL_SHADOW_ANGLE_STEP       0.69813168f
+#define STENCIL_SHADOW_ANGLE_STEP       (40.0f * DEG_TO_RAD)
 #define STENCIL_SHADOW_MAXIMUM_RADIUS   45.0f
 
 //
@@ -3384,7 +3384,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
     int nStencilBits = AurGetAvailableStencilBits();
     if (nStencilBits == 0)
         return;
-    m_fHighlightTime += DeltaT * 6.2831855f;
+    m_fHighlightTime += DeltaT * TWO_PI;
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
@@ -3655,7 +3655,7 @@ void Scene::SetupOceanVerts()
     //
     for (i = 0; i < nRows + 1; i++)
     {
-        float fAngle = (float)i / (float)nRows * 1.5707964f;
+        float fAngle = (float)i / (float)nRows * HALF_PI;
         Matrix mRotation = Matrix(Vector(1.0f, 0.0f, 0.0f), Vector(0.0f, cosf(fAngle), -sinf(fAngle)),
                               Vector(0.0f, sinf(fAngle), cosf(fAngle)));
         lstProfile.Add(mRotation * Vector(0.0f, 1.0f, 0.0f));
@@ -3751,14 +3751,14 @@ void Scene::RenderOceanPlane()
     Vector vLookDir = CurrentCamera->GetLookDir();
     float fAngle;
     if (vLookDir.m_fZ < 0.0f)
-        fAngle = (fPitch - 90.0f) * 0.017453292f;
+        fAngle = (fPitch - 90.0f) * DEG_TO_RAD;
     else
-        fAngle = (90.0f - fPitch) * 0.017453292f;
+        fAngle = (90.0f - fPitch) * DEG_TO_RAD;
     if (CurrentCamera->m_vPosition.m_fZ < m_fOceanPlaneHeight)
         fAngle = -fAngle;
-    float fHalfView = CurrentCamera->m_fViewAngle * 0.0087266462f;
+    float fHalfView = CurrentCamera->m_fViewAngle * (DEG_TO_RAD * 0.5f);
     float fUpper = fHalfView + fAngle;
-    if (fUpper < -1.5707964f)
+    if (fUpper < -HALF_PI)
         return;
     float fLower = fAngle - fHalfView;
     if (fLower > 0.0f)
@@ -3799,7 +3799,7 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_DIFFUSE, 1.0f, 1.0f, 1.0f, 1.0f);
     D3DRender::SetVertexShaderConstant(PARAM_MATERIAL_AMBIENT, 1.0f, 1.0f, 1.0f, 1.0f);
     D3DRender::SetVertexShaderConstant(25, 0.0f, 0.5f, 1.0f, 2.0f);
-    D3DRender::SetVertexShaderConstant(26, 4.0f, 1.5707964f, 3.1415927f, 6.2831855f);
+    D3DRender::SetVertexShaderConstant(26, 4.0f, HALF_PI, PI, TWO_PI);
     //
     D3DRender::SetVertexShaderConstant(27, 1.0f, -0.16161616f, 0.0083333f, -0.00019841f);
     D3DRender::SetVertexShaderConstant(28, -0.5f, 0.041666664f, -0.0013888889f, 2.4801588e-05f);
@@ -3815,7 +3815,7 @@ void Scene::RenderOceanPlane()
     D3DRender::SetVertexShaderConstant(37, heading.m_vFirst.m_fY, heading.m_vSecond.m_fY, heading.m_vThird.m_fY, 1.0f);
     D3DRender::SetVertexShaderConstant(38, heading.m_vFirst.m_fZ, heading.m_vSecond.m_fZ, heading.m_vThird.m_fZ, 1.0f);
     float fHalfWidth = CurrentCamera->m_fViewAngle * 0.5f;
-    float fWidth = (float)tan(fHalfWidth * 0.017453292f) * OCEAN_VIEW_WIDTH_SCALE;
+    float fWidth = (float)tan(fHalfWidth * DEG_TO_RAD) * OCEAN_VIEW_WIDTH_SCALE;
     D3DRender::SetVertexShaderConstant(39, m_fOceanUVDirX, m_fOceanUVDirY, 1.0f, fWidth);
     D3DRender::SetVertexShaderConstant(40, m_vOceanMinimum.m_fX, m_vOceanMinimum.m_fY, m_vOceanMaximum.m_fX, m_vOceanMaximum.m_fY);
     D3DRender::SetMipMapLODBias(0, 0.0f);
@@ -3826,12 +3826,12 @@ void Scene::RenderOceanPlane()
     if (fUpper > 0.0f)
         nLast = m_nOceanGridWidth;
     else
-        nLast = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fUpper * -0.63661975f) + 0.5f);
+        nLast = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fUpper / -HALF_PI) + 0.5f);
     int nFirst;
-    if (fLower < -1.5707964f)
+    if (fLower < -HALF_PI)
         nFirst = 0;
     else
-        nFirst = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fLower * -0.63661975f) + 0.5f);
+        nFirst = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fLower / -HALF_PI) + 0.5f);
     int nRowVertices = 2 * m_nOceanGridHeight + 3;
     int nCount = nRowVertices * (nLast - nFirst);
     int nStart = nFirst * nRowVertices;
@@ -5879,7 +5879,7 @@ char* setglobalwindvariation(char* sArguments)
         pScene = FindScene("scene");
     if (pScene == NULL)
         return "eh? Couldn't find scene...";
-    pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
+    pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * DEG_TO_RAD, fVariation * DEG_TO_RAD);
     return "Done.";
 }
 
@@ -5937,7 +5937,7 @@ bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
     }
     if (pScene != NULL)
     {
-        pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
+        pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * DEG_TO_RAD, fVariation * DEG_TO_RAD);
         return true;
     }
     return false;

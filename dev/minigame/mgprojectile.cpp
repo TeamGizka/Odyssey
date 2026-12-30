@@ -24,10 +24,10 @@
 #include "cmgplayership.h"
 #include "cminigame.h"
 
-#define MG_TEAM_ENEMY                   0
-#define MG_TEAM_PLAYER                  1
-
 //
+#define MGWEAPONSTYLE_COLUMN_AIR        0
+#define MGWEAPONSTYLE_COLUMN_BOMB       1
+#define MGWEAPONSTYLE_COLUMN_SHIELD     2
 
 #define MGGROUNDROCKET_PHASE_DROP       0
 #define MGGROUNDROCKET_PHASE_RUN        1
@@ -1001,10 +1001,10 @@ bool CMGWeaponStyle::Load(CResRef cResRef)
     for (int nRow = 0; nRow < p2DA->GetNumRows(); nRow++)
     {
         CMGWeaponStyleLevel* pLevel = &m_pLevels[nRow];
-        if (p2DA->GetINTEntry(nRow, 0, &pLevel->m_nPrimaryWeapon) &&
-            p2DA->GetINTEntry(nRow, 1, &pLevel->m_nSecondaryWeapon))
+        if (p2DA->GetINTEntry(nRow, MGWEAPONSTYLE_COLUMN_AIR, &pLevel->m_nPrimaryWeapon) &&
+            p2DA->GetINTEntry(nRow, MGWEAPONSTYLE_COLUMN_BOMB, &pLevel->m_nSecondaryWeapon))
         {
-            p2DA->GetINTEntry(nRow, 2, &pLevel->m_nChargedWeapon);
+            p2DA->GetINTEntry(nRow, MGWEAPONSTYLE_COLUMN_SHIELD, &pLevel->m_nChargedWeapon);
         }
     }
     delete p2DA;

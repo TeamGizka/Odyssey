@@ -810,16 +810,16 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     }
     switch (m_pAmulet->GetState())
     {
-    case 1:
+    case AMULET_STATE_3_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_1");
         break;
-    case 2:
+    case AMULET_STATE_5_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_2");
         break;
-    case 3:
+    case AMULET_STATE_7_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_3");
         break;
-    case 4:
+    case AMULET_STATE_9_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_4");
         break;
     }
@@ -1379,16 +1379,16 @@ CPanelAmuletStats::CPanelAmuletStats(CManagerWarriors* pManager)
     }
     switch (m_pAmulet->GetState())
     {
-    case 1:
+    case AMULET_STATE_3_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_1");
         break;
-    case 2:
+    case AMULET_STATE_5_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_2");
         break;
-    case 3:
+    case AMULET_STATE_7_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_3");
         break;
-    case 4:
+    case AMULET_STATE_9_SLOTS:
         m_lblAmulet.m_cBorder.SetFillImage("ui_amulet_4");
         break;
     }

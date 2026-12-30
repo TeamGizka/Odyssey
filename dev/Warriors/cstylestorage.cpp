@@ -15,7 +15,7 @@
 #include "ccombat.h"
 #include "exotlktable.h"
 
-#define MOVE_NONE                       -1
+//
 
 //
 #define STRREF_COMBO_AFTER              4191

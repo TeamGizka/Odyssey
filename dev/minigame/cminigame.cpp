@@ -56,7 +56,7 @@
 #define MG_MAX_DIFFICULTY               2
 
 #define MG_SECOND_SHIP_DISTANCE         15.0f
-
+#define MGGROUPS_COLUMN_GROUP           0
 
 extern int minigamefix;
 
@@ -1962,7 +1962,7 @@ int CMiniGame::GetMissionGroup(int nMission)
 
     if (p2DA->Load2DArray())
     {
-        if (!p2DA->GetINTEntry(nMission, 0, &nMissionGroup))
+        if (!p2DA->GetINTEntry(nMission, MGGROUPS_COLUMN_GROUP, &nMissionGroup))
         {
             EXOWARNING(FALSE, "CMiniGame::GetMissionGroup(): Couldn't read INT entry");
             nMissionGroup = -1;

@@ -2008,7 +2008,7 @@ void CExoSound::SetMusicVolume(float fVolume)
         if (!bTurnedOff)
         {
             _PCSoundCue* pCue = m_cMusicCue.m_pCue;
-            if (pCue != NULL && pCue->m_nNotification != -1)
+            if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
             {
                 if (NoSoundFlag)
                 {
@@ -2040,7 +2040,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     }
     _PCSoundCue* pPCCue = pCue->m_pCue;
     char* szParameter = sParameter.CStr();
-    if (pPCCue->m_nNotification != -1)
+    if (pPCCue->m_nNotification != SOUND_INVALID)
     {
         return;
     }
@@ -2062,7 +2062,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     else if (!_stricmp(szParameter, "Volume"))
     {
         int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
-        if (pPCCue->m_nNotification != -1)
+        if (pPCCue->m_nNotification != SOUND_INVALID)
         {
             if (NoSoundFlag)
             {
@@ -5850,14 +5850,14 @@ void CExoSound::Pause(BOOL bMusic)
         }
         if (!bMusic)
         {
-            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != -1)
+            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != SOUND_INVALID)
             {
                 SOUNDAPI_Pause(pMusicCue->m_nNotification, FALSE);
             }
         }
         else
         {
-            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != -1)
+            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != SOUND_INVALID)
             {
                 SOUNDAPI_Pause(pMusicCue->m_nNotification, TRUE);
             }

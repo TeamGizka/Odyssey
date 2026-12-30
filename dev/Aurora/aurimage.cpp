@@ -373,7 +373,7 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
         {
             float fInverse = 1.0f / fGamma;
             pImage[i] =
-                (unsigned char)(pow(pImage[i] * 0.003921569f, fInverse) *
+                (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
                                 255.0f);
         }
     }
@@ -933,7 +933,7 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     nPixels = nWidth * nHeight;
     for (i = 0; i < nPixels; i++)
     {
-        fSum += pImage[nBPP * i + 3] * 0.003921569f;
+        fSum += pImage[nBPP * i + 3] / 255.0f;
     }
     return fSum / nPixels;
 }
@@ -954,7 +954,7 @@ float ImageGetByteMean(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
             float fByte = pImage[i * nPitch + j];
             fRowSum += fByte;
         }
-        fSum += fRowSum * 0.003921569f;
+        fSum += fRowSum / 255.0f;
     }
     return fSum / (nHeight * nRowSize);
 }
