@@ -3488,6 +3488,9 @@ void CCreature::HandleLandingEvent()
     }
 }
 
+// The sound cues a creature keeps, by index in m_aSoundCues
+char* g_pCreatureSounds[] = { "Heal" };
+
 const float PERCENT_FACTOR = 0.01f;
 extern const int infinitehealth = 0;
 extern const int infinitechi = 0;
@@ -4352,9 +4355,6 @@ void CCreature::CheckPowerUps()
 #define TWODA_HARMONICCOMBOS            57
 #define EFFECT_2DA_HARMONIC_SETUP       110
 #define STRREF_OUT_OF_CHI               113474
-
-// The sound cues a creature keeps, by index in m_aSoundCues
-char* g_pCreatureSounds[] = { "Heal" };
 
 // PC 0x004CBDB0
 void CCreature::UpdateState()

@@ -14,12 +14,25 @@ CExoArrayList<CInputData> CInputTypeManager::m_DataArray;
 
 const char* iTypeToString(eInputType nInputType)
 {
-    static const char* asNames[] = { "GUI", "COMBAT", "PC", "MINI", "MOVIE", "PLACE", "NONE" };
-    if (nInputType >= INPUT_TYPE_GUI && nInputType <= INPUT_TYPE_NONE)
+    switch (nInputType)
     {
-        return asNames[nInputType];
+    case INPUT_TYPE_GUI:
+        return "GUI";
+    case INPUT_TYPE_COMBAT:
+        return "COMBAT";
+    case INPUT_TYPE_PC:
+        return "PC";
+    case INPUT_TYPE_MINI:
+        return "MINI";
+    case INPUT_TYPE_MOVIE:
+        return "MOVIE";
+    case INPUT_TYPE_PLACE:
+        return "PLACE";
+    case INPUT_TYPE_NONE:
+        return "NONE";
+    default:
+        return "???";
     }
-    return "???";
 }
 
 // PC 0x00459930

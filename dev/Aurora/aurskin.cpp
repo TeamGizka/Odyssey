@@ -41,11 +41,6 @@ extern const int enabledoublesided;
 int usebumpdiffuse = 1;
 int usebumpspecular = 1;
 
-// The bones of the skin being drawn, shared with the shadow projection.
-List<Quaternion> g_qbones;
-List<Vector> g_tbones;
-SkinBoneRow g_vbones[SKIN_BONE_CONSTANT_COUNT];
-
 // PC 0x00629340
 Part* MdlNodeSkin::InternalCreateInstance()
 {
@@ -605,6 +600,11 @@ char* usebumpspecularanddiffuse(char* sArguments)
     usebumpspecular = 1;
     return "Displaying both specular and diffuse highlights on bumpmapped objects.";
 }
+
+// The bones of the skin being drawn, shared with the shadow projection.
+List<Quaternion> g_qbones;
+List<Vector> g_tbones;
+SkinBoneRow g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 // PC 0x0062CB90
 void RenderSkinnedVP(PartSkin* pPart)
