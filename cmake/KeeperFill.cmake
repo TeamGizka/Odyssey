@@ -4,7 +4,7 @@
 # functions the linker folds keeps the same copy as the original. Each unit is put in front of the source that its
 # "before" names in levers.json, which is its place on the link line, and compiled with the options of <library>.
 # Without units in levers.json, or with JADE_KEEPER_FILL=OFF, the library stays as it is.
-# Call it in the directory that made the library.
+# Call it in the directory that made the library. The names of the units are inferred: no build names them.
 option(JADE_KEEPER_FILL "Compile the generated filler units of scripts/keeperfill" ON)
 
 function(jade_keeper_fill library)

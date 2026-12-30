@@ -10,7 +10,7 @@ Why: LINK 7.10 /OPT:ICF elects the keeper of every folded group by an unstable s
 ones included (sort key = relocation count, raw size), once each for .text, .text$x (the unwind handlers), .xdata$x
 (their tables) and .rdata. The original's dead COMDAT inventory is not recoverable, so the elections are steered with
 dead filler of chosen keys. The filler stands in units of its own because the tool list ("Rich" header) of the
-original counts 18 more C++ objects than the units of this tree give; no build names those units.
+original counts 18 more C++ objects than the units of this tree give. No build names those units: their file names are inferred.
 
 The lists are solved for one frozen tree. Any change of a COMDAT anywhere in the link (a function added, removed,
 resized or moved, a unit moved on the link line, another library or option) needs a new solve.

@@ -70,9 +70,10 @@ The linker folds identical functions into one copy and keeps one of them. Which 
 in the link, including unreferenced ones that it discards afterwards; those of the original build are not known.
 `scripts/keeperfill/generate.py` therefore writes filler units into the build tree when CMake configures: functions that
 nothing references and that leave no byte in the executable, listed by size in `scripts/keeperfill/levers.json` (debt
-`keeper-election-dead-filler`). They are not game code. The list is solved for one state of the tree: any function or
-constant the linker can fold that is added, removed, resized or moved needs a new solve. The list here was solved on
-commit `780850fb`. While `levers.json` lists no units nothing is generated; `-DJADE_KEEPER_FILL=OFF` leaves them out.
+`keeper-election-dead-filler`). They are not game code, and their file names are inferred, since no build names them. The
+list is solved for one state of the tree: any function or constant the linker can fold that is added, removed, resized or
+moved needs a new solve. The list here belongs to commit `5d2b7403`. While `levers.json` lists no units nothing is
+generated; `-DJADE_KEEPER_FILL=OFF` leaves them out.
 
 The solver is not in this repository. It is working tooling of the project
 (`fold.sh <commit> <worktree> <scratch> <name>`): it builds the commit, reads every foldable function and constant from
