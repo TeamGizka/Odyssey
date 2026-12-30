@@ -40,6 +40,7 @@ public:
     bool HasAbility(int a_nAbility, int a_nType);
     int GetBackground() const;
     int GetRace() const;
+    void SetRace(int a_nRace);
     void UpdateAbilities();
     void UpdateModifiers();
     void ClearPartyData();
@@ -61,13 +62,20 @@ public:
 
 enum
 {
-    APR_TYPE_DWARF = 3
+    APR_TYPE_DWARF = 3,
+    APPEARANCE_WISP = 14
 };
 
 enum
 {
     ANIMATION_IDLE_TWITCH_V1 = 640,
     ANIMATION_IDLE_TWITCH_COUNT = 5
+};
+
+enum
+{
+    VFX_SPARKS_IMPACT = 8,
+    VFX_BLOOD_DECAPITATION = 1026
 };
 
 enum
@@ -81,6 +89,7 @@ public:
     CAppearance();
     virtual ~CAppearance();
     CAppearance& operator=(const CAppearance& a_Other);
+    void SetRacialType(int a_nRacialType);
 
     unsigned char m_aAppearanceData[76];
     unsigned char m_nBodyType;
@@ -108,6 +117,8 @@ const int PROPERTY_DEPLETABLE_MANA_STAMINA = 8;
 class CombatController
 {
 public:
+    static bool HasCombatDetail(CCObject* a_pObject);
+
     int           m_nCombatState;
     unsigned int  m_nAttackTarget;
     unsigned char m_aCombatData[4];
@@ -322,12 +333,22 @@ public:
     virtual ~PartLookAtController();
     void Enable();
     void Disable();
+    void EnableImmediately();
     void Clear();
     void SetLookAtDirection(float a_fYaw, float a_fPitch);
     void SetLookAtTarget(unsigned int a_oidTarget, int a_nPriority);
     void ApplyGameLogicTargetting(float a_fDeltaTime);
 
-    unsigned char m_aControllerData[364];
+    unsigned char m_aControllerData[216];
+    int           m_nState;
+    unsigned char m_aControllerTail[144];
+};
+
+enum
+{
+    LOOKAT_STATE_ENABLED = 0,
+    LOOKAT_STATE_DISABLED = 1,
+    LOOKAT_STATE_ENABLING = 2
 };
 
 class CCreatureAttribute : public SmartData::SmartObject
@@ -367,6 +388,7 @@ public:
     bool IsInDialog();
     void StopMotion();
     bool HasDroppableItems();
+    void UpdateLookAtForAnimation();
     void GetEquippedWeaponIds(unsigned int& a_oidMainHand, unsigned int& a_oidOffHand);
     void CreateTactics();
     void SetInventory(Inventory* a_pInventory);
@@ -393,6 +415,11 @@ public:
     BOOL IsHostileTo(unsigned int a_nTarget) const;
     BOOL IsStealthedHostile(unsigned int a_nTarget) const;
     bool HandleAttachPointEvent(AnimationEvent* pEvent);
+    bool HandleWeaponBlockedEvent(AnimationEvent* pEvent);
+    bool HandleDecapitateEvent(AnimationEvent* pEvent);
+    void UpdateAlwaysUpdate();
+    bool ShouldUpdate(float& a_fDeltaTime);
+    void SetGroundRingVfx(int a_nVfxType, bool a_bForce);
     static int GetRandomIdleTwitch();
     void SetCommandDataFromEffect(CGameEffect* a_pEffect);
     void SlideToPosition(const Math::Vector3f& a_vPosition);
@@ -498,7 +525,7 @@ public:
     int GetDecayBehaviour() const;
 
     static int s_nGlobalMaxTimeBeforeDecay;
-    BOOL CanBleed() const;
+    bool CanBleed() const;
     void SetLookAtEnabled(bool a_bEnabled);
     float GetControllerHeight() const;
     void SetControllable(bool a_bControllable);
@@ -527,6 +554,7 @@ public:
     bool UpdatePortrait();
     bool ReleasePortrait();
     int GetRacialType() const;
+    void SetRacialType(int a_nRacialType);
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
@@ -576,7 +604,10 @@ public:
     int           m_nLeftHandSoundMaterial;
     unsigned char m_aWeaponSoundState[72];
     ECBase::ECString m_sSoundSet;
-    unsigned char m_aSoundSetState[140];
+    unsigned char m_aSoundSetState[100];
+    int           m_nGroundRingVfx;
+    int           m_nGroundRingVfxType;
+    unsigned char m_aSoundSetTail[32];
     MovementController m_MovementController;
     unsigned char m_aMovingState[16];
     bool          m_bTurnStateSet;

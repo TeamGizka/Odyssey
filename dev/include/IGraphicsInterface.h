@@ -9,6 +9,7 @@ namespace Graphics
 
 enum
 {
+    MODEL_FLAG_IN_VIEW = 32,
     MODEL_FLAG_VISIBLE = 128
 };
 
@@ -98,7 +99,7 @@ public:
     virtual void GetLightingModel() = 0;
     virtual void SetFlags(unsigned int nFlags) = 0;
     virtual void ClearFlags(unsigned int nFlags) = 0;
-    virtual void GetFlags() = 0;
+    virtual unsigned int GetFlags() = 0;
     virtual void SetLevelOfDetail() = 0;
     virtual void GetLevelOfDetail() = 0;
     virtual void SetShadowType() = 0;

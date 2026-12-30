@@ -35,7 +35,7 @@ struct VisualEffectParameters
 {
     VisualEffectParameters()
         : m_nModel(0)
-        , m_nAttachPoint(-1)
+        , m_nTargetId(-1)
         , m_fScale(1.0f)
         , m_pColor(0)
     {
@@ -43,7 +43,7 @@ struct VisualEffectParameters
     ~VisualEffectParameters();
 
     int    m_nModel;
-    int    m_nAttachPoint;
+    int    m_nTargetId;
     float  m_fScale;
     void*  m_pColor;
 };

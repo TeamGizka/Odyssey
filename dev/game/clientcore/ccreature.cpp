@@ -12,6 +12,11 @@
 #include "AnimationEvent.h"
 #include "ceffect.h"
 #include "GameModeController.h"
+#include "animationgroups.h"
+#include "cvisualeffectsmanager.h"
+#include "IGraphicsInterface.h"
+
+static bool s_bThrottleUpdates = true;
 
 int CCCreature::s_nGlobalMaxTimeBeforeDecay = 60000;
 
@@ -502,6 +507,23 @@ void CCCreature::SetHovered(bool bHovered)
     }
 }
 
+// PC 0x006A0040
+void CCCreature::UpdateLookAtForAnimation()
+{
+    AnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase != NULL)
+    {
+        if (CAnimationGroups::IsLookAtDisabled(pAnimBase->m_nIdleAnimation))
+        {
+            GetLookAtController()->EnableImmediately();
+        }
+        else if (GetLookAtController()->m_nState != LOOKAT_STATE_DISABLED && GetLookAtController()->m_nState != LOOKAT_STATE_ENABLING)
+        {
+            GetLookAtController()->Disable();
+        }
+    }
+}
+
 // PC 0x006A0160
 AttackImpactData* CCCreature::GetMainHandAttackImpact()
 {
@@ -970,7 +992,7 @@ void CCCreature::AddInteractCommand(unsigned int a_oidTarget, bool a_bInitiator,
 }
 
 // PC 0x006A3A30
-BOOL CCCreature::CanBleed() const
+bool CCCreature::CanBleed() const
 {
     C2DASource* pAppearance = g_pRules->m_p2DArrays->Get2DA(TWODA_APPEARANCE);
     unsigned short nAppearanceType = m_pAppearance->m_nAppearanceType;
@@ -1110,10 +1132,71 @@ static bool IsDroppable(CCItem* a_pItem)
     return a_pItem->m_bDroppable;
 }
 
+// PC 0x006A42E0
+void CCCreature::UpdateAlwaysUpdate()
+{
+    m_bSelectionPending = false;
+    Graphics::IModel* pModel = GetModel();
+    if (pModel != NULL)
+    {
+        if ((pModel->GetFlags() & Graphics::MODEL_FLAG_IN_VIEW) != 0
+            || (m_pAppearance != NULL && m_pAppearance->m_nAppearanceType == APPEARANCE_WISP))
+        {
+            m_bSelectionPending = true;
+        }
+        else if (m_nGroundRingVfx != -1)
+        {
+            CCObject* pRing = g_pAppManager->GetObjectById(m_nGroundRingVfx);
+            if (pRing != NULL)
+            {
+                Graphics::IModel* pRingModel = pRing->GetModel();
+                if (pRingModel != NULL && (pRingModel->GetFlags() & Graphics::MODEL_FLAG_IN_VIEW) != 0)
+                {
+                    m_bSelectionPending = true;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x006A44D0
 BOOL CCCreature::IsStealthedHostile(unsigned int a_nTarget) const
 {
     return m_nStealthMode != 0 && IsHostileTo(a_nTarget);
+}
+
+// PC 0x006A5200
+bool CCCreature::ShouldUpdate(float& a_fDeltaTime)
+{
+    UpdateAlwaysUpdate();
+    if (m_fSelectionTimer < 0.0f)
+    {
+        m_fSelectionTimer = a_fDeltaTime;
+    }
+    else
+    {
+        m_fSelectionTimer += a_fDeltaTime;
+        if (!m_bSelectionPending && !m_attrIsInParty.GetValue() && s_bThrottleUpdates)
+        {
+            float fInterval = 0.5f;
+            int nLevelOfDetail = GetAnimationLevelOfDetail();
+            if (nLevelOfDetail == 0)
+            {
+                fInterval = 0.1f;
+            }
+            else if (nLevelOfDetail == 2)
+            {
+                fInterval = 0.2f;
+            }
+            if (m_fSelectionTimer < fInterval)
+            {
+                return false;
+            }
+        }
+    }
+    a_fDeltaTime = m_fSelectionTimer;
+    m_fSelectionTimer = 0.0f;
+    return true;
 }
 
 // PC 0x006A53D0
@@ -1161,6 +1244,32 @@ bool CCCreature::GetCastImpactSoundParameters(AnimationEvent* a_pEvent, SoundEve
     return true;
 }
 
+// PC 0x006A5B70
+bool CCCreature::HandleWeaponBlockedEvent(AnimationEvent* pEvent)
+{
+    if (CombatController::HasCombatDetail(this))
+    {
+        VisualEffectParameters Parameters;
+        Parameters.m_nModel = VFX_SPARKS_IMPACT;
+        Parameters.m_nTargetId = GetId();
+        CCVisualEffectsManager::GetInstance()->HandleNewVFX(&Parameters, -1, 0, 0, 0, 0);
+    }
+    return true;
+}
+
+// PC 0x006A5C10
+bool CCCreature::HandleDecapitateEvent(AnimationEvent* pEvent)
+{
+    if (CanBleed())
+    {
+        VisualEffectParameters Parameters;
+        Parameters.m_nModel = VFX_BLOOD_DECAPITATION;
+        Parameters.m_nTargetId = GetId();
+        return CCVisualEffectsManager::GetInstance()->HandleNewVFX(&Parameters, -1, 0, 0, 0, 0) != -1;
+    }
+    return true;
+}
+
 // PC 0x006A5F40
 void CCCreature::SetControllable(bool a_bControllable)
 {
@@ -1177,6 +1286,62 @@ void CCCreature::SetControllable(bool a_bControllable)
             }
         }
     }
+}
+
+// PC 0x006A5F90
+void CCCreature::SetGroundRingVfx(int a_nVfxType, bool a_bForce)
+{
+    if (m_nGroundRingVfxType != a_nVfxType || a_bForce)
+    {
+        if (m_nGroundRingVfx != -1)
+        {
+            CCVisualEffectsManager::GetInstance()->RemoveEffect(m_nGroundRingVfx, 0);
+            m_nGroundRingVfxType = 0;
+            m_nGroundRingVfx = -1;
+        }
+        if (a_nVfxType != 0)
+        {
+            VisualEffectParameters Parameters;
+            Parameters.m_nModel = a_nVfxType;
+            Parameters.m_nTargetId = GetId();
+            m_nGroundRingVfx = CCVisualEffectsManager::GetInstance()->HandleNewVFX(&Parameters, -1, 0, 0, 0, 0);
+            if (m_nGroundRingVfx == -1)
+            {
+                EC_LOG(EC::LogType_Error, L"Failed to set Ground ring VFX");
+            }
+        }
+        m_nGroundRingVfxType = a_nVfxType;
+    }
+}
+
+// PC 0x006A6400
+CCItem* CCCreature::FindAbilityItem(int a_nAbility, const ECBase::ECString& a_sSourceTag, bool a_bEquippedOnly)
+{
+    CCItem* pItem = NULL;
+    CCItem* pFirstMatch = NULL;
+    Backpack* pBackpack = m_attrInventory.GetValue()->m_attrBackpack.GetValue();
+    unsigned int nSize = pBackpack->GetSize();
+    for (unsigned int i = 0; i < nSize; i++)
+    {
+        pItem = pBackpack->GetItemAt(i);
+        if (pItem != NULL && pItem->m_attrAbilityID.GetValue() == a_nAbility)
+        {
+            if (a_sSourceTag.IsEmpty() || pItem->m_sTag.CompareNoCase(a_sSourceTag))
+            {
+                return pItem;
+            }
+            if (pFirstMatch == NULL)
+            {
+                pFirstMatch = pItem;
+            }
+        }
+    }
+    pItem = pFirstMatch;
+    if (!a_bEquippedOnly && pItem != NULL)
+    {
+        return pItem;
+    }
+    return NULL;
 }
 
 // PC 0x006A73E0
@@ -1211,6 +1376,19 @@ bool CCCreature::IsPlayerCreature() const
         return true;
     }
     return false;
+}
+
+// PC 0x006A7D50
+void CCCreature::SetRacialType(int a_nRacialType)
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        m_attrStats.GetValue()->SetRace(a_nRacialType);
+    }
+    if (m_pAppearance != NULL)
+    {
+        m_pAppearance->SetRacialType(a_nRacialType);
+    }
 }
 
 // PC 0x006A7D90
