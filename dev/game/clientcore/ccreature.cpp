@@ -1314,6 +1314,28 @@ void CCCreature::SetGroundRingVfx(int a_nVfxType, bool a_bForce)
     }
 }
 
+// PC 0x006A6230
+void CCCreature::HandleAttackImpactEvent(AnimationEvent* pEvent)
+{
+    bool bMainHand = true;
+    if (pEvent != NULL)
+    {
+        ECBase::ECString sParameter(pEvent->m_szParameter);
+        if (sParameter.Find(L"Left") != -1)
+        {
+            bMainHand = false;
+        }
+    }
+    if (bMainHand)
+    {
+        HandleAttackImpact(pEvent, GetMainHandAttackImpact());
+    }
+    else
+    {
+        HandleAttackImpact(pEvent, GetOffHandAttackImpact());
+    }
+}
+
 // PC 0x006A6400
 CCItem* CCCreature::FindAbilityItem(int a_nAbility, const ECBase::ECString& a_sSourceTag, bool a_bEquippedOnly)
 {
@@ -1429,6 +1451,16 @@ void CCCreature::SwitchWeaponSet(int a_nWeaponSet)
     }
 }
 
+// PC 0x006A9030
+void CCCreature::CreateTactics()
+{
+    if (m_attrTactics.GetValue() == NULL)
+    {
+        m_attrTactics.Set(new PartyTactics(GetId()));
+        m_attrTactics.Get()->RegisterType();
+    }
+}
+
 // PC 0x006A90D0
 bool CCCreature::HasDroppableItems()
 {
@@ -1487,6 +1519,35 @@ void CCCreature::SetInteractive(bool bInteractive)
         SetEquipmentEffectsActive(bInteractive);
         RefreshMovementEnabled();
         m_MovementController.SetActive(bInteractive);
+    }
+}
+
+// PC 0x006AAE00
+void CCCreature::SetTargeted(bool a_bTargeted)
+{
+    m_bTargeted = a_bTargeted;
+    UpdateGroundRing(false);
+}
+
+// PC 0x006AB040
+void CCCreature::HandleAttackImpactReactionEvent(AnimationEvent* pEvent)
+{
+    bool bMainHand = true;
+    if (pEvent != NULL)
+    {
+        ECBase::ECString sParameter(pEvent->m_szParameter);
+        if (sParameter.Find(L"Left") != -1)
+        {
+            bMainHand = false;
+        }
+    }
+    if (bMainHand)
+    {
+        HandleAttackImpactReaction(pEvent, GetMainHandAttackImpact());
+    }
+    else
+    {
+        HandleAttackImpactReaction(pEvent, GetOffHandAttackImpact());
     }
 }
 

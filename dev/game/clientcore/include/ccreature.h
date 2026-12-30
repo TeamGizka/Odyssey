@@ -417,9 +417,15 @@ public:
     bool HandleAttachPointEvent(AnimationEvent* pEvent);
     bool HandleWeaponBlockedEvent(AnimationEvent* pEvent);
     bool HandleDecapitateEvent(AnimationEvent* pEvent);
+    void HandleAttackImpact(AnimationEvent* pEvent, AttackImpactData* a_pImpact);
+    void HandleAttackImpactEvent(AnimationEvent* pEvent);
+    void HandleAttackImpactReaction(AnimationEvent* pEvent, AttackImpactData* a_pImpact);
+    void HandleAttackImpactReactionEvent(AnimationEvent* pEvent);
     void UpdateAlwaysUpdate();
     bool ShouldUpdate(float& a_fDeltaTime);
     void SetGroundRingVfx(int a_nVfxType, bool a_bForce);
+    void UpdateGroundRing(bool a_bForce);
+    void SetTargeted(bool a_bTargeted);
     static int GetRandomIdleTwitch();
     void SetCommandDataFromEffect(CGameEffect* a_pEffect);
     void SlideToPosition(const Math::Vector3f& a_vPosition);
@@ -607,7 +613,8 @@ public:
     unsigned char m_aSoundSetState[100];
     int           m_nGroundRingVfx;
     int           m_nGroundRingVfxType;
-    unsigned char m_aSoundSetTail[32];
+    bool          m_bTargeted;
+    unsigned char m_aSoundSetTail[31];
     MovementController m_MovementController;
     unsigned char m_aMovingState[16];
     bool          m_bTurnStateSet;
