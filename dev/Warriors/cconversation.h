@@ -9,16 +9,16 @@ class CGameObject;
 class CResGFF;
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CConversationLink
+//  CConversationLinkEntry
 //
 //  A link from one node of a conversation to another, with the script that
 //  makes it active.
 ///////////////////////////////////////////////////////////////////////////////
 
-class CConversationLink
+class CConversationLinkEntry
 {
 public:
-    CConversationLink()
+    CConversationLinkEntry()
     {
         m_bReverseCond = FALSE;
         m_nDesignerNumber = 0;
@@ -37,7 +37,7 @@ public:
 //  A link from an entry to one of its replies, with the script that makes it
 //  active.
 //
-//  [INFERRED] A class of its own beside CConversationLink, as the two link
+//  [INFERRED] A class of its own beside CConversationLinkEntry, as the two link
 //  classes of the lineage's dialog: the image lists the link destructor behind
 //  the entry's, though Cleanup frees an entry's reply links first.
 ///////////////////////////////////////////////////////////////////////////////
@@ -138,7 +138,7 @@ public:
     }
 
     CExoLocString m_lsText;                 // +0
-    CConversationLink* m_pEntries;          // +20
+    CConversationLinkEntry* m_pEntries;     // +20
     unsigned long m_nEntries;               // +24
     CExoString m_sScript;                   // +28
     unsigned short m_nAnimation;            // +40
@@ -234,7 +234,7 @@ public:
     unsigned long m_nReplies;               // +12
     CConversationReply* m_pReplies;         // +16
     unsigned long m_nStartingEntries;       // +20
-    CConversationLink* m_pStartingEntries;  // +24
+    CConversationLinkEntry* m_pStartingEntries;  // +24
     CResRef m_cEndConversation;             // +28
     unsigned long m_oidPlayer;              // +44
     unsigned char m_nPlayerGender;          // +48

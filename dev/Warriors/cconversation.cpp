@@ -330,7 +330,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
             m_pReplies[i].m_nEntries = pGFF->GetListCount(&lSubList);
             if (m_pReplies[i].m_nEntries)
             {
-                m_pReplies[i].m_pEntries = new CConversationLink[m_pReplies[i].m_nEntries];
+                m_pReplies[i].m_pEntries = new CConversationLinkEntry[m_pReplies[i].m_nEntries];
             }
             for (j = 0; j < m_pReplies[i].m_nEntries; j++)
             {
@@ -360,7 +360,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
     }
     else
     {
-        m_pStartingEntries = new CConversationLink[m_nStartingEntries];
+        m_pStartingEntries = new CConversationLinkEntry[m_nStartingEntries];
     }
     for (i = 0; i < m_nStartingEntries; i++)
     {
