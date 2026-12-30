@@ -246,12 +246,13 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     }
 
     MdlNode* pNode = this;
-    Vector vTranslation = -m_qOrientation * -m_vPosition;
-    Quaternion qRotation = -m_qOrientation;
+    const Quaternion& qNode = m_qOrientation;
+    Vector vTranslation = -qNode * -m_vPosition;
+    Quaternion qRotation = -qNode;
     while (pNode->m_pParentNode != 0)
     {
         pNode = pNode->m_pParentNode;
-        const Vector& vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
+        Vector vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
         vTranslation = vTranslation + vRotated;
         qRotation = qRotation * -pNode->m_qOrientation;
     }
