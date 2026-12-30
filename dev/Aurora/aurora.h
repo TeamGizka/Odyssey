@@ -274,7 +274,6 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty);
 void AurSetGobLODEnabled(bool bEnabled);
 bool AurGetGobLODEnabled();
-void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 extern int AUR_FACEMATERIAL_TRIGGER;
 void AurMakeCurrent();
 void AurInitExtensions();
