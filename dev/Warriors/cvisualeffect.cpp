@@ -244,7 +244,6 @@ short CVisualEffect::m_nMotionBlurVFXCount;
 //
 //
 //
-//
 
 // PC 0x00512270
 CVisualEffect::CVisualEffect(CGameObject_VisualEffects* pVisualEffects)
@@ -299,6 +298,7 @@ CVisualEffect::~CVisualEffect()
     UnloadVisualEffect();
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::RemoveFromLodabilityTable()
 {
     if (m_bInLodList)
@@ -588,6 +588,7 @@ BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::HideVisualEffect()
 {
     if (m_bVisualEffectShown)
@@ -721,11 +722,13 @@ void CVisualEffect::StartVisualEffect()
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CVisualEffect::LodAllowsSound()
 {
     return !m_bDeletedByLod;
 }
 
+// Dead code: not in the PC executable
 BOOL CVisualEffect::LoadHardCodedVisualEffect()
 {
     if (m_nHardCodedEffectClass == HARDCODED_EFFECT_BEAM)
@@ -735,6 +738,7 @@ BOOL CVisualEffect::LoadHardCodedVisualEffect()
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 int CVisualEffect::GetHardCodedImpactLength()
 {
     if (m_nHardCodedEffectClass == HARDCODED_EFFECT_NONE)
@@ -1098,6 +1102,7 @@ void CVisualEffect::Update()
     }
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::UpdateHardCodedVisualEffect()
 {
     if (m_nHardCodedEffectClass == HARDCODED_EFFECT_MOTION_BLUR)
@@ -1106,11 +1111,13 @@ void CVisualEffect::UpdateHardCodedVisualEffect()
     }
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::SetEffectDone()
 {
     m_nFadeTime = FADE_TIME;
 }
 
+// Dead code: not in the PC executable
 int CVisualEffect::GetHardCodedCessationLength()
 {
     if (m_nHardCodedEffectClass == HARDCODED_EFFECT_NONE)
@@ -1133,6 +1140,7 @@ BOOL CVisualEffect::LoadBeam()
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::RestoreObjectPosition()
 {
     CGameObject* pTarget = GetTargetGameObject();
@@ -1142,6 +1150,7 @@ void CVisualEffect::RestoreObjectPosition()
     }
 }
 
+// Dead code: not in the PC executable
 void CVisualEffect::EnableHardCodedEffectShadow(BOOL bEnable)
 {
     if (m_pEffectModel)
@@ -1168,6 +1177,7 @@ CGameObject* CVisualEffect::GetTargetGameObject()
     return g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
 }
 
+// Dead code: not in the PC executable
 CGameObject* CVisualEffect::GetSourceGameObject()
 {
     return g_pAppBase->GetCampaign()->GetGameObject(m_oidCreator);
@@ -1284,16 +1294,6 @@ void CVisualEffect::ApplyMotionBlur()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

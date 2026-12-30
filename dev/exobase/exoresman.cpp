@@ -578,9 +578,8 @@ int g_nTotalContiguousMemory = 0;
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 char* RIMStartTracking(char* sFileName)
 {
     g_fpNRL = fopen(sFileName, "w");
@@ -591,6 +590,7 @@ char* RIMStartTracking(char* sFileName)
     return "tracking begun";
 }
 
+// Dead code: not in the PC executable
 char* RIMStopTracking(char* sArguments)
 {
     if (g_fpNRL == NULL)
@@ -663,6 +663,7 @@ void CResRef::CopyToString(CExoString& sString) const
     sString = szResRef;
 }
 
+// Dead code: not in the PC executable
 CResRef::CResRef(unsigned char* pResRef)
 {
     *this = pResRef;
@@ -718,6 +719,7 @@ int CResRef::operator!=(const CResRef& other) const
     return !(*this == other);
 }
 
+// Dead code: not in the PC executable
 int CResRef::operator!=(const CExoString& sString) const
 {
     const char* pString = sString.CStr();
@@ -795,6 +797,7 @@ int CResRef::operator==(char* pString) const
     return 1;
 }
 
+// Dead code: not in the PC executable
 int CResRef::operator!()
 {
     return m_resRef[0] == 0;
@@ -826,9 +829,6 @@ CResRef CResRef::operator=(unsigned char* pResRef)
     return *this;
 }
 
-//
-//
-//
 //
 //
 //
@@ -962,6 +962,7 @@ CResRef CResRef::operator+=(const CExoString& sString)
     return *this;
 }
 
+// Dead code: not in the PC executable
 void CResRef::GetResRef(unsigned char* pResRef) const
 {
     memcpy(pResRef, m_resRef, RESREF_LENGTH);
@@ -982,6 +983,7 @@ CRes::CRes()
     m_nFlags = 0;
 }
 
+// Dead code: not in the PC executable
 CRes::CRes(unsigned long nResId)
 {
     m_nDemands = 0;
@@ -993,8 +995,6 @@ CRes::CRes(unsigned long nResId)
     m_nFlags = 0;
 }
 
-//
-//
 //
 //
 //
@@ -1155,11 +1155,13 @@ int CRes::GetDemands()
     return m_nDemands;
 }
 
+// Dead code: not in the PC executable
 int CRes::GetRequests()
 {
     return m_nRequestCount;
 }
 
+// Dead code: not in the PC executable
 unsigned long CRes::GetID()
 {
     return m_nResId;
@@ -1178,8 +1180,6 @@ unsigned int CRes::GetSize()
     return m_nSize;
 }
 
-//
-//
 //
 //
 //
@@ -1255,8 +1255,8 @@ BOOL CRes::Request()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CRes::SetID(unsigned long nResId)
 {
     if (g_pExoResMan == NULL)
@@ -1297,6 +1297,7 @@ CExoResMan::CExoResMan()
     m_sResourceImagePath = "HD0:\\Data\\";
 }
 
+// Dead code: not in the PC executable
 CExoResMan::~CExoResMan()
 {
 }
@@ -1332,6 +1333,7 @@ BOOL CExoResMan::AddResourceImageFile(const CExoString& sFileName,
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CExoResMan::AddRefCount(const CExoString& sName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sName);
@@ -1354,11 +1356,13 @@ void CExoResMan::AddResourceDirectory(const CExoString& sFileName)
     AddKeyTable(sFileName, TABLE_DIRECTORY, FALSE, 0, FALSE, TRUE);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::RemoveEncapsulatedResourceFile(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::RemoveFixedKeyTableFile(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_KEY);
@@ -1401,28 +1405,24 @@ BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::UpdateEncapsulatedResourceFile(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::UpdateResourceImageFile(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_RESOURCE_IMAGE);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_KEY);
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2881,6 +2881,7 @@ BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, RESTYPE nType,
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfTypeFromTable(
     CExoLinkedList& lstTables, RESTYPE nType)
 {
@@ -2919,6 +2920,7 @@ CExoStringList* CExoResMan::GetResOfTypeFromTable(
     return pList;
 }
 
+// Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
 {
     CExoStringList* pTableList;
@@ -2976,6 +2978,7 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType)
     return pList;
 }
 
+// Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, BOOL bEncapsulatedOnly)
 {
     CExoLinkedListNode* pPos;
@@ -3186,11 +3189,8 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, BOOL bEncapsulatedOnly)
 //
 //
 //
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, CRes* pRes)
 {
     EXOASSERTMSG(pRes != NULL, "CExoResMan::GetResOfType : Passed in a NULL resource!!");
@@ -3384,6 +3384,7 @@ void CExoResMan::SetResObject(const CResRef& cResRef, RESTYPE nType,
     }
 }
 
+// Dead code: not in the PC executable
 unsigned long CExoResMan::GetResID(const CResRef& cResRef, RESTYPE nType)
 {
     CExoKeyTable* pTable = NULL;
@@ -3478,6 +3479,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
     return NULL;
 }
 
+// Dead code: not in the PC executable
 unsigned long CExoResMan::GetTotalPhysicalMemory()
 {
     return m_nTotalPhysicalMemory;
@@ -3514,8 +3516,6 @@ BOOL CExoResMan::Malloc(CRes* pRes)
     return TRUE;
 }
 
-//
-//
 //
 //
 //
@@ -4245,12 +4245,12 @@ BOOL CExoResMan::Request(CRes* pRes)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CExoResMan::ResumeServicing()
 {
     m_bUpdateDisabled = FALSE;
 }
 
-//
 //
 //
 //
@@ -4793,8 +4793,8 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::SetTotalResourceMemory(unsigned long nMemory)
 {
     if (nMemory > m_nTotalPhysicalMemory)
@@ -4826,6 +4826,7 @@ BOOL CExoResMan::SetTotalResourceMemory(unsigned long nMemory)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CExoResMan::SuspendServicing()
 {
     m_bUpdateDisabled = TRUE;
@@ -4858,9 +4859,8 @@ void CExoResMan::SuspendServicing()
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 void CExoResMan::Update(unsigned long nTime)
 {
     BOOL bStarted;
@@ -5055,8 +5055,8 @@ void CExoResMan::Update(unsigned long nTime)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
 {
     CExoLinkedList* pList;
@@ -5104,6 +5104,7 @@ BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::ServiceCurrentAsyncRes()
 {
     BOOL bServiced = FALSE;
@@ -5148,7 +5149,6 @@ BOOL CExoResMan::ServiceCurrentAsyncRes()
     return bServiced;
 }
 
-//
 //
 //
 //
@@ -5451,6 +5451,7 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::CreateDirectory2(CExoString sPath)
 {
     CExoString sFullPath;
@@ -5465,6 +5466,7 @@ BOOL CExoResMan::CreateDirectory2(CExoString sPath)
     return CreateDirectoryA(sFullPath.CStr(), NULL);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::WipeDirectory(CExoString sPath, BOOL bDeleteFiles,
                                BOOL bRemoveDirectory, BOOL bRecurseClean,
                                BOOL bRecurse)
@@ -5558,6 +5560,7 @@ BOOL CExoResMan::WipeDirectory(CExoString sPath, BOOL bDeleteFiles,
     return bResult;
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::RemoveFile(CExoString sFileName, RESTYPE nType)
 {
     CExoString sFullPath;
@@ -5585,17 +5588,20 @@ BOOL CExoResMan::RemoveFile(CExoString sFileName, RESTYPE nType)
     return remove(sFullPath.CStr()) != -1;
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::CleanDirectory(CExoString sPath, BOOL bRecurse,
                                 BOOL bRecurseClean)
 {
     return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoResMan::NukeDirectory(CExoString sPath, BOOL bDeleteFiles, BOOL bRecurse)
 {
     return WipeDirectory(sPath, bDeleteFiles, TRUE, FALSE, bRecurse);
 }
 
+// Dead code: not in the PC executable
 int CExoResMan::DeleteRefCount(const CExoString& sName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sName);
@@ -5614,6 +5620,7 @@ int CExoResMan::DeleteRefCount(const CExoString& sName)
     return pTable->m_nReferenceCount;
 }
 
+// Dead code: not in the PC executable
 int CExoResMan::GetRefCount(const CExoString& sName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sName);
@@ -5626,13 +5633,6 @@ int CExoResMan::GetRefCount(const CExoString& sName)
     return pTable->m_nReferenceCount;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -363,7 +363,6 @@ int CPanelInGameLoop::m_iCurrentTab;
 //
 //
 //
-//
 // PC 0x0052CBA0
 CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
@@ -465,6 +464,7 @@ void CPanelInGameLoop::CreatePanel()
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
 }
 
+// Dead code: not in the PC executable
 void CPanelInGameLoop::FreeFrameBufferTextures()
 {
     extern BOOL g_bBeginScene;
@@ -708,6 +708,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     SetActiveControl(g_TabButtons[m_iCurrentTab].m_pLabel, FALSE);
 }
 
+// Dead code: not in the PC executable
 int CPanelInGameLoop::GetCurrentPanelType()
 {
     int nPanel = PANEL_NONE;
@@ -747,6 +748,7 @@ int CPanelInGameLoop::GetCurrentPanelType()
     return nPanel;
 }
 
+// Dead code: not in the PC executable
 void CPanelInGameLoop::ScrollPages(int nOldTab, int nNewTab, int nDirection)
 {
     DestroyPage(m_iCurrentTab);
@@ -754,8 +756,6 @@ void CPanelInGameLoop::ScrollPages(int nOldTab, int nNewTab, int nDirection)
     CreateCurrentPage();
 }
 
-//
-//
 //
 //
 //

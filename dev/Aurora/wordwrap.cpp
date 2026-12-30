@@ -253,7 +253,7 @@ const wchar_t* FindNonWhiteSpaceBackward(const wchar_t* pText, const wchar_t* pL
     return pText >= pLineStart ? pText : NULL;
 }
 
-// Gives the start of the line behind the one of the text, and the last character of that one
+// Dead code: not in the PC executable
 const wchar_t* WordWrap_FindNextLineW(const wchar_t* pText, unsigned int uWidth, const wchar_t** ppLineEnd, int nParam,
                                       unsigned int* pLineWidth)
 {
@@ -396,7 +396,7 @@ const char* WordWrap_FindNextLineA(const char* pText, unsigned int uWidth, const
     return pNext;
 }
 
-// Counts the words of a text, or copies them when there is room for them
+// Dead code: not in the PC executable
 int WordWrap_TokenizeW(const wchar_t* pText, wchar_t** ppTokens)
 {
     int nTokens = 0;

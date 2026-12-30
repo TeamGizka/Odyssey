@@ -581,7 +581,7 @@ void RenderSkinned(PartSkin* pPart)
     ExecuteSkinTransforms(pNode, tbones, rbones, pPart);
 }
 
-// INFERRED: from the K2 library's text; the Android library has the three (0x31f8e0, 0x31f920, 0x31f960)
+// Dead code: not in the PC executable
 char* usebumpdiffuseonly(char* sArguments)
 {
     usebumpdiffuse = 1;

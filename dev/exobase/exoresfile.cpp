@@ -1836,6 +1836,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, RESTYPE nType)
     return pEntry;
 }
 
+// Dead code: not in the PC executable
 CKeyTableEntry* CExoKeyTable::FindKey(CRes* pRes)
 {
     if (pRes != NULL && pRes->m_pKeyEntry != NULL)
@@ -1846,6 +1847,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(CRes* pRes)
     return NULL;
 }
 
+// Dead code: not in the PC executable
 CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
 {
     if (nType == RESTYPE_INVALID)
@@ -1880,6 +1882,7 @@ CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
     return pList;
 }
 
+// Dead code: not in the PC executable
 CRes* CExoKeyTable::GetRes(const CResRef& cResRef, RESTYPE nType)
 {
     CKeyTableEntry* pEntry = FindKey(cResRef, nType);
@@ -1892,6 +1895,7 @@ CRes* CExoKeyTable::GetRes(const CResRef& cResRef, RESTYPE nType)
     return NULL;
 }
 
+// Dead code: not in the PC executable
 unsigned long CExoKeyTable::GetResID(const CResRef& cResRef, RESTYPE nType)
 {
     CKeyTableEntry* pEntry = FindKey(cResRef, nType);
@@ -1904,6 +1908,7 @@ unsigned long CExoKeyTable::GetResID(const CResRef& cResRef, RESTYPE nType)
     return 0xFFFFFFFF;
 }
 
+// Dead code: not in the PC executable
 BOOL CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& cResRef, RESTYPE& nType)
 {
     if (m_pEntries != NULL && nIndex < m_nTableEntries)
@@ -1960,11 +1965,6 @@ unsigned long CExoKeyTable::Hash(const CResRef& cResRef, RESTYPE nType)
     return nHash % m_nTableEntries;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

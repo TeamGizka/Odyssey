@@ -20,7 +20,7 @@ CRITICAL_SECTION CExoString::ExoStringCriticalSection;
 char* const CExoString::cm_szEmptyString = "";
 BOOL bCriticalSectionInitialized = FALSE;
 
-// The use of the string storage in one line of text
+// Dead code: not in the PC executable
 char* CExoString::PrintInfo()
 {
     static char sInfo[256];

@@ -112,8 +112,6 @@ CExoLinkedList CAuroraInterface::m_lstModel;
 //
 //
 //
-//
-//
 
 // PC 0x005D7E20
 CAuroraInterface::CAuroraInterface()
@@ -135,6 +133,7 @@ CAuroraInterface::CAuroraInterface()
     AurTextureSetMem(g_nMaxTexMem);
 }
 
+// Dead code: not in the PC executable
 CAuroraInterface::~CAuroraInterface()
 {
     while (m_lstModel.GetHeadPos() != NULL)
@@ -196,6 +195,7 @@ unsigned short CAuroraInterface::GetHighestPriorityTextureFormat(CResRef resRef,
     return RESTYPE_INVALID;
 }
 
+// Dead code: not in the PC executable
 void CAuroraInterface::RequestModel(char* szName)
 {
     CExoString sModelName;

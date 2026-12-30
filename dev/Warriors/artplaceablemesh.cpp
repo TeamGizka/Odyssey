@@ -358,6 +358,7 @@ const Vector& CWalkToPoint::GetWorldPosition(Vector vPosition, Quaternion qOrien
     return rv;
 }
 
+// Dead code: not in the PC executable
 const Quaternion& CWalkToPoint::GetOrientation(Quaternion qOrientation)
 {
     static Quaternion rq(Vector(0.0f, 0.0f, 1.0f), m_fOrientation);
@@ -437,7 +438,6 @@ void CStateMesh::TransformToWorld(const Vector& vPosition)
 {
 }
 
-//
 //
 //
 //

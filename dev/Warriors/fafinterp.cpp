@@ -42,6 +42,7 @@ void FadeFogColor(Vector vColor, CAurScene* pScene)
     SetClearColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f);
 }
 
+// Dead code: not in the PC executable
 void FadeGOBAlpha(float fAlpha, Gob* pObject)
 {
     pObject->SetModAlpha(fAlpha);
@@ -93,6 +94,7 @@ void FadeSaturation(float fSaturation, void* pData)
     }
 }
 
+// Dead code: not in the PC executable
 void DisableBrightening(float fValue, void* pData)
 {
     if (fValue == 1.0f)
@@ -119,8 +121,6 @@ void CInterpManager::Update(float fDeltaTime)
     }
 }
 
-//
-//
 //
 //
 //

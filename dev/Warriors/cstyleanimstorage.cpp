@@ -42,8 +42,8 @@
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL CStyleAnimStorage::DumpAnimArrayImage(const char* szFileName)
 {
     int nLength;

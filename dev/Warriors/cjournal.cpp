@@ -100,12 +100,8 @@
 //
 //
 //
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 char* LoadQuest(char* sArguments)
 {
     CResRef cResRef(sArguments);
@@ -183,6 +179,7 @@ void CTask::SetComplete(BOOL bComplete)
 }
 
 //
+// Dead code: not in the PC executable
 BOOL CTaskGroup::AddTaskList(int* pnTasks, int nNumTasks)
 {
     m_lstTasks.SetSize(nNumTasks);
@@ -193,6 +190,7 @@ BOOL CTaskGroup::AddTaskList(int* pnTasks, int nNumTasks)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 BOOL CTaskGroup::AddTask(int nTask)
 {
     m_lstTasks.Add((char)nTask);
@@ -266,6 +264,7 @@ void CTaskGroup::SetComplete(BOOL bComplete)
     }
 }
 
+// Dead code: not in the PC executable
 CTask* CTaskGroup::GetTaskByIdentifier(int nTaskIdentifier)
 {
     return m_pQuest->GetTaskByIdentifier(nTaskIdentifier);
@@ -300,6 +299,7 @@ CQuest::~CQuest()
     m_lstTasks.SetSize(0);
 }
 
+// Dead code: not in the PC executable
 BOOL CQuest::AddTaskGroup(int* pnTasks, int nNumTasks)
 {
     if (nNumTasks <= 0)
@@ -352,8 +352,8 @@ BOOL CQuest::AddTaskGroup(int* pnTasks, int nNumTasks)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL CQuest::AddTaskToTaskGroup(int nTaskGroup, CTask* pTask)
 {
     if (nTaskGroup < 0)
@@ -540,6 +540,7 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
     return pTask;
 }
 
+// Dead code: not in the PC executable
 int CQuest::GetNumTasksCompleted()
 {
     int nCompleted = 0;
@@ -553,6 +554,7 @@ int CQuest::GetNumTasksCompleted()
     return nCompleted;
 }
 
+// Dead code: not in the PC executable
 int CQuest::GetNumTaskGroupsCompleted()
 {
     int nCompleted = 0;
@@ -705,8 +707,6 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     return TRUE;
 }
 
-//
-//
 //
 //
 //
@@ -971,7 +971,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     return NULL;
 }
 
-//
+// Dead code: not in the PC executable
 CTask* CJournal::GetTaskByName(CExoLocString& lsName)
 {
     for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
@@ -994,8 +994,8 @@ CTask* CJournal::GetTaskByName(CExoLocString& lsName)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CJournal::SetQuestComplete(CResRef& cResRef)
 {
     CQuest* pQuest = GetQuestByResRef(cResRef);
@@ -1007,7 +1007,7 @@ void CJournal::SetQuestComplete(CResRef& cResRef)
     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::SetQuestComplete(): Quest Not Loaded!");
 }
 
-//
+// Dead code: not in the PC executable
 BOOL CJournal::GetQuestComplete(CResRef& cResRef)
 {
     CQuest* pQuest = GetQuestByResRef(cResRef);
@@ -1026,8 +1026,8 @@ BOOL CJournal::GetQuestComplete(CResRef& cResRef)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 CTask* CJournal::AddTask(int nQuest, CExoLocString& lsName)
 {
     if (nQuest >= 0 && nQuest < m_lstQuests.num)

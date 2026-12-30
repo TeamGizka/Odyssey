@@ -1340,6 +1340,7 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelStyleLevelUp::OnDescriptionButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
@@ -1367,7 +1368,6 @@ int CPanelStyleLevelUp::GetState(int nRow, int nColumn)
     return 0;
 }
 
-//
 //
 //
 //

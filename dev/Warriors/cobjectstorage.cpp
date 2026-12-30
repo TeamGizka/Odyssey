@@ -476,8 +476,8 @@ BOOL g_bAreaOverride = FALSE;
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 CObjectStorageLists::CObjectStorageLists(unsigned long nArea, unsigned long nObjectType, unsigned long nStaticListSize, unsigned long nDynamicListSize)
 {
     m_nStaticList = 0;
@@ -931,7 +931,7 @@ int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CO
     return nCount;
 }
 
-// The objects within the range whose direction from the position lies in the arc
+// Dead code: not in the PC executable
 int CObjectStorageLists::GetAllInArc(const Vector& vPosition, const Vector& vDirection, float fRange, float fCosArc, CObjectId** ppList)
 {
     int nCount = 0;
@@ -1108,12 +1108,14 @@ CGameObject* CObjectStorageLists::GetNext(unsigned long& nIterator)
     return pObject;
 }
 
+// Dead code: not in the PC executable
 CGameObject* CObjectStorageLists::GetLast(unsigned long& nIterator)
 {
     nIterator = m_nStaticList + m_nDynamicList - 1;
     return GetPrev(nIterator);
 }
 
+// Dead code: not in the PC executable
 CGameObject* CObjectStorageLists::GetPrev(unsigned long& nIterator)
 {
     CGameObject* pObject = NULL;
@@ -1169,8 +1171,6 @@ void CObjectStorage::Clean()
     m_lPlayerCreatures.Clean();
 }
 
-//
-//
 //
 //
 //
@@ -1756,6 +1756,7 @@ CCreature* CObjectStorage::GetCreature(const CObjectId& oid)
     return pCreature;
 }
 
+// Dead code: not in the PC executable
 CProjectile* CObjectStorage::GetProjectile(const CObjectId& oid)
 {
     CProjectile* pProjectile = NULL;
@@ -1829,6 +1830,7 @@ CGameObject* CObjectStorage::GetNext(unsigned long nArea, unsigned long nObjectT
     return NULL;
 }
 
+// Dead code: not in the PC executable
 CGameObject* CObjectStorage::GetLast(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
@@ -1859,6 +1861,7 @@ CGameObject* CObjectStorage::GetLast(unsigned long nArea, unsigned long nObjectT
     return NULL;
 }
 
+// Dead code: not in the PC executable
 CGameObject* CObjectStorage::GetPrev(unsigned long nArea, unsigned long nObjectType, unsigned long& nIterator)
 {
     switch (nObjectType)
@@ -2090,9 +2093,6 @@ CObjectId CObjectStorage::GetNearest(unsigned long nArea, const Vector& vPositio
     return CObjectId::INVALID_OID;
 }
 
-//
-//
-//
 //
 //
 //

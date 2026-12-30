@@ -108,7 +108,7 @@ void CPowerUp::PickUp(CCreature* pCreature)
     pCreature->AcquirePowerUp(m_nPowerUpType, 1);
 }
 
-// The console command: puts a power-up beside the player
+// Dead code: not in the PC executable
 char* SpawnPowerUp(char* szArguments)
 {
     static char szResult[256];

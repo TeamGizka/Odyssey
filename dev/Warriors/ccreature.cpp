@@ -521,7 +521,6 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
 //
 //
 //
-//
 
 // PC 0x004BF730
 void LandingEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -616,6 +615,7 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CCreature::IsDyingAnimationName(char* sName)
 {
     return strcmp(sName, "diebck2") == 0;
@@ -4130,6 +4130,7 @@ int CCreature::GetStat(int nStat)
     return nValue;
 }
 
+// Dead code: not in the PC executable
 float CCreature::GetStat_Real(int nStat)
 {
     float fValue = 0.0f;
@@ -4480,8 +4481,6 @@ void CCreature::CombatAnimationCallBack(CAurObject* pObject, char* szEvent, void
 //
 //
 //
-//
-//
 
 // PC 0x004C05C0
 void CCreature::SetAlignment(int nAlignment)
@@ -4710,6 +4709,7 @@ void CCreature::DoDying(BOOL bScripted, int nDeathType, BOOL bReserved)
 //
 //
 //
+// Dead code: not in the PC executable
 void CCreature::ClearAllStatusesWithReason(unsigned short nReason)
 {
 }
@@ -7486,6 +7486,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
 
 #define SCRIPTEVENT_TYPE_SPECIALMOVE    38
 
+// Dead code: not in the PC executable
 char* FireSpecialMove(char* sArguments)
 {
     CScriptEvent* pScriptEvent = new CScriptEvent();
@@ -7681,6 +7682,7 @@ void CCreature::EndCombatMode(BOOL bKeepEffects)
     }
 }
 
+// Dead code: not in the PC executable
 void CCreature::ResetChiCharge()
 {
     m_fChiCharge = 0.0f;
@@ -7723,11 +7725,13 @@ void CCreature::RemoveCombatStatus()
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CCreature::HasConversation()
 {
     return &GetConversation() != NULL;
 }
 
+// Dead code: not in the PC executable
 void CCreature::CastSpell(char* sSpell, CObjectId oidTarget)
 {
     C2DA* pSpells = g_pRules->Get2DArrays()->GetSpellsTable();
@@ -8009,6 +8013,7 @@ BOOL CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation
     return bCombo;
 }
 
+// Dead code: not in the PC executable
 int CCreature::GetChiEffectID()
 {
     if (AsCPlayerCreature())
@@ -8030,10 +8035,12 @@ void CCreature::ResolveBlockEffects()
     }
 }
 
+// Dead code: not in the PC executable
 void CCreature::ResolveTransformationEffects()
 {
 }
 
+// Dead code: not in the PC executable
 void CCreature::ResetChiMode()
 {
     SetChiMode(m_nChiMode);
@@ -8156,13 +8163,6 @@ void CCreature::ResolveSound(int nSound)
     SoundSource_PlaySoundSet(nEntry);
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -9473,21 +9473,25 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
     return fTaken;
 }
 
+// Dead code: not in the PC executable
 float CCreature::ModifyHealthUsed(int nAmount)
 {
     return nAmount * GetCurrentStyleDescriptor()->m_fHealthMod;
 }
 
+// Dead code: not in the PC executable
 float CCreature::ModifyChiUsed(int nAmount)
 {
     return nAmount * GetCurrentStyleDescriptor()->m_fChiMod;
 }
 
+// Dead code: not in the PC executable
 float CCreature::ModifyFocusUsed(int nAmount)
 {
     return nAmount * GetCurrentStyleDescriptor()->m_fFocusMod;
 }
 
+// Dead code: not in the PC executable
 float CCreature::ModifyDrunkUsed(int nAmount)
 {
     return nAmount * GetCurrentStyleDescriptor()->m_fDrunkMod;
@@ -9844,10 +9848,6 @@ void CCreature::SurrenderToEnemies()
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x004BD1C0
 int CCreature::GetCurrentStyle()
@@ -9861,12 +9861,12 @@ int CCreature::GetCurrentStyle()
     return m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
 }
 
+// Dead code: not in the PC executable
 int CCreature::GetCurrentStyleAnimation()
 {
     return m_pCombatAnimation->GetCurrentAnimationIndex() + 1 - g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves();
 }
 
-//
 //
 //
 //
@@ -10056,6 +10056,7 @@ int CCreature::GetRequirementForStyle(int nStyle, int nStat, int* pNoStat)
     return nCondition;
 }
 
+// Dead code: not in the PC executable
 void CCreature::AcquireSpirit(int nItem, int nCount, BOOL bSilent)
 {
 }
@@ -10065,6 +10066,7 @@ void CCreature::AcquirePlotItem(int nItem, int nCount, BOOL bSilent)
     GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
 }
 
+// Dead code: not in the PC executable
 void CCreature::AcquireJade(int nItem, int nCount, BOOL bSilent)
 {
 }
@@ -10318,8 +10320,6 @@ void CCreature::RemoveStyle(int nStyle)
     }
 }
 
-//
-//
 //
 //
 //
@@ -11423,6 +11423,7 @@ void CCreature::SetStatus(unsigned short nStatus, BOOL bSet, unsigned long nFlag
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CCreature::UpdateStatusOnEffectRemoval(CGameEffect* pEffect, unsigned short nStatus)
 {
     BOOL bFound = FALSE;
@@ -11461,9 +11462,7 @@ void CCreature::ClearEffect(int nEffectType)
 //
 //
 //
-//
 
-//
 //
 //
 //
@@ -11479,6 +11478,7 @@ void CCreature::SetWalkAnimation()
     }
 }
 
+// Dead code: not in the PC executable
 void CCreature::SetJogAnimation()
 {
     if (m_bEnableOrientationChange)
@@ -11778,6 +11778,7 @@ void CCreature::AcquireImprovement(int nItem, int nCount, BOOL bSilent)
     GetCGameObject_Inventory()->AddItem(nItem, nCount, bSilent);
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyItem(int nItem, int nCount)
 {
     CExoString sType;
@@ -11816,6 +11817,7 @@ void CCreature::DestroyItem(int nItem, int nCount)
     }
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyGem(int nItem, int nCount)
 {
     int nGem;
@@ -11842,41 +11844,49 @@ void CCreature::DestroyGem(int nItem, int nCount)
     }
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyWeapon(int nItem, int nCount)
 {
     GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroySpirit(int nItem, int nCount)
 {
     GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyPlotItem(int nItem, int nCount)
 {
     GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyJade(int nItem, int nCount)
 {
     GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
 }
 
+// Dead code: not in the PC executable
 void CCreature::DestroyPowerUp(int nItem, int nCount)
 {
     GetCGameObject_Inventory()->RemoveItem(nItem, nCount);
 }
 
+// Dead code: not in the PC executable
 BOOL CCreature::CreateKnockbackEffect(int nRow, const CObjectId& oidSource, int nDirection)
 {
     return m_pKnockbackInfo->CreateKnockbackEffect(nRow, oidSource, nDirection);
 }
 
+// Dead code: not in the PC executable
 void CCreature::ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies)
 {
     m_pKnockbackInfo->ApplyKnockbackInRadius(fRadius, nDamage, bAllies);
 }
 
+// Dead code: not in the PC executable
 float CCreature::GetFocusPacketsMax()
 {
     return m_cFocus.GetPacketsMax();
@@ -12066,17 +12076,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, BOOL bAltern
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// Dead code: not in the PC executable
 void CCreature::PlayLoopingSound(unsigned long nSound, BOOL bPlay)
 {
     EXOASSERT(nSound < sizeof(m_aSoundCues) / sizeof(m_aSoundCues[0]));
@@ -12093,20 +12093,20 @@ void CCreature::PlayLoopingSound(unsigned long nSound, BOOL bPlay)
     }
 }
 
+// Dead code: not in the PC executable
 int CCreature::GetFocusDeathPayoff()
 {
     int nFocus = GetFocusBase();
     return (int)(nFocus * 0.2);
 }
 
+// Dead code: not in the PC executable
 int CCreature::GetChiDeathPayoff()
 {
     int nChi = GetChiBase();
     return (int)(nChi * 0.2);
 }
 
-//
-//
 //
 //
 //
@@ -14039,8 +14039,6 @@ void CCreature::SetCombatTemplate(unsigned short nTemplate)
 //
 //
 //
-//
-//
 
 // PC 0x004CEBA0
 void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescriptorSimple* pNewStyle, C2DA* pLevelUp, int nLevel)
@@ -14076,6 +14074,7 @@ void CCreature::ApplyStyleLevelUpChoice(CStyleDescriptorSimple* pStyle, int nLev
     ApplyStyleLevelUpRow(pStyle, nRow);
 }
 
+// Dead code: not in the PC executable
 char* BodyOverMat(char* sArguments)
 {
     int nMaterial = atoi(sArguments);
@@ -14086,6 +14085,7 @@ char* BodyOverMat(char* sArguments)
     return "Neg.";
 }
 
+// Dead code: not in the PC executable
 char* HeadOverMat(char* sArguments)
 {
     int nMaterial = atoi(sArguments);
@@ -15450,6 +15450,7 @@ void CCreature::UpdateFloatyIcons()
     }
 }
 
+// Dead code: not in the PC executable
 int CCreature::DetermineRelativePlacement(const CObjectId& oidObject)
 {
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject)->AsCCreature();
@@ -15480,6 +15481,7 @@ int CCreature::DetermineRelativePlacement(const CObjectId& oidObject)
     return 0;
 }
 
+// Dead code: not in the PC executable
 BOOL CCreature::IsObjectInRange(const CObjectId& oidObject, float fRange)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
@@ -15674,8 +15676,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
 //
 //
 //
@@ -16381,8 +16381,8 @@ void CCreature::ResetHeight()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 char* SetCreatureIllumination(char* sArguments)
 {
     static char sResult[256];
@@ -16428,8 +16428,8 @@ char* SetCreatureIllumination(char* sArguments)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 char* RestoreCreatureIllumination(char* sArguments)
 {
     static char sResult[256];

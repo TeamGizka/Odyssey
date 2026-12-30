@@ -1121,7 +1121,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
 //
 //
 //
-//
+// Dead code: not in the PC executable
 void CCombat::LoadYootles(int nYootles)
 {
     if (nYootles == 1)

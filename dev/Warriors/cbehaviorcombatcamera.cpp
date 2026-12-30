@@ -545,11 +545,6 @@ extern int WindowActive;
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x00412500
 BOOL CCameraCombat::IsOrbiting()
@@ -557,6 +552,7 @@ BOOL CCameraCombat::IsOrbiting()
     return m_nOrbitInput != 0 || m_nOrbitAngle != 0;
 }
 
+// Dead code: not in the PC executable
 char* fComCamDistFactor(char* sArguments)
 {
     static char sResult[64];
@@ -575,6 +571,7 @@ char* fComCamDistFactor(char* sArguments)
     return sResult;
 }
 
+// Dead code: not in the PC executable
 char* fComCamHeightFactor(char* sArguments)
 {
     static char sResult[64];
@@ -593,6 +590,7 @@ char* fComCamHeightFactor(char* sArguments)
     return sResult;
 }
 
+// Dead code: not in the PC executable
 char* fComCamViewHeightFactor(char* sArguments)
 {
     static char sResult[64];
@@ -611,6 +609,7 @@ char* fComCamViewHeightFactor(char* sArguments)
     return sResult;
 }
 
+// Dead code: not in the PC executable
 char* ComCamOrbitAngle(char* sArguments)
 {
     static char sResult[64];
@@ -638,6 +637,7 @@ char* ComCamOrbitAngle(char* sArguments)
     return sResult;
 }
 
+// Dead code: not in the PC executable
 char* ComCamSpeed(char* sArguments)
 {
     static char sResult[64];
@@ -1861,7 +1861,7 @@ float CCameraCombat::CheckHeight(Vector vPosition)
     return fResult;
 }
 
-// Widens the view while the player orbits away from the fight, and takes it back
+// Dead code: not in the PC executable
 void CCameraCombat::AdjustViewAngle(Vector& vPosition, Vector& vTarget, float fDistance)
 {
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->GetCamera();
@@ -2116,7 +2116,7 @@ Vector CCameraCombat::Rotate2D(Vector& vDirection, float fDegrees)
     return vRotated;
 }
 
-// Whether the first object stands between the two others, seen from the camera
+// Dead code: not in the PC executable
 BOOL CCameraCombat::IsBetween(CGameObject* pObject, CGameObject* pFirst, CGameObject* pSecond)
 {
     if (!pObject || !pFirst || !pSecond)

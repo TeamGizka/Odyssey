@@ -1496,6 +1496,7 @@ int CVirtualMachineCommands::ExecuteCommandActionExchangeItem(int nCommandId, in
     return 0;
 }
 
+// Dead code: not in the PC executable
 int CVirtualMachineCommands::ExecuteCommandActionInteractObject(int nCommandId, int nParameters)
 {
     unsigned long oidTarget;
@@ -3021,7 +3022,6 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     return 0;
 }
 
-//
 //
 //
 //
@@ -12082,6 +12082,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMinHealth(int nCommandId, int nPar
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(nMinHealth) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// Dead code: not in the PC executable
 int CVirtualMachineCommands::ExecuteCommandGetModule(int nCommandId, int nParameters)
 {
     if (!g_pAppBase->GetVirtualMachine()->StackPushObject(OBJECT_INVALID))
@@ -12132,7 +12133,6 @@ int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
 //
 //
 //
@@ -17191,6 +17191,7 @@ int CVirtualMachineCommands::ExecuteCommandDeactivateHenchman(int nCommandId, in
     return 0;
 }
 
+// Dead code: not in the PC executable
 void runscript(char* sArguments)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -17206,6 +17207,7 @@ void runscript(char* sArguments)
     }
 }
 
+// Dead code: not in the PC executable
 int CVirtualMachineCommands::ExecuteCommandDeactivateAllHenchmen(int nCommandId, int nParameters)
 {
     g_pAppBase->GetCampaign()->GetPlayerCreature()->DeactivateAllHenchmen();
@@ -17685,8 +17687,6 @@ int CVirtualMachineCommands::ExecuteCommandLoadAMPFile(int nCommandId, int nPara
     return 0;
 }
 
-//
-//
 //
 //
 //

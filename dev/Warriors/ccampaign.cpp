@@ -839,7 +839,6 @@ BOOL g_bInHenchmanPolymorph = FALSE;
 //
 //
 //
-//
 
 // The storage's Clean; the image has no copy of its own (every call is expanded)
 void CCampaign::Clean()
@@ -1415,6 +1414,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, BOOL bCopy)
         UpdateScreen(FALSE, bPresent); \
     }
 
+// Dead code: not in the PC executable
 BOOL CCampaign::SaveCombatRetryToDisk(CExoString& sSavePath)
 {
     CExoString sGFFName;
@@ -1910,6 +1910,7 @@ BOOL CCampaign::Delete(const wchar_t* sName)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CCampaign::Restore()
 {
 }
@@ -2473,10 +2474,12 @@ void CCampaign::CreateStaticCResObjects(unsigned long nObjectType)
     }
 }
 
+// Dead code: not in the PC executable
 void CCampaign::PrepareSavedGameImage()
 {
 }
 
+// Dead code: not in the PC executable
 void CCampaign::DestroyStaticCResObjects(unsigned long nObjectType)
 {
     unsigned long nIndex;
@@ -2500,6 +2503,7 @@ CCreature* CCampaign::GetTotalCreature(unsigned long nIndex)
     return (CCreature*)GetTotalGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIndex);
 }
 
+// Dead code: not in the PC executable
 CCrowdObject* CCampaign::GetCrowd(unsigned long nIndex)
 {
     if (m_oidActiveArea.GetId() == CObjectId::INVALID_ID)
@@ -2536,6 +2540,7 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
     return -1;
 }
 
+// Dead code: not in the PC executable
 CExoString CCampaign::GetAreaTagByNumber(int nArea)
 {
     CExoString sTag = "";
@@ -2580,6 +2585,7 @@ unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
     return 0;
 }
 
+// Dead code: not in the PC executable
 unsigned short CCampaign::GetAreaStateByNumber(int nArea)
 {
     if (nArea > 0 && nArea < m_aAreaCache.num)
@@ -2621,6 +2627,7 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
     }
 }
 
+// Dead code: not in the PC executable
 void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
 {
     if (nArea > 0 && nArea < m_aAreaCache.num)
@@ -2629,6 +2636,7 @@ void CCampaign::SetAreaStateByNumber(int nArea, unsigned short nState)
     }
 }
 
+// Dead code: not in the PC executable
 CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
 {
     CExoString sName;
@@ -2643,6 +2651,7 @@ CExoString CCampaign::GetAreaNameByTag(CExoString& sTag)
     return sName;
 }
 
+// Dead code: not in the PC executable
 CExoString CCampaign::GetAreaNameByNumber(int nArea)
 {
     CExoString sName;
@@ -2653,6 +2662,7 @@ CExoString CCampaign::GetAreaNameByNumber(int nArea)
     return sName;
 }
 
+// Dead code: not in the PC executable
 void CCampaign::SetAreaNameByNumber(int nArea, CExoString& sName)
 {
     if (nArea >= 0 && nArea < m_aAreaCache.num)
@@ -2691,16 +2701,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3912,7 +3912,7 @@ void CCampaign::DeleteMiniGame()
 // The loading thread: the pause between two frames and its stack
 #define LOAD_PROGRESS_SLEEP         30
 
-// Draws the movie of the loading screen while the campaign loads
+// Dead code: not in the PC executable
 DWORD WINAPI ProgressThreadProc(void* pParam)
 {
     CResRef cMovie = CCampaign::GetLoadMovie();
@@ -3955,6 +3955,7 @@ DWORD WINAPI ProgressThreadProc(void* pParam)
     return 0;
 }
 
+// Dead code: not in the PC executable
 CExoString CCampaign::GetLoadMovie()
 {
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
@@ -3966,6 +3967,7 @@ CExoString CCampaign::GetLoadMovie()
 
 #define LOAD_PROGRESS_STACK_SIZE    0x8000
 
+// Dead code: not in the PC executable
 void CCampaign::BeginLoadProgress()
 {
     m_hProgressEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
@@ -3974,6 +3976,7 @@ void CCampaign::BeginLoadProgress()
     ResumeThread(m_hProgressThread);
 }
 
+// Dead code: not in the PC executable
 void CCampaign::FinishedLoadProgress()
 {
     if (m_hProgressEvent != INVALID_HANDLE_VALUE)
@@ -4145,9 +4148,6 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     return OBJECT_INVALID;
 }
 
-//
-//
-//
 //
 //
 //
@@ -5802,6 +5802,7 @@ void CCampaign::CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition)
     m_pStuntModelManager->SetPropPosition(sPropTag, vPosition);
 }
 
+// Dead code: not in the PC executable
 void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, Vector vOrientation)
 {
     m_pStuntModelManager->SetPropOrientation(sPropTag, vOrientation);
@@ -5912,7 +5913,6 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
     }
 }
 
-//
 //
 //
 //

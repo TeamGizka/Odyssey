@@ -47,8 +47,8 @@
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL CStyleStorage::DumpMoveArrayImage(const char* szFile)
 {
     FILE* pFile = fopen(szFile, "wb+");
@@ -111,8 +111,6 @@ BOOL CStyleStorage::DumpMoveArrayImage(const char* szFile)
 //
 //
 //
-//
-//
 
 // PC 0x0046DEF0
 BOOL CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
@@ -127,6 +125,7 @@ BOOL CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 BOOL GetStyleStorageFileName(int nStyle, CExoString& sFileName)
 {
     BOOL bUseExcel = FALSE;
@@ -141,6 +140,7 @@ BOOL GetStyleStorageFileName(int nStyle, CExoString& sFileName)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 char* DumpStyleArrayImages(char* sArguments)
 {
     static char sResult[256];

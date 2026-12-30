@@ -1666,7 +1666,6 @@ static bool bDontFreePCSoundCue = false;
 //
 //
 //
-//
 
 // PC 0x00678920
 CWaveBank::CWaveBank()
@@ -2698,6 +2697,7 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CSoundBank::RegisterNotification()
 {
     if (!g_pExoSound->m_bAudioStarted)

@@ -529,11 +529,8 @@ CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;
 //
 //
 //
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 char* ApplyPlayerCrustEffect(char* sArguments)
 {
     int nEffect;
@@ -549,6 +546,7 @@ char* ApplyPlayerCrustEffect(char* sArguments)
     return "Could not Create Effect.";
 }
 
+// Dead code: not in the PC executable
 char* CCRUSTEFFECT_Reload2DAs(char* sArguments)
 {
     g_pRules->Get2DArrays()->GetVisualEffectTable()->Unload2DArray();
@@ -562,12 +560,14 @@ char* CCRUSTEFFECT_Reload2DAs(char* sArguments)
     return "Reloaded.";
 }
 
+// Dead code: not in the PC executable
 char* CCRUSTEFFECT_CancelEffect(char* sArguments)
 {
     CCrustEffect::FinishAllEffects(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
     return "Effects Finished.";
 }
 
+// Dead code: not in the PC executable
 char* CCRUSTEFFECT_ViewEffect(char* sArguments)
 {
     int nEffect;
@@ -651,6 +651,7 @@ CCrustEffect::~CCrustEffect()
     m_nNumActive--;
 }
 
+// Dead code: not in the PC executable
 void CCrustEffect::UpdateAnimationSpeeds()
 {
 }
@@ -847,6 +848,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, BOOL bSound)
 {
     CCrustVisualEffect* pEffect = LoadVisualEffect(nVisualEffect, nMaterial, bSound);
@@ -991,6 +993,7 @@ void CCrustEffect::PlaySoundA()
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CCrustEffect::LodAllowsSound()
 {
     return !m_bDeletedByLod;
@@ -1127,11 +1130,8 @@ void CCrustEffect::Activate(BOOL bRealTime)
 //
 //
 //
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 BOOL CCrustEffect::ReattachCrustEffects(CObjectId oidObject)
 {
     C2DA* pMaterials = g_pRules->Get2DArrays()->GetEffectsMaterialsTable();
@@ -1317,6 +1317,7 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 CCrustEffect* CCrustEffect::IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect)
 {
     if (pEffect)
@@ -1386,6 +1387,7 @@ void CCrustEffect::Destroy(CCrustEffect* pEffect)
     }
 }
 
+// Dead code: not in the PC executable
 void CCrustEffect::FinishWithAnimation(CCrustEffect* pEffect, CExoString& sAnimation, BOOL bInstant)
 {
     if (pEffect)
@@ -1517,6 +1519,7 @@ void CCrustEffect::DestroyAllEffects(CObjectId oidTarget)
     }
 }
 
+// Dead code: not in the PC executable
 void CCrustEffect::ActivatePendingEffects(CObjectId oidObject)
 {
     for (int i = m_lstPendingEffects.num - 1; i > 0; i--)
@@ -1659,11 +1662,8 @@ void CCrustEffect::ActivatePendingEffects(CObjectId oidObject)
 //
 //
 //
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 CCrustEffect* CCrustEffect::CreatePositional(int nEffect, Vector& vPosition, EffectLodability nLod, int nDuration)
 {
     if (nEffect < FIRST_CRUST_EFFECT) return NULL;

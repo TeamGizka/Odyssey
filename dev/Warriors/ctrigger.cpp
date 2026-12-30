@@ -647,11 +647,13 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     cData.Free();
 }
 
+// Dead code: not in the PC executable
 void CCombatAreaInfo::ActivateSubCombatEndForTransformation()
 {
     RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATEND);
 }
 
+// Dead code: not in the PC executable
 void CCombatAreaInfo::OnEnter(const CObjectId& oidObject)
 {
     AddParticipant(oidObject);
@@ -670,20 +672,18 @@ void CTrigger::OnEnterTrap(BOOL bForce)
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CTrigger::GetCanFireTrapOnObject(CObjectId oidCreatureEntered, BOOL bForceSet)
 {
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CCombatAreaInfo::OnExit(const CObjectId& oidObject)
 {
     RemoveParticipant(oidObject);
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -873,11 +873,13 @@ void CTrigger::Unhilite()
     }
 }
 
+// Dead code: not in the PC executable
 void CTrigger::SetPosition(const Vector& vPosition)
 {
     m_cPositional.SetPositionWithHeightCheck(vPosition, GetArea());
 }
 
+// Dead code: not in the PC executable
 void CTrigger::SetOrientation(const Vector& vOrientation)
 {
     m_cPositional.SetOrientation(vOrientation);
@@ -943,8 +945,6 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
     return vLocation;
 }
 
-//
-//
 //
 //
 //

@@ -240,9 +240,6 @@
 //
 //
 //
-//
-//
-//
 
 // PC 0x0065EA50
 CLYT::CLYT()
@@ -269,6 +266,7 @@ CLYT::CLYT()
     m_bLayoutLoaded = FALSE;
 }
 
+// Dead code: not in the PC executable
 int CLYT::GetTrackCount()
 {
     return m_nTrackCount;
@@ -281,6 +279,7 @@ CLYT::~CLYT()
     ClearParsedData();
 }
 
+// Dead code: not in the PC executable
 int CLYT::GetObstacleCount()
 {
     return m_nObstacleCount;
@@ -358,6 +357,7 @@ static BOOL LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
 
 #define LAYOUT_LINE_LENGTH              512
 
+// Dead code: not in the PC executable
 BOOL CLYT::LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize)
 {
     SetResRef(CResRef(sLayout), FALSE);

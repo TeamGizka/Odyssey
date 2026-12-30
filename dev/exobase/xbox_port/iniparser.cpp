@@ -432,7 +432,7 @@ int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char*
     return bResult;
 }
 
-// Writes the whole file again with the entry changed or added
+// Dead code: not in the PC executable
 int CIniParser::WriteIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry)
 {
     if (LoadFile(szFile) == NULL)

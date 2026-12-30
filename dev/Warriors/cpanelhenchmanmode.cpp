@@ -25,8 +25,6 @@
 //
 //
 //
-//
-//
 //  The list of the ways the henchman can fight.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -73,11 +71,13 @@ void CPanelHenchmanMode::OnCancel(CGuiControl* pControl, long nParam)
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HENCHMAN_MODE);
 }
 
+// Dead code: not in the PC executable
 void CPanelHenchmanMode::Shutdown()
 {
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HENCHMAN_MODE);
 }
 
+// Dead code: not in the PC executable
 void CPanelHenchmanMode::SetHenchman(int nHenchman)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

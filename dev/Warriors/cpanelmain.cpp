@@ -1011,6 +1011,7 @@ void CPanelPlayerDeath::OnConfirmTitle(CGuiControl* pControl, long nParam)
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
+// Dead code: not in the PC executable
 void CPanelPlayerDeath::OnRespawnButton(CGuiControl* pControl, long nParam)
 {
     CExoString sSavePath;
@@ -1049,6 +1050,7 @@ void CPanelPlayerDeath::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 CPanelCompass::CPanelCompass(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
@@ -1060,6 +1062,7 @@ CPanelCompass::CPanelCompass(CManagerWarriors* pManager)
     m_lblOrientation.m_bVisible = TRUE;
 }
 
+// Dead code: not in the PC executable
 void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
 {
     float fAxisX;
@@ -1098,18 +1101,21 @@ void CPanelCompass::SetCurrentOrientation(Vector& vDirection)
     m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
 }
 
+// Dead code: not in the PC executable
 void CPanelCompass::SetCurrentOrientation(float fOrientation)
 {
     m_sOrientation.Format("%.2f", fOrientation);
     m_lblOrientation.m_cText.m_cParams.SetText(m_sOrientation);
 }
 
+// Dead code: not in the PC executable
 void CPanelCompass::Draw(float fElapsed)
 {
     Update();
     CGuiPanel::Draw(fElapsed);
 }
 
+// Dead code: not in the PC executable
 void CPanelCompass::Update()
 {
     static Quaternion qLast(1.0f, 0.0f, 0.0f, 0.0f);
@@ -1469,6 +1475,7 @@ void CPanelCharacterRecord::AddPlayerModel(int nAppearance)
     AddPlayerModel(sModel);
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterRecord::LoadRoom()
 {
 }
@@ -1545,6 +1552,7 @@ void CPanelCharacterRecord::PlaceModelView()
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterRecord::OnBlack(CGuiControl* pControl, long nParam)
 {
 }
@@ -1757,10 +1765,12 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     pModelView->AddParentPanel(this);
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterLevelUp::LoadRoom()
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterLevelUp::GrabModelView()
 {
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
@@ -1960,6 +1970,7 @@ void CPanelCharacterLevelUp::OnRecommendedConfirmed(CGuiControl* pControl, long 
     DoRecommended();
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterLevelUp::OnRecommendPoint(CGuiControl* pControl, long nParam)
 {
     if (m_nPointsRemaining > 0 && g_pAppBase->GetCampaign()->GetPlayerCreature())
@@ -1970,6 +1981,7 @@ void CPanelCharacterLevelUp::OnRecommendPoint(CGuiControl* pControl, long nParam
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterLevelUp::OnRecommended(CGuiControl* pControl, long nParam)
 {
 }
@@ -2736,6 +2748,7 @@ void CManagerWarriors::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength
     m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
 }
 
+// Dead code: not in the PC executable
 void CManagerWarriors::FadeCycle(float fFadeStart, float fFadeLength, Vector vColor)
 {
     if (m_pFade == NULL)
@@ -2746,6 +2759,7 @@ void CManagerWarriors::FadeCycle(float fFadeStart, float fFadeLength, Vector vCo
     m_pFade->FadeOutAndIn(fFadeStart, fFadeLength, vColor);
 }
 
+// Dead code: not in the PC executable
 void CManagerWarriors::ResetFade()
 {
     if (m_pFade)
@@ -2837,20 +2851,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

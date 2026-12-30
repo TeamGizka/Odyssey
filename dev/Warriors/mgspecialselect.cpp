@@ -149,9 +149,6 @@
 //
 //
 //
-//
-//
-//
 
 // PC 0x00592B10
 CPanelMGSpecialSelect::CPanelMGSpecialSelect(CGuiManager* pManager)
@@ -227,14 +224,17 @@ void CPanelMGSpecialSelect::OnEnter(CGuiControl* pControl, long nParam)
     UpdateDescription();
 }
 
+// Dead code: not in the PC executable
 void CPanelMGSpecialSelect::OnExit(CGuiControl* pControl, long nParam)
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelMGSpecialSelect::OnListUp(CGuiControl* pControl, long nParam)
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelMGSpecialSelect::OnListDown(CGuiControl* pControl, long nParam)
 {
 }

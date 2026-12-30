@@ -1623,9 +1623,6 @@
 //
 //
 //
-//
-//
-//
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()
 {
@@ -2128,6 +2125,7 @@ CVirtualMachineFile::~CVirtualMachineFile()
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CVirtualMachineFile::LoadFile(const CExoString& sFileName)
 {
     SetResRef(sFileName, FALSE);
@@ -2141,6 +2139,7 @@ void CVirtualMachineFile::UnloadFile()
     SetResRef("", FALSE);
 }
 
+// Dead code: not in the PC executable
 void CVirtualMachineFile::GetData(char** ppData, unsigned long& nSize)
 {
     *ppData = m_pRes->GetNCSDataPtr();
@@ -2167,6 +2166,7 @@ void CVirtualMachineCache::ClearAllFiles()
     }
 }
 
+// Dead code: not in the PC executable
 void CVirtualMachineCache::PrecacheFile(const CExoString& sFileName)
 {
     CVirtualMachineFile* pFile = new CVirtualMachineFile;

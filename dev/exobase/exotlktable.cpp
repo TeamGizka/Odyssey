@@ -543,7 +543,6 @@ BOOL CTlkTable::STRREF_ON = FALSE;
 //
 //
 //
-//
 
 // PC 0x00659C00
 CTlkFile::CTlkFile(const CExoString& sFileName)
@@ -565,6 +564,7 @@ void CTlkTable::SetDevice(eInputDevice nDevice)
     m_nDevice = nDevice;
 }
 
+// Dead code: not in the PC executable
 void CTlkTable::ResetCache()
 {
     for (int nGender = 0; nGender < TLK_NUM_GENDERS; nGender++)
@@ -633,6 +633,7 @@ CTlkTable::CTlkTable(CIniParser& iniFile)
     m_nLastSound = -1;
 }
 
+// Dead code: not in the PC executable
 CTlkTable::~CTlkTable()
 {
     for (int i = 0; i < TLK_NUM_GENDERS; i++)
@@ -657,7 +658,6 @@ CTlkTable::~CTlkTable()
     }
 }
 
-//
 //
 //
 //

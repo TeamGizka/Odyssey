@@ -736,9 +736,6 @@ extern const int multmatrix = 1;
 //
 //
 //
-//
-//
-//
 // PC 0x005C7C40
 unsigned long AurDirectX::D3DUsageConvert(unsigned long nUsage)
 {
@@ -754,6 +751,7 @@ unsigned long AurDirectX::D3DUsageConvert(unsigned long nUsage)
     return nD3DUsage;
 }
 
+// Dead code: not in the PC executable
 unsigned long AurDirectX::D3DFormatConvert(unsigned long nFormat)
 {
     unsigned long nFVF = 0;
@@ -774,6 +772,7 @@ unsigned long AurDirectX::D3DFormatConvert(unsigned long nFormat)
     return nFVF;
 }
 
+// Dead code: not in the PC executable
 unsigned long AurDirectX::D3DLockModeConvert(unsigned long nLockMode)
 {
     unsigned long nFlags = 0;
@@ -828,6 +827,7 @@ int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
 }
 
 //
+// Dead code: not in the PC executable
 void AurDirectX::LocalDXBox::Render(IDirect3DDevice9* pDevice, const Vector& vColor, float fAlpha)
 {
     if (g_LogRenderPaths)
@@ -841,6 +841,7 @@ void AurDirectX::LocalDXBox::Render(IDirect3DDevice9* pDevice, const Vector& vCo
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 
+// Dead code: not in the PC executable
 AurDirectX::LocalDXBox::LocalDXBox(IDirect3DDevice9* pDevice)
 {
     if (FAILED(pDevice->CreateVertexBuffer(LOCAL_BOX_VERTICES * sizeof(Vector), D3DUSAGE_WRITEONLY, D3DFVF_XYZ,
@@ -888,11 +889,13 @@ AurDirectX::LocalDXBox::LocalDXBox(IDirect3DDevice9* pDevice)
     m_pVertexBuffer->Unlock();
 }
 
+// Dead code: not in the PC executable
 AurDirectX::LocalDXSphere::~LocalDXSphere()
 {
     m_pVertexBuffer->Release();
 }
 
+// Dead code: not in the PC executable
 void AurDirectX::LocalDXSphere::Render(IDirect3DDevice9* pDevice)
 {
     if (g_LogRenderPaths)
@@ -904,6 +907,7 @@ void AurDirectX::LocalDXSphere::Render(IDirect3DDevice9* pDevice)
     pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, LOCAL_SPHERE_VERTICES - 1);
 }
 
+// Dead code: not in the PC executable
 AurDirectX::LocalDXSphere::LocalDXSphere(IDirect3DDevice9* pDevice, unsigned long nColor)
 {
     RenderVertexVC aVertices[LOCAL_SPHERE_VERTICES];
@@ -964,10 +968,12 @@ void D3DRender::SetMultiSampleType(D3DMULTISAMPLE_TYPE nType)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetVertexShaderScreenSpaceConstants()
 {
 }
 
+// Dead code: not in the PC executable
 float D3DRender::GetMaxDepth()
 {
     return MAXIMUM_DEPTH;
@@ -1029,12 +1035,6 @@ void FloatsFromColorValue(float* pColor, unsigned long nColor)
     pColor[3] = (float)(nColor >> 24) * (1.0f / 255.0f);
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2124,6 +2124,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     PopCurrentMatrix();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawSphereBound(float fRadius, const Vector& vCenter, const Vector& vColor, float fScale, bool bBillboard)
 {
     DWORD nOldCullMode = Dx9State::RenderStates[D3DRS_CULLMODE];
@@ -2194,9 +2195,8 @@ void D3DRender::DrawSphereBound(float fRadius, const Vector& vCenter, const Vect
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Quaternion& qOrientation,
                                 const Vector& vColor)
 {
@@ -2410,6 +2410,7 @@ void D3DRender::DrawPlaceHolder(float fScale, const Vector& vPosition, const Qua
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawAxisAlignedFrame(const Vector& vMinimum, const Vector& vMaximum, const Vector& vColor)
 {
     static AurDirectX::LocalDXBox box(cm_lpd3dDevice);
@@ -2423,6 +2424,7 @@ void D3DRender::DrawAxisAlignedFrame(const Vector& vMinimum, const Vector& vMaxi
     PopCurrentMatrix();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawHex(float fRadius, const Vector& vCenter, const Vector& vColor, float fAngle)
 {
     static bool bCreated = false;
@@ -2823,11 +2825,13 @@ void* D3DRender::LockPool(unsigned long nPool, unsigned long nOffset, unsigned l
     return manRef->LockPool(nPool, nOffset, nSize, nFlags);
 }
 
+// Dead code: not in the PC executable
 unsigned long D3DRender::InsertVertexBufferIntoPool(void* pBuffer, int nSize)
 {
     return INVALID_POOL;
 }
 
+// Dead code: not in the PC executable
 unsigned long D3DRender::InsertIndexBufferIntoPool(void* pBuffer, int nSize)
 {
     return INVALID_POOL;
@@ -2908,6 +2912,7 @@ HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
     return cm_lpd3dDevice->SetIndices(pIndexBuffer);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderObjectsVTCUP(Aurora::AuroraPrimitiveTypes nType, RenderVertexVTC* pVertices, int nCount)
 {
     if (nCount > MAX_QUAD_VERTICES)
@@ -2924,6 +2929,7 @@ void D3DRender::RenderObjectsVTCUP(Aurora::AuroraPrimitiveTypes nType, RenderVer
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderObjectsVTC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
@@ -3240,14 +3246,8 @@ void D3DRender::RenderObjectsVTC(Aurora::AuroraPrimitiveTypes nType, unsigned lo
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 void D3DRender::RenderObjectsVTCQuadOffset(unsigned long nPool, int nVertices, unsigned long nOffset)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
@@ -3334,6 +3334,7 @@ void D3DRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::CreateTextureImageRaw(Aurora::AuroraTexParamTargets nTarget, int nLevel, int nComponents, int nWidth,
                                       int nHeight, int nBorder, Aurora::AuroraTextureFormats nFormat,
                                       const void* pImage)
@@ -3415,6 +3416,7 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::FillDeviceTextureMipMapLevel(Aurora::AuroraTexParamTargets nTarget, int nLevel, int nWidth,
                                              int nHeight, Aurora::AuroraTextureFormats nFormat, const void* pImage)
 {
@@ -3428,6 +3430,7 @@ void D3DRender::FillDeviceTextureMipMapLevel(Aurora::AuroraTexParamTargets nTarg
     pSurface->Release();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::CreateCompressedTexImage(Aurora::AuroraTexParamTargets nTarget, int bMipMaps, int nLevel,
                                          Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight, int nBorder,
                                          const void* pData)
@@ -3465,6 +3468,7 @@ void D3DRender::CreateCompressedTexImage(Aurora::AuroraTexParamTargets nTarget, 
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::CreateMipMaps(Aurora::AuroraTexParamTargets nTarget, int nComponents, int nWidth, int nHeight,
                               Aurora::AuroraTextureFormats nFormat, const void* pImage)
 {
@@ -3560,10 +3564,6 @@ void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex
     delete[] pBuffer;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -4692,6 +4692,7 @@ int GetContactSheetOffset(int nIndex, int nWidth, int nHeight, int nBytesPerPixe
     return nSize * nIndex;
 }
 
+// Dead code: not in the PC executable
 int GetSwizzledContactSheetOffset(int nFrame, int nColumns, int nRows, int nTileSize, int nBPP, int nOffset)
 {
     int nRow = nFrame / nColumns;
@@ -4727,6 +4728,7 @@ int GetSwizzledContactSheetOffset(int nFrame, int nColumns, int nRows, int nTile
     return nOffset;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::CreateMipMapsWithCubeTexResource(IDirect3DCubeTexture9* pCubeTexture, D3DCUBEMAP_FACES nFace,
                                                  unsigned char* pImage)
 {
@@ -4748,6 +4750,7 @@ void D3DRender::CreateMipMapsWithCubeTexResource(IDirect3DCubeTexture9* pCubeTex
     D3DXFilterTexture(pCubeTexture, NULL, 0, D3DX_FILTER_LINEAR);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::MakeLookUpTexture(float fGamma)
 {
     if (lookUp == 0 || cm_listTextureList[lookUp] == NULL)
@@ -4777,9 +4780,6 @@ void D3DRender::MakeLookUpTexture(float fGamma)
     }
 }
 
-//
-//
-//
 //
 //
 //
@@ -5321,11 +5321,13 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     InitializeTextureInfo(cm_pCurrentProcessingTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
 }
 
+// Dead code: not in the PC executable
 int D3DRender::GetAvailableTextureMemory()
 {
     return 0;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::ReadPixelsFromBuffer(int nX, int nY, int& nWidth, int& nHeight, Aurora::AuroraTextureFormats nFormat,
                                      void* pPixels)
 {
@@ -5387,6 +5389,7 @@ void D3DRender::ReadPixelsFromBuffer(int nX, int nY, int& nWidth, int& nHeight, 
     pSurface->Release();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsigned long nVertexPool, int nVertexStride,
                               int nPositionOffset, unsigned short nVertexCount, unsigned long nColorPool,
                               int nPoolOffset)
@@ -5425,9 +5428,6 @@ void D3DRender::DrawTriangles(unsigned int nFaces, List<MaxFace>& lFaces, unsign
     cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lFaces.m_nCount);
 }
 
-//
-//
-//
 //
 //
 //
@@ -5879,8 +5879,8 @@ void D3DRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned lon
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void D3DRender::RenderObjectsVCUP(Aurora::AuroraPrimitiveTypes nType, RenderVertexVC* pVertices, int nCount)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
@@ -5929,6 +5929,7 @@ void D3DRender::SetInterleavedBuffer(unsigned int nStride, int nFormat, unsigned
     Dx9State::SetStreamSource(nStream, GetPool(nPool), nOffset, nStride);
 }
 
+// Dead code: not in the PC executable
 unsigned long D3DRender::GetPoolSize(unsigned long nPool)
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
@@ -6006,6 +6007,7 @@ void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
     }
 }
 
+// Dead code: not in the PC executable
 int D3DRender::GetTextureStagesInUse()
 {
     int nStages = 0;
@@ -6020,15 +6022,13 @@ int D3DRender::GetTextureStagesInUse()
     return nStages;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawElements(void* pPushBuffer)
 {
     SetUpMatrixConstantsForShaders();
     OutputDebugString("D3DRender::DrawElements(AURPUSHBUFFER*) is used!\n");
 }
 
-//
-//
-//
 //
 //
 //
@@ -6463,6 +6463,7 @@ void D3DRender::SetFrameBufferTexturesLoaded(bool bLoaded)
     cm_bPixelFlareThreshholdDirty = true;
 }
 
+// Dead code: not in the PC executable
 char* framebuffertexturesloaded(char* sArguments)
 {
     int nLoaded;
@@ -6686,7 +6687,6 @@ void D3DRender::ShutdownBrightenCurves()
 //
 //
 //
-//
 
 // PC 0x005C8A70
 void D3DRender::DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTexturePool, int nTextureStride,
@@ -6710,6 +6710,7 @@ void D3DRender::PushAttrib(unsigned long nMask)
     OutputDebugString("D3DRender::PushAttrib() is used!\n");
 }
 
+// Dead code: not in the PC executable
 void D3DRender::PushAttribA()
 {
     OutputDebugString("D3DRender::PushAttribA() is used!\n");
@@ -6720,12 +6721,11 @@ void D3DRender::PopAttrib()
     OutputDebugString("D3DRender::PopAttrib() is used!\n");
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetUpTextFormat()
 {
 }
 
-//
-//
 //
 //
 //
@@ -6818,6 +6818,7 @@ bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nS
 
 extern const int debugvertexshaders;
 
+// Dead code: not in the PC executable
 void D3DRender::LoadProgramNV(unsigned int nProgram, int nSize, const unsigned char* pText, const D3DVERTEXELEMENT9* pDeclaration)
 {
     ID3DXBuffer* pErrors = NULL;
@@ -6942,7 +6943,6 @@ void D3DRender::DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
 //
 //
 //
-//
 
 // PC 0x005CBA50
 void D3DRender::BindVertexProgram(int nProgram)
@@ -6969,10 +6969,12 @@ void D3DRender::BindVertexProgram(int nProgram)
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::TrackMatrix(unsigned int nAddress, Aurora::AuroraTrackMatrixModeEnum nMode, Aurora::AuroraTrackMatrixMultiplyEnum nMultiply)
 {
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetUpMatrixConstantsForShadows()
 {
     D3DXMATRIX matModelView;
@@ -7995,6 +7997,7 @@ void D3DRender::Shutdown(BOOL bReleaseRenderer)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetCurrentTID(unsigned int nTID)
 {
     cm_nD3DCurrentTID[cm_uiCurrentStage] = nTID;
@@ -8091,6 +8094,7 @@ void D3DRender::MakeNormalizationCubeMap(int nSize)
     delete[] pSourceBits;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::AddSquareToRender(unsigned long nPool)
 {
     if (nPool != INVALID_POOL)
@@ -8099,6 +8103,7 @@ void D3DRender::AddSquareToRender(unsigned long nPool)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RemoveSquareToRender(unsigned long nPool)
 {
     if (nPool != INVALID_POOL)
@@ -8111,6 +8116,7 @@ void D3DRender::RemoveSquareToRender(unsigned long nPool)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RemoveAllDrawableSquares()
 {
     int i = cm_listSquaresToRender.m_nCount;
@@ -8120,6 +8126,7 @@ void D3DRender::RemoveAllDrawableSquares()
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderSquares(unsigned long nPool)
 {
     if (g_LogRenderPaths)
@@ -8129,6 +8136,7 @@ void D3DRender::RenderSquares(unsigned long nPool)
     cm_lpd3dDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, 4);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::FixDrawableSquare(unsigned long nPool, CAurTexture* pTexture)
 {
     if (pTexture && !pTexture->IsInvalid())
@@ -8156,6 +8164,7 @@ void D3DRender::FixDrawableSquare(unsigned long nPool, CAurTexture* pTexture)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderDrawableSquares()
 {
     cm_lpd3dDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
@@ -8209,6 +8218,7 @@ void D3DRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, d
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetViewPortWidthHeight(int* pnSize)
 {
     pnSize[0] = cm_D3DViewPort.Width;
@@ -8237,6 +8247,7 @@ void D3DRender::RestoreGraphics()
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeightField, int nWidth, int nHeight,
                                                           int nRowWidth, int nRowCount, float fScale, int bUpdate,
                                                           bool bNormalMap)
@@ -11224,19 +11235,8 @@ void D3DRender::ConvertHeightFieldAndLoadNormalMapTexture(unsigned char* pHeight
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 void D3DRender::RenderPausePlane()
 {
     static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
@@ -11323,6 +11323,7 @@ void D3DRender::RestoreVertexBuffer(unsigned long nPool)
     manRef->UnlockPool(nPool);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DirectCreateTexture(int nLevel, Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight,
                                     Aurora::AuroraTextureFormats nSourceFormat, void* pImage)
 {
@@ -11345,6 +11346,7 @@ void D3DRender::DirectCreateTexture(int nLevel, Aurora::AuroraTextureFormats nFo
     cm_nD3DCurrentTID[0] = 0;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DirectCreateSubTexture(int nLevel, Aurora::AuroraTextureFormats nFormat, int nWidth, int nHeight,
                                        Aurora::AuroraTextureFormats nSourceFormat, void* pImage, int nX, int nY)
 {
@@ -11389,6 +11391,7 @@ void D3DRender::RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDire
     EndImmediatePrimitive(-1);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::EnableFlash()
 {
     cm_bEnableFlash = true;
@@ -11414,6 +11417,7 @@ void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfB
     *pfAlpha = cm_fPixelFlareThreshhold[3];
 }
 
+// Dead code: not in the PC executable
 char* pixelflarethreshhold(char* sArguments)
 {
     float fRed;
@@ -11430,10 +11434,6 @@ char* pixelflarethreshhold(char* sArguments)
     return g_sConsoleBuffer;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -11895,6 +11895,7 @@ float D3DRender::GetGamma()
     return cm_fGamma;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetBrightenCurves(unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue)
 {
     memcpy(pRed, cm_rgRedBrightenCurve, BRIGHTEN_CURVE_SIZE);
@@ -12171,6 +12172,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
     }
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderOverlayFilmNoise(IDirect3DTexture9* pTexture)
 {
     OutputDebugString("D3DRender::RenderOverlayFilmNoise() is called!\n");
@@ -12213,6 +12215,7 @@ void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation, con
     m_fSaturation1 = fSecondSaturation;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetSaturationParams(Vector* pColor, float* pfSaturation, Vector* pSecondColor,
                                     float* pfSecondSaturation)
 {
@@ -12290,6 +12293,7 @@ void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
     cm_nD3DCurrentTID[1] = 0;
 }
 
+// Dead code: not in the PC executable
 void CalculateDepthofFieldFunction(float fNear, float fFar, float* pfHighStart, float* pfHighScale,
                                    float* pfLowStart, float* pfLowScale)
 {
@@ -12314,7 +12318,7 @@ void CalculateDepthofFieldFunction(float fNear, float fFar, float* pfHighStart, 
     *pfLowScale = 255.0f / nRange;
 }
 
-// The depth of a point behind the view and the projection
+// Dead code: not in the PC executable
 void D3DRender::CalculateCanonicalZ(float* pZ, const Vector& vPosition, const float* pView, const float* pProjection)
 {
     D3DXVECTOR4 vPoint(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 1.0f);
@@ -12323,7 +12327,7 @@ void D3DRender::CalculateCanonicalZ(float* pZ, const Vector& vPosition, const fl
     *pZ = vPoint.z / vPoint.w;
 }
 
-// The depths between which the picture is sharp
+// Dead code: not in the PC executable
 void D3DRender::CalculateFocusDepths(const Vector& vPosition, const Vector& vDirection, float* pNearZ, float* pFarZ, const float* pView, const float* pProjection)
 {
     float fNear = cm_fDepthOfFieldFocusCenter - cm_fDepthOfFieldFocusWidth * 0.5f;
@@ -12338,6 +12342,7 @@ void D3DRender::CalculateFocusDepths(const Vector& vPosition, const Vector& vDir
     CalculateCanonicalZ(pFarZ, vFar, pView, pProjection);
 }
 
+// Dead code: not in the PC executable
 char* depthoffield(char* sArguments)
 {
     float fFocusCenter;
@@ -12364,6 +12369,7 @@ void D3DRender::SetDepthOfField(float fFocusCenter, float fFocusWidth)
     cm_fDepthOfFieldFocusCenter = fFocusCenter;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetDepthOfField(float* pfFocusCenter, float* pfFocusWidth)
 {
     *pfFocusCenter = cm_fDepthOfFieldFocusCenter;
@@ -12376,11 +12382,13 @@ void D3DRender::SetDepthOfFieldFuzzyness(int nFuzzyness)
     cm_nDepthOfFieldFuzzyness = (nFuzzyness >= 3) ? 4 : 2;
 }
 
+// Dead code: not in the PC executable
 int D3DRender::GetDepthOfFieldFuzzyness()
 {
     return cm_nDepthOfFieldFuzzyness;
 }
 
+// Dead code: not in the PC executable
 char* depthoffieldfuzzyness(char* sArguments)
 {
     int nFuzzyness;
@@ -12468,6 +12476,7 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     pLowResSurface->Release();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetVertexColor(unsigned long nColor)
 {
     m_pImmRender->SetVertexDataDW(Aurora::STREAM_COLOR, nColor);
@@ -12486,11 +12495,13 @@ void D3DRender::RenderFrameToTexture(IDirect3DTexture9* pSource, IDirect3DTextur
     pBackBuffer->Release();
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderCurrentViewportToSurface(IDirect3DSurface9* pSurface, RECT* pRect)
 {
     OutputDebugString("RenderCurrentViewportToSurface() is called!\n");
 }
 
+// Dead code: not in the PC executable
 void D3DRender::RenderShockDistortion(IDirect3DTexture9* pTexture)
 {
 }
@@ -12569,6 +12580,7 @@ void D3DRender::SetShockDistortionTexture(CAurTexture* pTexture)
         AurTextureAddRef(pTexture);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetHeatDistortionTexture(CAurTexture* pTexture)
 {
     if (m_pHeatDistortionTexture != NULL)
@@ -13168,21 +13180,6 @@ int D3DRender::cm_nXFontBlockingHandle = -1;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 void D3DRender::BeginFrameBufferModifications()
 {
@@ -13310,6 +13307,7 @@ void D3DRender::EndFrameBufferModifications()
         cm_nResetAliasingMode = 0;
 }
 
+// Dead code: not in the PC executable
 IDirect3DSurface9* D3DRender::GetXFontSurface()
 {
     if (!cm_XFontTexture)
@@ -13320,6 +13318,7 @@ IDirect3DSurface9* D3DRender::GetXFontSurface()
     return pSurface;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetXFontSpace(int* pnX, int* pnY, int nWidth, int nHeight)
 {
     if (cm_nXFontNextFreeX + nWidth > cm_nXFontTextureWidth)
@@ -13354,6 +13353,7 @@ void D3DRender::GetXFontSpace(int* pnX, int* pnY, int nWidth, int nHeight)
     cm_nXFontNextFreeX += nWidth;
 }
 
+// Dead code: not in the PC executable
 void D3DRender::DrawXFontSurface(IDirect3DSurface9* pSurface, int nSourceX, int nSourceY, int nWidth, int nHeight,
                                  int nX, int nY, float fScale, const Vector& vCenter)
 {
@@ -13416,6 +13416,7 @@ void D3DRender::DrawXFontSurface(IDirect3DSurface9* pSurface, int nSourceX, int 
     DrawGuiElement(false, aVertices, 4, NULL, NULL, 0xFFFFFFFF, cm_XFontTexture);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetXFontSurfaceDirty()
 {
     cm_nXFontNextFreeY = cm_nXFontTextureHeight;
@@ -13618,6 +13619,7 @@ void D3DRender::SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingMode
 {
 }
 
+// Dead code: not in the PC executable
 void D3DRender::GetTexLevelParameter(int nLevel, Aurora::AuroraCompressionQueries nQuery, int* pnValue)
 {
     D3DSURFACE_DESC cDesc;
@@ -13650,6 +13652,7 @@ void D3DRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsi
     Dx9State::SetStreamSource(1, GetPool(nPool), 0, nStride);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetColorBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nCount)
 {
     RestoreVertexBuffer(nPool);
@@ -13663,9 +13666,6 @@ void D3DRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, un
     Dx9State::SetStreamSource(cm_uiCurrentStage + 3, GetPool(nPool), 0, nStride);
 }
 
-//
-//
-//
 //
 //
 //
@@ -14707,6 +14707,7 @@ void D3DRender::SwapBuffers(HDC hDC)
     cm_lpd3dDevice->Present(NULL, NULL, NULL, NULL);
 }
 
+// Dead code: not in the PC executable
 void D3DRender::SetDebugMarker(int nMarker)
 {
 }
@@ -14717,6 +14718,7 @@ void D3DRender::SetMipMapLODBias(int nStage, float fBias)
     Dx9State::SetSamplerState(nStage, D3DSAMP_MIPMAPLODBIAS, *((DWORD*)&fBias));
 }
 
+// Dead code: not in the PC executable
 BYTE* D3DRender::GetImmediateVertexData()
 {
     return m_pImmRender->m_pVertex;
@@ -14746,8 +14748,6 @@ void D3DRender::EndImmediatePrimitive(unsigned long nFlags)
     m_pImmRender->End(nFlags);
 }
 
-//
-//
 //
 //
 //

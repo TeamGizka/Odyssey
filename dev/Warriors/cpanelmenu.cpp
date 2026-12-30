@@ -439,9 +439,6 @@ static CGuiExtent s_cHideMenuTitle(134, 159, 372, 93);
 //
 //
 //
-//
-//
-//
 
 // PC 0x0056ADC0
 CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
@@ -550,6 +547,7 @@ CPanelMenu::~CPanelMenu()
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_HELP_BAR);
 }
 
+// Dead code: not in the PC executable
 BOOL CPanelMenu::IsRingPanel(STRREF nStrRef)
 {
     switch (nStrRef)
@@ -567,6 +565,7 @@ BOOL CPanelMenu::IsRingPanel(STRREF nStrRef)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
 {
     switch (nStrRef)
@@ -667,6 +666,7 @@ void CPanelMenu::ActivatePanel(STRREF nStrRef, BOOL bActivate)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelMenu::ActivateNextInRing(STRREF nStrRef, int nDirection)
 {
 }

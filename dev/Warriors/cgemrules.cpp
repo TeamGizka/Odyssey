@@ -25,6 +25,7 @@
 const float GEM_RECIPE_COST_FACTOR = 0.5f;
 int CGemRules::m_nInstances = 0;
 
+// Dead code: not in the PC executable
 int CGemRecipe::GetRecipeName()
 {
     int nNameStrRef;
@@ -33,6 +34,7 @@ int CGemRecipe::GetRecipeName()
     return nNameStrRef;
 }
 
+// Dead code: not in the PC executable
 int CGemRecipe::GetGemItem2daRow()
 {
     C2DA* pItems = g_pRules->Get2DArrays()->Get2DA(TWODA_ITEMS);
@@ -53,6 +55,7 @@ int CGemRecipe::GetGemItem2daRow()
     return -1;
 }
 
+// Dead code: not in the PC executable
 CResRef CGemRecipe::GetIcon()
 {
     int nRow = GetGemItem2daRow();
@@ -62,6 +65,7 @@ CResRef CGemRecipe::GetIcon()
     return CResRef(sIcon);
 }
 
+// Dead code: not in the PC executable
 BOOL CGemRecipe::CheckPlayerBackpackForGems()
 {
     int aGems[GEM_RECIPE_NUM_GEMS];
@@ -172,11 +176,7 @@ BOOL CGemRecipe::CheckPlayerBackpackForGems()
 //
 //
 //
-//
-//
-//
-//
-//
+// Dead code: not in the PC executable
 BOOL CGemRecipe::UseRecipeOnPlayer()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -194,6 +194,7 @@ BOOL CGemRecipe::UseRecipeOnPlayer()
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CGemRecipe::UseUnknownRecipeOnPlayer(int nMoney)
 {
     int nPercent = GetPercentChanceOfCombining(nMoney, FALSE);
@@ -207,6 +208,7 @@ BOOL CGemRecipe::UseUnknownRecipeOnPlayer(int nMoney)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 int CGemRecipe::GetPercentChanceOfCombining(int nMoney, BOOL bAssumeValid)
 {
     int nPercent;
@@ -258,6 +260,7 @@ int CGemRecipe::GetPercentChanceOfCombining(int nMoney, BOOL bAssumeValid)
     return nPercent;
 }
 
+// Dead code: not in the PC executable
 int CGemRecipe::IsSimple()
 {
     int nSame = 0;
@@ -285,9 +288,6 @@ int CGemRecipe::IsSimple()
     return nSame;
 }
 
-//
-//
-//
 //
 //
 //

@@ -290,7 +290,6 @@ extern BOOL g_ltiShowHud;
 //
 //
 //
-//
 
 static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
@@ -344,6 +343,7 @@ CGuiExtent CGuiExtent::Intersection(const CGuiExtent& extentFirst,
     return extentResult;
 }
 
+// Dead code: not in the PC executable
 CGuiExtent CGuiExtent::Union(const CGuiExtent& extentFirst,
                              const CGuiExtent& extentSecond)
 {
@@ -885,12 +885,12 @@ void CGuiPanel::RemoveControl(CGuiControl* pControl)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiPanel::ClearControls()
 {
     m_lControls.num = 0;
 }
 
-//
 //
 //
 //
@@ -959,8 +959,8 @@ void CGuiPanel::SendControlToBack(CGuiControl* pControl)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CGuiPanel::BringControlForward(CGuiControl* pControl)
 {
     int nIndex = m_lControls.IndexOf(pControl);
@@ -981,8 +981,8 @@ void CGuiPanel::BringControlForward(CGuiControl* pControl)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CGuiPanel::SendControlBack(CGuiControl* pControl)
 {
     int nIndex = m_lControls.IndexOf(pControl);
@@ -1240,13 +1240,13 @@ int CGuiManager::LoadGuiSounds()
     return 1;
 }
 
+// Dead code: not in the PC executable
 void CGuiManager::ClearPanels()
 {
     m_lModalStack.SetSize(0);
     m_lPanels.SetSize(0);
 }
 
-//
 //
 //
 //
@@ -1374,8 +1374,8 @@ void CGuiManager::SendPanelToBack(CGuiPanel* pPanel)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CGuiManager::BringPanelForward(CGuiPanel* pPanel)
 {
     if (m_lModalStack.IndexOf(pPanel) != -1)
@@ -1406,8 +1406,8 @@ void CGuiManager::BringPanelForward(CGuiPanel* pPanel)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CGuiManager::SendPanelBack(CGuiPanel* pPanel)
 {
     if (m_lModalStack.IndexOf(pPanel) != -1)
@@ -2302,6 +2302,7 @@ void CGuiManager::Draw(float fElapsed)
     AurGUIStopLayer();
 }
 
+// Dead code: not in the PC executable
 void CGuiMouseInfo::DrawCursor(float fElapsed)
 {
     if (m_pCursor != NULL && m_nCursor)
@@ -2327,9 +2328,8 @@ void CGuiMouseInfo::DrawCursor(float fElapsed)
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 void CGuiManager::Update(float fElapsed)
 {
     int nPanel;

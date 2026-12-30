@@ -92,7 +92,7 @@ void CGuiIconTextButton::Draw(float fElapsed)
     m_cText.Draw(fElapsed);
 }
 
-// Halves the icon and text colours, or doubles them back
+// Dead code: not in the PC executable
 void CGuiIconTextButton::SetDimmed(BOOL bDimmed)
 {
     float fFactor = bDimmed ? 0.5f : 2.0f;

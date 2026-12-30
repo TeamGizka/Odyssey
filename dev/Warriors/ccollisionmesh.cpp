@@ -15,7 +15,6 @@
 #include "exo2da.h"
 #include "../Aurora/cdgeometry.h"
 //
-//
 
 // PC 0x0042FBE0
 CCollisionMesh::CCollisionMesh(RESTYPE nTextResType, RESTYPE nBinaryResType)
@@ -118,6 +117,7 @@ BOOL CCollisionMesh::GetMeshRadius(float& fRadius)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth)
 {
     if (GetNumVertices() == 0)
@@ -251,6 +251,7 @@ int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
     return 1;
 }
 
+// Dead code: not in the PC executable
 BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize, unsigned char* pBuffer, unsigned long nBufferSize)
 {
     unsigned long nIndex = -1;
@@ -1206,6 +1207,7 @@ Vector CCollisionMesh::NormalLocalToWorld(const Vector& vNormal)
     return m_qOrientation * vNormal;
 }
 
+// Dead code: not in the PC executable
 void CCollisionMesh::RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask)
 {
     GetWalkableMaterialMask();
@@ -1236,11 +1238,13 @@ void CCollisionMesh::RenderMesh(int nFlag, unsigned long nColor, unsigned long n
     }
 }
 
+// Dead code: not in the PC executable
 int CCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
 {
     return 0;
 }
 
+// Dead code: not in the PC executable
 char* ConvertPlaceable(char* sArguments)
 {
     CExoString sName;
@@ -1255,15 +1259,11 @@ char* ConvertPlaceable(char* sArguments)
     return "FAILURE";
 }
 
+// Dead code: not in the PC executable
 BOOL CCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
 {
     return FALSE;
 }
-//
-//
-//
-//
-//
 //
 //
 //

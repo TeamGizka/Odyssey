@@ -239,10 +239,6 @@
 //
 //
 //
-//
-//
-//
-//
 // PC 0x004E4C80
 CGem::CGem()
 {
@@ -276,6 +272,7 @@ void CGem::CleanOutList()
     m_EffectList.SetSize(0);
 }
 
+// Dead code: not in the PC executable
 int CGem::GetEffectID(int nEffect)
 {
     if (nEffect >= 0 && nEffect < m_EffectList.num)
@@ -285,6 +282,7 @@ int CGem::GetEffectID(int nEffect)
     return -1;
 }
 
+// Dead code: not in the PC executable
 int CGem::GetEffectValue(int nEffect)
 {
     if (nEffect >= 0 && nEffect < m_EffectList.num)
@@ -294,6 +292,7 @@ int CGem::GetEffectValue(int nEffect)
     return 0;
 }
 
+// Dead code: not in the PC executable
 int CGem::GetEffectCurValue(int nEffect)
 {
     if (nEffect >= 0 && nEffect < m_EffectList.num)
@@ -303,6 +302,7 @@ int CGem::GetEffectCurValue(int nEffect)
     return 0;
 }
 
+// Dead code: not in the PC executable
 void CGem::SetEffectCurValue(int nEffect, int nValue)
 {
     if (nEffect >= 0 && nEffect < m_EffectList.num)
@@ -524,6 +524,7 @@ BOOL CGem::CheckIsUsed()
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CGem::DamageProtection(unsigned char nType)
 {
     return FALSE;
@@ -568,7 +569,6 @@ void CGemRepository::AddEffect(C2DA* p2DA, int nRow, char* szColumn)
     AddEffect(p2DA, nRow, nColumn);
 }
 
-//
 //
 //
 //

@@ -328,8 +328,6 @@ float CMGBomb::m_fReticleScale = 1.0f;
 //
 //
 //
-//
-//
 // PC 0x006866A0
 CMGProjectile::CMGProjectile()
 {
@@ -697,11 +695,13 @@ void CMGBomb::Deactivate()
     }
 }
 
+// Dead code: not in the PC executable
 Vector CMGBomb::GetInitialVelocity()
 {
     return Vector(0.0f, MGBOMB_FORWARD_SPEED, 0.0f);
 }
 
+// Dead code: not in the PC executable
 Vector CMGBomb::ComputeTrajectory(Vector& vPosition, Vector& vVelocity, float fTime)
 {
     Vector vResult;

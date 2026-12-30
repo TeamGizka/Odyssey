@@ -98,11 +98,8 @@ public:
 //
 //
 //
-//
-//
-//
 
-// Debug output of the file layer; empty in the release build.
+// Dead code: not in the PC executable
 static void ExoFilePrint(const char* szFormat, ...)
 {
 }
@@ -114,6 +111,7 @@ CExoAliasList::CExoAliasList()
     m_sDefaultPath = "";
 }
 
+// Dead code: not in the PC executable
 CExoAliasList::~CExoAliasList()
 {
     Clear();
@@ -186,6 +184,7 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     }
 }
 
+// Dead code: not in the PC executable
 void CExoAliasList::Clear()
 {
     CExoAlias* pAlias = m_pAliases;
@@ -198,6 +197,7 @@ void CExoAliasList::Clear()
     }
 }
 
+// Dead code: not in the PC executable
 void CExoAliasList::Delete(const CExoString& sAlias)
 {
     if (sAlias == "")
@@ -499,6 +499,7 @@ int CExoFile::GetSize()
     return GetFileSize(m_hFile, NULL);
 }
 
+// Dead code: not in the PC executable
 BOOL CExoFile::Flush()
 {
     if (m_hFile == INVALID_HANDLE_VALUE || !m_nWriteAccess)
@@ -509,6 +510,7 @@ BOOL CExoFile::Flush()
     return FlushFileBuffers(m_hFile);
 }
 
+// Dead code: not in the PC executable
 unsigned long CExoFile::GetOffset()
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -519,8 +521,6 @@ unsigned long CExoFile::GetOffset()
     return SetFilePointer(m_hFile, 0, NULL, FILE_CURRENT);
 }
 
-//
-//
 //
 //
 //
@@ -723,7 +723,7 @@ unsigned long CExoFile::Read(void* pData, unsigned long nSize, unsigned long nCo
 //
 //
 //
-//
+// Dead code: not in the PC executable
 unsigned long CExoFile::Read(CExoString& sText, unsigned long nCount)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)

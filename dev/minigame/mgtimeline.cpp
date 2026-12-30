@@ -50,7 +50,6 @@
 //
 //
 //
-//
 
 // PC 0x006917C0
 bool ReadNextTimeLineEntry(int& nPosition, int nSize, const char* pData, char* sLine)
@@ -135,6 +134,7 @@ void CMGTimeLine::Reset()
     }
 }
 
+// Dead code: not in the PC executable
 void CMGTimeLine::ReadFromFile(char* sFileName)
 {
     char sPath[MG_TIMELINE_PATH_SIZE];

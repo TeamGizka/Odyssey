@@ -2525,8 +2525,8 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pEffect == NULL)
@@ -2577,6 +2577,7 @@ int CEffectListHandler::OnApplyAbilityIncrease(CGameObject* pObject, CGameEffect
     return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveAbilityIncrease(CGameObject* pObject, CGameEffect* pEffect)
 {
     if (pEffect != NULL)
@@ -2656,9 +2657,8 @@ int CEffectListHandler::OnRemoveAbilityIncrease(CGameObject* pObject, CGameEffec
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pEffect == NULL)
@@ -2709,6 +2709,7 @@ int CEffectListHandler::OnApplyAbilityDecrease(CGameObject* pObject, CGameEffect
     return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveAbilityDecrease(CGameObject* pObject, CGameEffect* pEffect)
 {
     if (pEffect != NULL)
@@ -2737,6 +2738,7 @@ int CEffectListHandler::OnRemoveAbilityDecrease(CGameObject* pObject, CGameEffec
     return DELETE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyEffectIcon(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pObject == NULL || !pObject->AsCPlayerCreature())
@@ -2758,6 +2760,7 @@ int CEffectListHandler::OnApplyEffectIcon(CGameObject* pObject, CGameEffect* pEf
     return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveEffectIcon(CGameObject* pObject, CGameEffect* pEffect)
 {
     if (pObject != NULL && pObject->AsCPlayerCreature() &&
@@ -2773,6 +2776,7 @@ int CEffectListHandler::OnRemoveEffectIcon(CGameObject* pObject, CGameEffect* pE
     return DELETE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyEffectMovementSpeedIncrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pObject->AsCCreature() != NULL)
@@ -2793,6 +2797,7 @@ int CEffectListHandler::OnApplyEffectMovementSpeedIncrease(CGameObject* pObject,
     return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveEffectMovementSpeedIncrease(CGameObject* pObject, CGameEffect* pEffect)
 {
     if (pObject->AsCCreature() != NULL)
@@ -2827,6 +2832,7 @@ int CEffectListHandler::OnRemoveEffectMovementSpeedIncrease(CGameObject* pObject
     return DELETE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyEffectMovementSpeedDecrease(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pObject->AsCCreature() != NULL)
@@ -2847,6 +2853,7 @@ int CEffectListHandler::OnApplyEffectMovementSpeedDecrease(CGameObject* pObject,
     return (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_INSTANTANEOUS) ? DELETE_EFFECT : STORE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveEffectMovementSpeedDecrease(CGameObject* pObject, CGameEffect* pEffect)
 {
     if (pObject->AsCCreature() != NULL)
@@ -3979,15 +3986,8 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnApplyEffectChiCharged(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     if (pEffect != NULL)
@@ -4003,12 +4003,12 @@ int CEffectListHandler::OnApplyEffectChiCharged(CGameObject* pObject, CGameEffec
     return DELETE_EFFECT;
 }
 
+// Dead code: not in the PC executable
 int CEffectListHandler::OnRemoveEffectChiCharged(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
 }
 
-//
 //
 //
 //

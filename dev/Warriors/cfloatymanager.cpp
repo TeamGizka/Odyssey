@@ -26,7 +26,6 @@ CGuiHideReasons CFloatyManager::m_cHideAllElementsReasons = {0};
 unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
 
 //
-//
 
 // PC 0x00519A20
 void CFloatyManager::PurgeAllMemory(bool bFinal)
@@ -70,6 +69,7 @@ void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
     m_FireAndForget->Add(cConfig, GetNewID(cConfig));
 }
 
+// Dead code: not in the PC executable
 unsigned int CFloatyManager::AddElementManaged(CGameObject* pObject, CExoString& sText, float fStartHeight, float fEndHeight)
 {
     CFloatyText cText;

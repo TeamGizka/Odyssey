@@ -528,7 +528,6 @@ const unsigned long CAIMaster::EVENT_OPEN_OBJECT = 7;
 //
 //
 //
-//
 // PC 0x004017C0
 BOOL CAIList::RemoveObject(const CObjectId& oidObject)
 {
@@ -731,6 +730,7 @@ BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDa
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 void CAIMaster::ClearEventQueue()
 {
     while (m_lEvents.m_pHead != NULL)
@@ -1214,7 +1214,7 @@ CAIVariantData& CAIVariantData::operator=(CGameEffect* pGameEffect)
     return *this;
 }
 
-// Not in the PC executable: nothing outside this file calls it
+// Dead code: not in the PC executable
 CAIVariantData::CAIVariantData(CGameEffect* pGameEffect)
 {
     m_nDataType = AIVARIANT_TYPE_GAMEEFFECT;

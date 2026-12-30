@@ -217,8 +217,8 @@ char* CCdFighter::m_PartNamesAuxDweller[] =
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 CCdFighter::CCdFighter()
 {
     m_ppParts = m_apFighterParts;

@@ -968,14 +968,17 @@ static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
+// Dead code: not in the PC executable
 void CCrowdGoal::Init()
 {
 }
 
+// Dead code: not in the PC executable
 void CCrowdGoal::Clean()
 {
 }
 
+// Dead code: not in the PC executable
 void CCrowdGoal::CleanVisualize()
 {
 }
@@ -990,6 +993,7 @@ void CCrowdGoal::SetPosition(Vector vPosition)
     }
 }
 
+// Dead code: not in the PC executable
 void CCrowdGoal::SetRadius(float fRadius)
 {
     m_fRadius = fRadius;
@@ -1081,10 +1085,12 @@ CCrowdVehicle::~CCrowdVehicle()  // PC 0x004D6DF0
     Clean();
 }
 
+// Dead code: not in the PC executable
 void CCrowdVehicle::Init()
 {
 }
 
+// Dead code: not in the PC executable
 void CCrowdVehicle::CleanVisualize()
 {
 }
@@ -1097,8 +1103,6 @@ void CCrowdVehicle::Clean()
     m_pAppearance = NULL;
 }
 //
-//
-//
 
 void CCrowdVehicle::UnloadAppearance()
 {
@@ -1108,8 +1112,6 @@ void CCrowdVehicle::UnloadAppearance()
     }
     delete m_pAnimBase;
     m_pAnimBase = NULL;
-//
-//
 //
 }
 
@@ -1566,6 +1568,7 @@ Vector CCrowdVehicle::SteerSeek()
     return vSteer;
 }
 
+// Dead code: not in the PC executable
 Vector CCrowdVehicle::SteerWander()
 {
     return m_vOrientation;
@@ -1593,13 +1596,10 @@ void CCrowdObject::Clean()
 //
 //
 //
-//
-//
-//
-//
     }
 }
 
+// Dead code: not in the PC executable
 void CCrowdObject::CleanVisualize()
 {
 }

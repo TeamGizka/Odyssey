@@ -141,8 +141,6 @@
 //
 //
 //
-//
-//
 // PC 0x0064F980
 CResTXB::CResTXB()
 {
@@ -231,10 +229,12 @@ int CResTXB::GetTXBTXISize()
 {
     return m_nTXISize;
 }
+// Dead code: not in the PC executable
 BOOL CResTXB::IsCompressed()
 {
     return m_bCompressed;
 }
+// Dead code: not in the PC executable
 BOOL CResTXB::IsLoaded()
 {
     return m_bServiced;

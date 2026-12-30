@@ -147,7 +147,7 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
 
 #define VQ_CODE_BOOK_SIZE       2048
 
-// Every byte of the picture stands for a square of four pixels out of the code book ahead of it
+// Dead code: not in the PC executable
 unsigned short* PVR_ConvertVQToBMP(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
     unsigned short* pPicture = 0;

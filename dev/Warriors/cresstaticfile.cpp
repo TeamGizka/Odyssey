@@ -6,7 +6,7 @@
 
 #include "cresstaticfile.h"
 
-// PC 0x004A7100
+// Dead code: not in the PC executable
 BOOL CResStaticFile::ParseFile(void* pData)
 {
     CResStruct cTopLevel;

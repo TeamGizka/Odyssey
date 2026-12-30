@@ -406,6 +406,7 @@ CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned long nIndex)
     return NULL;
 }
 
+// Dead code: not in the PC executable
 char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
@@ -443,6 +444,7 @@ unsigned char* CResGFF::GetDataField(CResGFFField* pField,
     return NULL;
 }
 
+// Dead code: not in the PC executable
 void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
 {
     if (pField == NULL)
@@ -1075,8 +1077,6 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
 //
 //
 //
-//
-//
 
 // PC 0x00650DF0
 int CResGFF::GetFileData(char* szFileName)
@@ -1163,6 +1163,7 @@ int CResGFF::GetFileData(char* szFileName)
     return 0;
 }
 
+// Dead code: not in the PC executable
 BOOL CResGFF::GetDataFromPointer(void* pData, int nDataSize)
 {
     if (nDataSize < sizeof(CResGFFHeader))
@@ -1201,6 +1202,7 @@ BOOL CResGFF::GetDataFromPointer(void* pData, int nDataSize)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 void CResGFF::GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion)
 {
     if (psFileVersion != NULL && psFileType != NULL && m_pHeader != NULL)
@@ -1210,6 +1212,7 @@ void CResGFF::GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion)
     }
 }
 
+// Dead code: not in the PC executable
 unsigned long CResGFF::GetElementType(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
@@ -1339,13 +1342,8 @@ unsigned long CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 char* CResGFF::GetFieldLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
@@ -1360,6 +1358,7 @@ char* CResGFF::GetFieldLabel(CResStruct* pStructure, unsigned long nIndex)
     return (char*)m_pLabel[pField->m_nLabelIndex].m_anName;
 }
 
+// Dead code: not in the PC executable
 char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned long nIndex)
 {
     char* szLabel = GetFieldLabel(pStructure, nIndex);
@@ -1371,6 +1370,7 @@ char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned long nIndex)
     return (char*)m_aLabelBuffer;
 }
 
+// Dead code: not in the PC executable
 unsigned long CResGFF::GetFieldSize(CResStruct* pStructure, char* szLabel,
                                     unsigned long nIndex)
 {
@@ -1756,8 +1756,8 @@ unsigned short CResGFF::ReadFieldWORD(CResStruct* pStructure, char* szLabel,
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 short CResGFF::ReadFieldSHORT(CResStruct* pStructure, char* szLabel,
                               BOOL& bSuccess, short nDefault)
 {
@@ -1937,8 +1937,8 @@ unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
                                 BOOL& bSuccess, __int64 nDefault)
 {
@@ -1981,8 +1981,8 @@ __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 double CResGFF::ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel,
                                 BOOL& bSuccess, double fDefault)
 {
@@ -2541,6 +2541,7 @@ BOOL CResGFF::WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CResGFF::WriteFieldSHORT(CResStruct* pStructure, short nValue,
                               char* szLabel)
 {
@@ -2639,6 +2640,7 @@ BOOL CResGFF::WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 BOOL CResGFF::WriteFieldINT64(CResStruct* pStructure, __int64 nValue,
                               char* szLabel)
 {
@@ -2692,6 +2694,7 @@ BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue,
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CResGFF::WriteFieldDOUBLE(CResStruct* pStructure, double fValue,
                                char* szLabel)
 {
@@ -3055,9 +3058,6 @@ BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
            nListIndicesBytes;
 }
 
-//
-//
-//
 //
 //
 //

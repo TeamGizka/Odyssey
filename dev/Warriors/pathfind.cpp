@@ -612,7 +612,7 @@ Vector CGrid::GetVertexOfCell(unsigned long nCell, int nVertex)
 //
 //
 //
-//
+// Dead code: not in the PC executable
 Vector CGrid::GetVertexFromCenter(Vector vCenter, int nVertex)
 {
     switch (nVertex)
@@ -680,6 +680,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CGrid::CheckSegmentEdgeIntercept(unsigned long nCell, Vector& vStart, Vector& vEnd)
 {
     Vector vIntersection;
@@ -1016,6 +1017,7 @@ BOOL CGridPatch::Init(int nCells, int nWidth, int nFirstCell)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 void CGridPatch::SetCostByPatchIndex(int nIndex, unsigned char nCost)
 {
     if (m_pCosts)
@@ -1046,7 +1048,7 @@ CPathList::CPathList()
     m_nNodes = 0;
 }
 
-// No code of its own in the executable: every call is expanded
+// Dead code: not in the PC executable
 CPathList::~CPathList()
 {
 }
@@ -1206,8 +1208,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
-//
 //
 //
 //

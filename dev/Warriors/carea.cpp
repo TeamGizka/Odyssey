@@ -629,9 +629,8 @@ Vector g_vPlayerStartPosition;
 //
 //
 //
-//
 
-// The trace of the area loading steps (empty in this build)
+// Dead code: not in the PC executable
 static void AreaTrace(const char* szAreaName)
 {
 }
@@ -1023,6 +1022,7 @@ void CArea::DeactivateObjects(unsigned long nObjectType, BOOL bKeepActive)
     }
 }
 
+// Dead code: not in the PC executable
 void CArea::ActivateAllGroundPiles(BOOL bActivate)
 {
     int nGroundPiles = m_lGroundPiles.num;
@@ -1222,6 +1222,7 @@ BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* p
     return bClear;
 }
 
+// Dead code: not in the PC executable
 int CArea::GetSurfaceMaterial(Vector& vPosition)
 {
     CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
@@ -1232,6 +1233,7 @@ int CArea::GetSurfaceMaterial(Vector& vPosition)
     return 0;
 }
 
+// Dead code: not in the PC executable
 BOOL CArea::PositionWalkable(Vector& vPosition)
 {
     CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
@@ -1242,6 +1244,7 @@ BOOL CArea::PositionWalkable(Vector& vPosition)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CArea::PositionDrivable(Vector& vPosition)
 {
     CRoom* pRoom = GetRoom(vPosition, NULL, NULL);
@@ -1269,9 +1272,6 @@ int CArea::GetRoomIndex(const Vector& vPosition)
     return -1;
 }
 
-//
-//
-//
 //
 //
 //
@@ -2020,6 +2020,7 @@ int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, flo
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
 
+// Dead code: not in the PC executable
 int CArea::GetAllInArc(const Vector& vPosition, const Vector& vOrientation, unsigned long nObjectType, float fRange, float fAngle, BOOL bSelectable, CObjectId** ppList)
 {
     return g_pAppBase->GetCampaign()->GetAllInArc(m_oidSelf.GetArea(), vPosition, vOrientation, nObjectType, fRange, fAngle, bSelectable, ppList);
@@ -2075,7 +2076,6 @@ void CArea::OnCreate()
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
 
-//
 //
 //
 //
@@ -2910,6 +2910,7 @@ void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, BOOL bFade)
     }
 }
 
+// Dead code: not in the PC executable
 int CArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition)
 {
     VisualEffect_CreateInArea(nEffect, TRUE, EFFECT_LOD_HIGH, vPosition, 0, 0);
@@ -2936,6 +2937,7 @@ BOOL CArea::RSRAllowFadingSettings()
     return m_pCurrentRoom != NULL;
 }
 
+// Dead code: not in the PC executable
 CRoom* CArea::LoadRooms(CLYT* pLayout)
 {
     int nRooms = pLayout->GetRoomCount();
@@ -3119,8 +3121,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
 //
 //
 //
-//
-//
 
 // PC 0x004B1FC0
 void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
@@ -3173,6 +3173,7 @@ void CArea::EnableHalfShadowsAllCreatures()
     }
 }
 
+// Dead code: not in the PC executable
 void CArea::EnableFullShadowsAllCreatures()
 {
     unsigned long nIterator;
@@ -3187,6 +3188,7 @@ void CArea::EnableFullShadowsAllCreatures()
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CArea::EnableHalfShadows(CObjectId oidObject)
 {
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
@@ -3202,6 +3204,7 @@ BOOL CArea::EnableHalfShadows(CObjectId oidObject)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 BOOL CArea::EnableFullShadows(CObjectId oidObject)
 {
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
@@ -3273,15 +3276,12 @@ BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
     return GetFOWCellByCellIndex(nX, (int)ceil((double)(m_nFogOfWarHeight * (1.0f - fY))));
 }
 
+// Dead code: not in the PC executable
 BOOL CArea::GetFOWCell(int nX, int nY)
 {
     return GetFOWCellByCellIndex(nX / (int)m_fFogOfWarScaleX, nY / (int)m_fFogOfWarScaleY);
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -3352,6 +3352,7 @@ BOOL CArea::GetFOWCellByCellIndex(int nX, int nY)
     return m_ppFogOfWar[nY][nX >> 5] & (1 << (nX & 31));
 }
 
+// Dead code: not in the PC executable
 void CArea::SetAllFOWCell()
 {
     if (m_ppFogOfWar)
@@ -3439,9 +3440,8 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 void CArea::SetFOWCell(int nX, int nY)
 {
     EXOASSERT(nX < 0 || nY < 0);
@@ -3536,8 +3536,8 @@ void CArea::SetAllFOWExplored()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CArea::ClearFOWCell(int nX, int nY)
 {
     if (!m_ppFogOfWar)
@@ -3554,6 +3554,7 @@ void CArea::ClearFOWCell(int nX, int nY)
     }
 }
 
+// Dead code: not in the PC executable
 void CArea::ToggleMiniMap(BOOL bShow)
 {
     if (bShow)
@@ -3652,6 +3653,7 @@ void CArea::AllocFogOfWar()
     }
 }
 
+// Dead code: not in the PC executable
 void CArea::SetFogOfWarDirtyRectToAll()
 {
     m_nFogOfWarDirtyLeft = 0;
@@ -3769,8 +3771,6 @@ BOOL CArea::RestoreVisibilityGraph()
     return FALSE;
 }
 
-//
-//
 //
 //
 //

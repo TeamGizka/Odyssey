@@ -243,6 +243,7 @@ void CPanelAreaMap::Update()
     m_lblMapImage.m_cBorder.m_cParams.m_fRotation = fYaw;
 }
 
+// Dead code: not in the PC executable
 void CPanelAreaMap::DrawFogOfWar()
 {
 }
@@ -473,13 +474,12 @@ void CPanelAreaMap::OnExitWaypoint(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelAreaMap::MapSpaceToWorldSpace(const Vector& vMap, Vector& vWorld)
 {
     vWorld = vMap * m_fScale;
 }
 
-//
-//
 //
 //
 //
@@ -705,12 +705,12 @@ int CPanelAreaMap::GetFOWCell(int nX, int nY)
     return m_anFOWCells[nY + (nX >> 5)] & (1 << (nX & 31));
 }
 
+// Dead code: not in the PC executable
 void CPanelAreaMap::SetAllFOWCell()
 {
     memset(m_anFOWCells, 0xFF, sizeof(m_anFOWCells));
 }
 
-//
 //
 //
 //
@@ -740,12 +740,14 @@ void CPanelAreaMap::ClearFOWCell(int nX, int nY)
     m_anFOWCells[nY + (nX >> 5)] &= ~(1 << (nX & 31));
 }
 
+// Dead code: not in the PC executable
 void CPanelAreaMap::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
     BOOL bSuccess;
     pRes->ReadFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar", bSuccess, NULL);
 }
 
+// Dead code: not in the PC executable
 void CPanelAreaMap::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
     pRes->WriteFieldVOID(pStruct, m_anFOWCells, sizeof(m_anFOWCells), "FogOfWar");
@@ -787,8 +789,6 @@ CPanelAreaMiniMap::CPanelAreaMiniMap(CManagerWarriors* pManager)
     SendControlToBack(&m_lblMapImage);
     SetMapMode((eMapMode)g_pAppBase->GetGameOptions()->m_nMiniMapMode);
 }
-//
-//
 //
 //
 //

@@ -298,10 +298,6 @@ BOOL bFirstTime = TRUE;
 //
 //
 //
-//
-//
-//
-//
 // PC 0x00666850
 BOOL CALLBACK cbCtrlEnum(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
 {
@@ -374,6 +370,7 @@ BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext
     return DIENUM_CONTINUE;
 }
 
+// Dead code: not in the PC executable
 BOOL CALLBACK EnumDevicesProcCB(LPCDIDEVICEINSTANCE pInstance, LPVOID pContext)
 {
     return DIENUM_CONTINUE;
@@ -448,6 +445,7 @@ void CXbInput::CloseGamepad(int nPort)
     m_nOpenGamepads ^= 1 << nPort;
 }
 
+// Dead code: not in the PC executable
 void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)
 {
     switch (nInputClass)
@@ -470,6 +468,7 @@ void CXbInput::MapControl(int nInputClass, int nControl, int nAction, int nMode)
     }
 }
 
+// Dead code: not in the PC executable
 int CXbInput::GetMappedControl(int nInputClass, int nAction)
 {
     int nControl = -1;
@@ -497,6 +496,7 @@ int CXbInput::GetMappedControl(int nInputClass, int nAction)
     return nControl;
 }
 
+// Dead code: not in the PC executable
 int CXbInput::GetMappedAction(int nInputClass, int nControl)
 {
     int nAction = -1;

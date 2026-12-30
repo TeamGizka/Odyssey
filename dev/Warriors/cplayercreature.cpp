@@ -1241,6 +1241,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     SoundSource_SetSoundSet(sSoundSet);
 }
 
+// Dead code: not in the PC executable
 char* SetPlayerTrail(char* sArguments)
 {
     BOOL bEnable = atoi(sArguments) != 0;
@@ -1446,7 +1447,6 @@ void CPlayerCreature::OnExploreButtonAction()
     }
 }
 
-//
 //
 //
 //
@@ -2480,6 +2480,7 @@ void CPlayerCreature::DeactivateProjectiles()
     }
 }
 
+// Dead code: not in the PC executable
 void CPlayerCreature::SetExploreCombatState(int nCombatState)
 {
     static CInputTypeManager* pInput = NULL;
@@ -2804,6 +2805,7 @@ void CPlayerCreature::DisplayRewards()
     SetStatus(STATUS_REWARDS_SILENT, FALSE, (unsigned int)-1, 2.0f);
 }
 
+// Dead code: not in the PC executable
 void CPlayerCreature::UpdateCheckArea()
 {
 }
@@ -3475,6 +3477,7 @@ CExoString CPlayerCreature::GetHenchmanBaseResref(int nHenchman)
     return sResRef;
 }
 
+// Dead code: not in the PC executable
 CStyleDescriptor* CPlayerCreature::GetValidStyleDescriptor(int nValid)
 {
     if (nValid < m_lStyles.num)
@@ -3604,9 +3607,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
-//
 //
 //
 //
@@ -5306,6 +5306,7 @@ void CPlayerCreature::FeedbackLostItem(unsigned short nItem, unsigned char nCoun
     m_cRewardFeedback.AddLostItem(nItem);
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::GetHenchmanDefaultCombatMode(int nHenchman)
 {
     int nCombatMode = 0;
@@ -5313,6 +5314,7 @@ int CPlayerCreature::GetHenchmanDefaultCombatMode(int nHenchman)
     return nCombatMode;
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::GetHenchmanDefaultCombatModeType(int nHenchman)
 {
     int nCombatModeType = 0;
@@ -5386,6 +5388,7 @@ void CPlayerCreature::LoadHenchmanLevelData(int nHenchman, CCreature* pHenchman,
     pHenchman->SetCombatTemplate(HENCHMAN_COMBAT_TEMPLATE);
 }
 
+// Dead code: not in the PC executable
 CExoString CPlayerCreature::GetHenchmanRimName(int nHenchman)
 {
     CExoString sRimName("HD0:\\Data\\");
@@ -5423,6 +5426,7 @@ BOOL CPlayerCreature::GetHenchmanAvailable(int nHenchman, int nType)
 // the message of a locked henchman without one of his own
 #define TLK_STRREF_HENCHMAN_LOCKED      41440
 
+// Dead code: not in the PC executable
 STRREF CPlayerCreature::GetHenchmanLockStrRef(int nHenchman)
 {
     int nStrRef = TLK_STRREF_HENCHMAN_LOCKED;
@@ -5505,6 +5509,7 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
     }
 }
 
+// Dead code: not in the PC executable
 float CPlayerCreature::GetHenchmanStatMax(int nHenchman)
 {
     float fStatMax = -1.0f;
@@ -5519,11 +5524,6 @@ float CPlayerCreature::GetHenchmanStatMax(int nHenchman)
     return fStatMax;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6572,6 +6572,7 @@ void CPlayerCreature::TransformHenchman(int nHenchman, int nNewHenchman)
     }
 }
 
+// Dead code: not in the PC executable
 void CPlayerCreature::SetHenchmanPortrait(int nHenchman, CResRef cPortrait)
 {
     if (nHenchman > 0 && nHenchman < PLAYER_NUM_HENCHMEN)
@@ -6660,6 +6661,7 @@ int CPlayerCreature::GetHenchmanDecription(int nHenchman)
     return nResult;
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::GetHenchmanUnavailableMessage(int nHenchman)
 {
     int nStrRef = 0;
@@ -6706,6 +6708,7 @@ void CPlayerCreature::SetHenchmanPortraitType(int nHenchman, int nType)
     m_aHenchmen[nHenchman].m_nPortraitType = nType;
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::GetNumFollowersAttained()
 {
     int nFollowers = 0;
@@ -6850,6 +6853,7 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, BOOL bFeedback)
     return bAfford;
 }
 
+// Dead code: not in the PC executable
 float CPlayerCreature::GetCurrentCombatAreaCameraAngle()
 {
     float fAngle = 1.0f;
@@ -6884,11 +6888,13 @@ BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::RestorePrevCameraBehavior(CCameraParameters* pParameters)
 {
     return SetCameraBehavior(m_pCamTransitionManager->m_nPreviousCameraType, pParameters);
 }
 
+// Dead code: not in the PC executable
 void CPlayerCreature::RecommendedLevelUp(int nPoints)
 {
     if ((unsigned int)m_nBody >= (unsigned int)m_nMind && (unsigned int)m_nBody >= (unsigned int)m_nSpirit)
@@ -7015,12 +7021,6 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -8641,6 +8641,7 @@ int CPlayerCreature::GetAlignmentIdleEffect(int nAlignment)
     return 0;
 }
 
+// Dead code: not in the PC executable
 int CPlayerCreature::GetAlignmentGuiEffect(int nAlignment)
 {
     C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_ALIGNMENT);
@@ -8710,6 +8711,7 @@ int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
     return 0;
 }
 
+// Dead code: not in the PC executable
 void CPlayerCreature::DoGUIEffect(int nAnimation)
 {
     int nGuiEffect = GetAlignmentGuiEffect(GetAlignment());
@@ -8874,6 +8876,7 @@ void CPlayerCreature::SetTargetLock(BOOL bLock)
     }
 }
 
+// Dead code: not in the PC executable
 char* PlayerLocation(char* sArguments)
 {
     static char sResult[256];
@@ -8916,9 +8919,6 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
 // Deletes a camera of the transition manager, which has to be its owner
 #define DELETE_CAMERA(p) if (p) { EXOASSERT(p->m_pTransitionManager == this); if (p) { delete p; p = NULL; } }
 
-//
-//
-//
 //
 //
 //

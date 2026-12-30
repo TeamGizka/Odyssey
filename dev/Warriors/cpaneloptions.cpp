@@ -2642,6 +2642,7 @@ void CPanelOptionsVideo::WriteOptions()
     SettingsSerializer::WriteSetting("Render", "Brightness", (int)(fMax - fValue), false);
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsVideo::OnOkButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
@@ -2650,7 +2651,6 @@ void CPanelOptionsVideo::OnOkButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //
@@ -4099,6 +4099,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsFeedback::ModDamageText(int nAmount)
 {
 }
@@ -4123,6 +4124,7 @@ void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsFeedback::OnResetSlider(CGuiControl* pControl, long nParam)
 {
 }
@@ -5024,8 +5026,6 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
 //
 //
 //
-//
-//
 
 // PC 0x005729F0
 void CPanelOptionsFeedback::ConfirmSaveChanges()
@@ -5192,10 +5192,12 @@ void CPanelOptionsFeedback::WriteOptions()
     g_pAppBase->GetGameOptions()->m_nSubtitles = m_lblSubtitle.GetUserData();
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsFeedback::OnOkButton(CGuiControl* pControl, long nParam)
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsFeedback::OnControlSelect(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0 && pControl->AsLabelHilight() != NULL)
@@ -5212,6 +5214,7 @@ void CPanelOptionsFeedback::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelOptionsFeedback::AdjustSlider(int nAmount, CGuiSlider* pSlider)
 {
     pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
@@ -5332,9 +5335,6 @@ void CPanelOptionsControl::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
 }
 
-//
-//
-//
 //
 //
 //

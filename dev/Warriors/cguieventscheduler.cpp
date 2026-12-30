@@ -401,9 +401,6 @@ struct CGuiEventScheduleSound
 //
 //
 //
-//
-//
-//
 
 // PC 0x00529FA0
 CGuiEventScheduler::CGuiEventScheduler()
@@ -552,6 +549,7 @@ void CGuiEventScheduler::AddEventMove(const CGuiExtent& cFrom, const CGuiExtent&
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiEventScheduler::AddEventAnimateImage(float fDelay, float fStepTime, unsigned long nLoops,
                                               CExoString sBaseName, CExoString sLastImage)
 {
@@ -592,6 +590,7 @@ void CGuiEventScheduler::AddEventAnimateImage(float fDelay, float fStepTime, uns
     m_lAnimateEvents.Add(pImage);
 }
 
+// Dead code: not in the PC executable
 void CGuiEventScheduler::AddEventAnimateImage(float fDelay, float fDuration, float fStepTime,
                                               CExoString sBaseName, CExoString sLastImage)
 {
@@ -676,6 +675,7 @@ void CGuiEventScheduler::AddEventSound(const CExoString& sSound, float fDelay,
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiEventScheduler::AddEventRotate(float fFrom, float fTo, float fStep, float fDuration,
                                         float fDelay, GuiEventType nType)
 {

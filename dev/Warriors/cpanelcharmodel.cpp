@@ -228,8 +228,6 @@
 //
 //
 //
-//
-//
 
 // PC 0x0053AC50
 CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManager)
@@ -378,10 +376,12 @@ CPanelCharacterModelSelect::~CPanelCharacterModelSelect()
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterModelSelect::UnloadRIMs()
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterModelSelect::LoadRoom()
 {
     LoadRIMs();
@@ -419,6 +419,7 @@ void CPanelCharacterModelSelect::SetExtent(CGuiExtent& cExtent)
     PlaceModelView();
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterModelSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1)
@@ -485,7 +486,6 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //

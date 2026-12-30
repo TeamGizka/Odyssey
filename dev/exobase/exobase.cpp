@@ -109,7 +109,6 @@ public:
 //
 //
 //
-//
 
 // PC 0x0065DB00
 CExoBase::CExoBase(CTlkTable* pTlkTable)
@@ -336,6 +335,7 @@ void CExoBase::CreateResourceExtensionTable()
     m_psResTypeNames[nIndex] = "";
 }
 
+// Dead code: not in the PC executable
 CExoBase::~CExoBase()
 {
     if (m_pcExoIni != NULL)
@@ -468,7 +468,7 @@ const CExoString& CExoBase::GetResourceExtension(RESTYPE nResType)
 //
 //
 //
-//
+// Dead code: not in the PC executable
 int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir,
                                         RESTYPE nResType, BOOL bSorted)
 {

@@ -354,7 +354,7 @@ public:
     {
         return m_pActiveControl;
     }
-    // PC 0x005335C0
+    // Dead code: not in the PC executable
     void CenterPanel()
     {
         CGuiExtent cExtent = m_cExtent;

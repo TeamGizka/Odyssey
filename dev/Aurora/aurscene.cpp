@@ -1301,20 +1301,6 @@ extern int enable_crusteffects;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005E5290
 static char* RIM_DIRECTORY_DEFAULT()
 {
@@ -1357,6 +1343,7 @@ unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
 int Scene::geomFadeEnabled = 1;
 bool g_bRimLightFadeEnabled = true;
 
+// Dead code: not in the PC executable
 char* setbackgroundcolor(char* sArguments)
 {
     float fRed;
@@ -1372,6 +1359,7 @@ char* setbackgroundcolor(char* sArguments)
     return "Success!!\n";
 }
 
+// Dead code: not in the PC executable
 char* getbackgroundcolor(char* sArguments)
 {
     static char sResult[64];
@@ -1786,6 +1774,7 @@ void CHitInfo::SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool
     }
 }
 
+// Dead code: not in the PC executable
 bool CHitInfo::GetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired)
 {
     int i;
@@ -2069,6 +2058,7 @@ int SortedRenderableCmp(const void* pA, const void* pB)
     return -1;
 }
 
+// Dead code: not in the PC executable
 char* enabletransparentcharacters(char* sArguments)
 {
     float fAlpha = 0.5f;
@@ -2085,6 +2075,7 @@ char* enabletransparentcharacters(char* sArguments)
     return "Done.";
 }
 
+// Dead code: not in the PC executable
 char* disabletransparentcharacters(char* sArguments)
 {
     for (int i = 0; i < gobs.m_nCount; i++)
@@ -2099,6 +2090,7 @@ char* disabletransparentcharacters(char* sArguments)
     return "Done.";
 }
 
+// Dead code: not in the PC executable
 char* disableanimations(char* sArguments)
 {
     Scene* pScene = FindScene("scene");
@@ -2114,6 +2106,7 @@ char* disableanimations(char* sArguments)
     return "Success.";
 }
 
+// Dead code: not in the PC executable
 char* mipmaplodbias(char* sArguments)
 {
     float fBias;
@@ -2139,6 +2132,7 @@ char* mipmaplodbias(char* sArguments)
     return g_sConsoleBuffer;
 }
 
+// Dead code: not in the PC executable
 char* enableanimations(char* sArguments)
 {
     Scene* pScene = FindScene("scene");
@@ -2154,6 +2148,7 @@ char* enableanimations(char* sArguments)
     return "Success.";
 }
 
+// Dead code: not in the PC executable
 char* enableforceanimatins(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -2165,6 +2160,7 @@ char* enableforceanimatins(char* sArguments)
     return "Success.";
 }
 
+// Dead code: not in the PC executable
 char* disableforceanimatins(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -2222,6 +2218,7 @@ void AurSetRimLightFadeEnabled(bool bEnabled)
     g_bRimLightFadeEnabled = bEnabled;
 }
 
+// Dead code: not in the PC executable
 bool AurGetRimLightFadeEnabled()
 {
     return g_bRimLightFadeEnabled;
@@ -2311,6 +2308,7 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
     }
 }
 
+// Dead code: not in the PC executable
 void UpdateVisibilityResult(int* pnResult)
 {
 }
@@ -2391,6 +2389,7 @@ float CAurRenderOptions::GetShadowLODFarDefault()
     return 24.0f;
 }
 
+// Dead code: not in the PC executable
 float CAurRenderOptions::GetShadowLODFar()
 {
     return shadowlodfar;
@@ -2405,6 +2404,7 @@ int CAurRenderOptions::Get2PassOceanDefault()
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 int CAurRenderOptions::Get2PassOcean()
 {
     return use2passocean;

@@ -173,8 +173,8 @@ void C2DA::Destruct()
 }
 
 //
-//
 
+// Dead code: not in the PC executable
 C2DA::C2DA(const C2DA& c2DA)
 {
     Construct();
@@ -556,11 +556,13 @@ BOOL C2DA::GetCExoStringEntry(const CExoString& sRowLabel, int nColumn, CExoStri
     return FALSE;
 }
 
+// Dead code: not in the PC executable
 void C2DA::SetCExoStringEntryImpl(int nRow, int nColumn, const CExoString& sValue)
 {
     m_pArrayData[nColumn + nRow * m_nNumColumns] = sValue;
 }
 
+// Dead code: not in the PC executable
 void C2DA::SetCharStarEntryImpl(int nRow, int nColumn, const char* sValue)
 {
     m_pArrayData[nColumn + nRow * m_nNumColumns] = sValue;
@@ -604,10 +606,8 @@ void C2DA::SetCharStarEntryImpl(int nRow, int nColumn, const char* sValue)
 //
 //
 //
-//
-//
-//
 
+// Dead code: not in the PC executable
 BOOL C2DA::SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -648,7 +648,7 @@ BOOL C2DA::SetCExoStringEntry(const CExoString& sRowLabel, const CExoString& sCo
     return FALSE;
 }
 
-//
+// Dead code: not in the PC executable
 BOOL C2DA::SetCExoStringEntry(int nRow, const CExoString& sColumnLabel, const CExoString& sValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -663,7 +663,7 @@ BOOL C2DA::SetCExoStringEntry(int nRow, const CExoString& sColumnLabel, const CE
     return FALSE;
 }
 
-//
+// Dead code: not in the PC executable
 BOOL C2DA::SetCExoStringEntry(const CExoString& sRowLabel, int nColumn, const CExoString& sValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -801,8 +801,8 @@ BOOL C2DA::SetFLOATEntry(int nRow, int nColumn, float fValue)
 }
 
 //
-//
 
+// Dead code: not in the PC executable
 BOOL C2DA::SetFLOATEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, float fValue)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -1044,8 +1044,8 @@ BOOL C2DA::SetINTEntry(const CExoString& sRowLabel, int nColumn, int nValue)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL C2DA::SetBlankEntry(int nRow, int nColumn)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -1075,7 +1075,7 @@ BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, const CExoString& sColumnL
     return FALSE;
 }
 
-//
+// Dead code: not in the PC executable
 BOOL C2DA::SetBlankEntry(int nRow, const CExoString& sColumnLabel)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -1090,7 +1090,7 @@ BOOL C2DA::SetBlankEntry(int nRow, const CExoString& sColumnLabel)
     return FALSE;
 }
 
-//
+// Dead code: not in the PC executable
 BOOL C2DA::SetBlankEntry(const CExoString& sRowLabel, int nColumn)
 {
     EXOASSERTMSG(!m_bPacked, "2da function not implemented for fixed 2DAs!  Abortion!");
@@ -1451,8 +1451,8 @@ BOOL C2DA::Load2DArray()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 BOOL C2DA::Load2DArray(const char* sFileName)
 {
     FILE* pFile = fopen(sFileName, "rb");
@@ -1875,6 +1875,7 @@ BOOL C2DA::SkipNewLines(char** ppData, unsigned long* pnSize)
     return nSkipped > 0;
 }
 
+// Dead code: not in the PC executable
 BOOL C2DA::IsBinaryVersion() const
 {
     return m_bPacked && !m_bOwnsPackedData;
@@ -1954,9 +1955,8 @@ BOOL C2DA::IsBinaryVersion() const
 //
 //
 //
-//
-//
 
+// Dead code: not in the PC executable
 BOOL C2DA::SaveBinary2da(char* sFileName)
 {
     if (!m_bLoaded)

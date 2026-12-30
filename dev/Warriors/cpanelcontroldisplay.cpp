@@ -928,6 +928,7 @@ void CPanelControlDisplay::Update(float fElapsed)
     CGuiPanel::Update(fElapsed);
 }
 
+// Dead code: not in the PC executable
 void CPanelControlDisplay::OnChangeItem(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == -1)
@@ -1346,7 +1347,6 @@ void CPanelControlDisplay::SetNextShowMode()
 //
 //
 //
-//
 
 // PC 0x00544A00
 void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
@@ -1454,6 +1454,7 @@ void CPanelControlDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
     OnExitNoSave(pControl, nParam);
 }
 
+// Dead code: not in the PC executable
 void CPanelControlDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
 {
     m_nMode--;
@@ -1463,6 +1464,7 @@ void CPanelControlDisplay::OnModeLeft(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelControlDisplay::OnModeRight(CGuiControl* pControl, long nParam)
 {
     m_nMode++;
@@ -1472,6 +1474,7 @@ void CPanelControlDisplay::OnModeRight(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelControlDisplay::UpdateScreenInfo()
 {
 }
@@ -1830,9 +1833,6 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
 //
 //
 //

@@ -287,7 +287,6 @@
 //
 //
 //
-//
 
 // PC 0x0057AD60
 CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
@@ -861,6 +860,7 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelPcStyleMap::OnExit(CGuiControl* pControl, long nParam)
 {
 }

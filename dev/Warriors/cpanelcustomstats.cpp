@@ -254,8 +254,6 @@
 //
 //
 //
-//
-//
 
 // PC 0x0054AEE0
 CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
@@ -353,6 +351,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
 
 //
 //
+// Dead code: not in the PC executable
 void CPanelCustomStats::GrabModelView()
 {
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
@@ -723,6 +722,7 @@ void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
     RefreshStatText();
 }
 
+// Dead code: not in the PC executable
 BOOL CPanelCustomStats::ProgressBarsAreModified()
 {
     return m_pbBody.m_nCurValue != ABILITY_MIN || m_pbMind.m_nCurValue != ABILITY_MIN ||

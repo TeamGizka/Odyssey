@@ -243,8 +243,6 @@ bool AurSetGlobalWindGustMax(float fGustMax);
 //
 //
 //
-//
-//
 
 // PC 0x00467800
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
@@ -329,6 +327,7 @@ CRoom::~CRoom()
     }
 }
 
+// Dead code: not in the PC executable
 void CRoom::ClearAmpSettings()
 {
     CAmpEffect::Remove(m_cAmpFile);
@@ -378,6 +377,7 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
     return pTempRoomList;
 }
 
+// Dead code: not in the PC executable
 void CRoom::LoadAmpFile(const CResRef& cResRef, int nSettings)
 {
     CAmpEffect::Create(cResRef, 0.0f);

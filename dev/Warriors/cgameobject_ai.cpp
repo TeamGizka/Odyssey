@@ -211,7 +211,6 @@ const int CGameObject_AI::AI_TIME_SLICE = 1000;
 //
 //
 //
-//
 
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()
@@ -574,6 +573,7 @@ BOOL CGameObject_AI::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 unsigned short CGameObject_AI::GetNewGroupID()
 {
     m_nCurrentGroupId = m_nNextGroupId++;
@@ -2535,6 +2535,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     return ACTION_COMPLETE;
 }
 
+// Dead code: not in the PC executable
 unsigned long CGameObject_AI::AIActionPlayerCombat(CAIActionNode* pNode)
 {
     return ACTION_FAILED;
@@ -2935,7 +2936,6 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-//
 //
 //
 //

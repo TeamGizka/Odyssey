@@ -436,8 +436,6 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 //
 //
 //
-//
-//
 // PC 0x004F67F0
 CProjectile::CProjectile()
     : m_vDesiredPosition(0.0f, 0.0f, 0.0f)
@@ -494,6 +492,7 @@ void CProjectile::Init()
     m_bFakeResource = FALSE;
 }
 
+// Dead code: not in the PC executable
 void CProjectile::SetPosition(const Vector& vPosition)
 {
     m_cPositional.SetPosition(vPosition);
@@ -1024,6 +1023,7 @@ void CProjectile::Deactivate(BOOL bKeepActive)
     m_bFakeResource = FALSE;
 }
 
+// Dead code: not in the PC executable
 CProjectileBehavior* CProjectile::GetCurrentBehavior()
 {
     if (m_lstBehaviors.num > 0)

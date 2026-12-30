@@ -28,29 +28,11 @@ void AurInitFont();
 #define TEXTURE_HASH_PRIME 65101
 
 //
-//
-//
-//
+
 //
 
 //
-//
-//
-//
-//
-//
 
-//
-//
-//
-//
-//
-//
-
-//
-//
-//
-//
 //
 #define TEXTURE_DXT_ALIGNMENT 128
 #define BUMP_TYPE_NONE              0
@@ -124,12 +106,13 @@ static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
     pSecond = pTemp;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x32d1f0)
+// Dead code: not in the PC executable
 void AurTextureSetDynamicMemoryRatio(float fRatio)
 {
     g_fDynamicMemoryRatio = fRatio;
 }
 
+// Dead code: not in the PC executable
 void AurDebugPrintTextures()
 {
     char sLine[128];
@@ -143,6 +126,7 @@ void AurDebugPrintTextures()
     OutputDebugStringA("\n*** End of Texture List ***");
 }
 
+// Dead code: not in the PC executable
 int texturecmp(const void* pFirst, const void* pSecond)
 {
     if ((*(CAurTextureBasic**)pSecond)->m_fAlphaMean > (*(CAurTextureBasic**)pFirst)->m_fAlphaMean)
@@ -150,6 +134,7 @@ int texturecmp(const void* pFirst, const void* pSecond)
     return -1;
 }
 
+// Dead code: not in the PC executable
 void SwapTex(void* pFirst, void* pSecond)
 {
     CAurTextureBasic* pTemp = *(CAurTextureBasic**)pFirst;
@@ -157,6 +142,7 @@ void SwapTex(void* pFirst, void* pSecond)
     *(CAurTextureBasic**)pSecond = pTemp;
 }
 
+// Dead code: not in the PC executable
 void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*pfnCompare)(const void*, const void*))
 {
     char* pLast = (char*)pBase;
@@ -257,6 +243,7 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, 
     return pImage;
 }
 
+// Dead code: not in the PC executable
 int AurGetImageHeaderWrapper(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP, int* pnCompressedSize,
                              Aurora::AuroraTextureFormats* pFormat, float* pfAlphaMean, float* pfByteMean,
                              BOOL bAllowCompression)
@@ -709,6 +696,7 @@ short AurTextureCalculateHashID(const char* sName)
     return (short)nHash;
 }
 
+// Dead code: not in the PC executable
 BOOL TexturesMatch(const char* sFirst, const char* sSecond)
 {
     return stricmp(sFirst, sSecond) == 0;
@@ -875,7 +863,7 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     }
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x32ea90)
+// Dead code: not in the PC executable
 void CAurTextureBasic::CalculateHashID()
 {
     m_nHashID = AurTextureCalculateHashID(m_sName);
@@ -1015,7 +1003,7 @@ void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bP
     }
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x32d790)
+// Dead code: not in the PC executable
 TextureController* AurTextureGetController(CAurTexture* pTexture)
 {
     return ((CAurTextureBasic*)pTexture)->GetController();
@@ -1496,11 +1484,12 @@ bool CAurTextureBasic::VerifyTextureParameters()
     return true;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x330990, 0x3309a0)
+// Dead code: not in the PC executable
 void CAurTextureBasic::DownSample()
 {
 }
 
+// Dead code: not in the PC executable
 void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
 {
     if (!m_bMemoryDirty)
@@ -1651,7 +1640,7 @@ void CAurTextureBasic::ConstructImage()
     }
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x331060)
+// Dead code: not in the PC executable
 void CAurTextureBasic::CheckAttributes()
 {
     if (m_pImage == NULL)
@@ -1665,6 +1654,7 @@ void CAurTextureBasic::CheckAttributes()
     }
 }
 
+// Dead code: not in the PC executable
 unsigned char* ImageQuarterRotated(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int nRotation)
 {
     nRotation %= 4;
@@ -1772,7 +1762,7 @@ int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
     return m_nTextureID;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x331520, 0x331570)
+// Dead code: not in the PC executable
 int CAurTextureBasic::CanDownSampleFurther()
 {
     int nShift = m_nLevel - m_nUploadedLevels;
@@ -1783,6 +1773,7 @@ int CAurTextureBasic::CanDownSampleFurther()
     return 0;
 }
 
+// Dead code: not in the PC executable
 void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
 {
     if (!IsNull())
@@ -1796,6 +1787,7 @@ void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
     }
 }
 
+// Dead code: not in the PC executable
 CAurTexture* AurTextureFind(const char* sName)
 {
     return BinaryFindTexture(sName);
@@ -1839,7 +1831,7 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()
     D3DRender::SetActiveTexture(0);
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x330ee0)
+// Dead code: not in the PC executable
 void CAurTextureBasic::AsShadowMap()
 {
 }
@@ -1865,6 +1857,7 @@ CAurTexture* AurTextureGetNormalizationCubeMap()
     return AurTextureGetImpl("NormCubeMap", true);
 }
 
+// Dead code: not in the PC executable
 CAurTexture* AurTextureGetShadowMap()
 {
     return AurTextureGetImpl("ShadowMap", true);
@@ -2016,7 +2009,7 @@ int AurTextureGetMaxTexID()
     return maxtexid;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x332140)
+// Dead code: not in the PC executable
 void AurTextureCalculateNewTexMem(List<CAurTextureBasic*>& lstTextures, TEXTUREMEMORYSTATS* pStats)
 {
     pStats->m_nInterface = 0;
@@ -2045,6 +2038,7 @@ void AurTextureClearAll()
 {
 }
 
+// Dead code: not in the PC executable
 int AurTextureFree(CAurTextureBasic* pTexture)
 {
     for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
@@ -2093,6 +2087,7 @@ void AurTextureFreeAll()
     }
 }
 
+// Dead code: not in the PC executable
 int AurTextureGetAvailableTextureMemory()
 {
     AurTextureFreeAll();
@@ -2102,12 +2097,13 @@ int AurTextureGetAvailableTextureMemory()
     return nMemory;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x332500, 0x332530)
+// Dead code: not in the PC executable
 void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget, TEXTUREMEMORYSTATS* pStats, float fRatio)
 {
     AurTextureCalculateNewTexMem(lstTextures, pStats);
 }
 
+// Dead code: not in the PC executable
 int AurTextureGetMem()
 {
     return maxtexmem;
@@ -2142,6 +2138,7 @@ void AurTextureForceControllerUpdate()
     }
 }
 
+// Dead code: not in the PC executable
 int AuroraQueryTextureMemoryInUse()
 {
     int nMemory = 0;
@@ -2290,6 +2287,7 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
     return pDest;
 }
 
+// Dead code: not in the PC executable
 int BuildTextureNormalMap(unsigned char* pHeightField, float fScale, int& nWidth, int& nHeight, int nBPP, int bUpdate,
                           bool bNormalMap)
 {
@@ -2453,6 +2451,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     pTexture->Release();
 }
 
+// Dead code: not in the PC executable
 void AurSnapshot(char* sFileName)
 {
     static int k;
@@ -2487,6 +2486,7 @@ void AurSnapshot(char* sFileName)
     delete[] pPixels;
 }
 
+// Dead code: not in the PC executable
 char* snapshot(char* sArguments)
 {
     char sName[64];
@@ -2497,7 +2497,7 @@ char* snapshot(char* sArguments)
     return "Attempted to save file";
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x333b10, 0x333d80, 0x333da0)
+// Dead code: not in the PC executable
 char* savegamesnapshot(char* sArguments)
 {
     char sName[64];
@@ -2550,7 +2550,7 @@ void AurTextureSetModeDynamic()
     g_bModeIsDynamic = true;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x333e00, 0x333ee0)
+// Dead code: not in the PC executable
 void AurTextureEnableLowEndEnvMapping(Vector vColor)
 {
     CAurTextureBasic::m_vLowEndEnvMapColor = vColor;
@@ -2601,7 +2601,7 @@ bool AurTextureEnvMapDisabled()
     return CAurTextureBasic::m_bLowEndEnvMapEnabled;
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x333fd0..0x3344f7)
+// Dead code: not in the PC executable
 char* enablelowendenvmapping(char* sArguments)
 {
     Vector vColor;
@@ -2748,7 +2748,7 @@ void AurTextureSetFrame(char* sName, int nFrame, int nMode)
     }
 }
 
-// INFERRED: from the K2 library's text and the Android library (0x334580, 0x3345c0)
+// Dead code: not in the PC executable
 int AurTextureGetFrame(char* sName)
 {
     CAurTextureBasic* pTexture = BinaryFindTexture(sName);

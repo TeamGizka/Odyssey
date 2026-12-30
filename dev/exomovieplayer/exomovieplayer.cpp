@@ -134,6 +134,7 @@ void CExoMoviePlayer::ShutDown()
     RemoveInputClass();
 }
 
+// Dead code: not in the PC executable
 void CExoMoviePlayer::Init()
 {
     m_pD3DDevice = (int)D3DRender::cm_lpd3dDevice;
@@ -146,6 +147,7 @@ void CExoMoviePlayer::Init()
     m_bPlaying = FALSE;
 }
 
+// Dead code: not in the PC executable
 void CExoMoviePlayer::StartBlockingMovie(const CResRef& cMovie)
 {
     PlayBink(cMovie);
@@ -159,8 +161,6 @@ int CExoMoviePlayer::StartMovie(const CResRef& cMovie)
     return PlayBink(cMovie);
 }
 
-//
-//
 //
 //
 //

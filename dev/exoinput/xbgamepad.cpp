@@ -620,7 +620,7 @@ BOOL CXbGamepad::GetState(int nPort, bool bGUI)
     return FALSE;
 }
 
-// Widens the range each stick axis has shown, and narrows its dead zone once it went from side to side
+// Dead code: not in the PC executable
 void CXbGamepad::Calibrate()
 {
     if (!m_aStickRanges[0][2])

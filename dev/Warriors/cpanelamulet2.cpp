@@ -587,7 +587,6 @@ CExoArrayList<CGuiControl*> g_guiDeleteList;
 //
 //
 //
-//
 
 // The user data of a gem in the list: over zero the slot of the amulet and
 // one, else the index in the player's collection with its sign turned.
@@ -690,6 +689,7 @@ void CPanelAmuletBase::OnGoToCharStats(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelAmuletBase::SetAsStandAloneGUI()
 {
     if (m_pInputTypeManager == NULL)

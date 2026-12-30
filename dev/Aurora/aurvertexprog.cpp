@@ -2592,7 +2592,7 @@ void VertexProgram::DestroyDeviceShader()
     }
 }
 
-// Dead code: not in the PC executable
+// No code of its own in the executable: every call is expanded
 void VertexProgram::FindNumberOfAllowedLights(bool bFixedFunction)
 {
     m_nNumLights = 3;

@@ -1851,8 +1851,8 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 char* gotopc(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
@@ -1886,8 +1886,8 @@ char* gotopc(char* sArguments)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 char* gototag(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);

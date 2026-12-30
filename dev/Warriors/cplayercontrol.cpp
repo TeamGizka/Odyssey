@@ -318,10 +318,7 @@ float g_fLJoystickScale = 1.0f;
 //
 //
 //
-//
-//
-//
-//
+// Dead code: not in the PC executable
 void CPlayerControl::Initialize()
 {
     m_pPlayer = NULL;
@@ -329,6 +326,7 @@ void CPlayerControl::Initialize()
     m_bEnabled = FALSE;
 }
 
+// Dead code: not in the PC executable
 CPlayerControl::CPlayerControl(CCreature* pPlayer, CAurCamera* pCamera)
 {
     m_bEnabled = FALSE;
@@ -336,6 +334,7 @@ CPlayerControl::CPlayerControl(CCreature* pPlayer, CAurCamera* pCamera)
     m_pCamera = pCamera;
 }
 
+// Dead code: not in the PC executable
 void CPlayerControl::SetCamera(CAurCamera* pCamera)
 {
     m_pCamera = pCamera;
@@ -394,6 +393,7 @@ static float QuaternionAngle(const Quaternion& qDelta)
     return 2.0f * (float)atan2(sqrt(vAxis * vAxis), fW);
 }
 
+// Dead code: not in the PC executable
 CPlayerControlCamRelative::CPlayerControlCamRelative()
     : m_cState(Vector(), Vector()),
       m_cLastState(Vector(), Vector())

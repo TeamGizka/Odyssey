@@ -746,8 +746,8 @@ void CMiniGame::Stop()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CMiniGame::Resume()
 {
 }
@@ -1258,8 +1258,8 @@ void CMiniGame::FadeOut(float fDeltaTime)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CMiniGame::GetClipDist(float* pfNear, float* pfFar)
 {
     if (pfNear != NULL)
@@ -1314,6 +1314,7 @@ void CMiniGame::SetCameraPosition(Vector vPosition)
     m_pCamera->SetPosition(vPosition);
 }
 
+// Dead code: not in the PC executable
 void CMiniGame::LoadResources()
 {
     CExoString sImage("HD0:\\Data\\");
@@ -1351,7 +1352,6 @@ void CMiniGame::UnloadResources()
     }
 }
 
-//
 //
 //
 //

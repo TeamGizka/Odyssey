@@ -366,7 +366,6 @@ CRITICAL_SECTION ExoSoundCriticalSection;
 //
 //
 //
-//
 
 // Whether a cue has a sound that plays; the cue may be NULL
 static BOOL HasNotification(const _PCSoundCue* pCue)
@@ -487,6 +486,7 @@ CExoSound::CExoSound()
     SetEnvironment(0);
 }
 
+// Dead code: not in the PC executable
 CExoSound::~CExoSound()
 {
     DeactivateUpdateThread();
@@ -6406,8 +6406,8 @@ void CExoSound::ResumeAmbient_Combat()
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 void CExoSound::Stats()
 {
     CExoString sLine;
@@ -6919,7 +6919,7 @@ void CExoSound::Debug_NumberCuesPlaying(unsigned long* pn2DPlaying, unsigned lon
     }
 }
 
-// Updates the sound until the thread is told to stop
+// Dead code: not in the PC executable
 DWORD WINAPI SoundUpdateThread(LPVOID pParameter)
 {
     while (!g_pExoSound->m_bUpdateThreadStopped)

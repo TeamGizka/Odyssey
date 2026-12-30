@@ -1301,6 +1301,7 @@ CAnimation::CAnimation()
     m_nDefaultAnimation = ANIMATION_PAUSE;
 }
 
+// Dead code: not in the PC executable
 void CAnimation::Initialize()
 {
     m_oidObject = CObjectId::INVALID_OID;
@@ -1317,6 +1318,7 @@ void CAnimation::Initialize()
     m_nDefaultAnimation = ANIMATION_PAUSE;
 }
 
+// Dead code: not in the PC executable
 void CAnimationSystem::CleanOutObject(CObjectId oidObject)
 {
     int nIndex = GetIndexOfID(oidObject);
@@ -1373,6 +1375,7 @@ int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLa
     return nIndex;
 }
 
+// Dead code: not in the PC executable
 int CAnimationSystem::InsertObjectID(CObjectId oidObject)
 {
     int nNumObjects = m_Animations.num;
@@ -1650,9 +1653,6 @@ float CAnimationSystem::CalculateAnimationLength(CAnimation& cAnimation)
     return m_fLength;
 }
 
-//
-//
-//
 //
 //
 //

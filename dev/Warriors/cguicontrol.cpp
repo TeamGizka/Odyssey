@@ -1527,6 +1527,7 @@ void CGuiProgressBar::SetStartFromLeft(BOOL bStartFromLeft)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiProgressBarReveal::SetExtent(const CGuiExtent& cExtent)
 {
     CGuiExtent cFill = cExtent;
@@ -1562,6 +1563,7 @@ void CGuiProgressBarReveal::SetExtent(const CGuiExtent& cExtent)
     m_cFill.SetExtent(cFill);
 }
 
+// Dead code: not in the PC executable
 void CGuiProgressBarReveal::Draw(float fElapsed)
 {
     Update(fElapsed);
@@ -2190,8 +2192,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 
-//
-//
 //
 //
 //

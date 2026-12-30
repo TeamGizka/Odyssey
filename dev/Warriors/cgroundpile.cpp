@@ -156,8 +156,6 @@
 //
 //
 //
-//
-//
 
 // PC 0x00458560
 void GroundPileAnimationDone(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
@@ -300,6 +298,7 @@ void CGroundPile::LoadAnimBase(const CResRef& cResRef, unsigned char nType)
     }
 }
 
+// Dead code: not in the PC executable
 void CGroundPile::SetAnimationState(unsigned char nAnimationState)
 {
     unsigned short nAnimation;
@@ -329,6 +328,7 @@ void CGroundPile::SetAnimationState(unsigned char nAnimationState)
     }
 }
 
+// Dead code: not in the PC executable
 BOOL CGroundPile::SetAnimation(unsigned short nAnimation)
 {
     if (m_pAnimBase)

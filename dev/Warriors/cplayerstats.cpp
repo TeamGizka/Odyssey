@@ -58,11 +58,8 @@
 //
 //
 //
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 BOOL CStatEntry::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     if (m_nRef != 0)
@@ -76,6 +73,7 @@ BOOL CStatEntry::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
 BOOL CStatEntry::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
@@ -90,6 +88,7 @@ BOOL CDefeatedCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
 }
 
+// Dead code: not in the PC executable
 BOOL CDefeatedCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
@@ -104,6 +103,7 @@ BOOL CSynergyStorage::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldINT(pStruct, m_nCount, "Data", 0);
 }
 
+// Dead code: not in the PC executable
 BOOL CSynergyStorage::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;

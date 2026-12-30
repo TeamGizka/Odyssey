@@ -78,11 +78,13 @@ void FCString_Clean()
     }
 }
 
+// Dead code: not in the PC executable
 HRESULT CreateShaders(IDirect3DDevice9* pDevice)
 {
     return S_OK;
 }
 
+// Dead code: not in the PC executable
 CFCStringBase::CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText)
 {
     m_pFontCache = pFontCache;
@@ -110,12 +112,14 @@ CFCStringBase::CFCStringBase(CFontCache* pFontCache, unsigned long nWidth, unsig
     m_bUpdate = 1;
 }
 
+// Dead code: not in the PC executable
 CFCStringBase::~CFCStringBase()
 {
     Set(m_pMetaFont, NULL, 0, NULL, NULL);
     m_pFontCache->Release();
 }
 
+// Dead code: not in the PC executable
 CFCStringBase* CFCStringBase::CreateInstance(CFontCache* pFontCache, unsigned long nWidth, unsigned long nHeight, BOOL bCopyText)
 {
     if (ms_plstString == NULL)
@@ -127,12 +131,14 @@ CFCStringBase* CFCStringBase::CreateInstance(CFontCache* pFontCache, unsigned lo
     return pString;
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::DestroyInstance(CFCStringBase* pString)
 {
     ms_plstString->remove(pString);
     delete pString;
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::ClearList()
 {
     if (ms_plstString)
@@ -146,6 +152,7 @@ void CFCStringBase::ClearList()
     }
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::RenderAll(IDirect3DDevice9* pDevice)
 {
     if (ms_plstString)
@@ -213,6 +220,7 @@ void CFCStringBase::RestoreRenderStates(IDirect3DDevice9* pDevice)
     pDevice->SetRenderState(D3DRS_LIGHTING, ms_adwSavedState[FCSTRING_SAVED_LIGHTING]);
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::Move(RECT* pRect, RECT* pClipRect)
 {
     if (pRect)
@@ -226,7 +234,7 @@ void CFCStringBase::Move(RECT* pRect, RECT* pClipRect)
     D3DXMatrixTranslation(&m_mTranslation, -m_cRect.left, m_cRect.top, 0.0f);
 }
 
-// Gives the characters of the text back to the cache; those the new text has too keep their place
+// Dead code: not in the PC executable
 void CFCStringBase::UpdateString(const wchar_t* sNewText)
 {
     if (m_sText)
@@ -248,6 +256,7 @@ void CFCStringBase::UpdateString(const wchar_t* sNewText)
     }
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned long nColor, RECT* pRect, RECT* pClipRect)
 {
     if (pMetaFont == NULL)
@@ -327,6 +336,7 @@ void CFCStringBase::Set(const CMetaFont* pMetaFont, wchar_t* sText, unsigned lon
     }
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::SetScale(float fScale)
 {
     if (fabs(fScale - m_fScale) > FCSTRING_SCALE_EPSILON)
@@ -336,23 +346,26 @@ void CFCStringBase::SetScale(float fScale)
     }
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::Show()
 {
     m_bVisible = TRUE;
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::Hide()
 {
     m_bVisible = FALSE;
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::RenderThis(IDirect3DDevice9* pDevice)
 {
     pDevice->SetTexture(0, m_pFontCache->m_pTexture);
     Render(pDevice);
 }
 
-// Waits for the characters of the text to be read; false when one does not come in time
+// Dead code: not in the PC executable
 bool CFCStringBase::ForceStringLoad()
 {
     if (m_sText == NULL)
@@ -386,7 +399,7 @@ bool CFCStringBase::ForceStringLoad()
     return true;
 }
 
-// The mean width of a word times the lines
+// Dead code: not in the PC executable
 int CFCStringBase::HowWideForLines(int nLines)
 {
     if (m_sText == NULL)
@@ -421,6 +434,7 @@ int CFCStringBase::HowWideForLines(int nLines)
     return (int)(nLines * (fTotal / nWords));
 }
 
+// Dead code: not in the PC executable
 int CFCStringBase::HowManyLinesForWidth(int nWidth)
 {
     if (m_sText == NULL)
@@ -467,25 +481,11 @@ int CFCStringBase::HowManyLinesForWidth(int nWidth)
     return nLines + 1;
 }
 
+// Dead code: not in the PC executable
 void CFCStringBase::Render(IDirect3DDevice9* pDevice)
 {
     OutputDebugStringA("LTI: CFCStringBase::Render() is used, needs to be implemented!\n");
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

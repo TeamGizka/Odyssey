@@ -477,8 +477,6 @@ float g_fWorldMapSpeedUpAmount;
 //
 //
 //
-//
-//
 
 // PC 0x0058FFE0
 CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
@@ -801,6 +799,7 @@ void CPanelWorldMap::OnSetPrevArea(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::Update()
 {
     AreaUpdate();
@@ -875,6 +874,7 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow)
 {
     CGuiExtent& cExtent = m_lblMapImage.m_cExtent;
@@ -1063,6 +1063,7 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::OnX(CGuiControl* pControl, long nParam)
 {
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nViewMode != WORLDMAP_VIEW_AREA)
@@ -1071,6 +1072,7 @@ void CPanelWorldMap::OnX(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::FindArea(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_AREA_SELECT, 0);
@@ -1486,6 +1488,7 @@ void CPanelWorldMap::MovePlayerIcon(int nX, int nY, BOOL bAbsolute)
     m_lblPlayer.SetExtent(cExtent);
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nViewMode == WORLDMAP_VIEW_WORLD)
@@ -1503,6 +1506,7 @@ void CPanelWorldMap::OnSelectButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::SnapToArea()
 {
     int nLeft = m_lblPlayer.m_cExtent.m_nLeft;
@@ -1511,10 +1515,12 @@ void CPanelWorldMap::SnapToArea()
     MovePlayerIcon(pArea->m_cMapExtent.m_nLeft - nLeft, pArea->m_cMapExtent.m_nTop - nTop, FALSE);
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::OnBackButton(CGuiControl* pControl, long nParam)
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelWorldMap::ApplyGravity(int nArea, int nCount)
 {
     static int nLastArea = -1;
@@ -1701,12 +1707,6 @@ void CPanelWorldMap::OnPlayerMovementY(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -47,7 +47,7 @@ float g_fTimeUntilDirectionChangeAllowed = 0.0f;
 const float COMBAT_JITTER_HOLD_TIME = 1.0f;          // seconds
 const float COMBAT_JITTER_ANGLE = 0.087266460f;     // five degrees
 
-// Keeps the direction of a combat move for a moment when the requested angle hardly changes
+// Dead code: not in the PC executable
 void PreventCombatMoveJittering(const Vector& vOrientation, const Vector& vMovement, float& fAngle, int& nDirection)
 {
     float fRequestedAngle = radiandifference_fast(vOrientation, vMovement);

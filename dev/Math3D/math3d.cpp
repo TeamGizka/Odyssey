@@ -1508,7 +1508,7 @@ void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
     }
 }
 
-// The middle one of the three pieces through four points
+// Dead code: not in the PC executable
 void BuildCubicSpline(const float* pValues, const float* pTimes, bool bNaturalStart, float fStartTangent,
                       bool bNaturalEnd, float fEndTangent, float* pCoefficients)
 {
@@ -1935,7 +1935,7 @@ float radiandifference_fast(const Vector& vFirst, const Vector& vSecond)
     return (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
 }
 
-// The roots of fC0 + fC1 x + fC2 x^2 + x^3, each made better by Newton's method
+// Dead code: not in the PC executable
 void SolveCubic(float fC0, float fC1, float fC2, float* pReal, float* pImaginary, int* pnRoots)
 {
     float fP = fC1 - fC2 * fC2 / 3.0f;
@@ -2109,7 +2109,7 @@ void EvalQuartic(float fC0, float fC1, float fC2, float fC3, float fReal, float 
     }
 }
 
-// The roots of fC0 + fC1 x + fC2 x^2 + fC3 x^3 + x^4
+// Dead code: not in the PC executable
 void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, float* pImaginary,
                   int* pnRoots)
 {
@@ -2407,7 +2407,7 @@ void SolveQuartic(float fC0, float fC1, float fC2, float fC3, float* pReal, floa
     }
 }
 
-// The real roots of fC0 + fC1 x + fC2 x^2
+// Dead code: not in the PC executable
 void RealSolveQuadratic(float fC0, float fC1, float fC2, float* pRoots, int* pnRoots)
 {
     float fSquare = fC1 * fC1;
@@ -2532,7 +2532,7 @@ int IsCounterClockwise(const Vector& vFirst, const Vector& vSecond,
     return 0;
 }
 
-// The polynomial of nCount coefficients through the points (pX, pY); pWork holds nCount values or is NULL
+// Dead code: not in the PC executable
 void SolveVandermonde(float* pCoefficients, float* pX, float* pY, int nCount, float* pWork)
 {
     if (nCount <= 0)

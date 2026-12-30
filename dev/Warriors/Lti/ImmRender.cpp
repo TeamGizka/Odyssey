@@ -93,6 +93,7 @@ void ImmRender::Destroy()
     }
 }
 
+// Dead code: not in the PC executable
 void ImmRender::advanceVertex()
 {
     m_pVertex += m_nStride;
@@ -100,7 +101,6 @@ void ImmRender::advanceVertex()
     if (m_nVertices < m_nMaxVertices)
         SetVertexDataDW((Aurora::AuroraStreamMode)Aurora::STREAM_COLOR, dwDefColor);
 }
-//
 //
 //
 //

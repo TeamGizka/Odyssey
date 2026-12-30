@@ -847,6 +847,7 @@ CGuiImageParams::CGuiImageParams(const CResRef& cImage, BOOL bTiled,
     m_vColor = vColor;
     m_pImage = NULL;
 }
+// Dead code: not in the PC executable
 CGuiImageParams::CGuiImageParams(const CGuiImageParams& cParams)
 {
     m_cImage = cParams.m_cImage;
@@ -1100,6 +1101,7 @@ CGuiTextParams::CGuiTextParams(const CGuiTextParams& cParams)
     m_bPulsing = cParams.m_bPulsing;
 }
 
+// Dead code: not in the PC executable
 CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
 {
     m_pText = NULL;
@@ -1112,6 +1114,7 @@ CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, co
     m_fAlpha = fAlpha;
 }
 
+// Dead code: not in the PC executable
 CGuiTextParams::CGuiTextParams(STRREF nStrRef, const CResRef& cFont, const Vector& vColor, int nAlignment, float fAlpha)
 {
     m_pText = NULL;
@@ -1170,6 +1173,7 @@ void CGuiTextParams::SetText(const CExoString& sText)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiTextParams::SetLocString(CExoLocString& lsText, int nStrRef)
 {
     CExoString sText;
@@ -1809,24 +1813,8 @@ int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+// Dead code: not in the PC executable
 CGuiIndicatorParams::CGuiIndicatorParams(const CResRef& cCorner, const CResRef& cEdge,
                                          const CResRef& cTerminator, int nStart,
                                          BOOL bStartTerminator, int nEnd,
@@ -1843,6 +1831,7 @@ CGuiIndicatorParams::CGuiIndicatorParams(const CResRef& cCorner, const CResRef& 
     m_pIndicator = NULL;
 }
 
+// Dead code: not in the PC executable
 CGuiIndicatorParams::CGuiIndicatorParams(const CGuiIndicatorParams& cParams)
 {
     m_cCornerImage = cParams.m_cCornerImage;
@@ -1856,6 +1845,7 @@ CGuiIndicatorParams::CGuiIndicatorParams(const CGuiIndicatorParams& cParams)
     m_pIndicator = NULL;
 }
 
+// Dead code: not in the PC executable
 CGuiIndicatorParams& CGuiIndicatorParams::operator=(const CGuiIndicatorParams& cParams)
 {
     m_cCornerImage = cParams.m_cCornerImage;
@@ -1870,6 +1860,7 @@ CGuiIndicatorParams& CGuiIndicatorParams::operator=(const CGuiIndicatorParams& c
     return *this;
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicatorParams::SetIndicator(CGuiIndicator* pIndicator)
 {
     m_pIndicator = pIndicator;
@@ -1881,6 +1872,7 @@ void CGuiIndicatorParams::SetIndicator(CGuiIndicator* pIndicator)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicatorParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cCornerImage || bForceReload)
@@ -1904,6 +1896,7 @@ void CGuiIndicatorParams::SetCornerImage(const CResRef& cImage, BOOL bForceReloa
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicatorParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cEdgeImage || bForceReload)
@@ -1927,6 +1920,7 @@ void CGuiIndicatorParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicatorParams::SetTerminatorImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cTerminatorImage || bForceReload)
@@ -1950,6 +1944,7 @@ void CGuiIndicatorParams::SetTerminatorImage(const CResRef& cImage, BOOL bForceR
     }
 }
 
+// Dead code: not in the PC executable
 CGuiIndicator::CGuiIndicator()
     : m_cParams(CResRef(), CResRef(), CResRef(), GUI_INDICATOR_TOP_LEFT, TRUE,
                 GUI_INDICATOR_TOP_LEFT, TRUE, 1.0f)
@@ -1960,6 +1955,7 @@ CGuiIndicator::CGuiIndicator()
     m_cParams.SetIndicator(this);
 }
 
+// Dead code: not in the PC executable
 CGuiIndicator::~CGuiIndicator()
 {
     if (m_pCornerImage != NULL)
@@ -1979,6 +1975,7 @@ CGuiIndicator::~CGuiIndicator()
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::Initialize(const CGuiExtent& cExtent,
                                const CGuiIndicatorParams& cParams)
 {
@@ -1986,17 +1983,20 @@ void CGuiIndicator::Initialize(const CGuiExtent& cExtent,
     m_cParams = cParams;
 }
 
+// Dead code: not in the PC executable
 CGuiIndicator& CGuiIndicator::operator=(CGuiIndicator& cIndicator)
 {
     m_cParams = cIndicator.m_cParams;
     return *this;
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::SetExtent(const CGuiExtent& cExtent)
 {
     m_cExtent = cExtent;
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::Draw(float fElapsed)
 {
     m_cEventScheduler.Update(this, fElapsed);
@@ -2047,6 +2047,7 @@ void CGuiIndicator::Draw(float fElapsed)
     CAurGUIImage::FlushBuffer(CAurGUIImage::cm_fAlpha);
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::DrawStraightHorzLine()
 {
     int nFree = m_cExtent.m_nWidth;
@@ -2141,6 +2142,7 @@ void CGuiIndicator::DrawStraightHorzLine()
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::DrawStraightVertLine()
 {
     int nFree = m_cExtent.m_nHeight;
@@ -2235,6 +2237,7 @@ void CGuiIndicator::DrawStraightVertLine()
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiIndicator::DrawJointedLine()
 {
     BOOL bStart = m_pTerminatorImage != NULL && m_cParams.m_bStartTerminator;
@@ -2500,9 +2503,6 @@ void CGuiIndicator::DrawJointedLine()
     }
 }
 
-//
-//
-//
 //
 //
 //

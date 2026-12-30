@@ -748,7 +748,6 @@ void CGuiJournal::SetLastBottomButton()
 //
 //
 //
-//
 // PC 0x0052D630
 void CGuiJournal::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -798,6 +797,7 @@ void CGuiJournal::Update(float fElapsed)
     }
 }
 
+// Dead code: not in the PC executable
 void CGuiJournal::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam < -1 || nParam > 1 || nParam > 0)

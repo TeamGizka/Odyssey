@@ -38,7 +38,6 @@
 //
 //
 //
-//
 
 // PC 0x004A6DF0
 CResCreature::CResCreature()
@@ -59,6 +58,7 @@ CResCreature::CResCreature()
     memset(m_aStyles, 0, sizeof(m_aStyles));
 }
 
+// Dead code: not in the PC executable
 int CResCreature::GetTrainingBonus(int nStat)
 {
     if (nStat < 0 || nStat >= 5)

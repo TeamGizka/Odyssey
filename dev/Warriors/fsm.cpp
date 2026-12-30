@@ -182,8 +182,6 @@
 //
 //
 //
-//
-//
 
 // PC 0x00474730
 CFSM::CFSM()
@@ -278,6 +276,7 @@ BOOL CFSM::SetState(int nState)
     return bResult;
 }
 
+// Dead code: not in the PC executable
 int CFSM::Feed()
 {
     int nFirst = m_nState * m_nNumInputs;
@@ -307,6 +306,7 @@ int CFSM::Feed(int nInput)
     return -1;
 }
 
+// Dead code: not in the PC executable
 int CFSM::GetInputForState(int nState)
 {
     int i;

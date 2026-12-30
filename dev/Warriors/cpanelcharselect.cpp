@@ -637,11 +637,6 @@ static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
 //
 //
 //
-//
-//
-//
-//
-//
 
 // PC 0x0053E560
 CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
@@ -1270,10 +1265,12 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     }
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterSelect::LoadRIMs()
 {
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterSelect::UnloadRIMs()
 {
 }
@@ -1311,6 +1308,7 @@ void CPanelCharacterSelect::SetValidRangesOnProgressBars()
     m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterSelect::LoadRoom()
 {
 }
@@ -1347,11 +1345,13 @@ void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, BOOL bForce)
     }
 }
 
+// Dead code: not in the PC executable
 CExoString CPanelCharacterSelect::GetAnimName(int nAnimation)
 {
     return "";
 }
 
+// Dead code: not in the PC executable
 void CPanelCharacterSelect::OnRStickSideMove(CGuiControl* pControl, long nParam)
 {
     if (m_pManager->AsWarriorsManager()->GetModelView() != NULL)

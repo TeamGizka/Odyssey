@@ -794,10 +794,6 @@ static float s_fHenchmenRimTime = 0.0f;
 //
 //
 //
-//
-//
-//
-//
 
 static BOOL IsPreorder(const CExoString& sFileName)
 {
@@ -878,6 +874,7 @@ CAppBase::CAppBase()
     gUsingDVD = TRUE;
 }
 
+// Dead code: not in the PC executable
 void CAppBase::SetupSpecialBuilds()
 {
     gUsingDVD = TRUE;
@@ -895,6 +892,7 @@ const char* CAppBase::GetLastWorldMapDestination()
     return m_szLastWorldMapDestination;
 }
 
+// Dead code: not in the PC executable
 void CAppBase::GiveLastWorldMapDestination(CExoString* psDestination)
 {
     *psDestination = m_szLastWorldMapDestination;
@@ -979,6 +977,7 @@ void CAppBase::StartServices()
     }
 }
 
+// Dead code: not in the PC executable
 void CAppBase::Clean()
 {
     if (m_pAIMaster)
@@ -1037,6 +1036,7 @@ void CAppBase::Clean()
     g_pExoResMan->DumpAll();
 }
 
+// Dead code: not in the PC executable
 BOOL CAppBase::ReadContentFile(const CExoString& sFileName, unsigned char** ppData, unsigned long& nSize)
 {
     return FALSE;
@@ -1370,6 +1370,7 @@ void CAppBase::GrassInit()
 {
 }
 
+// Dead code: not in the PC executable
 char* SwitchArea(char* sArguments)
 {
     char szArea[32];
@@ -1395,6 +1396,7 @@ char* SwitchArea(char* sArguments)
     return "ok";
 }
 
+// Dead code: not in the PC executable
 char* SwitchToMinigame(char* sArguments)
 {
     int nIndex = 0;
@@ -1405,6 +1407,7 @@ char* SwitchToMinigame(char* sArguments)
     return "Ernesto, 9/July/2004: This command is no longer supported.";
 }
 
+// Dead code: not in the PC executable
 char* SetDefaultGameOptions(char* sArguments)
 {
     g_pAppBase->GetGameOptions()->SetDefaults();
@@ -1413,6 +1416,7 @@ char* SetDefaultGameOptions(char* sArguments)
     return "Defaults Set";
 }
 
+// Dead code: not in the PC executable
 void CAppBase::DeactivatePlayerCombatSystems()
 {
     CCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -1525,10 +1529,6 @@ void CAppBase::DeactivateAttractMode()
     ResetIdleTime();
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -2943,6 +2943,7 @@ void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
     fSaturation = m_fSaturation;
 }
 
+// Dead code: not in the PC executable
 void CAppBase::ActivatePlayerCombatMode(CObjectId oidObject)
 {
 }
@@ -3028,6 +3029,7 @@ void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
     m_bPauseRequested = m_bGamePaused;
 }
 
+// Dead code: not in the PC executable
 float CAppBase::GetObjectTimeFactor(CCreature* pCreature, CCreature* pTarget)
 {
     if (pCreature == NULL || pTarget == NULL)
@@ -3398,7 +3400,7 @@ void CAppBase::CheckForDemoRebootInfoFromXBox()
     g_nWhoLaunchedMe = DEMO_REBOOT_NONE;
 }
 
-// Dead on PC
+// Dead code: not in the PC executable
 void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
 {
     CRebootInfo* pRebootInfo = NULL;
@@ -3500,6 +3502,7 @@ void CAppBase::CreateRebootInfoFromLaunchData(KINGDOM_LAUNCH_DATA& cLaunchData)
     m_pRebootInfo = pRebootInfo;
 }
 
+// Dead code: not in the PC executable
 char* GetPlayerModelName(char* sArguments)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -3510,6 +3513,7 @@ char* GetPlayerModelName(char* sArguments)
     return "";
 }
 
+// Dead code: not in the PC executable
 void CAppBase::CreateFakeRebootInfo(BOOL bForce)
 {
     if (bForce || m_pRebootInfo == NULL)
@@ -3535,6 +3539,7 @@ void CAppBase::CreateFakeRebootInfo(BOOL bForce)
     }
 }
 
+// Dead code: not in the PC executable
 void CAppBase::CreateFakeMinigameRebootInfo(BOOL bForce)
 {
     if (bForce || m_pRebootInfo == NULL)
@@ -3598,11 +3603,6 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     }
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

@@ -431,6 +431,7 @@ BOOL CAnimationContainer::GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature
     return m_pAnimations[0].m_bIgnoreWalkmesh;
 }
 
+// Dead code: not in the PC executable
 BOOL CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
@@ -441,6 +442,7 @@ BOOL CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_bMale;
 }
 
+// Dead code: not in the PC executable
 BOOL CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
@@ -495,8 +497,6 @@ float CAnimationContainer::GetTwitchWeight(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_fTwitchWeight;
 }
 
-//
-//
 //
 //
 //

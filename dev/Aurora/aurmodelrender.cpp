@@ -2127,7 +2127,7 @@ static bool walkmeshcolorsinitialized = false;
 static unsigned long walkmeshcolorpool = 0;
 static unsigned long walkmeshinversecolorpool = 0;
 
-// Makes the colors of the face materials for the drawing of a walkmesh, and the ones of its edges
+// Dead code: not in the PC executable
 void InitWalkmeshcolors()
 {
     if (walkmeshcolorsinitialized)
@@ -2231,7 +2231,7 @@ void InitWalkmeshcolors()
     delete[] pColors;
 }
 
-// Console command: the colors a walkmesh is drawn with
+// Dead code: not in the PC executable
 char* aabbcolor(char* sParameters)
 {
     if (sParameters)

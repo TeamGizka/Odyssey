@@ -430,7 +430,7 @@ void MaxTree::FreeTheFreeList()
     m_lFreeTokens.SetSize(0);
 }
 
-// Dead code: not in the PC executable
+// No code of its own in the executable: every call is expanded
 void MaxTree::InternalDestructor()
 {
     if (m_pRootNode != NULL)

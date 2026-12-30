@@ -821,6 +821,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
     return NULL;
 }
 
+// Dead code: not in the PC executable
 BOOL CMGObjManager::AddInvisibility(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement)
 {
     return FALSE;
@@ -886,7 +887,6 @@ int CMGObjManager::UpdateArray(CMGObject* pFirst, int nCount, float fDeltaTime)
     return nNumAlive;
 }
 
-//
 //
 //
 //

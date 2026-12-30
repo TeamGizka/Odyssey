@@ -1131,12 +1131,6 @@
 //
 //
 //
-//
-//
-//
-//
-//
-//
 
 // PC 0x0044B940
 CCombatStyles::CCombatStyles(CCombat* pCombat)
@@ -1150,6 +1144,7 @@ CCombatStyles::CCombatStyles(CCombat* pCombat)
     }
 }
 
+// Dead code: not in the PC executable
 void CCombatStyles::DumpState()
 {
 }
@@ -1355,11 +1350,13 @@ void CCombatStyles::ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature
     }
 }
 
+// Dead code: not in the PC executable
 void CCombatStyles::ChargeChi(int nAnimation, CCreature* pCreature)
 {
     pCreature->StartCharging();
 }
 
+// Dead code: not in the PC executable
 int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bPayCosts, int* pnAnimation, CPlayerCreature* pCreature)
 {
     unsigned int nStyle = pCreature->GetCurrentStyle();
@@ -1497,6 +1494,7 @@ int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCre
     return MOVE_ANY;
 }
 
+// Dead code: not in the PC executable
 void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
 {
     pCreature->StopCharging();
@@ -1616,6 +1614,7 @@ int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCh
     return MOVE_NONE;
 }
 
+// Dead code: not in the PC executable
 BOOL CCombatStyles::DoPreBoundMove()
 {
     return FALSE;
@@ -1854,6 +1853,7 @@ void CCombatStyles::UpdateCombo(int nButton)
     }
 }
 
+// Dead code: not in the PC executable
 void CCombatStyles::PrintLastFiveMoves()
 {
 }
@@ -2276,8 +2276,8 @@ int CCombatStyles::GetContinuingAnimation(int nAnimation, unsigned long nStyle)
 //
 //
 //
-//
 
+// Dead code: not in the PC executable
 char* PlayMoveByLineNumber(char* sArguments)
 {
     int nLineNumber = 9999;
