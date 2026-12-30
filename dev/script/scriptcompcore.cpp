@@ -100,7 +100,7 @@ int CScriptCompilerIdListEntry::ExpandParameterSpace()
     int* pnNewOptionalParameterIntegerData = new int[nNewParameterSpace];
     float* pfNewOptionalParameterFloatData = new float[nNewParameterSpace];
     CExoString* psNewOptionalParameterStringData = new CExoString[nNewParameterSpace];
-    unsigned long* poidNewOptionalParameterObjectData = new unsigned long[nNewParameterSpace];
+    OBJECT_ID* poidNewOptionalParameterObjectData = new unsigned long[nNewParameterSpace];
     float* pfNewOptionalParameterVectorData = new float[nNewParameterSpace * 3];
 
     int nCount;

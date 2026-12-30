@@ -1250,7 +1250,7 @@ void CVirtualMachineCommands::GetEngineStructureWatchView(int nEngineStructure, 
 }
 
 // PC 0x0047AD90
-void CVirtualMachineCommands::GetObjectWatchView(unsigned long oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues)
+void CVirtualMachineCommands::GetObjectWatchView(OBJECT_ID oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
@@ -1328,7 +1328,7 @@ int CVirtualMachineCommands::ExecuteCommandAcquireHenchmanStore(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandActionCastSpell(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nSpell;
     int nCastType;
 
@@ -1392,7 +1392,7 @@ int CVirtualMachineCommands::ExecuteCommandActionCastSpell(int nCommandId, int n
 // PC 0x0047B120
 int CVirtualMachineCommands::ExecuteCommandActionCloseDoor(int nCommandId, int nParameters)
 {
-    unsigned long oidDoor;
+    OBJECT_ID oidDoor;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidDoor))
     {
@@ -1437,7 +1437,7 @@ int CVirtualMachineCommands::ExecuteCommandActionDoCommand(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandActionFollowCreature(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidFollow;
+    OBJECT_ID oidFollow;
     BOOL bRun = TRUE;
     float fFollowDistance = 0.0f;
     int nMoveAnimation = 0;
@@ -1470,7 +1470,7 @@ int CVirtualMachineCommands::ExecuteCommandActionFollowCreature(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandActionExchangeItem(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     CExoString sItem;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -1499,7 +1499,7 @@ int CVirtualMachineCommands::ExecuteCommandActionExchangeItem(int nCommandId, in
 // Dead code: not in the PC executable
 int CVirtualMachineCommands::ExecuteCommandActionInteractObject(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
@@ -1517,7 +1517,7 @@ int CVirtualMachineCommands::ExecuteCommandActionInteractObject(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandActionJumpToObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidJumpTo;
+    OBJECT_ID oidJumpTo;
     BOOL bWalkStraightLineToPoint = TRUE;
 
     if (!pVirtualMachine->StackPopObject(&oidJumpTo))
@@ -1548,7 +1548,7 @@ int CVirtualMachineCommands::ExecuteCommandActionJumpToPoint(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     Vector vPosition(-1.0f, -1.0f, -1.0f);
-    unsigned long oidArea;
+    OBJECT_ID oidArea;
     BOOL bWalkStraightLineToPoint = FALSE;
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     CScriptLocation* pLocation;
@@ -1596,7 +1596,7 @@ int CVirtualMachineCommands::ExecuteCommandActionLockActions(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bLock = TRUE;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -1681,7 +1681,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromLocation(int nComma
 int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidFleeFrom;
+    OBJECT_ID oidFleeFrom;
     int nRunType = 0;
     float fMoveAwayRange;
     int nMoveAnim = -1;
@@ -1730,7 +1730,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveAwayFromObject(int nCommand
 int CVirtualMachineCommands::ExecuteCommandActionMoveToObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidMoveTo;
+    OBJECT_ID oidMoveTo;
     int nRunType = 0;
     float fUseRange = 0.5f;
     float fRange = 1.0f;
@@ -1873,7 +1873,7 @@ int CVirtualMachineCommands::ExecuteCommandActionOpenDoor(int nCommandId, int nP
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bOpen = TRUE;
-    unsigned long oidDoor;
+    OBJECT_ID oidDoor;
 
     if (!pVirtualMachine->StackPopObject(&oidDoor))
     {
@@ -1894,7 +1894,7 @@ int CVirtualMachineCommands::ExecuteCommandActionOpenDoor(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandActionPauseConversation(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidOwner = m_oidObjectRunScript;
+    OBJECT_ID oidOwner = m_oidObjectRunScript;
     int nResumeCountRequired;
 
     if (!pVirtualMachine->StackPopInteger(&nResumeCountRequired))
@@ -1955,8 +1955,8 @@ int CVirtualMachineCommands::ExecuteCommandPauseSound(int nCommandId, int nParam
 // PC 0x0049CBC0
 int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int nParameters)
 {
-    unsigned long oidPerformer;
-    unsigned long oidTarget;
+    OBJECT_ID oidPerformer;
+    OBJECT_ID oidTarget;
     int nMove;
     int nReactionAnim;
     int nEffect;
@@ -2020,8 +2020,8 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPerformer;
-    unsigned long oidTarget;
+    OBJECT_ID oidPerformer;
+    OBJECT_ID oidTarget;
     int nMove;
     int nReactionAnim;
     int nEffect;
@@ -2078,8 +2078,8 @@ int CVirtualMachineCommands::ExecuteCommandPlaceableCastProjectile(int nCommandI
 {
     Vector vSourcePosition;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
-    unsigned long oidTarget;
+    OBJECT_ID oidPlaceable;
+    OBJECT_ID oidTarget;
     int nSpellId;
     int nEffect;
     int nEffectParameter;
@@ -2277,7 +2277,7 @@ int CVirtualMachineCommands::ExecuteCommandActionRandomWalk(int nCommandId, int 
                 {
                     return 0;
                 }
-                unsigned long oidArea = pArea->GetId().GetId();
+                OBJECT_ID oidArea = pArea->GetId().GetId();
                 pObject->AddAction(ACTION_RANDOMWALK, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
             }
             VM_DEBUG_PRINTF("ActionRandomWalk successful.");
@@ -2313,7 +2313,7 @@ int CVirtualMachineCommands::ExecuteCommandActionSetFacing(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bInstant = TRUE;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nDirection;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -2365,7 +2365,7 @@ int CVirtualMachineCommands::ExecuteCommandActionStartConversation(int nCommandI
     BOOL bWidescreen = FALSE;
     int nResetZoom = 0;
     int nFlags = 1;
-    unsigned long oidConverseWith;
+    OBJECT_ID oidConverseWith;
     int nRange;
 
     if (!pVirtualMachine->StackPopObject(&oidConverseWith))
@@ -2461,7 +2461,7 @@ int CVirtualMachineCommands::ExecuteCommandActionWait(int nCommandId, int nParam
 // PC 0x004A0A70
 int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     int nResult = 0;
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
@@ -2565,7 +2565,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
 // PC 0x0047D520
 int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     int nResult = 0;
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
@@ -2657,7 +2657,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandApplyEffectToObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nDurationType;
     void* pStructure;
     float fDuration;
@@ -2691,7 +2691,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectToObject(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nStyle;
     int nRow;
     if (pVirtualMachine->StackPopObject(&oidObject) &&
@@ -2759,7 +2759,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyVisualEffectToObject(int nComman
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHeading = 0;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nVisualEffectId;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -2787,7 +2787,7 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableCanUse(int nCommandId, in
 {
     CExoString sUse;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     int nResult;
     if (pVirtualMachine->StackPopObject(&oidPlaceable))
     {
@@ -2818,7 +2818,7 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableCanUse(int nCommandId, in
 // PC 0x0047DBC0
 int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState(int nCommandId, int nParameters)
 {
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     CExoString sState;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nResult = 0;
@@ -2848,7 +2848,7 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState(int nCommandId, 
 // PC 0x0047DCD0
 int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetPreviousState(int nCommandId, int nParameters)
 {
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     CExoString sState;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nResult;
@@ -2877,7 +2877,7 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse(int nCommandId, in
 {
     CExoString sUse;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     int nResult;
     if (pVirtualMachine->StackPopObject(&oidPlaceable))
     {
@@ -2915,13 +2915,13 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableUse(int nCommandId, int n
 {
     CExoString sUse;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     int nResult;
 
     if (pVirtualMachine->StackPopObject(&oidPlaceable))
     {
         CGameObject* pObject;
-        unsigned long oidUser;
+        OBJECT_ID oidUser;
         if (g_pAppBase->GetCampaign()->GetGameObject(oidPlaceable, &pObject) == CObjectStorage::RC_SUCCESS && pObject->AsCArtPlaceable() != NULL)
         {
             if (pVirtualMachine->StackPopString(&sUse))
@@ -2992,7 +2992,7 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CObjectId oidSubject = CObjectId::INVALID_ID;
-    unsigned long oidActionSubject;
+    OBJECT_ID oidActionSubject;
     if (!pVirtualMachine->StackPopObject(&oidActionSubject))
     {
         return VM_ERROR_STACK_POP;
@@ -4549,8 +4549,8 @@ int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sPartName;
-    unsigned long oidObjectA;
-    unsigned long oidObjectB;
+    OBJECT_ID oidObjectA;
+    OBJECT_ID oidObjectB;
     BOOL bAttached = FALSE;
 
     if (pVirtualMachine->StackPopObject(&oidObjectA) &&
@@ -4585,7 +4585,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoLocString sText;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nStrRef;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -4612,7 +4612,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
         return 0;
     }
     float fDuration;
-    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+    OBJECT_ID oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
     unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
     pObject->DisplayFloatingText(sText, oidPlayer, nGender, "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     return 0;
@@ -4623,7 +4623,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPlaying = TRUE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -4686,7 +4686,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int
 int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObjectToDialog = OBJECT_INVALID;
+    OBJECT_ID oidObjectToDialog = OBJECT_INVALID;
     BOOL bStarted = FALSE;
     CExoString sResRef;
     CResRef cDialog;
@@ -4773,9 +4773,9 @@ int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int
 int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObjectToChangeFaction;
+    OBJECT_ID oidObjectToChangeFaction;
     int nFaction = 0;
-    unsigned long oidMemberOfFactionToJoin;
+    OBJECT_ID oidMemberOfFactionToJoin;
     int nStandardFaction;
     CGameObject* pObject;
 
@@ -4821,7 +4821,7 @@ int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandCreateDestroyItem(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidOwner;
+    OBJECT_ID oidOwner;
     int nItemType;
     int nCount;
 
@@ -4880,8 +4880,8 @@ int CVirtualMachineCommands::ExecuteCommandCreateGroundPile(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandTransferItem(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidFrom;
-    unsigned long oidTo;
+    OBJECT_ID oidFrom;
+    OBJECT_ID oidTo;
     int nItemType;
     int nCount;
 
@@ -5063,7 +5063,7 @@ int CVirtualMachineCommands::ExecuteCommandDeleteVarLocal(int nCommandId, int nP
     CExoString sValue;
     CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nVarNum;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -5114,7 +5114,7 @@ int CVirtualMachineCommands::ExecuteCommandDeleteVarLocal(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandDestroyCrustEffect(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nEffectID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -5138,7 +5138,7 @@ int CVirtualMachineCommands::ExecuteCommandSetForceDistortion(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidDestroy;
+    OBJECT_ID oidDestroy;
     float fDelay;
 
     if (!pVirtualMachine->StackPopObject(&oidDestroy))
@@ -5158,7 +5158,7 @@ int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nPa
 // PC 0x0047F0D0
 int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nParameters)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
     {
@@ -5195,7 +5195,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableCreatureCombatAI(int nCommandI
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bDisable = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -5218,7 +5218,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableCreatureCombatAI(int nCommandI
 int CVirtualMachineCommands::ExecuteCommandDisableHexgrid(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bDisable;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -5256,7 +5256,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMask;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopInteger(&nMask))
     {
@@ -5296,7 +5296,7 @@ int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId,
     STR_RES strRes;
     CExoString sString;
     CGameObject* pObject;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nStrRef;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -5344,7 +5344,7 @@ int CVirtualMachineCommands::ExecuteCommandDoDoorAction(int nCommandId, int nPar
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bOpen = TRUE;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nAction;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -6470,7 +6470,7 @@ int CVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommandId, int 
     BOOL bHarmful = TRUE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nSpell;
-    unsigned long oidCaster;
+    OBJECT_ID oidCaster;
 
     if (!pVirtualMachine->StackPopObject(&oidCaster))
     {
@@ -6521,7 +6521,7 @@ int CVirtualMachineCommands::ExecuteCommandExecuteScript(int nCommandId, int nPa
 {
     CExoString sScript;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -6613,7 +6613,7 @@ int CVirtualMachineCommands::ExecuteCommandExitPlaceableInput(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     float fAlpha;
     float fTime;
 
@@ -6746,7 +6746,7 @@ int CVirtualMachineCommands::ExecuteCommandFindSubString(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandFinishCrustEffect(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nEffectID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -7138,7 +7138,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAbilityScore(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAbilityScore = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nAbilityType;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -7176,7 +7176,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAggressivenessValue(int nCommandId
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAggressiveness = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7195,7 +7195,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAILevel(int nCommandId, int nParam
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAILevel = -1;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7214,7 +7214,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAppearance(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAppearance = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7257,8 +7257,8 @@ int CVirtualMachineCommands::ExecuteCommandGetArea(int nCommandId, int nParamete
 {
     CExoString sTag;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidArea = OBJECT_INVALID;
-    unsigned long oidTarget;
+    OBJECT_ID oidArea = OBJECT_INVALID;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -7292,7 +7292,7 @@ int CVirtualMachineCommands::ExecuteCommandGetArtPlaceableTransparent(int nComma
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bTransparent = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7311,7 +7311,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAttackPattern(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAttackPattern = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7330,7 +7330,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAutoBalance(int nCommandId, int nP
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAutoBalance = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7349,7 +7349,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAvoidCombatState(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bAvoid = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nState;
 
     if (pVirtualMachine->StackPopObject(&oidCreature) && pVirtualMachine->StackPopInteger(&nState))
@@ -7369,7 +7369,7 @@ int CVirtualMachineCommands::ExecuteCommandGetAvoidCombatState(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidDoor = OBJECT_INVALID;
+    OBJECT_ID oidDoor = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
@@ -7437,7 +7437,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCameraTag(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandGetCharm(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -7463,7 +7463,7 @@ int CVirtualMachineCommands::ExecuteCommandGetChapter(int nCommandId, int nParam
 int CVirtualMachineCommands::ExecuteCommandSetCharm(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nValue;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopInteger(&nValue))
@@ -7495,7 +7495,7 @@ int CVirtualMachineCommands::ExecuteCommandSetChapter(int nCommandId, int nParam
 int CVirtualMachineCommands::ExecuteCommandGetIntimidate(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -7516,7 +7516,7 @@ int CVirtualMachineCommands::ExecuteCommandSetInitialCombatCameraAngle(int nComm
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fCameraAngle = -45.0f;
     BOOL bSet = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7543,7 +7543,7 @@ int CVirtualMachineCommands::ExecuteCommandSetInitialCombatCameraAngle(int nComm
 int CVirtualMachineCommands::ExecuteCommandSetIntimidate(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nValue;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopInteger(&nValue))
@@ -7562,7 +7562,7 @@ int CVirtualMachineCommands::ExecuteCommandSetIntimidate(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandGetIntuition(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7581,7 +7581,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIntuition(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSetIntuition(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nValue;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopInteger(&nValue))
@@ -7601,7 +7601,7 @@ int CVirtualMachineCommands::ExecuteCommandGetClassInformation(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nResult = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7628,7 +7628,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState(int nCom
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nState = -1;
     int nEmotion = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7695,7 +7695,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatProbabilities(int nCommandId
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fProbability = 0.0f;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7734,7 +7734,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nLevel = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nStyleId;
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7765,7 +7765,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTeam(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nCombatTeam = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7789,7 +7789,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTemplate(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nCombatTemplate = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7844,7 +7844,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetCommandable(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget = m_oidObjectRunScript;
+    OBJECT_ID oidTarget = m_oidObjectRunScript;
     BOOL bCommandable = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -7864,7 +7864,7 @@ int CVirtualMachineCommands::ExecuteCommandGetConversationNumber(int nCommandId,
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nNumber = 0;
-    unsigned long oidOwner;
+    OBJECT_ID oidOwner;
 
     if (!pVirtualMachine->StackPopObject(&oidOwner))
     {
@@ -7898,7 +7898,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlayerConversationOwner(int nComma
 int CVirtualMachineCommands::ExecuteCommandGetConversationOwnerForCamera(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidOwner = OBJECT_INVALID;
+    OBJECT_ID oidOwner = OBJECT_INVALID;
 
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
@@ -7932,7 +7932,7 @@ int CVirtualMachineCommands::ExecuteCommandGetConversationResref(int nCommandId,
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sResRef;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -7959,7 +7959,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCreatureRank(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nRank = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7978,7 +7978,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCreatureSize(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fHeight = 0.0f;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -7997,7 +7997,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nAction = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8030,7 +8030,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentStyle(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nStyle = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8048,10 +8048,10 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentStyle(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandGetCurrentCombatArea(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nIndex = 0;
     BOOL bActiveOnly = TRUE;
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) ||
         !pVirtualMachine->StackPopInteger(&nIndex) ||
@@ -8108,8 +8108,8 @@ int CVirtualMachineCommands::ExecuteCommandGetDistanceBetween(int nCommandId, in
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fDistance = 0.0f;
-    unsigned long oidObjectA;
-    unsigned long oidObjectB;
+    OBJECT_ID oidObjectA;
+    OBJECT_ID oidObjectB;
 
     if (!pVirtualMachine->StackPopObject(&oidObjectA) || !pVirtualMachine->StackPopObject(&oidObjectB))
     {
@@ -8159,7 +8159,7 @@ int CVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fDistance = -1.0f;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8190,7 +8190,7 @@ int CVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8273,7 +8273,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffectCreator(int nCommandId, int 
 {
     CGameEffect* pEffect = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreator = OBJECT_INVALID;
+    OBJECT_ID oidCreator = OBJECT_INVALID;
 
     if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, (void**)&pEffect))
     {
@@ -8362,9 +8362,9 @@ int CVirtualMachineCommands::ExecuteCommandGetEffectType(int nCommandId, int nPa
 // PC 0x00483420
 int CVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommandId, int nParameters)
 {
-    unsigned long oidSource = OBJECT_INVALID;
+    OBJECT_ID oidSource = OBJECT_INVALID;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     CGameObject* pObject;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -8403,7 +8403,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandGetEnteringObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidEntering = OBJECT_INVALID;
+    OBJECT_ID oidEntering = OBJECT_INVALID;
 
     if (m_bValidObjectRunScript == TRUE)
     {
@@ -8440,7 +8440,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEnteringObject(int nCommandId, int
 int CVirtualMachineCommands::ExecuteCommandGetExitingObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidExiting = OBJECT_INVALID;
+    OBJECT_ID oidExiting = OBJECT_INVALID;
 
     if (m_bValidObjectRunScript == TRUE)
     {
@@ -8463,7 +8463,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFacing(int nCommandId, int nParame
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fFacing = -1.0f;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -8488,7 +8488,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFacing(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetFaction(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8516,7 +8516,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFavoredMove(int nCommandId, int nP
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nFavoredMove = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8557,7 +8557,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsDead(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bDead = TRUE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8583,7 +8583,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsDead(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nDoorAction;
     BOOL bPossible;
 
@@ -8661,7 +8661,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsInConversation(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bInConversation = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -8670,7 +8670,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsInConversation(int nCommandId, i
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL)
     {
-        unsigned long oidOwner = pObject->GetConversationOwner();
+        OBJECT_ID oidOwner = pObject->GetConversationOwner();
         if (oidOwner == oidObject)
         {
             bInConversation = TRUE;
@@ -8697,7 +8697,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsLastParticipantInCombatArea(int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bLast = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8754,7 +8754,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsLiveContentAvailable(int nComman
 int CVirtualMachineCommands::ExecuteCommandGetIsOpen(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
     BOOL bIsOpen = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -8774,7 +8774,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsPC(int nCommandId, int nParamete
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPC = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8843,7 +8843,7 @@ int CVirtualMachineCommands::ExecuteCommandGetGender(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nGender = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8861,7 +8861,7 @@ int CVirtualMachineCommands::ExecuteCommandGetGender(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetGold(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -8887,7 +8887,7 @@ int CVirtualMachineCommands::ExecuteCommandGetGold(int nCommandId, int nParamete
 int CVirtualMachineCommands::ExecuteCommandGetGoodEvilValue(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -8906,7 +8906,7 @@ int CVirtualMachineCommands::ExecuteCommandGetGoodEvilValue(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetGoodEvilValue(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nAlignment;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) || !pVirtualMachine->StackPopInteger(&nAlignment))
@@ -8935,7 +8935,7 @@ int CVirtualMachineCommands::ExecuteCommandGetHasSpellEffect(int nCommandId, int
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
     int nSpell;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopInteger(&nSpell))
     {
@@ -8961,7 +8961,7 @@ int CVirtualMachineCommands::ExecuteCommandGetHasStyle(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bHasStyle = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nStyle;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -8988,7 +8988,7 @@ int CVirtualMachineCommands::ExecuteCommandGetHeadType(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHeadType = -1;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -9083,8 +9083,8 @@ int CVirtualMachineCommands::ExecuteCommandSetSelectedHenchman(int nCommandId, i
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nHenchmanId;
-    unsigned long oidDeactivateTargetWaypoint = CObjectId::INVALID_ID;
-    unsigned long oidActivatedTargetObject = CObjectId::INVALID_ID;
+    OBJECT_ID oidDeactivateTargetWaypoint = CObjectId::INVALID_ID;
+    OBJECT_ID oidActivatedTargetObject = CObjectId::INVALID_ID;
     int nHenchmanSubtype = 0;
     BOOL bDeactivatePrevious = FALSE;
 
@@ -9159,7 +9159,7 @@ int CVirtualMachineCommands::ExecuteCommandSetSepiaEffect(int nCommandId, int nP
 // PC 0x004848E0
 int CVirtualMachineCommands::ExecuteCommandSetStayTransformed(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     BOOL bStayTransformed = FALSE;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) || !g_pAppBase->GetVirtualMachine()->StackPopInteger(&bStayTransformed))
@@ -9187,7 +9187,7 @@ int CVirtualMachineCommands::ExecuteCommandGetInitialCombatCameraAngle(int nComm
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fAngle = 45.0f;
-    unsigned long oidCombatArea;
+    OBJECT_ID oidCombatArea;
 
     if (!pVirtualMachine->StackPopObject(&oidCombatArea))
     {
@@ -9206,7 +9206,7 @@ int CVirtualMachineCommands::ExecuteCommandGetChi(int nCommandId, int nParameter
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nChi = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9232,7 +9232,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFocus(int nCommandId, int nParamet
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nFocus = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9258,7 +9258,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsInFocus(int nCommandId, int nPar
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bInFocus = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9284,7 +9284,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFocusPackets(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fPackets = 0.0f;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9310,7 +9310,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFocusTime(int nCommandId, int nPar
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fTime = 0.0f;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9336,7 +9336,7 @@ int CVirtualMachineCommands::ExecuteCommandGetHealth(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHealth = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -9361,8 +9361,8 @@ int CVirtualMachineCommands::ExecuteCommandGetHealth(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetInObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTrigger = OBJECT_INVALID;
-    unsigned long oidResult = OBJECT_INVALID;
+    OBJECT_ID oidTrigger = OBJECT_INVALID;
+    OBJECT_ID oidResult = OBJECT_INVALID;
     int nObjectFilter;
     BOOL bIncludeDead = FALSE;
 
@@ -11302,7 +11302,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommandId, i
 int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidDamager = CObjectId::INVALID_ID;
+    OBJECT_ID oidDamager = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11315,7 +11315,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidDisarmed = OBJECT_INVALID;
+    OBJECT_ID oidDisarmed = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11336,7 +11336,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidAttacker = CObjectId::INVALID_ID;
+    OBJECT_ID oidAttacker = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
@@ -11348,7 +11348,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastHostileAttacker(int nCommandId
 // PC 0x00485200
 int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nParameters)
 {
-    unsigned long oidKiller = CObjectId::INVALID_ID;
+    OBJECT_ID oidKiller = CObjectId::INVALID_ID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11360,7 +11360,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommandId, int nPa
 // PC 0x00485250
 int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int nParameters)
 {
-    unsigned long oidLocker = OBJECT_INVALID;
+    OBJECT_ID oidLocker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->GetId().GetObjectType() == OBJECT_TYPE_PLACEABLE)
     {
@@ -11373,7 +11373,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastLockedBy(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidOpener = OBJECT_INVALID;
+    OBJECT_ID oidOpener = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
     {
@@ -11399,7 +11399,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemAquired(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidSpeaker = OBJECT_INVALID;
+    OBJECT_ID oidSpeaker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
@@ -11411,7 +11411,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nP
 // PC 0x00485430
 int CVirtualMachineCommands::ExecuteCommandGetLastUnLockedBy(int nCommandId, int nParameters)
 {
-    unsigned long oidUnlocker = OBJECT_INVALID;
+    OBJECT_ID oidUnlocker = OBJECT_INVALID;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->GetId().GetObjectType() == OBJECT_TYPE_PLACEABLE)
     {
@@ -11425,7 +11425,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-    unsigned long oidUser = OBJECT_INVALID;
+    OBJECT_ID oidUser = OBJECT_INVALID;
     if (pObject->AsCArtPlaceable() != NULL)
     {
         oidUser = pObject->AsCArtPlaceable()->GetLastUsedBy().m_nId;
@@ -11452,7 +11452,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLocation(int nCommandId, int nPara
 {
     CScriptLocation lLocation;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -11475,7 +11475,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bLocked = FALSE;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -11715,7 +11715,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetLockInfo(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
 
     EXOWARNING(nCommandId == COMMAND_GET_LOCK_KEY_REQUIRED || nCommandId == COMMAND_GET_LOCK_KEY_ITEM, "Gack! Unknown CommandId!");
@@ -11757,8 +11757,8 @@ int CVirtualMachineCommands::ExecuteCommandGetLoadedFromAreaTransition(int nComm
 int CVirtualMachineCommands::ExecuteCommandSetLookAtObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidLooker;
-    unsigned long oidLookAt;
+    OBJECT_ID oidLooker;
+    OBJECT_ID oidLookAt;
 
     if (!pVirtualMachine->StackPopObject(&oidLooker) || !pVirtualMachine->StackPopObject(&oidLookAt))
     {
@@ -11778,7 +11778,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxChi(int nCommandId, int nParame
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMaxChi = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -11797,7 +11797,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxFocus(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMaxFocus = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -11816,7 +11816,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxFocusTime(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMaxFocusTime = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -11835,7 +11835,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxFocusPackets(int nCommandId, in
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fMaxPackets = 0.0f;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -11854,7 +11854,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxHealth(int nCommandId, int nPar
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nMaxHealth = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12067,7 +12067,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMGStats(int nCommandId, int nParam
 // PC 0x00485D30
 int CVirtualMachineCommands::ExecuteCommandGetMinHealth(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -12096,7 +12096,7 @@ int CVirtualMachineCommands::ExecuteCommandGetModule(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -12119,7 +12119,7 @@ int CVirtualMachineCommands::ExecuteCommandGetMusicState(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -12199,11 +12199,11 @@ int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId
 // PC 0x00485E50
 int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int nParameters)
 {
-    unsigned long oidNearest = OBJECT_INVALID;
+    OBJECT_ID oidNearest = OBJECT_INVALID;
     CArea* pArea = NULL;
     CGameObject* pTarget = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     CScriptLocation* pLocation = NULL;
     Vector vPosition(0.0f, 0.0f, 0.0f);
     int nObjectType;
@@ -12278,7 +12278,7 @@ int CVirtualMachineCommands::ExecuteCommandGetNumberOfStyles(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nStyles = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -12297,7 +12297,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nPar
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nCount = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nItemId;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -12335,7 +12335,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParamete
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     static int nItemIndex = 0;
-    static unsigned long oidGameObject = 0;
+    static OBJECT_ID oidGameObject = 0;
     int nItemId = 0;
     if (nCommandId == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
     {
@@ -12373,7 +12373,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectActive(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bActive = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12398,7 +12398,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectByTag(int nCommandId, int nP
     {
         return VM_ERROR_STACK_POP;
     }
-    unsigned long oidObject = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), nNth);
+    OBJECT_ID oidObject = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sTag.LowerCase(), nNth);
     if (!pVirtualMachine->StackPushObject(oidObject))
     {
         return VM_ERROR_STACK_PUSH;
@@ -12411,7 +12411,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sResRef;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12721,7 +12721,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                 {
                     if (!bLineOfSight || pArea->ClearLineOfSight(vOrigin, vObject, NULL))
                     {
-                        unsigned long oidObject = pObject->GetId().GetId();
+                        OBJECT_ID oidObject = pObject->GetId().GetId();
                         return pVirtualMachine->StackPushObject(oidObject) ? 0 : VM_ERROR_STACK_PUSH;
                     }
                 }
@@ -12740,7 +12740,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectScript(int nCommandId, int n
 {
     CExoString sScript;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nScript;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -12772,7 +12772,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommandId, int nPa
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nObjectType = -1;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -12799,7 +12799,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectValid(int nCommandId, int nP
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bValid = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12818,7 +12818,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatMode(int nCommandI
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bCombatMode = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12837,7 +12837,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObtainPowerUp(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bObtainPowerUp = FALSE;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -12855,7 +12855,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObtainPowerUp(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetOneLinerSpeaker(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidSpeaker = CObjectId::INVALID_ID;
+    OBJECT_ID oidSpeaker = CObjectId::INVALID_ID;
 
     if (m_oidObjectRunScript != OBJECT_INVALID)
     {
@@ -12874,7 +12874,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOverrideCombatStance(int nCommandI
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nStance = 0;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -12892,7 +12892,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOverrideCombatStance(int nCommandI
 int CVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
 
     if (!pVirtualMachine->StackPopObject(&oidPlaceable))
     {
@@ -12932,7 +12932,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlayerSeenByObject(int nCommandId,
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bSeen = FALSE;
-    unsigned long oidSource;
+    OBJECT_ID oidSource;
 
     if (!pVirtualMachine->StackPopObject(&oidSource))
     {
@@ -12951,7 +12951,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPlot = FALSE;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -12970,7 +12970,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPlotGiver(int nCommandId, int nPar
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPlotGiver = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -12989,7 +12989,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPosition(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
@@ -13008,7 +13008,7 @@ int CVirtualMachineCommands::ExecuteCommandGetPriorActivation(int nCommandId, in
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nPriorActivation = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -13442,7 +13442,7 @@ int CVirtualMachineCommands::ExecuteCommandGetRandomReward(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPushed = TRUE;
-    unsigned long oidTrigger;
+    OBJECT_ID oidTrigger;
 
     if (!pVirtualMachine->StackPopObject(&oidTrigger))
     {
@@ -13498,7 +13498,7 @@ int CVirtualMachineCommands::ExecuteCommandGetRandomReward(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandSetRandomReward(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTrigger;
+    OBJECT_ID oidTrigger;
     BOOL bResult = TRUE;
 
     if (!pVirtualMachine->StackPopObject(&oidTrigger))
@@ -13561,7 +13561,7 @@ int CVirtualMachineCommands::ExecuteCommandGetRecoveryTime(int nCommandId, int n
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nRecoveryTime = 0;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -13580,7 +13580,7 @@ int CVirtualMachineCommands::ExecuteCommandGetRoom(int nCommandId, int nParamete
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nRoom = -1;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -13830,7 +13830,7 @@ int CVirtualMachineCommands::ExecuteCommandGetStyle(int nCommandId, int nParamet
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nStyle = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nIndex;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -13857,7 +13857,7 @@ int CVirtualMachineCommands::ExecuteCommandGetStyleOfHarmonicCombo(int nCommandI
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nStyle = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -13998,7 +13998,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTag(int nCommandId, int nParameter
 {
     CExoString sTag;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
     {
@@ -14170,7 +14170,7 @@ int CVirtualMachineCommands::ExecuteCommandGetUnspentPoints(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetUseDefaultDeathType(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bUseDefault = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -14189,7 +14189,7 @@ int CVirtualMachineCommands::ExecuteCommandGetUseDefaultDeathType(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandGetUseDefaultStyleAI(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bUseDefault = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -14208,7 +14208,7 @@ int CVirtualMachineCommands::ExecuteCommandGetUseDefaultStyleAI(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandSetUserDefinedEventNumber(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nEventNumber;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -14843,7 +14843,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         break;
     case COMMAND_GET_GLOBAL_OBJECT:
         {
-            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).GetId();
+            OBJECT_ID oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).GetId();
             bPushed = pVirtualMachine->StackPushObject(oidValue);
             VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
         }
@@ -14872,7 +14872,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sValue;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nVarNum;
     BOOL bPushed;
 
@@ -14921,7 +14921,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
         break;
     case COMMAND_GET_LOCAL_OBJECT:
         {
-            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObject(oidVarObject.GetId(), nVarNum) : CObjectId(OBJECT_INVALID)).GetId();
+            OBJECT_ID oidValue = (pVarTable != NULL ? pVarTable->GetObject(oidVarObject.GetId(), nVarNum) : CObjectId(OBJECT_INVALID)).GetId();
             bPushed = pVirtualMachine->StackPushObject(oidValue);
             VM_DEBUG_PRINTF((CExoString("GetLocalObject called on object ") + oidObject + " variable " + nVarNum + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
         }
@@ -14964,7 +14964,7 @@ int CVirtualMachineCommands::ExecuteCommandGetWaypointByTag(int nCommandId, int 
     {
         return VM_ERROR_STACK_POP;
     }
-    unsigned long oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypointTag.LowerCase(), 0, OBJECT_TYPE_WAYPOINT);
+    OBJECT_ID oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypointTag.LowerCase(), 0, OBJECT_TYPE_WAYPOINT);
     if (!pVirtualMachine->StackPushObject(oidWaypoint))
     {
         return VM_ERROR_STACK_PUSH;
@@ -14976,7 +14976,7 @@ int CVirtualMachineCommands::ExecuteCommandGetWaypointByTag(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetWaypointByTrigger(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTrigger;
+    OBJECT_ID oidTrigger;
 
     if (!pVirtualMachine->StackPopObject(&oidTrigger))
     {
@@ -15064,7 +15064,7 @@ int CVirtualMachineCommands::ExecuteCommandSetAmuletState(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetAppearance(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     int nAppearance;
     int nHeadType;
 
@@ -15224,7 +15224,7 @@ int CVirtualMachineCommands::ExecuteCommandSetMusicState(int nCommandId, int nPa
 // PC 0x0048AA70
 int CVirtualMachineCommands::ExecuteCommandSetNoReactionAnimations(int nCommandId, int nParameters)
 {
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
     BOOL bNoAnimations = FALSE;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject) || !g_pAppBase->GetVirtualMachine()->StackPopInteger(&bNoAnimations))
@@ -17152,7 +17152,7 @@ int CVirtualMachineCommands::ExecuteCommandActivateHenchman(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nHenchman;
-    unsigned long oidSpawnAt;
+    OBJECT_ID oidSpawnAt;
     BOOL bLineOfSight;
     int nHenchmanSubtype = 0;
     Vector vPosition;
@@ -17315,7 +17315,7 @@ int CVirtualMachineCommands::ExecuteCommandGetHenchmanLevel(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetHealth(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nHealth;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -17339,7 +17339,7 @@ int CVirtualMachineCommands::ExecuteCommandSetHealth(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandSetChi(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nChi;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -17585,7 +17585,7 @@ int CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume(int nCommandId
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CScriptLocation* pLocation;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLocation))
     {
@@ -17647,7 +17647,7 @@ int CVirtualMachineCommands::ExecuteCommandIsItemPossessedBy(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bPossessed = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nItemID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -18534,7 +18534,7 @@ int CVirtualMachineCommands::ExecuteCommandLocation(int nCommandId, int nParamet
 {
     Vector vPosition;
     CScriptLocation cLocation;
-    unsigned long oidArea;
+    OBJECT_ID oidArea;
     float fOrientation;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
@@ -18584,8 +18584,8 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
-    unsigned long oidCreature;
-    unsigned long oidTarget;
+    OBJECT_ID oidCreature;
+    OBJECT_ID oidTarget;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -18794,7 +18794,7 @@ int CVirtualMachineCommands::ExecuteCommandMovieStop(int nCommandId, int nParame
 // PC 0x0048F4C0
 int CVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, int nParameters)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
     {
@@ -18880,7 +18880,7 @@ int CVirtualMachineCommands::ExecuteCommandOpenStore(int nCommandId, int nParame
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nBuyModifier = 100;
     int nSellModifier = 100;
-    unsigned long oidStore;
+    OBJECT_ID oidStore;
 
     if (!pVirtualMachine->StackPopObject(&oidStore))
     {
@@ -18913,7 +18913,7 @@ int CVirtualMachineCommands::ExecuteCommandOpenStore(int nCommandId, int nParame
 int CVirtualMachineCommands::ExecuteCommandOverrideBodyMaterial(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nMaterialID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) || !pVirtualMachine->StackPopInteger(&nMaterialID))
@@ -18936,7 +18936,7 @@ int CVirtualMachineCommands::ExecuteCommandOverrideBodyMaterial(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandOverrideHeadMaterial(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nMaterialID;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) || !pVirtualMachine->StackPopInteger(&nMaterialID))
@@ -18999,7 +18999,7 @@ int CVirtualMachineCommands::ExecuteCommandSetIsInPOPBattle2(int nCommandId, int
 int CVirtualMachineCommands::ExecuteCommandSetItemPrice(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidStore;
+    OBJECT_ID oidStore;
     int nItemID;
     int nPrice;
 
@@ -19054,7 +19054,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDeathHintOverride(int nCommandId, 
 // PC 0x0048FCE0
 int CVirtualMachineCommands::ExecuteCommandSetDoNotEnterCombatAreas(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     BOOL bDoNotEnter = FALSE;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) || !g_pAppBase->GetVirtualMachine()->StackPopInteger(&bDoNotEnter))
@@ -19087,7 +19087,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItemPrice(int nCommandId, int nPar
 {
     int nPrice = 0;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidStore;
+    OBJECT_ID oidStore;
     int nItemID;
 
     if (pVirtualMachine->StackPopObject(&oidStore) && pVirtualMachine->StackPopInteger(&nItemID))
@@ -19124,7 +19124,7 @@ int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, i
     int nStyleSpecific = 0;
     BOOL bQueue = FALSE;
     int nNumberOfFrames = -1;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
@@ -19442,7 +19442,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintLogEntry(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     BOOL bPrepend;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -19566,7 +19566,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveEffect(int nCommandId, int nPar
     int nEffectID = -1;
     CExoString sParameter;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -19634,7 +19634,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFogOfWarFromArea(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
     {
@@ -19787,7 +19787,7 @@ int CVirtualMachineCommands::ExecuteCommandResetCombatInput(int nCommandId, int 
 // PC 0x00491390
 int CVirtualMachineCommands::ExecuteCommandRestoreCreatureIllumination(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -19810,7 +19810,7 @@ int CVirtualMachineCommands::ExecuteCommandRestoreCreatureIllumination(int nComm
 // PC 0x00491410
 int CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     CGameObject* pObject;
     CCreature* pCreature;
 
@@ -19873,7 +19873,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial(int nCommandId, i
 {
     CExoString sMaterial;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     CGameObject* pObject;
     CCreature* pCreature;
 
@@ -19951,7 +19951,7 @@ int CVirtualMachineCommands::ExecuteCommandClearAllEffects(int nCommandId, int n
 // PC 0x00491890
 int CVirtualMachineCommands::ExecuteCommandClearCombatAnimations(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
@@ -19968,7 +19968,7 @@ int CVirtualMachineCommands::ExecuteCommandClearCombatAnimations(int nCommandId,
 // PC 0x00491900
 int CVirtualMachineCommands::ExecuteCommandClearDelayCommands(int nCommandId, int nParameters)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
     {
@@ -19982,8 +19982,8 @@ int CVirtualMachineCommands::ExecuteCommandClearDelayCommands(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
-    unsigned long oidTarget;
+    OBJECT_ID oidCreature;
+    OBJECT_ID oidTarget;
     int nDirection;
     float fDistance;
     int nSpeed = -1;
@@ -20986,7 +20986,7 @@ int CVirtualMachineCommands::ExecuteCommandCreate2DAEffectByLabel(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandCreateCrustEffect(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nEffectID;
     int nLifetime;
 
@@ -21035,7 +21035,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectDeath(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandEffectEvade(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidEvadeToward = OBJECT_INVALID;
+    OBJECT_ID oidEvadeToward = OBJECT_INVALID;
     int nAnimation = 0;
     CGameEffect* pEffect = NULL;
 
@@ -21123,7 +21123,7 @@ int CVirtualMachineCommands::ExecuteCommandCompleteQuest(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandCreateObject(int nCommandId, int nParameters)
 {
     CExoString sTemplate;
-    unsigned long oidCreated = CObjectId::INVALID_ID;
+    OBJECT_ID oidCreated = CObjectId::INVALID_ID;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nObjectType;
     CScriptLocation* pLocation;
@@ -21168,7 +21168,7 @@ int CVirtualMachineCommands::ExecuteCommandCreateObject(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandCreateRandomReward(int nCommandId, int nParameters)
 {
     CExoString sTag;
-    unsigned long oidObject = CObjectId::INVALID_ID;
+    OBJECT_ID oidObject = CObjectId::INVALID_ID;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     int nWeight;
 
@@ -21261,7 +21261,7 @@ int CVirtualMachineCommands::ExecuteCommandRollDice(int nCommandId, int nParamet
 int CVirtualMachineCommands::ExecuteCommandSetAggressivenessValue(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nAggressivenessValue = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -21286,7 +21286,7 @@ int CVirtualMachineCommands::ExecuteCommandSetAggressivenessValue(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandSetAILevel(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nAILevel;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -21348,7 +21348,7 @@ int CVirtualMachineCommands::ExecuteCommandSetAreaState(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSetAreaFogColor(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidArea;
+    OBJECT_ID oidArea;
     Vector vColour;
 
     if (!pVirtualMachine->StackPopObject(&oidArea))
@@ -21382,7 +21382,7 @@ int CVirtualMachineCommands::ExecuteCommandSetArtPlaceableTransparent(int nComma
     BOOL bTransparent = FALSE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
 
     if (pVirtualMachine->StackPopObject(&oidPlaceable) && pVirtualMachine->StackPopInteger(&bTransparent))
     {
@@ -21420,7 +21420,7 @@ int CVirtualMachineCommands::ExecuteCommandSetAttackPattern(int nCommandId, int 
     int nPattern = -1;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (pVirtualMachine->StackPopObject(&oidCreature) && pVirtualMachine->StackPopInteger(&nPattern))
     {
@@ -21440,7 +21440,7 @@ int CVirtualMachineCommands::ExecuteCommandSetAvoidCombatState(int nCommandId, i
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bResult = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nState;
     BOOL bAvoid;
 
@@ -21584,7 +21584,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCutSceneCameraMode(int nCommandId,
 int CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     float fTimeFactor;
     BOOL bResetAnimSpeed;
 
@@ -21609,7 +21609,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetCurrentStyle(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nStyle = 0;
     BOOL bForce = TRUE;
 
@@ -21654,7 +21654,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounter(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bCollision;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature) || !pVirtualMachine->StackPopInteger(&bCollision))
@@ -21741,7 +21741,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSaturation(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     float fProbAttack = 0.0f;
     float fProbBlock = 0.0f;
     float fProbHeal = 0.0f;
@@ -21793,7 +21793,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandSetCombatTeam(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nTeam = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -21816,7 +21816,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTeam(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandSetCombatTemplate(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nTemplate = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -21914,7 +21914,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetCommandable(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget = m_oidObjectRunScript;
+    OBJECT_ID oidTarget = m_oidObjectRunScript;
     BOOL bCommandable;
     CGameObject* pObject;
 
@@ -21953,7 +21953,7 @@ int CVirtualMachineCommands::ExecuteCommandSetConversationAutoFace(int nCommandI
 // PC 0x00493B20
 int CVirtualMachineCommands::ExecuteCommandSetConversationOwnerForCamera(int nCommandId, int nParameters)
 {
-    unsigned long oidOwner;
+    OBJECT_ID oidOwner;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidOwner))
     {
@@ -21991,7 +21991,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCustomToken(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetDecalTint(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     Vector vColor;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -22020,7 +22020,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDepthOfField(int nCommandId, int n
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     float fCenter;
     float fWidth;
-    unsigned long oidCenter;
+    OBJECT_ID oidCenter;
 
     if (!pVirtualMachine->StackPopFloat(&fCenter) || !pVirtualMachine->StackPopFloat(&fWidth) || !pVirtualMachine->StackPopObject(&oidCenter))
     {
@@ -22061,7 +22061,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFacing(int nCommandId, int nParame
     int nDirection = 0;
     bool bSetOrientation = false;
     Vector vOrientation;
-    unsigned long oidObject = m_oidObjectRunScript;
+    OBJECT_ID oidObject = m_oidObjectRunScript;
     Vector vTarget;
 
     if (nCommandId == COMMAND_SET_FACING)
@@ -22161,7 +22161,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFactionReputation(int nCommandId, 
 int CVirtualMachineCommands::ExecuteCommandSetFavoredMove(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nFavoredMove = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -22203,7 +22203,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFloatingTextAlpha(int nCommandId, 
 // PC 0x00494340
 int CVirtualMachineCommands::ExecuteCommandSetInvulnerable(int nCommandId, int nParameters)
 {
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
     BOOL bInvulnerable;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
@@ -22227,7 +22227,7 @@ int CVirtualMachineCommands::ExecuteCommandSetInvulnerable(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandSetLocked(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     BOOL bLocked = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -22273,7 +22273,7 @@ int CVirtualMachineCommands::ExecuteCommandSetLockCamera(int nCommandId, int nPa
 // PC 0x00494580
 int CVirtualMachineCommands::ExecuteCommandSetMinHealth(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     int nMinHealth = 0;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) || !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nMinHealth))
@@ -22293,7 +22293,7 @@ int CVirtualMachineCommands::ExecuteCommandSetMinHealth(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSetMapPinEnabled(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidMapPin;
+    OBJECT_ID oidMapPin;
     BOOL bEnabled;
 
     if (!pVirtualMachine->StackPopObject(&oidMapPin))
@@ -22316,7 +22316,7 @@ int CVirtualMachineCommands::ExecuteCommandSetMapPinEnabled(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetObjectActive(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     BOOL bActive;
     int nSpawnAnimation = CREATURE_SPAWN_ANIMATION_DEFAULT;
     int nDespawnAnimation = CREATURE_SPAWN_ANIMATION_DEFAULT;
@@ -22393,7 +22393,7 @@ int CVirtualMachineCommands::ExecuteCommandSetObjectActive(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandSetObtainPowerUp(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     BOOL bObtainPowerUp = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -22416,7 +22416,7 @@ int CVirtualMachineCommands::ExecuteCommandSetObtainPowerUp(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetOverrideCombatStance(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     int nAnimation = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -23242,7 +23242,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPCAlignment(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetPlaceableIllumination(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     BOOL bIlluminate;
 
     if (!pVirtualMachine->StackPopObject(&oidPlaceable))
@@ -23265,7 +23265,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPlaceableIllumination(int nCommand
 int CVirtualMachineCommands::ExecuteCommandSetPlotFlag(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     BOOL bPlotFlag;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -23288,7 +23288,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPlotFlag(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandSetPlotGiver(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bPlotGiver;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -23311,7 +23311,7 @@ int CVirtualMachineCommands::ExecuteCommandSetPlotGiver(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSetTravelGiver(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     BOOL bEnable;
 
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -23334,7 +23334,7 @@ int CVirtualMachineCommands::ExecuteCommandSetTravelGiver(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetPosition(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     Vector vNewPosition;
 
     if (!pVirtualMachine->StackPopObject(&oidObject) || !pVirtualMachine->StackPopVector(&vNewPosition))
@@ -23468,7 +23468,7 @@ int CVirtualMachineCommands::ExecuteCommandSetQuestActive(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandSetRecoveryTime(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nRecoveryTime = 0;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -23606,7 +23606,7 @@ int CVirtualMachineCommands::ExecuteCommandSetTime(int nCommandId, int nParamete
 int CVirtualMachineCommands::ExecuteCommandSetUnselectable(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     BOOL bUnselectable;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -23636,7 +23636,7 @@ int CVirtualMachineCommands::ExecuteCommandSetUnselectable(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandSetUseDefaultDeathType(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bUseDefault = TRUE;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -23659,7 +23659,7 @@ int CVirtualMachineCommands::ExecuteCommandSetUseDefaultDeathType(int nCommandId
 int CVirtualMachineCommands::ExecuteCommandSetUseDefaultStyleAI(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     BOOL bUseDefaultStyleAI = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -23889,7 +23889,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
         break;
     case COMMAND_SET_GLOBAL_OBJECT:
         {
-            unsigned long oidValue;
+            OBJECT_ID oidValue;
             if (!pVirtualMachine->StackPopObject(&oidValue))
             {
                 return VM_ERROR_STACK_POP;
@@ -23969,7 +23969,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
     CExoString sValue;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nVarNum;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -24066,7 +24066,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
         break;
     case COMMAND_SET_LOCAL_OBJECT:
         {
-            unsigned long oidValue;
+            OBJECT_ID oidValue;
             if (!pVirtualMachine->StackPopObject(&oidValue))
             {
                 return VM_ERROR_STACK_POP;
@@ -24280,7 +24280,7 @@ int CVirtualMachineCommands::ExecuteCommandShowWorldMap(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     void* pStructure;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -24292,7 +24292,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     CScriptEvent* pEvent = (CScriptEvent*)pStructure;
-    unsigned long oidCaller = OBJECT_INVALID;
+    OBJECT_ID oidCaller = OBJECT_INVALID;
     CGameObject* pCaller;
     if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pCaller) == CObjectStorage::RC_SUCCESS)
     {
@@ -24310,7 +24310,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandSignalWait(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nSemaphoreCount;
 
     if (!pVirtualMachine->StackPopObject(&oidObject))
@@ -24332,7 +24332,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalWait(int nCommandId, int nParam
 // PC 0x00496FC0
 int CVirtualMachineCommands::ExecuteCommandSoundObjectPlay(int nCommandId, int nParameters)
 {
-    unsigned long oidSound;
+    OBJECT_ID oidSound;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidSound))
     {
@@ -24349,7 +24349,7 @@ int CVirtualMachineCommands::ExecuteCommandSoundObjectPlay(int nCommandId, int n
 // PC 0x00497030
 int CVirtualMachineCommands::ExecuteCommandSoundObjectStop(int nCommandId, int nParameters)
 {
-    unsigned long oidSound;
+    OBJECT_ID oidSound;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidSound))
     {
@@ -24368,7 +24368,7 @@ int CVirtualMachineCommands::ExecuteCommandSoundObjectSetPosition(int nCommandId
 {
     Vector vPosition;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidSound;
+    OBJECT_ID oidSound;
 
     if (!pVirtualMachine->StackPopObject(&oidSound))
     {
@@ -24431,7 +24431,7 @@ int CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(int nComman
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->GetCGameObject_AI() != NULL && !pObject->GetHasDelayedConversation())
     {
-        unsigned long oidSelf = pObject->GetId().GetId();
+        OBJECT_ID oidSelf = pObject->GetId().GetId();
         if (pObject->GetConversationOwner() != oidSelf)
         {
             if (sDialogResRef == "")
@@ -24524,7 +24524,7 @@ int CVirtualMachineCommands::ExecuteCommandStopConversation(int nCommandId, int 
 // PC 0x004976A0
 int CVirtualMachineCommands::ExecuteCommandSubCombatEnd(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nResult = 0;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea))
@@ -24975,7 +24975,7 @@ int CVirtualMachineCommands::ExecuteCommandToggleDistortion(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandToggleHexGridPatch(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nToggle;
     int nResult = 0;
     BOOL bToggled = FALSE;
@@ -25068,7 +25068,7 @@ int CVirtualMachineCommands::ExecuteCommandUnlockCombatTarget(int nCommandId, in
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     BOOL bUnlocked = FALSE;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
     {
@@ -25224,7 +25224,7 @@ int CVirtualMachineCommands::ExecuteCommandStartCutscene(int nCommandId, int nPa
 {
     BOOL bWideScreen = TRUE;
     BOOL bEnableInput = FALSE;
-    unsigned long oidConversationOwner;
+    OBJECT_ID oidConversationOwner;
     float fSnapAngle;
     float fSnapRange;
 
@@ -25333,8 +25333,8 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneTargetPosition(int nCommandId
 // PC 0x00498260
 int CVirtualMachineCommands::ExecuteCommandCutsceneTargetMidpoint(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
-    unsigned long oidTarget2;
+    OBJECT_ID oidTarget;
+    OBJECT_ID oidTarget2;
     float fTime;
     BOOL bPauseConversation = FALSE;
 
@@ -25356,7 +25356,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneTargetMidpoint(int nCommandId
 // PC 0x00498320
 int CVirtualMachineCommands::ExecuteCommandCutsceneTargetObject(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     float fTime;
     float fOffset = 0.0f;
     BOOL bPauseConversation = FALSE;
@@ -25415,7 +25415,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneMoveToPosition(int nCommandId
 // PC 0x00498540
 int CVirtualMachineCommands::ExecuteCommandCutsceneMoveToObject(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     float fOffset;
     float fTime;
     BOOL bPauseConversation = FALSE;
@@ -25458,7 +25458,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneOrbitPosition(int nCommandId,
 // PC 0x004986D0
 int CVirtualMachineCommands::ExecuteCommandCutsceneOrbitObject(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     float fSpeed;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
@@ -25696,7 +25696,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneEnableAllTriggers(int nComman
 // PC 0x00499110
 int CVirtualMachineCommands::ExecuteCommandCutsceneForceAnimation(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     BOOL bForce;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
@@ -25741,7 +25741,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight(int nCommandI
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
     Quaternion qOrientation;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -26433,7 +26433,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener(int nComma
 int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectAnim(int nCommandId, int nParameters)
 {
     int nAnimation = 0;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopObject(&oidTarget))
@@ -26588,7 +26588,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneZoom(int nCommandId, int nPar
 int CVirtualMachineCommands::ExecuteCommandCutsceneWaypointOrientation(int nCommandId, int nParameters)
 {
     Vector vOrientation(0.0f, 0.0f, 0.0f);
-    unsigned long oidCameraWaypoint;
+    OBJECT_ID oidCameraWaypoint;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopObject(&oidCameraWaypoint))
@@ -26664,7 +26664,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneLoadWaypoint(int nCommandId, 
     float fTime = 0.0f;
     BOOL bQueued = FALSE;
     BOOL bSmooth = FALSE;
-    unsigned long oidCameraWaypoint;
+    OBJECT_ID oidCameraWaypoint;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (nParameters == 2)
@@ -26905,8 +26905,8 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot(int nCommandId, in
     int nEmphasis;
     float fHeight;
     BOOL bReactive;
-    unsigned long oidSpeaker = CObjectId::INVALID_ID;
-    unsigned long oidListener = CObjectId::INVALID_ID;
+    OBJECT_ID oidSpeaker = CObjectId::INVALID_ID;
+    OBJECT_ID oidListener = CObjectId::INVALID_ID;
     int nMode;
     int nSide;
 
@@ -26945,7 +26945,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot(int nCommandId, in
 // PC 0x0049A580
 int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParameters)
 {
-    unsigned long oidObjectToCheck;
+    OBJECT_ID oidObjectToCheck;
 
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopObject(&oidObjectToCheck))
@@ -26953,7 +26953,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParamet
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObjectToCheck);
-    unsigned long oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_OID.GetId();
+    OBJECT_ID oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_OID.GetId();
     return pVirtualMachine->StackPushObject(oidOwner) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -27412,7 +27412,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay(int nCommandId, int nP
 // PC 0x0049A720
 int CVirtualMachineCommands::ExecuteCommandSetCreatureFullShadow(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -27429,7 +27429,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureFullShadow(int nCommandId,
 // PC 0x0049A780
 int CVirtualMachineCommands::ExecuteCommandSetCreatureHalfShadow(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -27447,7 +27447,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureHalfShadow(int nCommandId,
 int CVirtualMachineCommands::ExecuteCommandSetCreatureIllumination(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     float fDuration;
     Vector vColor(0.0f, 0.0f, 0.0f);
 
@@ -27494,7 +27494,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureStatus(int nCommandId, int
 // PC 0x0049A970
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaActive(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nActive = 0;
     int nResult = 0;
 
@@ -27517,7 +27517,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaActive(int nCommandId, i
 // PC 0x0049AA20
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaEnterable(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     BOOL bEnterable = FALSE;
     int nResult = 0;
 
@@ -27545,7 +27545,7 @@ int CVirtualMachineCommands::ExecuteCommandSoundObjectSetVolume(int nCommandId, 
 // PC 0x0049AAD0
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaExitable(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     BOOL bExitable = FALSE;
     int nResult = 0;
 
@@ -27568,8 +27568,8 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaExitable(int nCommandId,
 // PC 0x0049AB80
 int CVirtualMachineCommands::ExecuteCommandAddCombatAreaParticipant(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
-    unsigned long oidParticipant = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidParticipant = OBJECT_INVALID;
     int nResult = 0;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopObject(&oidParticipant))
@@ -27595,8 +27595,8 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatAreaParticipant(int nCommand
 // PC 0x0049AC60
 int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
-    unsigned long oidParticipant = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidParticipant = OBJECT_INVALID;
     int nResult = 0;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopObject(&oidParticipant))
@@ -27803,7 +27803,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant(int nComm
 // PC 0x0049AD20
 int CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     int nResult = 0;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
@@ -27836,7 +27836,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle(int nCommandId, int
 // PC 0x0049ADE0
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaInvulnerable(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     BOOL bInvulnerable = FALSE;
     int nResult = 0;
 
@@ -27858,7 +27858,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaInvulnerable(int nComman
 // PC 0x0049AE90
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaCutsceneMode(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     BOOL bCutsceneMode = FALSE;
     int nResult = 0;
 
@@ -27880,7 +27880,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaCutsceneMode(int nComman
 // PC 0x0049AF40
 int CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatArea(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     int nResult = 0;
     BOOL bInCombatArea = FALSE;
 
@@ -27907,7 +27907,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatArea(int nCommandI
 // PC 0x0049AFD0
 int CVirtualMachineCommands::ExecuteCommandGetIsCombatAreaActive(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nResult = 0;
     BOOL bActive = FALSE;
 
@@ -27933,7 +27933,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsCombatAreaActive(int nCommandId,
 // PC 0x0049FC70
 int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nResult = 0;
     int nParticipants = 0;
 
@@ -27959,10 +27959,10 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nC
 // PC 0x0049B080
 int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag(int nCommandId, int nParameters)
 {
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     CExoString sTag;
     int nResult = 0;
-    unsigned long oidParticipant = OBJECT_INVALID;
+    OBJECT_ID oidParticipant = OBJECT_INVALID;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) &&
         g_pAppBase->GetVirtualMachine()->StackPopString(&sTag))
@@ -27991,9 +27991,9 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByTag(int nCo
 // PC 0x0049B1A0
 int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByIndex(int nCommandId, int nParameters)
 {
-    unsigned long oidParticipant = OBJECT_INVALID;
+    OBJECT_ID oidParticipant = OBJECT_INVALID;
     int nResult = 0;
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nIndex = 0;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) &&
@@ -28021,7 +28021,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaParticipantByIndex(int n
 int CVirtualMachineCommands::ExecuteCommandSetCombatAreaCombatOverride(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidCombatArea = OBJECT_INVALID;
+    OBJECT_ID oidCombatArea = OBJECT_INVALID;
     int nOverride = 0;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) &&
@@ -28045,7 +28045,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatAreaCombatOverride(int nComm
 int CVirtualMachineCommands::ExecuteCommandSetObjectUntargetable(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
     BOOL bUntargetable = FALSE;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject) &&
@@ -28075,7 +28075,7 @@ int CVirtualMachineCommands::ExecuteCommandSetObjectUntargetable(int nCommandId,
 int CVirtualMachineCommands::ExecuteCommandSetObjectNoCollide(int nCommandId, int nParameters)
 {
     int nResult = 0;
-    unsigned long oidObject = OBJECT_INVALID;
+    OBJECT_ID oidObject = OBJECT_INVALID;
     BOOL bNoCollide = FALSE;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject) &&
@@ -28369,7 +28369,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatStyleShoutOverride(int nComm
 // PC 0x0049BA70
 int CVirtualMachineCommands::ExecuteCommandSetCombatNeutralBehavior(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     int nBehavior = 0;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) ||
@@ -28388,7 +28388,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatNeutralBehavior(int nCommand
 // PC 0x0049BB00
 int CVirtualMachineCommands::ExecuteCommandGetCombatNeutralBehavior(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -28406,7 +28406,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatNeutralBehavior(int nCommand
 // PC 0x0049BB80
 int CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle(int nCommandId, int nParameters)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
@@ -28463,7 +28463,7 @@ int CVirtualMachineCommands::ExecuteCommandEnableDepthOfField(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandEnableOrientationChanges(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     BOOL bEnable;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -29107,7 +29107,7 @@ int CVirtualMachineCommands::ExecuteCommandSetMiniMapMode(int nCommandId, int nP
 // PC 0x0049C450
 int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId, int nParameters)
 {
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     BOOL bResistanceOverridden = FALSE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
@@ -29127,7 +29127,7 @@ int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId,
 int CVirtualMachineCommands::ExecuteCommandGetResistanceOverride(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     BOOL bResistanceOverridden = FALSE;
 
     if (!pVirtualMachine->StackPopObject(&oidCreature))
@@ -29220,7 +29220,7 @@ int CVirtualMachineCommands::ExecuteCommandAllowQuickTravel(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandSetCombatVFXOverride(int nCommandId, int nParameters)
 {
     BOOL bState = FALSE;
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
 
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) ||
         !g_pAppBase->GetVirtualMachine()->StackPopInteger(&bState))

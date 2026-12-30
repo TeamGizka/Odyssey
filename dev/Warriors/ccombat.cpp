@@ -41,7 +41,7 @@
 //
 
 // The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
-extern int WindowActive;
+
 BOOL g_bDisplaySoundSet = FALSE;
 BOOL g_bDisplayProbabilities = FALSE;
 #define MAX_COMBAT_TARGETS          30

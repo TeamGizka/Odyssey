@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 #include "aurpointer.h"
@@ -287,22 +286,14 @@ public:
 
 #include "auremitter.h"
 #include "aurmaterial.h"
-
 #define ANIMATION_TRANSITION_TIME_LIMIT (-95.0f)
 #define ANIMATION_TRANSITION_TIME_ORIGIN (-100.0f)
-
 #define ANIMATION_TIME_UNAVAILABLE (-1.0f)
-
 #define ANIMATION_EVENT_TIME_EPSILON 0.0000001f
-
 #define ANIMATION_EVENT_TIME_LIMIT 1000000000.0f
-
 #define LOOKAT_MAX_ANGLE_DEGREES 89.0f
-
 #define LOOKAT_KEY_END_TIME 0.25f
-
 #define ANIMATION_KEY_TIME_SCALE 256.0f
-
 #define ANIMATION_KEY_TIME_LIMIT 256.0f
 
 class StringCallBack
@@ -943,7 +934,6 @@ public:
     Part* InternalCreateInstance();
     MdlNodeBinarySize InternalGetBinarySize();
     static void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
-
 };
 
 class MdlNodeReference : public MdlNode
@@ -1085,7 +1075,6 @@ public:
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
     void BeginVertexAccess();
     void EndVertexAccess();
-
 };
 
 class PartCloth : public PartTriMesh
@@ -1195,7 +1184,6 @@ public:
     short m_nSegments;
     Vector m_vLastPosition;
     Quaternion m_qLastOrientation;
-
 };
 
 class PartGob : public Part
@@ -1722,5 +1710,17 @@ inline bool Gob::IsSceneHitExcluded()
     }
     return false;
 }
+
+void MaxTreeParseField(void* pTree, char* szField);
+void ModelDestructor(void* pModel);
+void ModelParseField(void* pModel, char* szField);
+bool TreeHasGeometry(Part* pPart);
+char TreeSetGeometryFlags(Part* pPart);
+bool TreeHasTransparency(Part* pPart);
+void PartSetFog(Part* pPart, bool bFog);
+int PartSetCanDownSample(Part* pPart, char bCanDownSample);
+extern List<Model*> Models;
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+extern int exportmembers;
 
 #endif

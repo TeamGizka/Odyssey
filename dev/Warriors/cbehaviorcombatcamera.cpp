@@ -79,10 +79,10 @@ const float COMBAT_CAMERA_TURN_RATE = 100.0f;
 #define TARGET_ORIENTATION_LEFT             2
 #define TARGET_ORIENTATION_RIGHT            3
 
-extern int WindowActive;
 
 // What the camera stick gave the last time
 
+//
 //
 //
 //
@@ -2152,7 +2152,7 @@ void CCameraCombat::SetTargets(const CObjectId& oidTarget1, const CObjectId& oid
         {
             CGameObject* pOldTarget = NULL;
             CGameObject* pNewTarget = NULL;
-            unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+            OBJECT_ID oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
             if (oidPlayer == m_oidTarget1.GetId() && oidPlayer == oidTarget1.GetId())
             {
                 pOldTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget2);

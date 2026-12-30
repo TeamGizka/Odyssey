@@ -27,7 +27,6 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 #define OBJECT_INVALID              0xFFFFFFFF
 #define LIGHT_PRIORITY_VISUAL_EFFECT    3
@@ -47,6 +46,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 
 short CVisualEffect::m_nMotionBlurVFXCount;
 
+//
 //
 //
 //
@@ -309,7 +309,7 @@ void CVisualEffect::RemoveFromLodabilityTable()
 }
 
 // PC 0x00512310
-BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, unsigned long oidTarget, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
+BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, OBJECT_ID oidTarget, OBJECT_ID oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
 {
     CExoString sType;
     CExoString sModel;
@@ -478,7 +478,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot
     return TRUE;
 }
 
-BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, unsigned long oidTarget)
+BOOL CVisualEffect::FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, OBJECT_ID oidTarget)
 {
     CExoString sModel;
     m_eLod = eLod;

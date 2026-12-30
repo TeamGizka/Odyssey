@@ -24,7 +24,6 @@
 #include "exotlktable.h"
 #include "../script/script.h"
 
-int AurWindowUp();
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 
 // The columns of loadscreen.2da and loadmovie.2da
@@ -46,6 +45,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #define MOVIE_FALLBACK                  "quickbink"
 #define MOVIE_CREDITS                   "creditmovie"
 
+//
 //
 //
 //

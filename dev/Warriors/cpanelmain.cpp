@@ -303,7 +303,7 @@ void CPanelConversationEntry::OnRStickDown(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00560540
-void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender)
+void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, OBJECT_ID oidSpeaker, unsigned char nGender)
 {
     CGuiManager::m_MouseInfo.HideMouseCursor();
 
@@ -537,7 +537,7 @@ void CPanelConversationReply::SetExtent(const CGuiExtent& cExtent)
 }
 
 // PC 0x00560950
-void CPanelConversationReply::SetEntry(const CExoString& sEntry, unsigned long oidOwner)
+void CPanelConversationReply::SetEntry(const CExoString& sEntry, OBJECT_ID oidOwner)
 {
     CGuiExtent cExtent;
     CExoArrayList<CGuiControl*> lControls;
@@ -570,7 +570,7 @@ void CPanelConversationReply::SetEntry(const CExoString& sEntry, unsigned long o
 }
 
 // PC 0x00561750
-void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation)
+void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, OBJECT_ID oidPlayer, OBJECT_ID oidOwner, unsigned long nEntry, BOOL bEndOfConversation)
 {
     if (nReplies > 0)
     {
@@ -867,7 +867,7 @@ void CPanelFloatingText::ResizeForCurrentText()
 }
 
 // PC 0x0055C660
-void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, BOOL bBark)
+void CPanelFloatingText::SetText(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender, BOOL bBark)
 {
     CExoString sName;
     CExoString sText;
@@ -1148,7 +1148,7 @@ CPanelCurrentSelectedObject::CPanelCurrentSelectedObject(CManagerWarriors* pMana
 void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
 {
     CExoString sName;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     if (pObject)
     {
         sName = pObject->GetFullName().GetString(0);

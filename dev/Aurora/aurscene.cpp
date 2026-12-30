@@ -30,9 +30,7 @@
 #pragma inline_depth(10)
 char* firstword(char* sLine);
 int Parse(char* sText, int& nValue);
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-bool AurSetGlobalWindGustMax(float fGustMax);
 int enableemitters = 1;
 extern List<Gob*> gobs;
 int GobEmitterCompare(const void* pFirst, const void* pSecond);
@@ -40,8 +38,6 @@ int SingleEmitterCompare(const void* pA, const void* pB);
 extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
 extern int g_nRenderedVertices;
-extern char* g_sConsoleBuffer;
-extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
 Scene* currentscene = NULL;
 int g_bInScreenshotMode = 0;
@@ -78,7 +74,7 @@ const int CAurScene::ENABLE_FADE = 1;
 const int CAurScene::DISABLE_FADE = 2;
 const int CAurScene::ALWAYS_FADE = 4;
 const float GRASS_ALPHA_REFERENCE = 0.4f;
-extern const int enablerender = 1;
+const int enablerender = 1;
 const float LENS_FLARE_SIZE = 0.1f;
 const float LENS_FLARE_FADE_SPEED = 3.0f;
 const float LENS_FLARE_MINIMUM_FACING = 0.7f;
@@ -109,6 +105,10 @@ extern int enable_crusteffects;
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
+//
+//
+//
+//
 //
 //
 //

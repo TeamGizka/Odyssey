@@ -24,7 +24,7 @@
 #define ANIMATION_FLAG_NO_PART_GOB_RESET 0x4000
 #define MATERIAL_PROPERTY_TINT      1
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 // PC 0x00500F50
 CAnimBaseHead::CAnimBaseHead()

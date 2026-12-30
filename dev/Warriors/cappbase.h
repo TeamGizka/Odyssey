@@ -1,6 +1,5 @@
 #ifndef _CAPPBASE_H_
 #define _CAPPBASE_H_
-
 #include "cpreventgamefromdrawing.h"
 #include "cdyingeffects.h"
 #include "exobase.h"
@@ -25,7 +24,6 @@ class CExoMoviePlayer;
 class CGemRepository;
 class CActionTrigger;
 class CInputTypeManager;
-
 class CAttractMode;
 class CVirtualMachine;
 class CVirtualMachineCommands;
@@ -229,23 +227,25 @@ public:
     BOOL m_bJadeMasterMode;                  // +60752
     BOOL m_bIsInPOPBattle2;                  // +60756
     CSelectModes m_cSelectModes;            // +60760
-
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };
 
 #include "crebootinfo.h"
-
 extern CAppBase* g_pAppBase;
 extern int E3;
 extern int Kiosk;
 extern int CoverMount;
-
+extern HWND g_hWnd;
+extern unsigned __int64 g_nCurrentUpdate;
+extern BOOL g_bBeginScene;
+extern BOOL g_bDrawThisFrame;
+extern bool g_ShuttingDown;
 #define BUILDTYPE_NORMAL        0
 #define BUILDTYPE_E3            1
 #define BUILDTYPE_KIOSK         2
 #define BUILDTYPE_COVERMOUNT    3
 #define BUILDTYPE_PREORDER      4
-
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUpdateSnapshot);
-
+extern const int focusmodefuzzyness;
+extern bool g_PrevJadeTimeout;
 #endif

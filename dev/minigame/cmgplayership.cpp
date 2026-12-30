@@ -34,7 +34,7 @@
 #define MGSHIP_BLINK_DIVISOR             2.2f
 //
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 // PC 0x00689520
 CMGPlayerShip::CMGPlayerShip()

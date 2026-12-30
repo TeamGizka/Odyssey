@@ -145,7 +145,7 @@ public:
     int CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimation*>& lAnimations);
     CAnimation* StoreAnimation(CAnimation& cAnimation);
     void CleanOutObject(CObjectId oidObject);
-    CGameObject* GetObject(CObjectId oidObject);
+
     int InsertObjectID(CObjectId oidObject);
 
     static CExoArrayList<CAnimationList*> m_Animations;

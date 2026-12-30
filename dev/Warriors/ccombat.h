@@ -12,7 +12,7 @@ class CCombatInput;
 class CCombatStyles;
 class CCombatCD;
 class CCutsceneMoveSystem;
-class CPlayerCreature;
+
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CProbabilityModifiers
@@ -136,7 +136,6 @@ public:
     {
         return m_pCombatStyles->GetMoveEffectId(nAnimation, nStyle);
     }
-    int GetMoveType(int nAnimation, unsigned int nStyle);
     void DeactivatePlayerCombatAreas(BOOL bStopFight);
     unsigned short GetCombatState();
     // PC 0x004367B0
@@ -304,5 +303,6 @@ public:
     BOOL m_bSignalBlockBroken;               // +44
     CProbabilityModifiers m_cProbabilityModifiers; // +48
 };
+extern const int dumpState;                     // whether the animations played are written to the log
 
 #endif

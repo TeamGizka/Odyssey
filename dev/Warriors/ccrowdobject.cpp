@@ -47,7 +47,7 @@
 // The costs of the cells nobody walks on
 #define GRID_COST_NOT_WALKABLE          254
 #define GRID_COST_BLOCKED               255
-extern unsigned __int64 g_nCurrentUpdate;
+
 BOOL g_CrowdVisualize = FALSE;
 const unsigned char CCrowdVehicle::STATE_NONE = 1;
 const unsigned char CCrowdVehicle::STATE_SEEK = 2;

@@ -101,7 +101,6 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 class CGuiExtent
 {
 public:
-
     CGuiExtent()
     {
         m_nLeft = m_nTop = m_nWidth = m_nHeight = 0;
@@ -426,7 +425,6 @@ public:
 };
 
 #define GUI_FULLSCREEN_BG_COUNT 5
-
 #define GUI_PANEL_FLAG_PUSH_MODAL   1
 #define GUI_PANEL_FLAG_MODAL        2
 
@@ -507,5 +505,7 @@ inline CExoString CGuiPanel::GetFullScreenBG()
 {
     return CGuiManager::FULLSCREEN_BGS[m_nFullScreenBG];
 }
+
+extern BOOL g_ltiShowHud;
 
 #endif

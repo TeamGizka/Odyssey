@@ -23,15 +23,10 @@
 //
 //
 
-extern int MouseX;
-extern int MouseY;
 extern int MouseXold;
 extern int MouseYold;
-extern int WindowActive;
-extern HWND g_hWnd;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
-extern BOOL g_ltiShowHud;
 
 // The cursors of the executable for the screen heights
 #define CURSOR_LARGE                2
@@ -39,6 +34,11 @@ extern BOOL g_ltiShowHud;
 #define CURSOR_600                  130
 #define CURSOR_480                  131
 
+//
+//
+//
+//
+//
 //
 //
 //

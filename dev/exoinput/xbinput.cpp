@@ -13,16 +13,16 @@
 
 BOOL CALLBACK cbCtrlAxisSetup(LPCDIDEVICEOBJECTINSTANCE pObject, LPVOID pContext);
 
-extern HWND g_hWnd;
-extern int WindowActive;
-extern float FPS;
-extern bool g_PrevJadeTimeout;
 
 #define RELEASE_DEVICE(p)               if (p) { (p)->Unacquire(); (p)->Release(); (p) = NULL; }
 
 int g_MouseWheelGranularity = 1;
 BOOL bFirstTime = TRUE;
 
+//
+//
+//
+//
 //
 //
 //

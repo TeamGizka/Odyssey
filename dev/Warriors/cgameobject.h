@@ -29,7 +29,7 @@ class CArtPlaceable;
 class CStore;
 class CCameraWaypoint;
 class CScriptLocation;
-class CVisualEffect;
+
 class CAnimBase;
 #define GAMEOBJECT_BIT_ACTIVE           0
 #define GAMEOBJECT_BIT_UNTARGETABLE     1
@@ -118,7 +118,7 @@ public:
     virtual const CExoLocString& GetFullName() { return BLANKNAME; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, unsigned long oidCreator, BOOL& bBlocked) { return 0; }
+    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, OBJECT_ID oidCreator, BOOL& bBlocked) { return 0; }
     virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck) {}
 
     virtual BOOL GetPositional() { return GetCGameObject_Positional() != NULL; }
@@ -215,13 +215,13 @@ public:
     BOOL IsInConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->IsInConversation(); } return FALSE; }
     void SetOrientation(const Vector& vOrientation) { if (GetCGameObject_Positional()) { GetCGameObject_Positional()->SetOrientation(vOrientation); } }
     // PC 0x004186E0
-    unsigned long GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner; } return 0xFFFFFFFF; }
+    OBJECT_ID GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner; } return 0xFFFFFFFF; }
     CVOSoundBank* GetVOSoundBank() { return GetCGameObject_AI()->m_pVOSoundBank; }
     // PC 0x0045BF90
-    unsigned long GetLockOnTarget() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetLockOnTarget().m_nId; } return 0xFFFFFFFF; } void ClearAllActions() { if (GetCGameObject_AI()) { GetCGameObject_AI()->ClearAllActions(); } }
+    OBJECT_ID GetLockOnTarget() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetLockOnTarget().m_nId; } return 0xFFFFFFFF; } void ClearAllActions() { if (GetCGameObject_AI()) { GetCGameObject_AI()->ClearAllActions(); } }
 
     // PC 0x004A7E20
-    BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, BOOL bPlayAnimation) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->RunConversationOneLiner(sDialog, oidTarget, bPlayAnimation); } return FALSE; }
+    BOOL RunConversationOneLiner(const CExoString& sDialog, OBJECT_ID oidTarget, BOOL bPlayAnimation) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->RunConversationOneLiner(sDialog, oidTarget, bPlayAnimation); } return FALSE; }
     BOOL GetActive() { return GetBit(GAMEOBJECT_BIT_ACTIVE); } BOOL GetUntargetable() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_UNTARGETABLE) & 1; } BOOL GetAnimationLocked() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ANIMATION_LOCKED) & 1; } BOOL GetPlotFlag() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_PLOT) & 1; } void SetPlotFlag(BOOL bPlotFlag) { if (bPlotFlag) { m_aBitArray[0] |= (1 << GAMEOBJECT_BIT_PLOT); } else { m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_PLOT); } }
 
     const Vector& GetPosition() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->GetPosition(); }
@@ -263,7 +263,7 @@ public:
     // PC 0x00401080
     void SetHasDelayedConversation(BOOL bDelayedConversation) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bDelayedConversation = bDelayedConversation; } }
     // PC 0x00479D60
-    unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation; } return 0xFFFFFFFF; }
+    OBJECT_ID GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation; } return 0xFFFFFFFF; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
     // PC 0x00479DD0
     BOOL GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }
@@ -272,7 +272,7 @@ public:
     void AI_ResumeConversation(int nResumes) { if (GetCGameObject_AI()) { CGameObject_AI* pAI = GetCGameObject_AI(); if (nResumes > 0) { pAI->m_nConversationResumeCount -= min(pAI->m_nConversationResumeCount, (unsigned long)nResumes); } } }
     BOOL HasConversationPlayer() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation) { return pConversation->m_oidPlayer != 0xFFFFFFFF; } } return FALSE; } // PC 0x004D8F10
     // PC 0x004D8F40
-    BOOL AI_RemoveObjectFromConversation(unsigned long oidObject) { if (!GetCGameObject_AI()) { return TRUE; } return GetCGameObject_AI()->RemoveObjectFromConversation(oidObject); }
+    BOOL AI_RemoveObjectFromConversation(OBJECT_ID oidObject) { if (!GetCGameObject_AI()) { return TRUE; } return GetCGameObject_AI()->RemoveObjectFromConversation(oidObject); }
     // PC 0x00479DF0
     void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationResumeCount(nResumeCountRequired); } }
     // PC 0x00479E20
@@ -280,16 +280,16 @@ public:
     // PC 0x00479E70
     CExoString GetCameraTagReplies() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagReplies(); } return CExoString(""); }
     // PC 0x00479EC0
-    BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPrivate, BOOL bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->StartConversation(oidTarget, cDialog, bPrivate, bOneLiner); } return FALSE; }
-    void SetLockOrientationToObject(unsigned long oidTarget) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetLockOrientationToObject(oidTarget); } }
-    void SetConversationOwner(unsigned long oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwner(oidOwner); } }
-    void StopConversation() { if (GetCGameObject_AI()) { GetCGameObject_AI()->StopConversation(); } } void SetConversationAutoFace(BOOL bAutoFace) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationAutoFace(bAutoFace); } } void SetConversationOwnerForCamera(unsigned long oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwnerForCamera(oidOwner); } }
-    void SetConversationDelay(float fDelay, unsigned long oidSpeaker) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationDelay(fDelay, oidSpeaker); } }
+    BOOL StartConversation(OBJECT_ID oidTarget, const CResRef& cDialog, BOOL bPrivate, BOOL bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->StartConversation(oidTarget, cDialog, bPrivate, bOneLiner); } return FALSE; }
+    void SetLockOrientationToObject(OBJECT_ID oidTarget) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetLockOrientationToObject(oidTarget); } }
+    void SetConversationOwner(OBJECT_ID oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwner(oidOwner); } }
+    void StopConversation() { if (GetCGameObject_AI()) { GetCGameObject_AI()->StopConversation(); } } void SetConversationAutoFace(BOOL bAutoFace) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationAutoFace(bAutoFace); } } void SetConversationOwnerForCamera(OBJECT_ID oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwnerForCamera(oidOwner); } }
+    void SetConversationDelay(float fDelay, OBJECT_ID oidSpeaker) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationDelay(fDelay, oidSpeaker); } }
     // PC 0x0044CFC0
     BOOL SendConversationEntry(unsigned long nEntry, BOOL bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->SendConversationEntry(nEntry, bOneLiner); } return FALSE; }
     // PC 0x0044CFF0
     BOOL ReplyConversation(BOOL bPlayer, unsigned long nReply, BOOL bEscape, unsigned long nEntry) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->ReplyConversation(bPlayer, nReply, bEscape, nEntry); } return FALSE; }
-    void DisplayFloatingText(const CExoLocString& sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, oidListener, nGender, sSound, bQueue, fDuration, bShowPanel, bBark, bSkippable, bVisible, bAutoSkip); } }
+    void DisplayFloatingText(const CExoLocString& sText, OBJECT_ID oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, oidListener, nGender, sSound, bQueue, fDuration, bShowPanel, bBark, bSkippable, bVisible, bAutoSkip); } }
     // PC 0x00479F00
     Vector GetSpellTargetPosition() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_vLockOrientation; } return Vector(0.0f, 0.0f, 0.0f); }
 
@@ -304,7 +304,7 @@ public:
     //
     //
     //
-    BOOL VisualEffect_Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Create() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->Create(nVisualEffect, bOneShot, eLod, nDuration, nAngle, oidCreator, sCreatorNode, sTargetNode, vOffset); }
+    BOOL VisualEffect_Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, OBJECT_ID oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Create() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->Create(nVisualEffect, bOneShot, eLod, nDuration, nAngle, oidCreator, sCreatorNode, sTargetNode, vOffset); }
     BOOL VisualEffect_CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration = 0, int nAngle = 0) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_CreateInArea() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->CreateInArea(nVisualEffect, bOneShot, eLod, vPosition, nDuration, nAngle); }
     void VisualEffect_Destroy(unsigned short nVisualEffect) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Destroy() Object does not have visual effect data"); GetCGameObject_VisualEffects()->Destroy(nVisualEffect); }
     void VisualEffect_DestroyAll() { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_DestroyAll() Object does not have visual effect data"); GetCGameObject_VisualEffects()->KillAllVisualEffects(); }

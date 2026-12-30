@@ -63,11 +63,8 @@ const float MINIGAME_LISTENER_DISTANCE = 30.0f;
 #define LIP_NAME_LENGTH             6
 
 // The window of the game and whether it is active
-extern HWND g_hWnd;
-extern int WindowActive;
 
 // Starts the sound output
-void SOUNDAPI_Init(HWND hWindow, bool bPriority);
 
 // How long the window has been active again
 int WindowPaused = 0;
@@ -86,6 +83,9 @@ BOOL g_bInConversation = FALSE;
 
 CRITICAL_SECTION ExoSoundCriticalSection;
 
+//
+//
+//
 //
 //
 //
@@ -1359,7 +1359,7 @@ void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
             Vector vPlayer = pPlayer->m_cPositional.GetPosition();
             vListener = pCamera->GetPosition();
             vPlayer.m_fZ += LISTENER_HEIGHT;
-            unsigned long oidConversation = pPlayer->GetConversationOwner();
+            OBJECT_ID oidConversation = pPlayer->GetConversationOwner();
             bInConversation = oidConversation != OBJECT_INVALID;
             g_bInConversation = bInConversation;
             if (pCamera->GetBehavior(-1) != NULL && pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !bInConversation)

@@ -95,7 +95,7 @@ void ImageFlipRB(unsigned char* pImage, int nWidth, int nHeight, int nBPP)
 
 int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
 int AurTextureSizeofMipLevel(int nWidth, int nHeight, int nBlockSize);
-extern int g_nImagesDownSampled;
+//
 
 unsigned char* ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP, BOOL bCompressed)
 {

@@ -30,9 +30,9 @@
 
 #define ATTACH_ENVIRONMENT_MODEL    3
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-bool AurSetGlobalWindGustMax(float fGustMax);
 
+//
+//
 //
 //
 //

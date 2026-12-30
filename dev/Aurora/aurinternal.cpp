@@ -11,12 +11,12 @@
 #include "Lti/RenderSystem.h"
 #include "Lti\Dx9_State.h"
 
-void AurStringsFree();
-void AurFreeFont();
-void AurDeleteAllFonts();
 
-extern int g_DeleteBasicTextures;
 
+//
+//
+//
+//
 //
 
 CAurora* CAurInternal::AuroraInstance;

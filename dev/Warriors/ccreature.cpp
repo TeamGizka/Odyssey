@@ -138,7 +138,6 @@
 #include "canimationsystem.h"
 #include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
-extern bool g_EndingCombat;
 #define SOUND_LIMITER_LANDING           3
 #define LANDING_EFFECT_DURATION         1200
 #define SAFE_POINT_TOLERANCE            0.2f
@@ -164,13 +163,14 @@ extern bool g_EndingCombat;
 #define CRUST_TRAVEL_GIVER              179
 
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
-extern float g_fCombatRunDelay;
-extern float g_fTimeInCombatDirectionForward;
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 // The style whose moves 200 to 202 keep the direction of the creature
 #define STYLE_FIRE              5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
+//
+//
+//
 //
 //
 //
@@ -4491,18 +4491,18 @@ void CCreature::SetAlignment(int nAlignment)
         {
             if (AsCPlayerCreature())
             {
-                SetStatus(STATUS_ALIGNMENT_RAISED, TRUE, (unsigned long)-1, 2.0f);
+                SetStatus(STATUS_ALIGNMENT_RAISED, TRUE);
             }
         }
         else
         {
             if (AsCPlayerCreature())
             {
-                SetStatus(STATUS_ALIGNMENT_LOWERED, TRUE, (unsigned long)-1, 2.0f);
+                SetStatus(STATUS_ALIGNMENT_LOWERED, TRUE);
             }
         }
 
-        SetStatus(STATUS_REWARDS_PENDING, TRUE, (unsigned long)-1, 2.0f);
+        SetStatus(STATUS_REWARDS_PENDING, TRUE);
 
         if (nAlignment < 0)
         {
@@ -4863,10 +4863,10 @@ void CCreature::EvasionCallBack(CAurObject* pObject, char* szEvent, void* pData,
         {
             if (!pCreature->m_nCombatState && pCreature->GetStatus(STATUS_EVASION))
             {
-                pCreature->SetStatus(STATUS_EVASION, FALSE, (unsigned long)-1, 2.0f);
+                pCreature->SetStatus(STATUS_EVASION, FALSE);
                 if (pCreature->AsCPlayerCreature())
                 {
-                    pCreature->SetStatus(STATUS_NO_PLAYER_MOVE, FALSE, (unsigned long)-1, 2.0f);
+                    pCreature->SetStatus(STATUS_NO_PLAYER_MOVE, FALSE);
                     Vector vSafe(0.0f, 0.0f, 0.0f);
                     if (!g_pAppBase->GetCampaign()->GetActiveArea()->ComputeSafeLocation(pCreature->m_cPositional.GetPosition(), 5.0f, &pCreature->m_cPathInfo, FALSE, &vSafe, NULL, TRUE, TRUE, FALSE))
                     {
@@ -6577,7 +6577,7 @@ int CCreature::WalkUpdateLocation()
 }
 
 // PC 0x004BBFC0
-BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, unsigned long oidIgnore)
+BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, OBJECT_ID oidIgnore)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     int nRoom = 0;
@@ -6632,7 +6632,7 @@ BOOL CCreature::SafePoint(const Vector& vPoint, BOOL bIgnoreActions, unsigned lo
 }
 
 // PC 0x004BC330
-BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight)
+BOOL CCreature::GetIsInUseRange(OBJECT_ID oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
     Vector vUsePosition;
@@ -6679,7 +6679,7 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgn
 }
 
 // PC 0x004B7050
-BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange)
+BOOL CCreature::GetUseRange(OBJECT_ID oidObject, Vector& vUsePosition, float& fUseRange)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     fUseRange = GetPersonalSpace();
@@ -7457,7 +7457,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pForcedAction)
     CAIActionNode* pNode = new CAIActionNode;
     BOOL bWalkStraightLineToPoint = TRUE;
     float fTimeout = 20.0f;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     pNode->m_bInterruptable = TRUE;
     if (pForcedAction->m_oidTargetObject == (unsigned long)-1)
     {
@@ -7810,7 +7810,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
         {
             GetCGameObject_AI()->m_nSpellId = nSpell;
         }
-        unsigned long oidSpellTarget = oidTarget.GetId();
+        OBJECT_ID oidSpellTarget = oidTarget.GetId();
         if (GetCGameObject_AI())
         {
             GetCGameObject_AI()->m_oidSpellTarget = oidSpellTarget;
@@ -8116,7 +8116,7 @@ void CCreature::EndBlockEffects(BOOL bClearStatus)
 {
     if (bClearStatus)
     {
-        SetStatus(STATUS_BLOCKING, FALSE, (unsigned long)-1, 2.0f);
+        SetStatus(STATUS_BLOCKING, FALSE);
     }
 
     int nEffect = CRUST_EFFECT_BLOCK;
@@ -9166,7 +9166,7 @@ void CCreature::EndLookAt()
 }
 
 // PC 0x004B7820
-BOOL CCreature::LookAt(unsigned long oidTarget, float fRange, BOOL bHalfRange)
+BOOL CCreature::LookAt(OBJECT_ID oidTarget, float fRange, BOOL bHalfRange)
 {
     CExoString sNode;
     if (!GetAnimBase() || GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
@@ -11296,11 +11296,11 @@ void CCreature::StartCharging()
 // PC 0x004C2A60
 void CCreature::StopCharging()
 {
-    SetStatus(STATUS_CHARGING, FALSE, (unsigned long)-1, 2.0f);
+    SetStatus(STATUS_CHARGING, FALSE);
 }
 
 // PC 0x004C2A80
-int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, unsigned long oidCreator, int& bBlocked)
+int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, OBJECT_ID oidCreator, int& bBlocked)
 {
     int nResistances = 0;
     bBlocked = FALSE;
@@ -11438,7 +11438,7 @@ BOOL CCreature::UpdateStatusOnEffectRemoval(CGameEffect* pEffect, unsigned short
                 bFound = TRUE;
             }
         }
-        SetStatus(nStatus, bFound, (unsigned long)-1, 2.0f);
+        SetStatus(nStatus, bFound);
     }
     return bFound;
 }
@@ -16386,7 +16386,7 @@ void CCreature::ResetHeight()
 char* SetCreatureIllumination(char* sArguments)
 {
     static char sResult[256];
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     Vector vColor(0.0f, 0.0f, 0.0f);
     float fTime;
     if (sscanf(sArguments, "%d (%f,%f,%f) %f", &oidCreature, &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fTime) != 5)
@@ -16433,7 +16433,7 @@ char* SetCreatureIllumination(char* sArguments)
 char* RestoreCreatureIllumination(char* sArguments)
 {
     static char sResult[256];
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     if (sscanf(sArguments, "%d", &oidCreature) != 1)
     {
         strcpy(sResult, "RestoreCreatureIllumination : invalid argument\n");

@@ -1,6 +1,5 @@
 #ifndef _VMACHINECOMMANDS_H_
 #define _VMACHINECOMMANDS_H_
-
 #include "../script/script.h"
 
 class CResGFF;
@@ -18,7 +17,6 @@ extern int E3;
 extern int Kiosk;
 extern int CoverMount;
 extern BOOL Preorder;
-
 
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
@@ -1137,7 +1135,7 @@ public:
     virtual CExoString GetGameDefinedStructureName(int nEngineStructure);
     virtual CExoString GetDebuggerLabelName(int nDebuggerLabel);
     virtual void GetEngineStructureWatchView(int nEngineStructure, void* pStructure, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
-    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
+    virtual void GetObjectWatchView(OBJECT_ID oidObject, int* pnEntries, CExoString** ppNames, CExoString** ppValues);
     virtual int DebugGUIStart();
     virtual void DebugGUIStop();
     virtual void DebugGUISendMessageTo(char* pMessage, int nSize);
@@ -1800,5 +1798,7 @@ public:
     int ExecuteCommandGetModule(int nCommandId, int nParameters);
     int ExecuteCommandGetResistanceOverride(int, int);
 };
+extern const float fSepiaDesaturation;
+extern const Vector vSepiaColor;
 
 #endif

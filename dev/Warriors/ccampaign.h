@@ -121,7 +121,7 @@ class CTagLookupEntry
 {
 public:
     unsigned long m_nHash;                  // +0
-    unsigned long m_oidObject;              // +4
+    OBJECT_ID m_oidObject;                  // +4
     CExoString m_sTag;                      // +8
 };
 
@@ -189,7 +189,7 @@ public:
     void GetSavedGameImage(BOOL bFullScreen, BOOL bNow);
     void ActivateMiniGame(unsigned long nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bTwoPlayers, int nSecondGamepad, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
-    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy = 1);
+    void AddObjectToTagLookup(const CExoString& sTag, OBJECT_ID oidObject, unsigned long nGrowBy = 1);
     void ClearTagLookup();
     unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth = 0, int nObjectType = 0);
     void StartCutscene(CObjectId oidConversationOwner, BOOL bConversation, BOOL bScript, float fSnapAngle, float fSnapRange, BOOL bEnableInput);
@@ -312,7 +312,7 @@ public:
     BOOL m_bCombatStyleShoutOverride;        // +792
     int m_nCountYPound;                     // +796
     int m_nInGameLoopTab;                   // +800
-    unsigned long m_oidLastConversationSpeaker; // +804
+    OBJECT_ID m_oidLastConversationSpeaker; // +804
     CExoString m_sMostRecentSavePath;       // +808
     CExoString m_sMostRecentSave;           // +820
     int m_nDialogShotConstraint;            // +832

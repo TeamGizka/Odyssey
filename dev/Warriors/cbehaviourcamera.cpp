@@ -86,7 +86,7 @@ const float FLY_CAMERA_SPEED = 15.0f;
 #define STATUS_NEAR_WALL                60
 #define ACTION_CAMERA_TURN              2
 #define ACTION_CAMERA_LOOK              3
-extern int WindowActive;
+//
 
 static BOOL KingdomHandleInputWasCalled = FALSE;      // PC 0x0076C5B0, the look input counts this frame
 float CameraLookUp = 30.0f;

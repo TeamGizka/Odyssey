@@ -51,12 +51,12 @@ public:
     ~CScriptEvent();
 
     int GetInteger(int nIndex);
-    unsigned long GetObjectID(int nIndex);
+    OBJECT_ID GetObjectID(int nIndex);
     CExoString GetString(int nIndex);
     BOOL operator==(const CScriptEvent& cEvent) const;
     BOOL operator!=(const CScriptEvent& cEvent) const;
     void SetInteger(int nIndex, int nValue);
-    void SetObjectID(int nIndex, unsigned long oidValue);
+    void SetObjectID(int nIndex, OBJECT_ID oidValue);
     void SetString(int nIndex, const CExoString& sValue);
     void CopyScriptEvent(CScriptEvent* pEvent);
     BOOL SaveEvent(CResGFF* pRes, CResStruct* pTopStruct);

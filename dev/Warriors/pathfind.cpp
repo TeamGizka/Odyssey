@@ -2100,7 +2100,7 @@ BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathI
 }
 
 // PC 0x00477230
-BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore)
+BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, OBJECT_ID oidIgnore)
 {
     Vector vPosition = vStart;
     float fLength = magnitude(vEnd - vStart);

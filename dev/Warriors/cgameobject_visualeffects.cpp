@@ -71,7 +71,7 @@ BOOL CGameObject_VisualEffects::FireAndForget(CResRef& cResRef, const Vector& vP
 }
 
 // PC 0x004E3DB0
-BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset)
+BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, OBJECT_ID oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset)
 {
     if (m_pParent->AsCArea())
     {

@@ -128,9 +128,6 @@ const float DEFAULT_ANIMATION_SPEED = 1.0f;
 #define APPEARANCE_TRANSFORM_SOURCE     48
 #define APPEARANCE_TRANSFORM_TARGET     60
 
-extern const int dumpState;                     // whether the animations played are written to the log
-extern const int combatinputstyle;              // which QUEUE_RULE_ flags hold for the moves the player asks for
-extern const int combatinputstylemaxmoves;      // of the moves the player asks for
 
 // The rules of the moves the player asks for (combatinputstyle)
 #define QUEUE_RULE_LIMIT                0x02    // no more than combatinputstylemaxmoves
@@ -140,6 +137,9 @@ extern const int combatinputstylemaxmoves;      // of the moves the player asks 
 #define QUEUE_RULE_TRANSITIONS          0x40    // transitions stand between the moves
 
 // The states of a resource image file (CExoResMan::GetResourceImageFileState)
+//
+//
+//
 //
 //
 //
@@ -166,7 +166,7 @@ extern const int combatinputstylemaxmoves;      // of the moves the player asks 
 int g_nOverrideFocusCost = 0;
 
 // Set while the player leaves combat, no creature goes back to its ready animation then
-extern bool g_EndingCombat;
+//
 
 // PC 0x00441870
 CCombatAnimation::CCombatAnimation(CCreature* pCreature)

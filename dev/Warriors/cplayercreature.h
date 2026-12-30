@@ -12,14 +12,14 @@
 #include "cgem.h"
 
 class CJournal;
-class CArea;
-class CTrigger;
+
+
 class CCameraParameters;
 class CActionTrigger;
 class CGem;
 class CStyleDescriptor;
 class CCameraCombat;
-class CAurBehavior;
+
 class CInputTypeManager;
 class CCamTransitionManager;
 class CCameraKingdom;
@@ -69,9 +69,6 @@ class CCutsceneCamera;
 class CHenchmanInfo
 {
 public:
-
-
-
 
     CExoString m_sTag;                      // +0
     unsigned char m_pStates[4];             // +12, by henchman state type
@@ -593,5 +590,8 @@ public:
     int m_nAppearance;                  // +4840
     float m_fFocusTimeFactor;           // +4844, what the focus mode was entered with
 };
+extern bool g_EndingCombat;
+extern const BOOL EnableDebugMenu;
+extern BOOL g_ltiQuickSave;
 
 #endif

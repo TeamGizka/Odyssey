@@ -61,8 +61,8 @@ public:
     Vector GetPosition();
     void ReportEffectLodability();
     void SetDeletedByLod();
-    BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, unsigned long oidTarget, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
-    BOOL FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, unsigned long oidTarget);
+    BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned long nDuration, EffectLodability eLod, OBJECT_ID oidTarget, OBJECT_ID oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
+    BOOL FireAndForget(CResRef& cModel, EffectLodability eLod, const Vector& vPosition, OBJECT_ID oidTarget);
     void UnloadVisualEffect();
     void ApplyTextureReplace();
     void ApplyEnvironmentMap();
@@ -99,8 +99,8 @@ public:
     CExoString m_sProgModel;                // +24, the model of the hard coded part
     CExoString m_sProgTexture;              // +36
     Vector m_vOffset;                       // +48
-    unsigned long m_oidTarget;              // +60
-    unsigned long m_oidCreator;             // +64
+    OBJECT_ID m_oidTarget;                  // +60
+    OBJECT_ID m_oidCreator;                 // +64
     unsigned long m_nAnimationTime;         // +68, what remains of the animation, in milliseconds
     unsigned short m_nAnimationState;       // +72, VISUAL_EFFECT_
     CAurObject* m_pModel;                   // +76

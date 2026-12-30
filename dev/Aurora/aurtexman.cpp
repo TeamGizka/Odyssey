@@ -22,11 +22,11 @@ void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw);
 void AurResFree(void* pResource, int nSize);
 unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
 void AurResFreeDataBytes(void* pResource, unsigned char* pData);
-void AurFreeFont();
-void AurInitFont();
 
 #define TEXTURE_HASH_PRIME 65101
 
+//
+//
 //
 
 //
@@ -39,9 +39,9 @@ void AurInitFont();
 #define BUMP_TYPE_BUMPMAP           1
 #define BUMP_TYPE_NORMALMAP         2
 
-extern int initialized;
-extern int skippauseplaneforscreenshot;
-extern int visualizepass6;
+
+//
+//
 
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 float g_fDynamicMemoryRatio = 0.5f;

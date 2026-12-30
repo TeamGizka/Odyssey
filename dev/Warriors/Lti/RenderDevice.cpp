@@ -54,8 +54,8 @@
 
 #define WINDOW_POSITION_FLAGS   (SWP_FRAMECHANGED | SWP_NOCOPYBITS)
 
-extern HWND ApplicationWindow;
-extern bool g_bUseVertexOpts;
+//
+
 int AurWindowUp();
 
 static void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eFormat, const D3DFORMAT& eDepthFormat, UINT nRefreshRate)

@@ -39,7 +39,7 @@ List<TraceString*> TraceStrings;
 
 extern BOOL g_ltiShowHud;
 int countreset();
-void AurInitFont();
+//
 
 int SetConsoleFont(char* szFontName)
 {

@@ -538,7 +538,6 @@ typedef int (*BSPSearchCallback)(BSPNode*, void*);
 typedef int (*BSPHitCallback)(BSPNode*, Vector, Vector, Vector*);
 typedef void (*BSPPlaneCallback)(BSPNode*, void*, List<Plane>&);
 
-
 enum BSPFaceSide
 {
     BSP_FACE_NEGATIVE = 1,
@@ -565,5 +564,6 @@ void BSPTraverseVolumeApprox(BSPNode* pNode, const Vector& vPoint,
                               List<Plane>& planes,
                               void (*pCallback)(BSPNode*, void*, List<Plane>&),
                               void* pData);
+int FloorLogBase2(unsigned long nValue);
 
 #endif

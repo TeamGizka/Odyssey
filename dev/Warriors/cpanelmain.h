@@ -72,7 +72,7 @@ public:
 
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
-    void SetEntry(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender);
+    void SetEntry(const CExoLocString& lsText, OBJECT_ID oidSpeaker, unsigned char nGender);
     void ResizePanel(float fDuration);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     CExoString GetEntryText();
@@ -119,8 +119,8 @@ public:
     void OnExitButton(CGuiControl* pControl, long nParam);
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
-    void SetEntry(const CExoString& sEntry, unsigned long oidOwner);
-    void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
+    void SetEntry(const CExoString& sEntry, OBJECT_ID oidOwner);
+    void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, OBJECT_ID oidPlayer, OBJECT_ID oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
     void ResizePanel(float fDuration);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
 
@@ -131,8 +131,8 @@ public:
     CGuiLabel m_lblArrowLeft;               // +1568
     CGuiLabel m_lblArrowRight;              // +2064
     BOOL m_bNoReplies;                       // +2560
-    unsigned long m_oidOwner;               // +2564
-    unsigned long m_oidPlayer;              // +2568
+    OBJECT_ID m_oidOwner;                   // +2564
+    OBJECT_ID m_oidPlayer;                  // +2568
     unsigned long m_nEntry;                 // +2572
     BOOL m_bEndOfConversation;               // +2576
     int m_nSelectedReply;                   // +2580
@@ -153,7 +153,7 @@ public:
     CPanelFloatingText(CManagerWarriors* pManager);
 
     void ResizeForCurrentText();
-    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, BOOL bBark);
+    void SetText(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender, BOOL bBark);
 
     CGuiLabel m_lblText;                    // +212
     CGuiLabel m_lblClose;                   // +708
@@ -161,7 +161,7 @@ public:
     int m_nRight;                           // +1700
     int m_nBottom;                          // +1704
     int m_nWidth;                           // +1708
-    unsigned long m_oidSpeaker;             // +1712
+    OBJECT_ID m_oidSpeaker;                 // +1712
 };
 
 ///////////////////////////////////////////////////////////////////////////////

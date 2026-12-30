@@ -1618,7 +1618,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
                     }
                     else
                     {
-                        unsigned long oidObject = 0;
+                        OBJECT_ID oidObject = 0;
                         for (unsigned int nDigit = 0; nDigit < 8; nDigit++)
                         {
                             char cDigit = psVariableValue->CStr()[nDigit];

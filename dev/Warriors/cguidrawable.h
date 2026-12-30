@@ -22,8 +22,8 @@ class CGuiText;
 class CGuiImage;
 class CGuiBorder;
 class CGuiIndicator;
-class CGuiObject;
-class CGuiControl;
+
+
 class CResGFF;
 class CResStruct;
 class CAurScene;

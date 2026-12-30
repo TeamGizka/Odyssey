@@ -1,6 +1,5 @@
 #ifndef AURSCENE_H
 #define AURSCENE_H
-
 #include "aurora.h"
 #include "aurlist.h"
 #include "aurpointer.h"
@@ -453,7 +452,6 @@ public:
     static Quaternion m_qLastCameraOrientation;
 
     static int geomFadeEnabled;
-
     RenderOptions m_RenderOptions;
     bool m_bAnimating;
     bool m_bBinsPopulated;
@@ -528,7 +526,6 @@ class SceneNode
 public:
     SceneNode();
     ~SceneNode();
-
     List<PartTriMesh*> m_lstTriMeshes;
     List<PartEmitter*> m_lstEmitters;
     List<PartLight*> m_lstLights;
@@ -556,7 +553,6 @@ public:
     int RoomGobCount();
     Gob* GetRoomGob(int nIndex);
     int PlayAnimation(char* sAnimation, float fSpeed = 1.0f, int nFlags = 8, float fBlend = 0.0f, float fStart = -1.0f);
-
     Vector m_vMinimum;
     Vector m_vMaximum;
     TightList<CAurRoom*> m_lstVisibleRooms;
@@ -577,7 +573,6 @@ public:
 
 extern List<Scene*> Scenes;
 extern CHitInfo DefaultHitInfo;
-
 CAurScene* NewCAurScene(char* sName);
 Scene* FindScene(char* sName);
 void SetShadowStencilBuffer();
@@ -592,5 +587,10 @@ bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation);
 Vector AurGetGlobalWindVariation();
 bool AurSetGlobalWindUpdate(float fInterval);
 void AurSetRimLightFadeEnabled(bool bEnabled);
+extern int skippauseplaneforscreenshot;
+bool AurSetGlobalWindGustMax(float fGustMax);
+extern bool g_bNeedDistortion;
+extern float fShadowRadiusHack;
+extern int g_nEmittersOldSort;
 
 #endif

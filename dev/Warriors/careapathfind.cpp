@@ -54,7 +54,7 @@
 #define AREA_AWAY_FORWARD_DIAGONAL_WEIGHT   4.0f
 
 // PC 0x00411380
-Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover)
+Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, OBJECT_ID oidMover)
 {
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
     Vector vDifference = vAwayFrom - vStart;

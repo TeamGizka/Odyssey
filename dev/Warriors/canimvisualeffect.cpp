@@ -12,7 +12,7 @@
 #include "cobjectid.h"
 #include "canimvisualeffect.h"
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 // PC 0x005011C0
 CAnimBaseVisualEffect::CAnimBaseVisualEffect()

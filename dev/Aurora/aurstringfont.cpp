@@ -20,7 +20,7 @@
 
 float LTI_GetFontScale();
 
-extern void* g_csForceLoad;
+//
 
 List<CAurFont*> CAurFont::s_LoadedFontList;
 CStringColor g_cSavedCol;

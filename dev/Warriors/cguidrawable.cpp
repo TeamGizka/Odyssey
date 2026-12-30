@@ -22,7 +22,6 @@
 #include "carea.h"
 #include "../exobase/xbox_port/iniparser.h"
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 Vector CGuiDrawable::NO_COLOURING(-1.0f, -1.0f, -1.0f);
 
@@ -30,6 +29,7 @@ float CGuiDrawable::m_fAlphaPulseTimer = 0.75f;
 float CGuiDrawable::m_fPulsingAlpha = 1.0f;
 BOOL CGuiDrawable::m_bAlphaPulsingUp;
 
+//
 //
 //
 //

@@ -54,8 +54,8 @@
 #define MOVE_NONE                   -1
 #define ZOT_RADIUS_DRIFT_BACK       -5
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
+//
 //
 //
 //

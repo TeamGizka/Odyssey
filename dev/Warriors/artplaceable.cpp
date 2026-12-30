@@ -1363,7 +1363,7 @@ CGridPatch* CArtPlaceable::GetPatch(int nPatch)
 //
 
 // PC 0x004A95F0
-int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
+int CArtPlaceable::Use(char* sUse, OBJECT_ID oidUser, bool bForce)
 {
     if (!m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL))
     {

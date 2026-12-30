@@ -20,7 +20,7 @@
 #define ANIMATION_DOOR_OPENED2          306
 #define ANIMATION_DOOR_CLOSED           307
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 BOOL CAnimBaseDoor::LoadModel(CResRef cResRef, unsigned char nType)
 {

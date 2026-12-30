@@ -467,8 +467,8 @@ void CPanelInGameLoop::CreatePanel()
 // Dead code: not in the PC executable
 void CPanelInGameLoop::FreeFrameBufferTextures()
 {
-    extern BOOL g_bBeginScene;
-    extern BOOL g_bDrawThisFrame;
+
+//
 
     if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
     {

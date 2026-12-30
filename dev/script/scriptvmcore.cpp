@@ -2331,7 +2331,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
             else if (nType == VM_STACK_OBJECT)
             {
                 int nObject = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
-                unsigned long oidObject = OBJECT_INVALID;
+                OBJECT_ID oidObject = OBJECT_INVALID;
                 if (nObject == 1)
                 {
                     oidObject = OBJECT_INVALID;

@@ -31,10 +31,10 @@ public:
     virtual void ShutDown(BOOL bReleaseRenderer) = 0;
 };
 
-CAurInternal* NewCAurora(); void DestroyCAurora();
-void AurTextureRefreshAll(); void AurStringsFree(); void AurFreeFont();
+CAurInternal* NewCAurora();
+void AurTextureRefreshAll();
 void SetJadeCursor();
-void AurRenderStrings();
+
 int GetPerfTime();
 
 float DeltaT = 0.1f;

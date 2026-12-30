@@ -7,10 +7,10 @@
 #include "cgameobject.h"
 
 class CActionTrigger;
-class CAurCamera;
+
 class CAurPart;
 class CCutsceneCamera;
-class CGameObject;
+
 class CBezierTrack;
 class CCameraParameters;
 class CCamTransitionManager;

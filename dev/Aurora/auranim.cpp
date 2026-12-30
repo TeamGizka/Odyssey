@@ -26,7 +26,7 @@ AnimRun* AnimRun::m_pTraceRun = NULL;
 float AnimRun::m_AnimLength = 0;
 float* pdanglybonecolliderscmpDistances = NULL;
 bool g_bPlayAnimationNullCalled = false;
-extern char* g_sConsoleBuffer;
+
 extern List<Gob*> gobs;
 
 

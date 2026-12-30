@@ -1,6 +1,5 @@
 #ifndef RENDERDEVICE_H
 #define RENDERDEVICE_H
-
 #include <d3d9.h>
 #include "linklist2.h"
 
@@ -48,5 +47,6 @@ public:
     DWORD m_bWindowed : 1;                  // +1520
     DWORD m_dwModeFlagsUnused : 31;
 };
+extern bool g_bUseVertexOpts;
 
 #endif

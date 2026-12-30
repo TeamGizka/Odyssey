@@ -48,7 +48,7 @@ public:
     BOOL SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial = FALSE);
     void SetInitialProbabilities();
     BOOL SetAttackPattern(int nPattern);
-    void SetCreature(unsigned long oidCreature, CCreature* pCreature)
+    void SetCreature(OBJECT_ID oidCreature, CCreature* pCreature)
     {
         m_oidCreature.m_nId = oidCreature;
         m_pCreature = pCreature;

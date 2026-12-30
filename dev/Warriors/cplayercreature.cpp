@@ -202,7 +202,6 @@ int g_DIKF6WASUP = 1;
 #define PLAYER_SAFE_RANGE               1000.0f
 
 extern BOOL g_bOverrideStartPosition;
-extern const int focusmodefuzzyness;
 // the range of the henchman triggers searched around the player
 #define HENCHMAN_TRIGGER_RANGE      100.0f
 // how far behind the start of a combat its save puts the player
@@ -219,6 +218,7 @@ extern const int focusmodefuzzyness;
 // the updates the camera waits for the end of a combat
 #define COMBAT_END_TIMEOUT              300
 extern Vector g_vPlayerStartPosition;
+//
 //
 //
 
@@ -1965,7 +1965,7 @@ extern float g_fTimeInCombatDirectionForward;
 extern int g_nLastCombatMoveDirection;
 
 // the update counter of the main loop (WinMain.cpp)
-extern unsigned __int64 g_nCurrentUpdate;
+//
 
 // PC 0x004F0760
 void CPlayerCreature::UpdateHenchman()

@@ -1,6 +1,5 @@
 #ifndef _CMOVEDATA_H_
 #define _CMOVEDATA_H_
-
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "cobjectid.h"
@@ -16,7 +15,6 @@ class CMoveDataCreature;
 #define MOVE_FLAG_FORCED            4
 #define MOVE_FLAG_NO_COLLISION      8
 #define MOVE_FLAG_ALL               0x1F
-
 inline void SetVector(Vector& vResult, const float& fX, const float& fY, const float& fZ)
 {
     vResult.m_fX = fX;
@@ -151,5 +149,7 @@ public:
 
     CGroundPile* m_pGroundPile;             // +144
 };
+extern float g_fCombatRunDelay;
+extern float g_fTimeInCombatDirectionForward;
 
 #endif

@@ -19,7 +19,7 @@ const float CULL_VECTOR_KEY_TOLERANCE = 0.0001f;
 MdlNode* ParseNode(char* sField, MaxTree* pTree);
 ModelParsingFlags g_ModelParsingFlags;
 int countcontrollers = 0;
-extern List<Model*> Models;
+//
 
 int uselastsupermodelname = 0;
 char* lastsupermodelname = NULL;

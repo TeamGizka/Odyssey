@@ -118,12 +118,12 @@
 // Deletes an object the application owns
 #define APP_DELETE(p)               if (p) { delete p; p = NULL; }
 #define STATUS_HEALING              5
-extern int WindowActive;
-extern int g_DeleteBasicTextures;
-extern HWND g_hWnd;
-extern BOOL g_bBeginScene;
-extern BOOL g_bDrawThisFrame;
-extern bool g_ShuttingDown;
+
+//
+//
+//
+//
+//
 // The page a reboot hands on to the next title
 struct LAUNCH_DATA
 {
@@ -199,9 +199,6 @@ BOOL Preorder = FALSE;
 BOOL gUsingDVD = FALSE;
 int gUseVince = 0;
 
-extern BOOL g_bAreaOverride;
-extern const float fSepiaDesaturation;
-extern const Vector vSepiaColor;
 const Vector focusmodesatcolor1(1.0f, 1.0f, 1.0f);
 const Vector focusmodesatcolor2(1.0f, 1.0f, 1.0f);
 const float focusmodesat1 = 0.0f;
@@ -211,6 +208,9 @@ bool g_bLaunchedByJade = false;
 bool g_PrevJadeTimeout = false;
 static float s_fHenchmenRimTime = 0.0f;
 
+//
+//
+//
 //
 //
 //

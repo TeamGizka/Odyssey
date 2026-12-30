@@ -186,7 +186,7 @@ public:
         m_nFaction = nFaction;
     }
     void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
-    void SetLockOrientationToObject(unsigned long oidTarget);
+    void SetLockOrientationToObject(OBJECT_ID oidTarget);
     CObjectId GetLockOnTarget() const { return m_oidLockOnTarget; }
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
     unsigned long AIActionPauseConversation(CAIActionNode* pNode);
@@ -207,19 +207,19 @@ public:
 
     CExoString GetHeartbeatScriptName();
     CResRef GetConversationResref();
-    void SetConversationDelay(float fDelay, unsigned long oidSpeaker);
+    void SetConversationDelay(float fDelay, OBJECT_ID oidSpeaker);
     BOOL GetConversationDelay();
     BOOL GetConversationAlienVOSkip();
     BOOL GetConversationInterruptable() { return TRUE; }
     BOOL SendConversationEntry(unsigned long nEntry, BOOL bOneLiner);
     BOOL SendConversationReplies();
     BOOL ReplyConversation(BOOL bPlayer, unsigned long nReply, BOOL bEscape, unsigned long nEntry);
-    void SetConversationOwner(unsigned long oidOwner);
+    void SetConversationOwner(OBJECT_ID oidOwner);
     void SetFloatingTextDuration(float fDuration);
     void UpdateFloatingTextDuration();
     void SetPlayerReplyEmotion(unsigned long nEmotion);
     void SetPlayerReplyAnimation(unsigned long nAnimation);
-    BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPlayHello, BOOL bWideScreen);
+    BOOL StartConversation(OBJECT_ID oidTarget, const CResRef& cDialog, BOOL bPlayHello, BOOL bWideScreen);
     BOOL StopConversation();
     BOOL IsInConversation() { return m_pConversation != NULL; }
     void SetConversationAutoFace(BOOL bAutoFace)
@@ -233,7 +233,7 @@ public:
             m_bConversationAutoFace = bAutoFace;
         }
     }
-    void SetConversationOwnerForCamera(unsigned long oidOwner)
+    void SetConversationOwnerForCamera(OBJECT_ID oidOwner)
     {
         if (m_pConversation)
         {
@@ -244,10 +244,10 @@ public:
             m_oidOwnerForCamera = oidOwner;
         }
     }
-    BOOL RemoveObjectFromConversation(unsigned long oidObject);
-    BOOL RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, BOOL bVisible);
+    BOOL RemoveObjectFromConversation(OBJECT_ID oidObject);
+    BOOL RunConversationOneLiner(const CExoString& sConversation, OBJECT_ID oidListener, BOOL bVisible);
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
-    unsigned long GetConversationSpeaker()
+    OBJECT_ID GetConversationSpeaker()
     {
         if (m_pConversation)
         {
@@ -255,7 +255,7 @@ public:
         }
         return 0xFFFFFFFF;
     }
-    unsigned long GetConversationListener()
+    OBJECT_ID GetConversationListener()
     {
         if (m_pConversation)
         {
@@ -275,7 +275,7 @@ public:
         }
     }
     BOOL UpdateConversation();
-    void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip);
+    void DisplayFloatingText(CExoLocString sText, OBJECT_ID oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip);
 
     CGameObject* m_pParent;                 // +0
     CGameObject* GetParent() const { return m_pParent; }
@@ -296,15 +296,15 @@ public:
     unsigned long m_nAnimationStartCalendarDay; // +56
     unsigned long m_nAnimationStartTimeOfDay;   // +60
     Vector m_vLockOrientation;              // +64
-    unsigned long m_oidSpellTarget;         // +76
+    OBJECT_ID m_oidSpellTarget;             // +76
     int m_nSpellId;                         // +80
     CObjectId m_oidLockOnTarget;            // +84
     BOOL m_bDelayedConversation;                 // +88
-    unsigned long m_oidDelayedConversation; // +92
+    OBJECT_ID m_oidDelayedConversation; // +92
     CResRef m_cConversation;                // +96
     BOOL m_bConversationOneLiner;            // +112
     CConversation* m_pConversation;         // +116
-    unsigned long m_oidConversationOwner;   // +120
+    OBJECT_ID m_oidConversationOwner;       // +120
     int m_nConversationEntry;               // +124
     int m_nConversationReply;               // +128
     int m_nConversationState;               // +132
@@ -312,7 +312,7 @@ public:
     int m_nConversationFlags;               // +140
     unsigned long m_nConversationResumeCount; // +144
     BOOL m_bConversationAutoFace;            // +148
-    unsigned long m_oidOwnerForCamera;      // +152
+    OBJECT_ID m_oidOwnerForCamera;          // +152
     int m_nPlayerReplyAnimation;            // +156
     unsigned long m_nFloatingTextCalendarDay; // +160
     unsigned long m_nFloatingTextTimeOfDay;     // +164

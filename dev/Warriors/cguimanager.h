@@ -156,11 +156,11 @@ enum ePanelTypes
 class CGuiFade;
 class CRoom;
 class CManagerWarriors;
-class CStore;
+
 class CStyleDescriptorSimple;
 class CPanelCombatStyleSelector1;
 
-class C2DA;
+
 
 //
 //

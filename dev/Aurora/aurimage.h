@@ -46,7 +46,6 @@ struct TGAOutHeader
     unsigned char nDescriptor;
 };
 #pragma pack(pop)
-
 #define IMAGE_PERLIN_BIAS 127
 
 void ImageFlipY(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
@@ -74,5 +73,6 @@ unsigned char* ImageGetSubImage(unsigned char* pImage, int nWidth, int nHeight, 
                                 int nSubWidth, int nSubHeight);
 void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP, const Vector& vColor);
 void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP, unsigned char* pImage);
+extern int g_nImagesDownSampled;
 
 #endif

@@ -12,7 +12,7 @@ class CResStruct;
 class Vector;
 class CVirtualMachine;
 class CVirtualMachineDebuggerInstance;
-class CScriptCompilerInternal;
+
 
 #define VM_STACK_MAX_COPY_ENTRIES 65536
 #define VM_STACK_COPY_INCREMENT 16
@@ -86,7 +86,7 @@ enum VirtualMachineError
 union CVirtualMachineStackValue
 {
     int m_nInteger;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     float m_fFloat;
     void* m_pEngineStructure;
     CExoString* m_pString;
@@ -150,7 +150,7 @@ class CVirtualMachineCmdImplementer
 {
 public:
     BOOL m_bValidObjectRunScript;
-    unsigned long m_oidObjectRunScript;
+    OBJECT_ID m_oidObjectRunScript;
 
     CVirtualMachineCmdImplementer() {}
     virtual ~CVirtualMachineCmdImplementer() {}
@@ -173,7 +173,7 @@ public:
                                              int* pnEntries,
                                              CExoString** ppNames,
                                              CExoString** ppValues) = 0;
-    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries,
+    virtual void GetObjectWatchView(OBJECT_ID oidObject, int* pnEntries,
                                     CExoString** ppNames,
                                     CExoString** ppValues) = 0;
     virtual int DebugGUIStart() = 0;

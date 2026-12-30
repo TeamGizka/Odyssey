@@ -25,7 +25,7 @@
 
 char* CAnimBase::ANIMATION_NAME_DEFAULT = "pause1";
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 // PC 0x004FEDE0
 CAnimBase::CAnimBase()

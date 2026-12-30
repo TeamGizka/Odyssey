@@ -33,7 +33,7 @@
 #include "cguicontrol.h"
 #include "Lti/RenderSystem.h"
 
-extern int WindowActive;
+//
 
 // The size of a head where the model has no collision part for it
 #define CUTSCENE_HEAD_RADIUS            0.15f
@@ -169,7 +169,7 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned long nState)
             SetPauseConversationStateOff(nState);
         }
         CGameObject* pOwner = m_pOwner;
-        unsigned long oidOwner = pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->m_oidConversationOwner : 0xFFFFFFFF;
+        OBJECT_ID oidOwner = pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->m_oidConversationOwner : 0xFFFFFFFF;
         if (oidOwner == m_pOwner->GetId().GetId())
         {
             if (m_pOwner->GetCGameObject_AI()->m_nConversationResumeCount > 0)

@@ -14,8 +14,8 @@
 #include "Lti\Dx9_State.h"
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
-extern bool g_LogRenderPaths;
-extern bool g_bNeedDistortion;
+//
+//
 
 int totalparticles = 0;
 int totalanimatedparticles = 0;
@@ -52,7 +52,7 @@ const float EMITTER_SETTLED_SPEED_SQUARED = 0.5f;
 #define LIGHTNING_BRANCH_TILT 0.7853982f
 #define LIGHTNING_POSITION_TOLERANCE 0.001f
 #define LIGHTNING_MOVE_TOLERANCE 0.1
-extern int enableshadows;
+
 #define MIN_BIRTH_DISTANCE_SQUARED 2.25f
 
 // Packs four floats from 0 to 1 into a vertex color
@@ -115,7 +115,7 @@ bool PartEmitter::IsRenderable()
     return true;
 }
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 
 // PC 0x0063A0E0
 void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pExtra)

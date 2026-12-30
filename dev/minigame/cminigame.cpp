@@ -57,9 +57,7 @@
 
 #define MG_SECOND_SHIP_DISTANCE         15.0f
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-extern int g_nEmittersOldSort;
 extern int minigamefix;
 
 CMiniGame* g_pMiniGame = NULL;
@@ -73,6 +71,8 @@ static float s_fEndDelay = 0.0f;
 #define MG_RANDOM_RANGE(fMinimum, fMaximum) \
     (((fMinimum) * 1000.0f + rand() % (int)(((fMaximum) - (fMinimum)) * 1000.0f)) / 1000.0f)
 
+//
+//
 //
 //
 //

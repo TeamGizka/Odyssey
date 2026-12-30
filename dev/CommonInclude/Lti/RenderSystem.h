@@ -1,6 +1,5 @@
 #ifndef RENDERSYSTEM_H
 #define RENDERSYSTEM_H
-
 #include "RenderDevice.h"
 #include "Lti/RenderSettings.h"
 
@@ -38,5 +37,6 @@ public:
     static RenderSettings r_settings;
     static BOOL ResetDevice;
 };
+extern HWND ApplicationWindow;
 
 #endif

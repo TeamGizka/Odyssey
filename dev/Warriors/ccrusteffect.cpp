@@ -29,7 +29,6 @@
 #include "cplayercreature.h"
 #include "crules.h"
 
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 #define MAX_CRUST_EFFECTS           500
 #define FIRST_CRUST_EFFECT          2
@@ -77,6 +76,7 @@ CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPendingEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstPostponedEffects;
 CExoArrayList<CCrustEffect*> CCrustEffect::m_lstActiveEffects;
 
+//
 //
 //
 //

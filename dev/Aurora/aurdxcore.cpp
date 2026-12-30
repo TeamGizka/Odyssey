@@ -21,8 +21,8 @@
 
 void FCString_Clean();
 
-extern const D3DFORMAT textureFormatTranslationTable[];
-extern const D3DPRIMITIVETYPE primTypeTranslationTable[];
+//
+//
 #define CUBE_FACE_ALIGNMENT 128
 // The blurred picture of the depth of field: the offset of its texels and its colour, half transparent
 #define DEPTH_OF_FIELD_TEXEL_OFFSET 0.0025f
@@ -60,7 +60,7 @@ struct ConvolutionVertex
 };
 extern char returnvalue[1024];
 extern char* g_sConsoleBuffer;
-extern bool g_LogRenderPaths;
+
 extern unsigned int g_rgbaPauseOverlayColor;
 IDirect3D9* D3DRender::cm_lpd3d;
 IDirect3DDevice9* D3DRender::cm_lpd3dDevice;
@@ -797,8 +797,8 @@ static void ClampLong(long& nValue, long nMinimum, long nMaximum)
 
 extern int counttrans;
 
-extern bool g_LogRenderPaths;
-int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
+//
+//
 
 // PC 0x005C7C70
 int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)

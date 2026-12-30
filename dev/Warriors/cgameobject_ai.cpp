@@ -1276,7 +1276,7 @@ void CGameObject_AI::ClearAllActions()
 }
 
 // PC 0x004D95C0
-void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
+void CGameObject_AI::SetLockOrientationToObject(OBJECT_ID oidTarget)
 {
     CGameObject* pTarget;
     if (oidTarget != CObjectId::INVALID_ID && oidTarget != m_pParent->GetId().GetId() &&
@@ -1367,7 +1367,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     }
 
     VM_DEBUG_PRINTF("Close Object\n");
-    unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
     Vector vPosition;
     float fRange;
 
@@ -1422,7 +1422,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
     }
 
     sItem = *(CExoString*)pNode->m_pParameter[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[1];
+    OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[1];
 
     if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, FALSE))
     {
@@ -1463,7 +1463,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidObject = (OBJECT_ID)pNode->m_pParameter[0];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL || pObject->GetDead() == TRUE)
     {
@@ -1514,7 +1514,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidObject = (OBJECT_ID)pNode->m_pParameter[0];
     BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
@@ -1610,7 +1610,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     }
 
     VM_DEBUG_PRINTF("Open Object\n");
-    unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
     BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     Vector vPosition;
     float fRange;
@@ -1674,7 +1674,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidObject = (OBJECT_ID)pNode->m_pParameter[0];
     BOOL bPlayAnimation = (BOOL)pNode->m_pParameter[1];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
@@ -2630,7 +2630,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[0];
     sDialog = *(CExoString*)pNode->m_pParameter[1];
     int nUseRange = (int)pNode->m_pParameter[2];
     int nDelay = (int)pNode->m_pParameter[3];
@@ -2868,7 +2868,7 @@ void CGameObject_AI::DeactivateAI()
 }
 
 // PC 0x004D9D80
-void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker)
+void CGameObject_AI::SetConversationDelay(float fDelay, OBJECT_ID oidSpeaker)
 {
     m_nConversationState = oidSpeaker;
     if (fDelay == FLT_MAX)
@@ -3189,7 +3189,7 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
 //
 
 // PC 0x004DCC20
-BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPlayHello, BOOL bWideScreen)
+BOOL CGameObject_AI::StartConversation(OBJECT_ID oidTarget, const CResRef& cDialog, BOOL bPlayHello, BOOL bWideScreen)
 {
     CResRef cResRef;
     if (m_pConversation)
@@ -3290,7 +3290,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
 }
 
 // PC 0x004DEC10
-BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, BOOL bVisible)
+BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, OBJECT_ID oidListener, BOOL bVisible)
 {
     CConversation cConversation;
     CExoLocString lsText;
@@ -3320,7 +3320,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
     CConversation* pPrevious = m_pConversation;
     m_pConversation = &cConversation;
     cConversation.m_oidConversationOwner = m_pParent->GetId().GetId();
-    unsigned long oidSpeaker;
+    OBJECT_ID oidSpeaker;
     CConversationAnimation* pAnimations;
     unsigned long nAnimations;
     if (cConversation.GetStartEntryOneLiner(m_pParent, oidSpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
@@ -3594,13 +3594,13 @@ BOOL CGameObject_AI::StopConversation()
 }
 
 // PC 0x004DA1D0
-void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
+void CGameObject_AI::SetConversationOwner(OBJECT_ID oidOwner)
 {
     m_oidConversationOwner = oidOwner;
 }
 
 // PC 0x004DD080
-BOOL CGameObject_AI::RemoveObjectFromConversation(unsigned long oidObject)
+BOOL CGameObject_AI::RemoveObjectFromConversation(OBJECT_ID oidObject)
 {
     if (m_pConversation && m_pParent->GetId().GetId() != oidObject)
     {
@@ -3615,7 +3615,7 @@ BOOL CGameObject_AI::RemoveObjectFromConversation(unsigned long oidObject)
 }
 
 // PC 0x004DD0E0
-void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip)
+void CGameObject_AI::DisplayFloatingText(CExoLocString sText, OBJECT_ID oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, float& fDuration, BOOL bShowPanel, BOOL bBark, BOOL bSkippable, BOOL bVisible, BOOL bAutoSkip)
 {
     CExoString sVoice;
     fDuration = 0.0f;
@@ -3631,7 +3631,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     }
     else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
     {
-        unsigned long oidSpeaker = ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker;
+        OBJECT_ID oidSpeaker = ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker;
         if (oidSpeaker == GetParent()->GetId().GetId())
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);

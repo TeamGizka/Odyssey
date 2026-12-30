@@ -6,7 +6,7 @@
 #include "aurconsole.h"
 
 const int MAX_CONSOLE_LINE = 16384;
-int FloorLogBase2(unsigned long nValue);
+//
 
 char returnvalue[1024];
 char* g_sConsoleBuffer = returnvalue;

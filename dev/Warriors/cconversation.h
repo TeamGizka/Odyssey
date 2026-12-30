@@ -160,7 +160,7 @@ public:
     }
 
     CExoString m_sTag;                      // +0
-    unsigned long m_oidObject;              // +12
+    OBJECT_ID m_oidObject;                  // +12
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -178,16 +178,16 @@ public:
     CConversation();
     virtual ~CConversation() { Cleanup(); }
 
-    void ClearConversationOwnerInObject(unsigned long oidObject);
+    void ClearConversationOwnerInObject(OBJECT_ID oidObject);
     BOOL LoadConversation(CResGFF* pGFF, BOOL bLoadReplies);
-    BOOL RemovePlayer(unsigned long oidPlayer);
+    BOOL RemovePlayer(OBJECT_ID oidPlayer);
     BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
-    void SetPlayer(unsigned long oidPlayer, unsigned char nGender)
+    void SetPlayer(OBJECT_ID oidPlayer, unsigned char nGender)
     {
         m_oidPlayer = oidPlayer;
         m_nPlayerGender = nGender;
     }
-    void SetOwnerForCamera(unsigned long oidOwner);
+    void SetOwnerForCamera(OBJECT_ID oidOwner);
     CGameObject* GetObject(CGameObject* pOwner, int nIndex, BOOL bSpeaker);
     BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, BOOL bReverseCond, int nDesignerNumber);
     void RunScript(CGameObject* pObject, const CExoString& sScript);
@@ -216,16 +216,16 @@ public:
         return CExoString("");
     }
     int GetStartEntry(CGameObject* pOwner);
-    BOOL GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations);
-    static float CalculateTextDuration(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender, unsigned long nMinimum);
+    BOOL GetStartEntryOneLiner(CGameObject* pOwner, OBJECT_ID& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations);
+    static float CalculateTextDuration(const CExoLocString& lsText, OBJECT_ID oidSpeaker, unsigned char nGender, unsigned long nMinimum);
     BOOL HandleReply(BOOL bPlayer, CGameObject* pOwner, unsigned long nReply, BOOL bEscape, unsigned long nEntry);
-    void DisplayConversationEntry(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender);
-    void DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, unsigned long oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear);
+    void DisplayConversationEntry(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender);
+    void DisplayFloatingText(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, OBJECT_ID oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear);
     static void ModifyNonConversationGUIs(BOOL bVisible);
     void SetPlayerReplyEmotion(unsigned long nReply);
     void SetPlayerReplyAnimation(unsigned long nReply);
     BOOL SendConversationEntry(CGameObject* pOwner, unsigned long nEntry, BOOL bOneLiner);
-    void DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer);
+    void DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, OBJECT_ID oidPlayer);
     void Cleanup();
     BOOL SendConversationReplies(CGameObject* pOwner);
 
@@ -236,22 +236,22 @@ public:
     unsigned long m_nStartingEntries;       // +20
     CConversationLinkEntry* m_pStartingEntries;  // +24
     CResRef m_cEndConversation;             // +28
-    unsigned long m_oidPlayer;              // +44
+    OBJECT_ID m_oidPlayer;                  // +44
     unsigned char m_nPlayerGender;          // +48
     BOOL m_bEndOfConversation;              // +52
     unsigned long m_nCurrentEntry;          // +56
     unsigned char m_nCurrentPlayerGender;   // +60
-    unsigned long m_oidLastObject;       // +64
+    OBJECT_ID m_oidLastObject;           // +64
     unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidLastObject : 0xFFFFFFFF; }
-    unsigned long m_oidConversationOwner;   // +68
+    OBJECT_ID m_oidConversationOwner;       // +68
     CConversationTag* m_pTags;              // +72
     unsigned long m_nTags;                  // +76
-    unsigned long m_oidLastEntrySpeaker;    // +80
-    unsigned long m_oidLastReplySpeaker;    // +84
-    unsigned long m_oidSpeaker;             // +88
-    unsigned long m_oidListener;            // +92
+    OBJECT_ID m_oidLastEntrySpeaker;        // +80
+    OBJECT_ID m_oidLastReplySpeaker;        // +84
+    OBJECT_ID m_oidSpeaker;                 // +88
+    OBJECT_ID m_oidListener;                // +92
     BOOL m_bAutoFace;                       // +96
-    unsigned long m_oidOwnerForCamera;      // +100
+    OBJECT_ID m_oidOwnerForCamera;          // +100
     CResRef m_cResRef;                      // +104
     int m_nConversationNumber;              // +120
 };

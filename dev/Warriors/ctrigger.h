@@ -11,7 +11,7 @@
 #include "ctriggergeometry.h"
 
 class CTrigger;
-class CScriptEvent;
+
 // The scripts of a trigger (nwscript SCRIPT_*).
 #define SCRIPT_ONENTER                  1
 #define SCRIPT_ONEXIT                   2

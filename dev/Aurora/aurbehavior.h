@@ -7,7 +7,7 @@
 
 class CAurObject;
 class CAurPart;
-class Gob;
+
 class IDCallBack;
 class CAurBehaviorAttach;
 class CAurBehaviorCameraFollow;

@@ -3,9 +3,9 @@
 
 #include <windows.h>
 #include "exorand.h"
+typedef unsigned long OBJECT_ID;
 typedef unsigned short RESTYPE;
 typedef unsigned long STRREF;
-
 //
 
 class CExoDebug;

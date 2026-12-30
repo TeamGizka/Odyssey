@@ -1,23 +1,18 @@
 #ifndef AURORA_H
 #define AURORA_H
-
 extern float DeltaT;
 #include "aurpointer.h"
 #include "../Math3D/math3d.h"
 #include "aurtypes.h"
-
 void safestrcpy(char* sDest, const char* sSource, int nSize);
 void safesprintf(char* sDest, int nSize, const char* sFormat, ...);
 void safestrcat(char* sDest, const char* sSource, int nSize);
-
 class Vector;
 class Quaternion;
-class Camera;
 class CAurCamera;
 class CAurScene;
 class CAurPart;
 class CAurBehavior;
-class StringGob;
 class OOAnimRun;
 class StringCallBack;
 class IDCallBack;
@@ -26,7 +21,6 @@ class Part;
 class Model;
 class CBaseMaterial;
 class CNodeMaterial;
-
 enum AuroraEvent
 {
     AURORA_EVENT_UPDATE_POSITION = 0,
@@ -241,10 +235,8 @@ class CAurPathInfo
 {
 public:
     enum { COORDINATES_PER_POINT = 3 };
-
     virtual ~CAurPathInfo() {}
     CAurPathInfo();
-
     int m_nCoordinates;
     float* m_pfCoordinates;
 };
@@ -258,7 +250,6 @@ enum AuroraFaceMaterialProperty
     AURORA_FACE_MATERIAL_FOOTSTEPS = 4,
     AURORA_FACE_MATERIAL_PROPERTIES = 5
 };
-
 // Gob::SetLocalMaterialProperty
 enum
 {
@@ -301,7 +292,6 @@ void AurDumpAllDelayFreedTextures();
 void AurTextureSetFrame(char* sName, int nFrame, int nMode);
 extern bool* g_rgbFaceMaterialsTable;
 void AurIncrementGlobalFrameCounter();
-
 class CAurRenderOptions
 {
 public:
@@ -311,7 +301,6 @@ public:
     virtual bool GetBrightenEnabled() = 0;
     virtual void SetFilmNoiseTexture(const char* sTexture) = 0;
     virtual const char* GetFilmNoiseTexture() const = 0;
-
     static void SetAccumulationRatio(float fRatio);
     static float GetAccumulationRatio();
     static void SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha);
@@ -330,7 +319,6 @@ public:
     static void SetWindUpdateLODFar(float fDistance);
     static float GetGrassBinSizeDefault();
     static void SetGrassBinSize(float fSize);
-
     static void GetCharacterFadeDistanceDefault(float* pfNear, float* pfFar);
     static void GetCharacterFadeDistance(float* pfNear, float* pfFar);
     static void SetCharacterFadeDistance(float fNear, float fFar);
@@ -349,7 +337,6 @@ public:
     static void SetGrassFarClip(float fGrassFarClip);
     static void SetGrassNearClip(float fGrassNearClip);
 };
-
 class PostedString
 {
 public:
@@ -367,14 +354,27 @@ public:
     float m_fEndAlpha;
     int m_nColumn;
     int m_nRow;
-
     void Post();
     PostedString(char* szString, int nColumn, int nRow, float fDuration);
     ~PostedString();
 };
-
 void AurPrintString(char* szString, int nColumn, int nRow);
 void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
 void AurFinishGuiStringAsynchReads();
 void AurFinishPostStringAsynchReads();
+void AurInitFont();
+void AurFreeFont();
+void AurDeleteAllFonts();
+void AurStringsFree();
+void AurRenderStrings();
+void DestroyCAurora();
+char* AurGetVersionString(char* sArguments);
+extern bool g_bKeepHistory;
+extern float memoryfree;
+extern int WindowActive;
+extern float FPS;
+extern int MouseX;
+extern int MouseY;
+extern int entertext;
+int AurWindowUp();
 #endif

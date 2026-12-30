@@ -16,7 +16,7 @@ const int CScriptVarTable::VARTYPE_OBJECT = 4;
 const int CScriptVarTable::VARTYPE_LOCATION = 5;
 
 // PC 0x00472810
-CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate)
+CScriptVar* CScriptVarTable::MatchIndex(OBJECT_ID oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate)
 {
     for (int i = 0; i < num; i++)
     {
@@ -51,7 +51,7 @@ CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short 
 }
 
 // PC 0x004724F0
-void CScriptVarTable::DeleteIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType)
+void CScriptVarTable::DeleteIndex(OBJECT_ID oidObject, unsigned short nIndex, unsigned short nType)
 {
     for (int i = 0; i < num; i++)
     {
@@ -64,7 +64,7 @@ void CScriptVarTable::DeleteIndex(unsigned long oidObject, unsigned short nIndex
 }
 
 // PC 0x00472A10
-int CScriptVarTable::GetInt(unsigned long oidObject, unsigned short nIndex)
+int CScriptVarTable::GetInt(OBJECT_ID oidObject, unsigned short nIndex)
 {
     int nValue = 0;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT, FALSE);
@@ -78,7 +78,7 @@ int CScriptVarTable::GetInt(unsigned long oidObject, unsigned short nIndex)
 }
 
 // PC 0x00472A40
-float CScriptVarTable::GetFloat(unsigned long oidObject, unsigned short nIndex)
+float CScriptVarTable::GetFloat(OBJECT_ID oidObject, unsigned short nIndex)
 {
     float fValue = 0.0f;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT, FALSE);
@@ -92,7 +92,7 @@ float CScriptVarTable::GetFloat(unsigned long oidObject, unsigned short nIndex)
 }
 
 // PC 0x00472A70
-CExoString CScriptVarTable::GetString(unsigned long oidObject, unsigned short nIndex)
+CExoString CScriptVarTable::GetString(OBJECT_ID oidObject, unsigned short nIndex)
 {
     CExoString sValue;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_STRING, FALSE);
@@ -106,7 +106,7 @@ CExoString CScriptVarTable::GetString(unsigned long oidObject, unsigned short nI
 }
 
 // PC 0x00472B10
-CObjectId CScriptVarTable::GetObjectA(unsigned long oidObject, unsigned short nIndex)
+CObjectId CScriptVarTable::GetObjectA(OBJECT_ID oidObject, unsigned short nIndex)
 {
     CObjectId oidValue = CObjectId::INVALID_OID;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, FALSE);
@@ -120,7 +120,7 @@ CObjectId CScriptVarTable::GetObjectA(unsigned long oidObject, unsigned short nI
 }
 
 // PC 0x00472B50
-CScriptLocation CScriptVarTable::GetLocation(unsigned long oidObject, unsigned short nIndex)
+CScriptLocation CScriptVarTable::GetLocation(OBJECT_ID oidObject, unsigned short nIndex)
 {
     CScriptLocation lLocation;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION, FALSE);
@@ -134,37 +134,37 @@ CScriptLocation CScriptVarTable::GetLocation(unsigned long oidObject, unsigned s
 }
 
 // PC 0x00472BF0
-void CScriptVarTable::SetInt(unsigned long oidObject, unsigned short nIndex, int nValue)
+void CScriptVarTable::SetInt(OBJECT_ID oidObject, unsigned short nIndex, int nValue)
 {
     MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
 }
 
 // PC 0x00472C10
-void CScriptVarTable::SetFloat(unsigned long oidObject, unsigned short nIndex, float fValue)
+void CScriptVarTable::SetFloat(OBJECT_ID oidObject, unsigned short nIndex, float fValue)
 {
     MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue = fValue;
 }
 
 // PC 0x00472C30
-void CScriptVarTable::SetString(unsigned long oidObject, unsigned short nIndex, CExoString& sValue)
+void CScriptVarTable::SetString(OBJECT_ID oidObject, unsigned short nIndex, CExoString& sValue)
 {
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_STRING, TRUE);
     *pVar->m_psValue = sValue;
 }
 
-void CScriptVarTable::SetObject(unsigned long oidObject, unsigned short nIndex, CObjectId& oidValue)
+void CScriptVarTable::SetObject(OBJECT_ID oidObject, unsigned short nIndex, CObjectId& oidValue)
 {
     MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue.GetId();
 }
 
 // PC 0x00472C60
-void CScriptVarTable::SetObject(unsigned long oidObject, unsigned short nIndex, unsigned long oidValue)
+void CScriptVarTable::SetObject(OBJECT_ID oidObject, unsigned short nIndex, OBJECT_ID oidValue)
 {
     MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue;
 }
 
 // PC 0x00472C80
-void CScriptVarTable::SetLocation(unsigned long oidObject, unsigned short nIndex, CScriptLocation lValue)
+void CScriptVarTable::SetLocation(OBJECT_ID oidObject, unsigned short nIndex, CScriptLocation lValue)
 {
     *MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION, TRUE)->m_plValue = lValue;
 }
@@ -187,31 +187,31 @@ CScriptVarTable::~CScriptVarTable()
 }
 
 // PC 0x00472700
-void CScriptVarTable::DestroyInt(unsigned long oidObject, unsigned short nIndex)
+void CScriptVarTable::DestroyInt(OBJECT_ID oidObject, unsigned short nIndex)
 {
     DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_INT);
 }
 
 // PC 0x00472720
-void CScriptVarTable::DestroyFloat(unsigned long oidObject, unsigned short nIndex)
+void CScriptVarTable::DestroyFloat(OBJECT_ID oidObject, unsigned short nIndex)
 {
     DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_FLOAT);
 }
 
 // PC 0x00472740
-void CScriptVarTable::DestroyString(unsigned long oidObject, unsigned short nIndex)
+void CScriptVarTable::DestroyString(OBJECT_ID oidObject, unsigned short nIndex)
 {
     DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_STRING);
 }
 
 // PC 0x00472760
-void CScriptVarTable::DestroyObject(unsigned long oidObject, unsigned short nIndex)
+void CScriptVarTable::DestroyObject(OBJECT_ID oidObject, unsigned short nIndex)
 {
     DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT);
 }
 
 // PC 0x00472780
-void CScriptVarTable::DestroyLocation(unsigned long oidObject, unsigned short nIndex)
+void CScriptVarTable::DestroyLocation(OBJECT_ID oidObject, unsigned short nIndex)
 {
     DeleteIndex(oidObject, nIndex, SCRIPTVAR_TYPE_LOCATION);
 }
@@ -231,7 +231,7 @@ void CScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
         for (unsigned long i = 0; i < pRes->GetListCount(&lstVars); i++)
         {
             pRes->GetListElement(&sElement, &lstVars, i);
-            unsigned long oidObject = pRes->ReadFieldDWORD(&sElement, "ID", bSuccess);
+            OBJECT_ID oidObject = pRes->ReadFieldDWORD(&sElement, "ID", bSuccess);
             unsigned short nIndex = pRes->ReadFieldWORD(&sElement, "Number", bSuccess);
 
             switch (pRes->ReadFieldWORD(&sElement, "Type", bSuccess))
@@ -257,7 +257,7 @@ void CScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
             }
             case SCRIPTVAR_TYPE_OBJECT:
             {
-                unsigned long oidValue = pRes->ReadFieldDWORD(&sElement, "Value", bSuccess);
+                OBJECT_ID oidValue = pRes->ReadFieldDWORD(&sElement, "Value", bSuccess);
                 MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue;
                 break;
             }

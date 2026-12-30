@@ -1,8 +1,8 @@
 #include "../Math3D/ssevector.h"
 #include "aurora.h"
 #include "aurtexman.h"
-#include "aurdraw.h"
 #include "aurmodel.h"
+#include "aurdraw.h"
 
 #include "aurscene.h"
 #include "aurmaterial.h"
@@ -38,8 +38,8 @@ const int usedrawelements = 1;
 static void ImmTexCoord2f(float fU, float fV);
 static void ImmVertex3f(float fX, float fY, float fZ);
 
-bool TreeHasGeometry(Part* pPart);
-char TreeSetGeometryFlags(Part* pPart);
+//
+//
 extern List<Gob*> gobs;
 extern char* g_sConsoleBuffer;
 const int weapontrailrender = 1;
@@ -143,7 +143,7 @@ const float MOTION_TRAIL_FRAME_DISTANCE = 0.25f;    // of the ghosts; then the a
 const float MOTION_TRAIL_MINIMUM_ALPHA = 0.01f;
 const float MOTION_TRAIL_MAXIMUM_ALPHA = 0.4f;
 Vector g_vZero;
-extern float fShadowRadiusHack;
+
 extern int g_nFaceMaterialsNum;
 float alphatest;
 // Depth offsets of the front and back passes of a skin shadow volume.

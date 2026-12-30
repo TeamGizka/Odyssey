@@ -5770,7 +5770,7 @@ int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEf
 
             if (Kiosk)
             {
-                unsigned long oidCreature = pCreature->GetId().GetId();
+                OBJECT_ID oidCreature = pCreature->GetId().GetId();
                 unsigned char nGender = pCreature->GetGender();
                 CExoLocString lsText;
                 lsText.SetStringRef(117112);

@@ -729,7 +729,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        unsigned long oidValue = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess);
+        OBJECT_ID oidValue = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess);
         SetObjectID(nLocation, oidValue);
     }
 }

@@ -69,7 +69,7 @@ CConversation::CConversation()
 }
 
 // PC 0x0044D130
-void CConversation::ClearConversationOwnerInObject(unsigned long oidObject)
+void CConversation::ClearConversationOwnerInObject(OBJECT_ID oidObject)
 {
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject && pObject->GetConversationOwner() == m_oidConversationOwner)
@@ -376,13 +376,13 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
 }
 
 // PC 0x0044E290
-BOOL CConversation::RemovePlayer(unsigned long oidPlayer)
+BOOL CConversation::RemovePlayer(OBJECT_ID oidPlayer)
 {
     return oidPlayer != m_oidPlayer;
 }
 
 // PC 0x0044E2A0
-void CConversation::SetOwnerForCamera(unsigned long oidOwner)
+void CConversation::SetOwnerForCamera(OBJECT_ID oidOwner)
 {
     m_oidOwnerForCamera = oidOwner;
 
@@ -461,7 +461,7 @@ void CConversation::SetOwnerForCamera(unsigned long oidOwner)
 // PC 0x0044E310
 CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpeaker)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (nIndex == CONVERSATION_INDEX_OWNER)
     {
@@ -507,7 +507,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
         // one nearest to the owner, or to the owner of the camera when
         // the conversation has one.
         float fNearest = FLT_MAX;
-        unsigned long oidNearest = OBJECT_INVALID;
+        OBJECT_ID oidNearest = OBJECT_INVALID;
         unsigned long nNth = 0;
         Vector vPosition = pOwner->GetPosition();
 
@@ -523,7 +523,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpe
 
         // The lookup returns OBJECT_INVALID behind the last object that
         // has the tag.
-        unsigned long oidFound;
+        OBJECT_ID oidFound;
         do
         {
             oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++);
@@ -645,7 +645,7 @@ int CConversation::GetStartEntry(CGameObject* pOwner)
 }
 
 // PC 0x0044E8F0
-BOOL CConversation::GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations)
+BOOL CConversation::GetStartEntryOneLiner(CGameObject* pOwner, OBJECT_ID& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations)
 {
     for (unsigned long i = 0; i < m_nStartingEntries; i++)
     {
@@ -670,7 +670,7 @@ BOOL CConversation::GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oi
 }
 
 // PC 0x0044EA60
-float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender, unsigned long nMinimum)
+float CConversation::CalculateTextDuration(const CExoLocString& lsText, OBJECT_ID oidSpeaker, unsigned char nGender, unsigned long nMinimum)
 {
     CExoString sText;
     sText = lsText.GetString(nGender);
@@ -906,7 +906,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     sVoiceOver = m_pEntries[nEntry].m_sVoiceOver;
 
     float fDuration;
-    unsigned long oidSpeaker = pSpeaker->GetId().GetId();
+    OBJECT_ID oidSpeaker = pSpeaker->GetId().GetId();
     if (m_oidPlayer != OBJECT_INVALID)
     {
         m_oidLastEntrySpeaker = oidSpeaker;
@@ -1282,7 +1282,7 @@ BOOL CConversation::HandleReply(BOOL bPlayer, CGameObject* pOwner, unsigned long
 //
 
 // PC 0x0044EE20
-void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender)
+void CConversation::DisplayConversationEntry(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender)
 {
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
     g_pAppBase->GetGuiManager()->GetConversationEntry()->SetEntry(lsText, oidListener, nGender);
@@ -1305,7 +1305,7 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
 //
 
 // PC 0x0044F8E0
-void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer)
+void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, OBJECT_ID oidPlayer)
 {
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
@@ -1327,7 +1327,7 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
 }
 
 // PC 0x0044EF40
-void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, unsigned long oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear)
+void CConversation::DisplayFloatingText(OBJECT_ID oidSpeaker, const CExoLocString& lsText, OBJECT_ID oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, OBJECT_ID oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear)
 {
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (pSpeaker)

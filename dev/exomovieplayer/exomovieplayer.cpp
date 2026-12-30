@@ -61,7 +61,7 @@ __declspec(dllimport) void* __stdcall BinkOpenDirectSound(unsigned long nParam);
 __declspec(dllimport) long __stdcall BinkDX9SurfaceType(void* pSurface);
 }
 
-unsigned long SOUNDAPI_GetDirectSound();
+//
 extern bool g_ShuttingDown;
 
 ///////////////////////////////////////////////////////////////////////////////

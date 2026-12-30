@@ -16,8 +16,8 @@
 
 #define FULLSCREEN_GUI_RIM      "HD0:\\Data\\InGameMenu-a"
 
-extern BOOL g_bBeginScene;
-extern BOOL g_bDrawThisFrame;
+//
+//
 
 int CAutoFullscreenGuiRimLoader::m_nRefCount;
 int CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer;

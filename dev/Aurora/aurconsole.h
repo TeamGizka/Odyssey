@@ -57,7 +57,6 @@ public:
     T m_pFunction;
 };
 
-
 class ConsoleFunc
 {
 public:
@@ -93,5 +92,6 @@ OpenResource* GetResource(void* pResource);
 
 void AurResRemove(void* pResource);
 extern "C" int (*AurResourceImageFileState)(char* sFileName);
+extern char* g_sConsoleBuffer;
 
 #endif

@@ -604,7 +604,7 @@ public:
     int* m_pnOptionalParameterIntegerData;
     float* m_pfOptionalParameterFloatData;
     CExoString* m_psOptionalParameterStringData;
-    unsigned long* m_poidOptionalParameterObjectData;
+    OBJECT_ID* m_poidOptionalParameterObjectData;
     float* m_pfOptionalParameterVectorData;
 
     int m_nBinarySourceStart;

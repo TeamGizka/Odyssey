@@ -11,7 +11,7 @@
 #include "crebootinfo.h"
 #include "../exosound/exosound.h"
 
-extern unsigned __int64 g_nCurrentUpdate;
+//
 
 // The columns of the table
 #define SPLASH_COLUMN_IMAGE         0

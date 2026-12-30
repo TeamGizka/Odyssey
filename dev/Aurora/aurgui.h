@@ -1,6 +1,5 @@
 #ifndef AURGUI_H
 #define AURGUI_H
-
 #include <d3d9.h>
 #include "aurmaterial.h"
 #include "aurlist.h"
@@ -118,7 +117,6 @@ public:
 class CAurGUIImage
 {
 public:
-
     enum GUIImageMapping
     {
         GUI_IMAGE_MAPPING_NORMAL = 0,
@@ -390,7 +388,6 @@ public:
     int GetSubStringPixelWidth(wchar_t*, wchar_t*);
 
     static CCacheFontManager* m_cCacheFontManager;
-
     int m_nPositionX;
     int m_nPositionY;
     int m_nWidth;
@@ -420,5 +417,8 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
 void AurGUICloseViewport();
 bool AurGUISetupRenderViewport();
 void AurGUICloseRenderViewport();
+void AurStringsClearBuffer();
+void AurStringsRenderBuffer();
+extern void* g_csForceLoad;
 
 #endif

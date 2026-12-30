@@ -18,7 +18,6 @@ class CGameObject;
 #define PATH_COST_PLAYER_NEIGHBOUR  25
 #define PATH_COST_CREATURE_CELL     25
 #define PATH_COST_CREATURE_NEIGHBOUR 5
-
 #define PATH_NODE_POOL_SIZE         8192
 
 // The result of CPathEngine::FindPath
@@ -257,7 +256,7 @@ public:
     CGrid* GetGrid() { return m_pGrid; }
     unsigned char FindPath(CPathInfo* pPathInfo);
     void ComputeCreatureCosts(CPathInfo* pPathInfo);
-    BOOL IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore);
+    BOOL IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, OBJECT_ID oidIgnore);
     void SmoothPath(CPathInfo* pPathInfo);
     BOOL IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathInfo);
     void AddObjectToCosts(unsigned long nCell, unsigned char nCost, unsigned char nNeighbourCost);
@@ -268,5 +267,6 @@ public:
     int m_nMaxCostChanges;                  // +12
     int m_nCostChanges;                     // +16
 };
+extern const BOOL RenderHexGrid;
 
 #endif

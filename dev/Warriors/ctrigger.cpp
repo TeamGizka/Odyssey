@@ -569,7 +569,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             {
                 pCaller->SetHasDelayedConversation(FALSE);
             }
-            unsigned long oidConversation = oidCaller.GetId();
+            OBJECT_ID oidConversation = oidCaller.GetId();
             GetCGameObject_AI()->m_oidDelayedConversation = oidConversation;
             GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
             BOOL bOneLiner = pEvent->GetInteger(1);

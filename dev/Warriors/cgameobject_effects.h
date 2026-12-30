@@ -45,11 +45,11 @@ public:
     CGameEffect* Find2DAEffect(int nRow, int nRowIndex);
     void DelayEffect(CGameEffect* pEffect);
     void RemoveDelayedEffect(int nIndex);
-    void RemoveEffectTarget(unsigned long oidTarget);
-    void AddEffectTarget(unsigned long oidTarget);
+    void RemoveEffectTarget(OBJECT_ID oidTarget);
+    void AddEffectTarget(OBJECT_ID oidTarget);
     void RemoveEffect(CGameEffect* pEffect);
     BOOL RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked = FALSE);
-    void RemoveEffectByCreator(unsigned long oidCreator);
+    void RemoveEffectByCreator(OBJECT_ID oidCreator);
     void RemoveSomeEffectsOfDurationType(unsigned short nDurationType);
     void ClearSpellEffectsOnOthers();
     BOOL UpdateHeartbeatEffect(CGameEffect* pEffect);

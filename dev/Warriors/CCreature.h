@@ -41,8 +41,8 @@ class C2DA;
 class CStyleDescriptor;
 class CStyleDescriptorSimple;
 class CCreatureAppearance;
-class CGem;
-class CGroundPile;
+
+
 class CKnockbackInfo;
 class CCombatAI;
 class CCombatAnimation;
@@ -1009,7 +1009,7 @@ public:
     virtual CCreature* AsCCreature() { return this; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, unsigned long oidCreator, BOOL& bBlocked);
+    virtual int GetEffectResistance(unsigned long nEffectType, BOOL bIgnoreBlock, OBJECT_ID oidCreator, BOOL& bBlocked);
     virtual void SetPositionFar(const Vector& vPosition, BOOL bHeightCheck = TRUE);
     virtual float GetPersonalSpace() { return m_fPersonalSpace; }
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
@@ -1117,7 +1117,7 @@ public:
     void RemoveDyingEffect();
     void RemoveDeathEffect();
     static void EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-    BOOL GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange);
+    BOOL GetUseRange(OBJECT_ID oidObject, Vector& vUsePosition, float& fUseRange);
     BOOL SetAnimation(unsigned short, float, int, float = 0.0f, CAnimation* = NULL);
     BOOL ForceMoveToPoint(CForcedAction*);
     BOOL IsLarge();
@@ -1198,7 +1198,7 @@ public:
     void RemoveSlamVisualEffect();
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, BOOL, unsigned long);
-    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight = FALSE);
+    BOOL GetIsInUseRange(OBJECT_ID oidObject, float fRange, BOOL bIgnoreTransparentDoors, BOOL bNoLineOfSight = FALSE);
     void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
     void ResolveBlockHitVisualEffect();
@@ -1396,7 +1396,7 @@ public:
     Vector* m_pHeadModelPartIllumination; // +1000
     float m_fIlluminationDuration;      // +1004
     Vector m_vIlluminationColor;        // +1008
-    unsigned long m_oidBlockingDoor;     // +1020
+    OBJECT_ID m_oidBlockingDoor;         // +1020
     CPathInfo m_cPathInfo;              // +1024
     int m_nPathUpdates;                  // +1100, updates of the location since the path was found
     float m_fAnimationStrafe;             // +1104
@@ -1546,7 +1546,6 @@ public:
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[4]; // +1924, not named yet
     unsigned __int64 m_nEmotionTime;     // +1928, when the delayed emotion is due
-
     float m_fDestAlpha;                  // +1936
     BOOL m_bUseDefaultDeath;             // +1940
     BOOL m_bIsHenchman;                  // +1944
@@ -1585,4 +1584,5 @@ inline void CTargetingSystem::SetTarget(CObjectId oidTarget, unsigned short nTar
     m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE);
 }
 
+extern float CCREATURE_SUPERRUN_MULTIPLIER;
 #endif

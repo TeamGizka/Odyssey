@@ -62,7 +62,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned long nID, const CExoStrin
         delete pGFF;
 
         CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
-        unsigned long oidEntrySpeaker;
+        OBJECT_ID oidEntrySpeaker;
         CConversationAnimation* pAnimations;
         unsigned long nAnimations;
         if (pSpeaker && cConversation.GetStartEntryOneLiner(pSpeaker, oidEntrySpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
@@ -378,7 +378,7 @@ void CTutorial::ShowTutorial_GUI(STRREF nStrRef)
 // PC 0x004710F0
 void CTutorial::ShowTutorial_General_Text(STRREF nStrRef)
 {
-    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
+    OBJECT_ID oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
     unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
     float fDuration = TUTORIAL_TEXT_DURATION;
 

@@ -69,30 +69,30 @@
 #define SAVE_DISK_SPACE             0x3200000
 #define SAVE_SCREEN_TIME            3000        // milliseconds
 #define SAVE_SCREEN_STEPS           17
-char* AurGetVersionString(char* sArguments);
-void AurRenderStrings();
-void AurStringsClearBuffer();
-void AurStringsRenderBuffer();
+//
+
 void SetConsoleFontColor(char* szColors);
 HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc);
 void AurCloseWindow();
 LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lParam);
-int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
 void PlayGame();
 void SetDebugObjects(const SafePointer<CAurObject>& pCharacter, const SafePointer<CAurObject>& pSelected);
-extern const BOOL RenderHexGrid;
 extern float g_fFontScale;
-extern float FPS;
-extern float memoryfree;
-extern int MouseX;
-extern int MouseY;
-extern int WindowActive;
-extern int exportmembers;
+//
+//
+//
+//
+//
+
+//
+//
+
+//
 extern int memoryused;
 extern int maxmemoryused;
-extern BOOL g_ltiQuickSave;
-extern bool g_LogRenderPaths;
+//
+
 HWND g_hWnd = NULL;
 void* g_pAurora = NULL;
 CAurScene* g_pScene = NULL;

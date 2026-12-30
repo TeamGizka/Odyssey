@@ -1,6 +1,5 @@
 #ifndef _CFOCUSRULES_H_
 #define _CFOCUSRULES_H_
-
 #include "exobase.h"
 
 class CCreature;
@@ -42,5 +41,6 @@ public:
     static int m_nMaxPackets;
     static CExoArrayList<CFocusEffect> m_aEffects;
 };
+extern BOOL g_boForceAllowEffects;
 
 #endif

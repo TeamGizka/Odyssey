@@ -7,7 +7,7 @@
 
 class CActionTrigger;
 class CCameraCombat;
-class CCreature;
+
 class CGameObject;
 class CPlayerCreature;
 class CWalkHitInfo;

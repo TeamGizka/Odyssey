@@ -95,19 +95,19 @@
 #define STYLE_POLYMORPH_CHAPTER3        109
 
 // The Aurora object factory
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // The animated camera's script events
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused);
 
 // The time of the current update
-extern unsigned __int64 g_nCurrentUpdate;
 
 // The most recent save of the player
 CExoString CCampaign::mruSave("");
 // Set while the player turns into a henchman and back
 BOOL g_bInHenchmanPolymorph = FALSE;
 
+//
+//
 //
 //
 //
@@ -3997,7 +3997,7 @@ void CCampaign::FinishedLoadProgress()
 }
 
 // PC 0x0042A1B0
-void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy)
+void CCampaign::AddObjectToTagLookup(const CExoString& sTag, OBJECT_ID oidObject, unsigned long nGrowBy)
 {
     CExoString sLowerTag = sTag.LowerCase();
     if (sLowerTag.IsEmpty() || oidObject == OBJECT_INVALID || !nGrowBy)

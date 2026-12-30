@@ -34,10 +34,10 @@ struct XINPUT_VIBRATION
 
 extern "C" DWORD WINAPI XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION* pVibration);
 
-extern int WindowActive;
+//
 extern bool g_bDxScreenshot;
-extern bool g_ShuttingDown;
-extern int entertext;
+//
+//
 
 DIMOUSESTATE* g_MouseState = NULL;
 unsigned char* g_KeyState = NULL;

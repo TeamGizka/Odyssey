@@ -1,6 +1,5 @@
 #ifndef __SOUNDAPI_H__
 #define __SOUNDAPI_H__
-
 struct _PCSoundCue;
 
 // How a sound is loaded
@@ -80,5 +79,6 @@ struct _SOUND_VECTOR
 bool SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _SOUND_VECTOR vFront, _SOUND_VECTOR vUp, double fDistanceFactor, double fDopplerFactor, double fRolloffFactor);
 void SOUNDAPI_Set3DListenerPos(float fX, float fY, float fZ);
 void SOUNDAPI_Set3DParam(unsigned long nSound, SOUNDAPI_3DPARAMS nParam, float fX, float fY, float fZ, long nValue);
-
+void SOUNDAPI_Init(HWND hWindow, bool bPriority);
+unsigned long SOUNDAPI_GetDirectSound();
 #endif

@@ -25,7 +25,7 @@
 #define VERT_BONE_INDEX_DYNAMIC_OFFSET 45
 #define VERT_BONE_INDEX_DYNAMIC_BASE 18
 
-extern bool g_bUseVertexOpts;
+//
 
 // The Xbox vertex layout and the PC streams: component i of a vertex is xbVertComponentSize[i] bytes in the
 // Xbox data, pcVertComponentSize[i] bytes in the PC stream vertModelStream[i].

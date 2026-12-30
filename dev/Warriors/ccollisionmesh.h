@@ -75,7 +75,7 @@ public:
     Vector m_vVertex1;                      // +44
     Vector m_vVertex2;                      // +56
     Vector m_vDirection;                    // +68
-    unsigned long m_oidBlocker;             // +80
+    OBJECT_ID m_oidBlocker;                 // +80
     int m_nIntersectionType;                // +84
     BOOL m_bIgnoreHeight;                    // +88
     float m_fHitDistance;                   // +92

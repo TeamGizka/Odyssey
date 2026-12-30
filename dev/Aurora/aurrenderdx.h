@@ -290,15 +290,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
     IDirect3DVertexDeclaration9* m_pDeclaration;
     IDirect3DVertexShader9* m_pVertexShader;
@@ -873,5 +864,14 @@ inline void GetClearColor(float* pfColor)
 
 // The renderer's inline functions.
 #include "aurrenderdx.cpp"
+extern int animationfootprint;
+extern int g_nModelsRead;
+extern int visualizepass6;
+extern int initialized;
+extern int enableshadows;
+extern const D3DFORMAT textureFormatTranslationTable[];
+extern const D3DPRIMITIVETYPE primTypeTranslationTable[];
+int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
+extern bool g_LogRenderPaths;
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef _EXO2DA_H_
 #define _EXO2DA_H_
 
-class CRes;
+
 #include "exobase.h"
 #include "exoresman.h"
 #include "res2da.h"

@@ -25,9 +25,9 @@ public:
 
     unsigned long m_nActionId;              // +0
     unsigned short m_nGroupId;              // +4
-    unsigned long m_oidTargetArea;          // +8
+    OBJECT_ID m_oidTargetArea;              // +8
     Vector m_vTargetLocation;               // +12
-    unsigned long m_oidTargetObject;        // +24
+    OBJECT_ID m_oidTargetObject;            // +24
 };
 
 #endif

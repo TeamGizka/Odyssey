@@ -49,10 +49,10 @@ static BOOL playerIsEvading = FALSE;
 #define INPUT_OPTION_STRAFE_BACKWARDS   6
 #define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
 
-extern float g_fCombatRunDelay;
-extern float g_fTimeInCombatDirectionForward;
 float g_fLJoystickScale = 1.0f;
 
+//
+//
 //
 //
 //

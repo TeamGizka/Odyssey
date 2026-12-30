@@ -61,7 +61,7 @@ void CScriptEvent::SetFloat(int nIndex, float fValue)
 }
 
 // PC 0x00478A00
-unsigned long CScriptEvent::GetObjectID(int nIndex)
+OBJECT_ID CScriptEvent::GetObjectID(int nIndex)
 {
     if (nIndex < m_oidParamObjectID.num)
         return m_oidParamObjectID[nIndex];
@@ -69,7 +69,7 @@ unsigned long CScriptEvent::GetObjectID(int nIndex)
 }
 
 // PC 0x00479160
-void CScriptEvent::SetObjectID(int nIndex, unsigned long oidValue)
+void CScriptEvent::SetObjectID(int nIndex, OBJECT_ID oidValue)
 {
     if (nIndex >= m_oidParamObjectID.num)
     {
@@ -193,7 +193,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
     unsigned long i;
     int nValue;
     float fValue;
-    unsigned long oidValue;
+    OBJECT_ID oidValue;
 
     m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess);
 

@@ -15,11 +15,11 @@
 #pragma inline_depth(3)
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 
-void MaxTreeParseField(void* pTree, char* szField);
-void ModelDestructor(void* pModel);
-void ModelParseField(void* pModel, char* szField);
-extern int animationfootprint;
-extern int g_nModelsRead;
+//
+//
+//
+//
+//
 extern const int usesupermodels;
 unsigned int g_modelVertexDataCopied[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
 unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];

@@ -1,6 +1,5 @@
 #ifndef _CCOMBATSTYLES_H_
 #define _CCOMBATSTYLES_H_
-
 #include "exobase.h"
 #include "cstyletreestorage.h"
 #include "cstylestorage.h"
@@ -22,7 +21,6 @@ class CCombatStyles
 {
 public:
     CCombatStyles(CCombat* pCombat);
-
     int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
     int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bMoveToTarget);
 
@@ -376,5 +374,7 @@ public:
 };
 
 char* PlayMoveByLineNumber(char* sArguments);
+extern const int combatinputstyle;              // which QUEUE_RULE_ flags hold for the moves the player asks for
+extern const int combatinputstylemaxmoves;      // of the moves the player asks for
 
 #endif

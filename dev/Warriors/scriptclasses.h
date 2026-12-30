@@ -31,7 +31,7 @@ public:
 
     Vector m_vPosition;                     // +0
     Vector m_vOrientation;                  // +12
-    unsigned long m_oidArea;                // +24
+    OBJECT_ID m_oidArea;                    // +24
 };
 
 #endif

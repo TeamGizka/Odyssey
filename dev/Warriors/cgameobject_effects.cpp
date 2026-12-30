@@ -21,7 +21,7 @@
 #include "resgff.h"
 
 // Lets every effect through, whatever the state of the object
-extern BOOL g_boForceAllowEffects;
+//
 
 // The crust effects shown when an effect is resisted
 #define CRUSTEFFECT_RESIST          185
@@ -33,7 +33,7 @@ extern BOOL g_boForceAllowEffects;
 #define FLOATY_TYPE_RESIST          17
 
 // PC 0x004E03A0
-void CGameObject_Effects::AddEffectTarget(unsigned long oidTarget)
+void CGameObject_Effects::AddEffectTarget(OBJECT_ID oidTarget)
 {
     m_lEffectTargets.AddUnique(oidTarget);
 }
@@ -149,7 +149,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, B
 
     BOOL bResisted = FALSE;
     BOOL bCanResist = FALSE;
-    unsigned long oidCreator = pEffect->GetCreator().GetId();
+    OBJECT_ID oidCreator = pEffect->GetCreator().GetId();
     if (GetParent()->GetId().GetId() != oidCreator)
     {
         bCanResist = (pEffect->m_nSubType & CGameEffect::SUBTYPE_UNBLOCKABLE) || pEffect->m_bScripted;
@@ -426,7 +426,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLin
 }
 
 // PC 0x004E0BC0
-void CGameObject_Effects::RemoveEffectByCreator(unsigned long oidCreator)
+void CGameObject_Effects::RemoveEffectByCreator(OBJECT_ID oidCreator)
 {
     if (m_lEffects.GetSize() > 0)
     {
@@ -575,7 +575,7 @@ BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
 }
 
 // PC 0x004E0800
-void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
+void CGameObject_Effects::RemoveEffectTarget(OBJECT_ID oidTarget)
 {
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
     if (pTarget && pTarget->GetCGameObject_Effects() && m_lEffectTargets.num > 0)

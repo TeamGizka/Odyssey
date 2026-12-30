@@ -5,7 +5,7 @@
 #include "cgui.h"
 #include "cguicontrol.h"
 
-class CManagerWarriors;
+
 class CPanelCharacterSelect;
 
 ///////////////////////////////////////////////////////////////////////////////

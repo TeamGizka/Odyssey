@@ -131,7 +131,7 @@
 #define TLK_STRREF_NO_HEAL_TRANSFORMED  115440
 //
 
-extern const BOOL EnableDebugMenu;
+//
 
 
 

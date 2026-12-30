@@ -10,7 +10,7 @@
 #include "Lti/RenderSystem.h"
 #include "Lti/SettingsSerializer.h"
 extern const int debugvertexshaders = 0;
-extern bool g_bUseVertexOpts;
+
 int g_bVertexProgramCacheDirty = 0;    // INFERRED: one unread word of the executable. DEBT: the name
 bool g_bScreenSpaceShaders = true;
 bool VertexProgram::cm_bScreenSpaceShaders = true;

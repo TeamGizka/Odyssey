@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <xmmintrin.h>
-bool TreeHasTransparency(Part* pPart);
+
 bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize);
 
 
@@ -40,7 +40,7 @@ char* hitpartname = NULL;
 char lastspawnedobject[64];
 List<Model*> Models;
 List<Gob*> gobs;
-extern char* g_sConsoleBuffer;
+//
 
 int aabbhitcheckcpu = 1;
 int exportmembers = 1;
@@ -85,7 +85,7 @@ const int MdlNodeTriMesh::NEIGHBOR_CAP = 4;
 const int MdlNodeTriMesh::FADEABLE = 1;
 const int MdlNodeTriMesh::DEFAULT_PROPERTIES = 0;
 const float HITCHECK_FADED_ALPHA = 0.25f;
-extern const int rendercollisionvolumes = 0;
+const int rendercollisionvolumes = 0;
 const float LOOSE_BOX_MIN_SIZE_SQUARED = 0.04f;
 // INFERRED: the executable keeps an unread 2.0 here. DEBT: the name, and which 2.0 it is.
 const float SPAWN_AT_CAMERA_DISTANCE = 2.0f;
@@ -241,8 +241,8 @@ void Gob::AnimateExternal(float fTimeStep)
 
 static int FindGobIdx(char* sName);
 
-void PartSetFog(Part* pPart, bool bFog);
-int PartSetCanDownSample(Part* pPart, char bCanDownSample);
+//
+//
 bool AurIsBlendModePunchThrough(Aurora::AuroraBlendModes nSourceBlend, Aurora::AuroraBlendModes nDestBlend);
 
 enum
@@ -255,8 +255,8 @@ enum
 //
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 void ChangePartTexturePrefix(Part* pPart, void* pData);
-bool TreeHasGeometry(Part* pPart);
-char TreeSetGeometryFlags(Part* pPart);
+
+//
 
 
 char* message(char* sCommand)
@@ -283,7 +283,7 @@ char* message(char* sCommand)
 }
 
 //
-CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+//
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 
 void PostProcessGob(Gob* pGob);
@@ -304,7 +304,7 @@ void MaxTreeDestructor(void* pTree)
 //
 //
 //
-void MaxTreeParseField(void* pTree, char* szField);
+//
 
 // PC 0x0059CFB0
 void MaxTreeParseField(void* pTree, char* szField)
@@ -457,7 +457,7 @@ int MaxTree::GetType()
     return m_nType & TYPE_MASK;
 }
 
-void ModelDestructor(void* pModel);
+//
 
 // PC 0x005B6440
 void ModelDestructor(void* pModel)
@@ -465,7 +465,7 @@ void ModelDestructor(void* pModel)
     ((Model*)pModel)->InternalDestructor();
 }
 
-void ModelParseField(void* pModel, char* szField);
+//
 
 // PC 0x0059CFF0
 void ModelParseField(void* pModel, char* szField)
@@ -523,7 +523,7 @@ Model::~Model()
     }
 }
 
-extern int animationfootprint;
+//
 
 // PC 0x005B6330
 void Model::InternalDestructor()
@@ -653,7 +653,7 @@ void AurMemUse::Clear()
     m_nTextures = 0;
 }
 
-extern bool g_bKeepHistory;
+//
 static const int cullwithLOD = 0;
 // A part still to be measured by GetLooseBoundingBox, with its place in the world.
 struct PartTransform

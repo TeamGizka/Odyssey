@@ -95,7 +95,6 @@ public:
     void Clean();
     int GetAllInArc(const Vector&, const Vector&, float, float, CObjectId**);
 
-
     CGameObject** m_pObjects;               // +0
     unsigned int m_nStaticList;             // +4
     unsigned int m_nDynamicList;            // +8
@@ -170,5 +169,6 @@ public:
     CObjectStorageLists m_lStores;          // +220
     CObjectStorageLists m_lCameraWaypoints; // +244
 };
+extern BOOL g_bAreaOverride;
 
 #endif
