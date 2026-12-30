@@ -79,7 +79,7 @@ void CAurFont::CleanFontManager()
 // PC 0x005D9EF0
 CAurFont::CAurFont(char* sFontName)
 {
-    if (sFontName == 0)
+    if (sFontName == NULL)
     {
         m_nFontID = -1;
         memset(m_sFontName, 0, sizeof(m_sFontName));

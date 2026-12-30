@@ -20,11 +20,11 @@
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
-unsigned char* g_pAnimTexData = 0;
+unsigned char* g_pAnimTexData = NULL;
 int AnimRun::m_AnimFlags = 0;
-AnimRun* AnimRun::m_pTraceRun = 0;
+AnimRun* AnimRun::m_pTraceRun = NULL;
 float AnimRun::m_AnimLength = 0;
-float* pdanglybonecolliderscmpDistances = 0;
+float* pdanglybonecolliderscmpDistances = NULL;
 bool g_bPlayAnimationNullCalled = false;
 extern char* g_sConsoleBuffer;
 extern List<Gob*> gobs;
@@ -56,9 +56,9 @@ float windupdatelodfar = 24.0f;
 
 CustomAnimation::CustomAnimation()
 {
-    m_pTree = 0;
-    m_pOutOfOrderRun = 0;
-    m_bDeactivated = 0;
+    m_pTree = NULL;
+    m_pOutOfOrderRun = NULL;
+    m_bDeactivated = false;
 }
 
 // PC 0x00602B30
@@ -118,8 +118,8 @@ LookAtAnimation::LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob,
         ? (fVerticalLimit < 0.0f ? -fVerticalLimit : fVerticalLimit) : LOOKAT_MAX_ANGLE_DEGREES;
     m_fDuration = fDuration < 0.0f ? -fDuration : fDuration;
     m_fMaxDistance = fMaxDelta < 0.0f ? -fMaxDelta : fMaxDelta;
-    m_pEndOrientation = 0;
-    m_pStartOrientation = 0;
+    m_pEndOrientation = NULL;
+    m_pStartOrientation = NULL;
     m_bRestoringOrientation = false;
     BuildAnimation();
 }
@@ -144,7 +144,7 @@ LookAtAnimation::~LookAtAnimation()
 // PC 0x005FF970
 bool LookAtAnimation::IsActive()
 {
-    return m_pOutOfOrderRun != 0 && m_pOutOfOrderRun->m_nState != AnimRun::STATE_DONE;
+    return m_pOutOfOrderRun != NULL && m_pOutOfOrderRun->m_nState != AnimRun::STATE_DONE;
 }
 
 // PC 0x005FF990
@@ -235,7 +235,7 @@ void LookAtAnimation::BuildAnimation()
     pLooking->m_nNodeID = m_pHeadPart->m_pNode->m_nNodeID;
     MdlNode* pRoot = pLooking;
     Part* pPart = m_pHeadPart;
-    while (pPart->m_pParent != 0)
+    while (pPart->m_pParent != NULL)
     {
         MdlNodeAnim* pParent = new MdlNodeAnim("lookingParent");
         pParent->m_lChildren.Add(pRoot);
@@ -245,7 +245,7 @@ void LookAtAnimation::BuildAnimation()
         pRoot = pParent;
         pPart = pPart->m_pParent;
     }
-    pRoot->m_pParentNode = 0;
+    pRoot->m_pParentNode = NULL;
     pRoot->m_pModel = m_pTree;
     m_pTree->m_pRootNode = pRoot;
 
@@ -278,8 +278,8 @@ void LookAtAnimation::BuildAnimation()
 // PC 0x0060C500
 void Gob::PlayOutOfOrderAnimation(char* sName, float* pfWeights, float* pfTimes, int nCount, float fLength)
 {
-    Animation* pAnimation = FindAnimation(this, sName, 0);
-    if (pAnimation == 0)
+    Animation* pAnimation = FindAnimation(this, sName, NULL);
+    if (pAnimation == NULL)
     {
         return;
     }
@@ -309,7 +309,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
         AnimRun* pRun = m_lstAnimRuns[nIndex];
         if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
         {
-            return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f, -1.0f, 0);
+            return PlayAnimation(sName, 1.0f, ANIMATION_FLAG_STOP_OUT_OF_ORDER, 0.0f, -1.0f, NULL);
         }
     }
 
@@ -319,8 +319,8 @@ int Gob::StopOutOfOrderAnimation(char* sName)
 // PC 0x0060C5D0
 void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fLength, int nStride)
 {
-    Animation* pAnimation = FindAnimation(this, sName, 0);
-    if (pAnimation == 0)
+    Animation* pAnimation = FindAnimation(this, sName, NULL);
+    if (pAnimation == NULL)
     {
         return;
     }
@@ -359,21 +359,21 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
 {
     Part* pTargetPart = FindPart(((Gob*)pTarget)->m_pRootPart, sTargetPart);
     Part* pHeadPart = FindPart(m_pRootPart, sHeadPart);
-    if (pTargetPart == 0 || pHeadPart == 0)
+    if (pTargetPart == NULL || pHeadPart == NULL)
     {
         EndLookAtAnimate();
         return;
     }
 
-    if (m_pLookAtAnimation != 0)
+    if (m_pLookAtAnimation != NULL)
     {
         AnimRun* pRun = m_pLookAtAnimation->m_pOutOfOrderRun;
-        if (pRun != 0)
+        if (pRun != NULL)
         {
             m_lstAnimRuns.RemoveAny(pRun);
             SafePointer<CAurObject> pThis(this);
             LookAtAnimation* pLookAtAnimation = m_pLookAtAnimation;
-            pLookAtAnimation->m_pOutOfOrderRun = 0;
+            pLookAtAnimation->m_pOutOfOrderRun = NULL;
             DeleteAnimRun(pRun, false);
             if (pThis == 0)
             {
@@ -381,7 +381,7 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
             }
         }
         delete m_pLookAtAnimation;
-        m_pLookAtAnimation = 0;
+        m_pLookAtAnimation = NULL;
     }
 
     m_pLookAtAnimation = new LookAtAnimation(pTarget, pTargetPart, this, pHeadPart, fHorizontalLimit, fVerticalLimit,
@@ -400,7 +400,7 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
 // PC 0x005FF9A0
 void Gob::EndLookAtAnimate()
 {
-    if (m_pLookAtAnimation != 0)
+    if (m_pLookAtAnimation != NULL)
     {
         m_pLookAtAnimation->Deactivate();
     }
@@ -467,7 +467,7 @@ void AnimationParseField(void* pAnimation, char* sField)
 Animation::Animation(char* sName)
     : MaxTree(sName), m_lEvents(0)
 {
-    m_pBinaryData = 0;
+    m_pBinaryData = NULL;
     m_nType = MAXTREE_ANIMATION_ID;
     m_bGobAnimation = false;
     m_bSensitive = false;
@@ -602,10 +602,10 @@ Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermod
         }
     }
 
-    if (pModel->m_pSupermodel != 0 && bSearchSupermodels)
+    if (pModel->m_pSupermodel != NULL && bSearchSupermodels)
     {
         Animation* pAnimation = FindRegularAnimation(pModel->m_pSupermodel, sName, true);
-        if (pAnimation != 0)
+        if (pAnimation != NULL)
         {
             return pAnimation;
         }
@@ -619,7 +619,7 @@ Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermod
             return pModel->m_lAnimations[nAnimation];
         }
     }
-    return 0;
+    return NULL;
 }
 
 bool Gob::CheckEvent(float fTime, bool bForce)
@@ -630,13 +630,13 @@ bool Gob::CheckEvent(float fTime, bool bForce)
 // PC 0x00603470
 Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
 {
-    if (ppModel != 0)
+    if (ppModel != NULL)
     {
-        *ppModel = 0;
+        *ppModel = NULL;
     }
-    if (sName == 0)
+    if (sName == NULL)
     {
-        return 0;
+        return NULL;
     }
 
     int nAnimation;
@@ -651,9 +651,9 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
     for (int nAddIn = 0; nAddIn < pGob->m_lstAddInAnimations.GetSize(); ++nAddIn)
     {
         Animation* pAnimation = FindRegularAnimation(pGob->m_lstAddInAnimations[nAddIn].m_pModel, sName, false);
-        if (pAnimation != 0)
+        if (pAnimation != NULL)
         {
-            if (ppModel != 0)
+            if (ppModel != NULL)
             {
                 *ppModel = pGob->m_lstAddInAnimations[nAddIn].m_pModel;
             }
@@ -661,10 +661,10 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
         }
     }
 
-    if (pGob->m_pModel->m_pSupermodel != 0)
+    if (pGob->m_pModel->m_pSupermodel != NULL)
     {
         Animation* pAnimation = FindRegularAnimation(pGob->m_pModel->m_pSupermodel, sName, true);
-        if (pAnimation != 0)
+        if (pAnimation != NULL)
         {
             return pAnimation;
         }
@@ -678,14 +678,14 @@ Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel)
             return pGob->m_pModel->m_lAnimations[nAnimation];
         }
     }
-    return 0;
+    return NULL;
 }
 
 StringCallBack::StringCallBack()
 {
     m_pCallBack = 0;
     m_sEvent[0] = 0;
-    m_pData = 0;
+    m_pData = NULL;
     m_fDelay = 10.0f;
     m_bRepeat = false;
     m_bPending = false;
@@ -694,7 +694,7 @@ StringCallBack::StringCallBack()
 StringCallBack::StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
 {
     m_pCallBack = pCallBack;
-    if (sEvent == 0)
+    if (sEvent == NULL)
     {
         sEvent = "";
     }
@@ -709,7 +709,7 @@ IDCallBack::IDCallBack()
 {
     m_pCallBack = 0;
     m_nEvent = AURORA_EVENT_NONE;
-    m_pData = 0;
+    m_pData = NULL;
     m_fDelay = 10.0f;
     m_bRepeat = false;
 }
@@ -888,7 +888,7 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
 // PC 0x0060C870
 void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStartTime, float fEndTime)
 {
-    if (pPart->m_pAurObject == 0)
+    if (pPart->m_pAurObject == NULL)
     {
         return;
     }
@@ -905,8 +905,8 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
     }
 
     SWMGReportKeyData report;
-    report.m_pPosition = 0;
-    report.m_pOrientation = 0;
+    report.m_pPosition = NULL;
+    report.m_pOrientation = NULL;
     report.m_bPositionKey = true;
     float fDelta = 0.0f;
     float fReportedTime = 0.0f;
@@ -987,8 +987,8 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
                 fReportedTime += fDelta;
             }
         }
-        report.m_pOrientation = 0;
-        report.m_pPosition = 0;
+        report.m_pOrientation = NULL;
+        report.m_pPosition = NULL;
         report.m_fTime = DeltaT - fReportedTime;
         report.m_bPositionKey = (m_nValueFormat & VALUE_TYPE_MASK) == VALUE_TYPE_VECTOR;
         pPart->m_pAurObject->DoIDEvent(AURORA_EVENT_REPORT_KEY, &report);
@@ -1000,8 +1000,8 @@ void GenericController::ReportKey(Part* pPart, MdlNodeAnim* pNode, int nKey, flo
 {
     SWMGReportKeyData report;
     report.m_fTime = fDelta;
-    report.m_pPosition = 0;
-    report.m_pOrientation = 0;
+    report.m_pPosition = NULL;
+    report.m_pOrientation = NULL;
     report.m_bPositionKey = true;
     Gob* pObject = pPart->m_pAurObject;
     float fTime = pNode->m_lControllerData[nKey + m_nKeyIndex];
@@ -1868,7 +1868,7 @@ void MdlNodeAnim::ControlBase(Part* pPart, float fTime, float fPreviousTime, flo
     for (int nController = 0; nController < m_lControllers.GetSize(); ++nController)
     {
         m_lControllers[nController].Control(pPart, this, fTime, fPreviousTime, fBlend);
-        if (AnimRun::m_pTraceRun != 0)
+        if (AnimRun::m_pTraceRun != NULL)
         {
             if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
             {
@@ -1910,17 +1910,17 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
 {
     PartTriMesh* pMesh = pPart->AsPartTriMesh();
     MdlNodeTriMesh* pNode;
-    if (pMesh != 0)
+    if (pMesh != NULL)
     {
         pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
     }
     else
     {
-        pNode = 0;
+        pNode = NULL;
     }
-    if (pNode != 0 && pNode->HasUVAnimInfo())
+    if (pNode != NULL && pNode->HasUVAnimInfo())
     {
-        if (pNode->m_nTexCoord0Offset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
+        if (pNode->m_nTexCoord0Offset != -1 && (currentscene == NULL || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
         {
             F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
             SSEVector4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
@@ -1933,7 +1933,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
                     ++pTexCoords;
                 } while (--nCount);
             }
-            if (currentscene != 0)
+            if (currentscene != NULL)
             {
                 currentscene->m_lstAnimatedMeshes.Add(pNode);
             }
@@ -1947,9 +1947,9 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
 // PC 0x0060A3E0
 bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNodeAnim** ppRootNode)
 {
-    *ppRootPart = 0;
-    *ppRootNode = 0;
-    if (pPart == 0 || pNode == 0)
+    *ppRootPart = NULL;
+    *ppRootNode = NULL;
+    if (pPart == NULL || pNode == NULL)
     {
         return false;
     }
@@ -1981,7 +1981,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     Part* pRootPart = pStartPart;
     Model* pModel = pPart->m_pNode->m_pModel->AsModel();
     MdlNode* pAnimationRoot = (MdlNode*)pModel->m_pBinaryData;
-    if (pAnimationRoot == 0)
+    if (pAnimationRoot == NULL)
     {
         return false;
     }
@@ -1992,7 +1992,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     }
     else
     {
-        for (; pStartPart != 0; pStartPart = pStartPart->m_pParent)
+        for (; pStartPart != NULL; pStartPart = pStartPart->m_pParent)
         {
             if (pStartPart->m_pNode == pAnimationRoot)
             {
@@ -2011,7 +2011,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     MdlNode* pStartPartNode = pRootPart->m_pNode;
     List<int> lstPath;
     MdlNode* pPathNode = pAnimationRoot;
-    while (pPathNode->m_pParentNode != 0)
+    while (pPathNode->m_pParentNode != NULL)
     {
         int nCount = pPathNode->m_pParentNode->m_lChildren.m_nCount;
         MdlNode** ppChildren = pPathNode->m_pParentNode->m_lChildren.m_pList;
@@ -2029,7 +2029,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
         }
         pPathNode = pPathNode->m_pParentNode;
     }
-    if (pPathNode->m_pParentNode == 0)
+    if (pPathNode->m_pParentNode == NULL)
     {
         return false;
     }
@@ -2180,7 +2180,7 @@ void Part::Animate(float fTimeStep)
 void PartWeaponTrail::Animate(float fTimeStep)
 {
     MdlNodeWeaponTrail* pNode = (MdlNodeWeaponTrail*)m_pNode;
-    if (m_pAurObject != 0 && m_pAurObject->m_pScene != 0 && m_pAurObject->m_nAnimationFrame < m_pAurObject->m_pScene->m_nFrameCount - 1)
+    if (m_pAurObject != NULL && m_pAurObject->m_pScene != NULL && m_pAurObject->m_nAnimationFrame < m_pAurObject->m_pScene->m_nFrameCount - 1)
     {
         ClearPoses();
     }
@@ -2306,7 +2306,7 @@ void PartCloth::SetNewAnimationSpeed(float fOldSpeed, float fNewSpeed)
 // PC 0x0060AB40
 void PartCloth::AnimateFromBucket(float fTimeStep)
 {
-    if (currentscene != 0)
+    if (currentscene != NULL)
     {
         if (m_pAurObject->GetBaseAnimationSpeed() >= 0.05f)
         {
@@ -2355,7 +2355,7 @@ void PartCloth::AccumulateForces()
     fWind *= pNode->m_fWindMultiplier;
     for (int i = 0; i < nVertices; i++)
     {
-        if (m_pAurObject->m_pPartGob != 0)
+        if (m_pAurObject->m_pPartGob != NULL)
         {
             pNode->m_lPreviousPositions[i] = m_pAurObject->m_pPartGob->m_fGravityMultiplier * pNode->m_vGravity;
         }
@@ -2377,7 +2377,7 @@ void PartCloth::MoveVerts()
     float fTimeStep = 1.0f / 30.0f * fSpeed;
     float fTimeStepSquared = fTimeStep * fTimeStep;
     float fDampening;
-    if (m_pAurObject->m_pPartGob != 0)
+    if (m_pAurObject->m_pPartGob != NULL)
     {
         fDampening = 1.0f - fSpeed * (m_pAurObject->m_pPartGob->m_fFrictionMultiplier * pNode->m_fFriction);
     }
@@ -2438,7 +2438,7 @@ void PartCloth::SatisfyConstraints()
         fIterations = 1.0f;
     }
     float fAccuracy = (float)pNode->m_nAccuracy;
-    if (m_pAurObject->m_pPartGob != 0)
+    if (m_pAurObject->m_pPartGob != NULL)
     {
         fAccuracy *= m_pAurObject->m_pPartGob->m_fAccuracyMultiplier;
     }
@@ -2640,7 +2640,7 @@ void PartCloth::CalculateBounds()
 
 void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
 {
-    if (currentscene != 0)
+    if (currentscene != NULL)
     {
         PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
         if (pPart->m_pAurObject->GetBaseAnimationSpeed() < 0.05f)
@@ -2682,7 +2682,7 @@ void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const 
         for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
         {
             PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
-            if (pChild != 0)
+            if (pChild != NULL)
             {
                 pChild->SetupAnimationState(nState, vEnd, qWorld, bReset);
             }
@@ -2837,11 +2837,11 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     float fGravityMultiplier = 1.0f;
     WindManager* pWindManager = 0;
-    if (m_pAurObject->m_pScene != 0)
+    if (m_pAurObject->m_pScene != NULL)
     {
         pWindManager = m_pAurObject->m_pScene->m_pWindManager;
     }
-    if (m_pAurObject->m_pPartGob != 0)
+    if (m_pAurObject->m_pPartGob != NULL)
     {
         fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
     }
@@ -2849,7 +2849,7 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
     Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
     vForce += vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
     vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
-    if (pWindManager != 0)
+    if (pWindManager != NULL)
     {
         vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false) * DANGLY_BONE_WIND_SCALE;
     }
@@ -2878,7 +2878,7 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
     for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
     {
         PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
-        if (pChild != 0)
+        if (pChild != NULL)
         {
             pChild->AnimateDanglyBone(vBonePosition, qWorld, bForce);
         }
@@ -3153,7 +3153,7 @@ PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstCol
 {
     if (lstColliders.GetSize() == 0)
     {
-        return 0;
+        return NULL;
     }
 
     int nTop = 0;
@@ -3232,7 +3232,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
     float fRemaining = fAngle;
     int nIteration = 0;
     PartCollision* pLastCollision;
-    while (pCollision != 0 && fRemaining > 0.0f && nIteration < 5)
+    while (pCollision != NULL && fRemaining > 0.0f && nIteration < 5)
     {
         nResult = RotateOutOfCollisionVolume(pCollision, vPosition, vDirection, vAxis, fRemaining, &fRotated);
         if (nResult != 0)
@@ -3244,7 +3244,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
                 nResult = 0;
                 pLastCollision = pCollision;
             }
-            pCollision = 0;
+            pCollision = NULL;
             break;
         }
         vDirection = RobustRotation(vDirection, vAxis, fRotated);
@@ -3259,10 +3259,10 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
         else
         {
             pLastCollision = pCollision;
-            pCollision = 0;
+            pCollision = NULL;
         }
     }
-    bool bBlocked = pCollision != 0 || nResult != 0;
+    bool bBlocked = pCollision != NULL || nResult != 0;
     if (bBlocked)
     {
         return 2;
@@ -3553,7 +3553,7 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     float fRadius = pCollision->GetClothRadius() + fBoneRadius;
     vBoneEnd = fBoneLength * vStart + vPosition;
     vNormal = cross(pParallelogram->GetVertex(1) - pParallelogram->GetVertex(0), pParallelogram->GetVertex(3) - pParallelogram->GetVertex(0));
-    DistPointParallelogram(vBoneEnd, *pParallelogram, vNormal, 0);
+    DistPointParallelogram(vBoneEnd, *pParallelogram, vNormal, NULL);
     vNormal /= magnitude(vNormal);
 
     vDelta = vPosition - pParallelogram->GetVertex(0);
@@ -3651,7 +3651,7 @@ void Gob::ResetPhysicalStates()
     for (int nIndex = 0; nIndex < m_lstDanglyBones.GetSize(); ++nIndex)
     {
         PartDanglyBone* pDanglyBone = m_lstDanglyBones[nIndex];
-        if (pDanglyBone->m_pParent != 0)
+        if (pDanglyBone->m_pParent != NULL)
         {
             pDanglyBone->m_pParent->GetWorld(vPosition, qOrientation);
         }
@@ -3712,7 +3712,7 @@ char* removeaddin(char* sArguments)
     {
         return "Couldn't find Gob";
     }
-    pGob->PlayAnimation("NULL", 1.0f, 0, 0.0f, -1.0f, 0);
+    pGob->PlayAnimation("NULL", 1.0f, 0, 0.0f, -1.0f, NULL);
     if (nArguments == 2)
     {
         pGob->RemoveAddInAnimations(sModel);
@@ -3760,7 +3760,7 @@ int Gob::LoadAddInAnimations(char* sName, int nPriority)
     else
     {
         pModel = FindModel(sName);
-        if (pModel == 0)
+        if (pModel == NULL)
         {
             char sMessage[256];
             safesprintf(sMessage, 256, "Could not find requested add in animation model %s.mdl", sName);
@@ -3787,7 +3787,7 @@ int Gob::LoadAddInAnimations(char* sName, int nPriority)
 // PC 0x0060F720
 void Gob::RemoveAddInAnimations(char* sName)
 {
-    if (sName == 0)
+    if (sName == NULL)
     {
         for (int nIndex = m_lstAddInAnimations.GetSize() - 1; nIndex >= 0; --nIndex)
         {
@@ -3815,7 +3815,7 @@ void Gob::RemoveAddInAnimationModel(int nIndex)
 {
     Model* pModel = m_lstAddInAnimations[nIndex].m_pModel;
     m_lstAddInAnimations.DelIndex(nIndex);
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         SafePointer<CAurObject> pThis(this);
         for (int nRun = m_lstAnimRuns.GetSize() - 1; nRun >= 0; --nRun)
@@ -3839,19 +3839,19 @@ void Gob::RemoveAddInAnimationModel(int nIndex)
 void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
 {
     SafePointer<CAurObject> pThis(this);
-    if (pRun->m_pAnimation != 0)
+    if (pRun->m_pAnimation != NULL)
     {
         char sEvent[64];
         safesprintf(sEvent, 64, "done%s", pRun->m_pAnimation->m_sName);
-        DoStringEvent(sEvent, 0);
+        DoStringEvent(sEvent, NULL);
     }
     if (pThis != 0 && bDeleteLookAt)
     {
-        if (m_pLookAtAnimation != 0 && m_pLookAtAnimation->m_pOutOfOrderRun == pRun)
+        if (m_pLookAtAnimation != NULL && m_pLookAtAnimation->m_pOutOfOrderRun == pRun)
         {
-            m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+            m_pLookAtAnimation->m_pOutOfOrderRun = NULL;
             delete m_pLookAtAnimation;
-            m_pLookAtAnimation = 0;
+            m_pLookAtAnimation = NULL;
         }
     }
     ::DeleteAnimRun(pRun);
@@ -3894,29 +3894,29 @@ void CAurRenderOptions::SetAnimateHierarchyLODFar(float fDistance)
 // PC 0x00602790
 bool Gob::NeedToAnimate(float fTimeStep, bool& bAnimateRuns, bool& bAnimatePhysics, bool& bBehavior, bool& bAnimateHierarchy)
 {
-    if (m_pScene != 0)
+    if (m_pScene != NULL)
     {
         if (m_nAnimationFrame == m_pScene->m_nFrameCount)
         {
             return false;
         }
         CAurCamera* pCamera = AsCAurCamera();
-        if (!m_pScene->IsAnimating() && pCamera == 0)
+        if (!m_pScene->IsAnimating() && pCamera == NULL)
         {
             return false;
         }
     }
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         bAnimateRuns = true;
         bAnimatePhysics = true;
         bAnimateHierarchy = true;
-        bBehavior = m_pBehavior != 0;
+        bBehavior = m_pBehavior != NULL;
         return true;
     }
 
-    bBehavior = m_pBehavior != 0;
+    bBehavior = m_pBehavior != NULL;
     if (IsForceAnimated() || GetObjectFlags(GOB_FLAG_ALWAYS_RENDER | GOB_FLAG_ANIMATE_ALWAYS) || m_bHasLights ||
         (char)m_pModel->m_Classification.m_bEmitterBounds || (char)m_pModel->m_Classification.m_bSelector ||
         (char)m_pModel->m_Classification.m_bSkipVisibilityCheck || (char)m_pModel->m_Classification.m_bDoor)
@@ -3944,7 +3944,7 @@ bool Gob::NeedToAnimate(float fTimeStep, bool& bAnimateRuns, bool& bAnimatePhysi
 
 void Gob::UpdateAnimationCaches(bool bAnimated, bool bUpdated)
 {
-    if ((bAnimated || bUpdated) && m_pScene != 0)
+    if ((bAnimated || bUpdated) && m_pScene != NULL)
     {
         m_nAnimationFrame = m_pScene->m_nFrameCount;
     }
@@ -3957,7 +3957,7 @@ void Gob::UpdateAnimationCaches(bool bAnimated, bool bUpdated)
 // PC 0x00602930
 void Gob::UpdateWind()
 {
-    if (GetObjectFlags(GOB_FLAG_WIND) && m_pScene != 0 && m_pScene->m_pWindManager != 0)
+    if (GetObjectFlags(GOB_FLAG_WIND) && m_pScene != NULL && m_pScene->m_pWindManager != NULL)
     {
         float fRadius = m_fWindX == 0.0f ? 1.2f : m_fWindX;
         float fSpeed;
@@ -4004,7 +4004,7 @@ void Gob::StartAnimRun(AnimRun* pRun)
     }
     char sEvent[64];
     safesprintf(sEvent, 64, "start%s", pRun->m_pAnimation->m_sName);
-    DoStringEvent(sEvent, 0);
+    DoStringEvent(sEvent, NULL);
 }
 
 float CAurRenderOptions::GetDanglyBoneLODFarDefault()
@@ -4060,7 +4060,7 @@ void Gob::Animate(float fTimeStep)
     float fAnimationStep = fTimeStep * (GetAnimationSpeed() * GetBaseAnimationSpeed());
     if (bBehavior)
     {
-        if (m_pBehavior == 0)
+        if (m_pBehavior == NULL)
         {
             return;
         }
@@ -4085,7 +4085,7 @@ void Gob::Animate(float fTimeStep)
                 if (pRun)
                 {
                     m_lstAnimRuns.Remove(pRun);
-                    m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+                    m_pLookAtAnimation->m_pOutOfOrderRun = NULL;
                     DeleteAnimRun(pRun, false);
                     if (pSafeObject == 0)
                     {
@@ -4093,7 +4093,7 @@ void Gob::Animate(float fTimeStep)
                     }
                 }
                 delete m_pLookAtAnimation;
-                m_pLookAtAnimation = 0;
+                m_pLookAtAnimation = NULL;
             }
         }
         if (m_pModel && m_pModel->m_bAnimatedUVs)
@@ -4102,7 +4102,7 @@ void Gob::Animate(float fTimeStep)
             g_pAnimTexData = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_DISCARD);
             ProceduralAnimateHierarchy(m_pRootPart, fAnimationStep);
             D3DRender::UnlockPool(m_pModel->m_pnVertexPools[7]);
-            g_pAnimTexData = 0;
+            g_pAnimTexData = NULL;
         }
     }
     if (bAnimateRuns || bAnimatePhysics)
@@ -4159,7 +4159,7 @@ void Gob::Animate(float fTimeStep)
             for (int nIndex = 0; nIndex < m_lstDanglyBones.GetSize(); ++nIndex)
             {
                 PartDanglyBone* pDanglyBone = m_lstDanglyBones[nIndex];
-                if (pDanglyBone->m_pParent != 0)
+                if (pDanglyBone->m_pParent != NULL)
                 {
                     pDanglyBone->m_pParent->GetWorld(vPosition, qOrientation);
                 }
@@ -4217,7 +4217,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
             return;
         }
         AnimRun* pRun = m_lstAnimRuns[nRun];
-        if (pRun->m_pAnimation == 0)
+        if (pRun->m_pAnimation == NULL)
         {
             pRun->m_nState = AnimRun::STATE_DONE;
             continue;
@@ -4341,7 +4341,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                     {
                         char sEvent[64];
                         safesprintf(sEvent, 64, "loop%s", pRun->m_pAnimation->m_sName);
-                        DoStringEvent(sEvent, 0);
+                        DoStringEvent(sEvent, NULL);
                     }
                     if (pRun->m_fSpeed >= 0.0f)
                     {
@@ -4441,19 +4441,19 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                     qSecond = YawPitchRoll(fYaw, fPitch, 0.0f);
                     Quaternion qRightEye = slerp(qFirst, qSecond, fAlpha);
 
-                    if (m_pHeadPart == 0)
+                    if (m_pHeadPart == NULL)
                     {
                         m_pHeadPart = FindPart(m_pRootPart, "head_bob");
                     }
-                    if (m_pLeftEyePart == 0)
+                    if (m_pLeftEyePart == NULL)
                     {
                         m_pLeftEyePart = FindPart(m_pRootPart, "FBeyeL");
                     }
-                    if (m_pRightEyePart == 0)
+                    if (m_pRightEyePart == NULL)
                     {
                         m_pRightEyePart = FindPart(m_pRootPart, "FBeyeR");
                     }
-                    if (m_pHeadPart != 0 && m_pLeftEyePart != 0 && m_pRightEyePart != 0)
+                    if (m_pHeadPart != NULL && m_pLeftEyePart != NULL && m_pRightEyePart != NULL)
                     {
                         if (pRun->m_nState == AnimRun::STATE_FADING_OUT)
                         {
@@ -4508,7 +4508,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
             }
             ClearObjectFlags(GOB_FLAG_SINGLE_FRAME_ANIMATE);
         }
-        AnimRun::m_pTraceRun = 0;
+        AnimRun::m_pTraceRun = NULL;
         AnimRun::m_AnimFlags = 0;
         AnimRun::m_AnimLength = 0.0f;
 
@@ -4546,7 +4546,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 }
                 if (pFirst && pSecond)
                 {
-                    if (pFirst->m_pParent != 0)
+                    if (pFirst->m_pParent != NULL)
                     {
                         pFirst->m_pParent->GetWorld(vParentPosition, qParentOrientation);
                     }
@@ -4637,7 +4637,7 @@ AnimRun* CurrentAnimation(Gob* pGob)
             return pGob->m_lstAnimRuns[nIndex];
         }
     }
-    return 0;
+    return NULL;
 }
 
 // PC 0x00607ED0
@@ -4650,7 +4650,7 @@ float FindAnimScale(Gob* pGob, Model* pModel, Animation* pAnimation, Model* pAni
 
     Model* pCurrent = pAnimationModel;
     float fScale = 1.0f;
-    if (pAnimationModel != 0)
+    if (pAnimationModel != NULL)
     {
         fScale = pModel->m_fAnimationScale;
     }
@@ -4659,12 +4659,12 @@ float FindAnimScale(Gob* pGob, Model* pModel, Animation* pAnimation, Model* pAni
         pCurrent = pModel;
     }
 
-    while (pCurrent != 0 && !pCurrent->m_lAnimations.Contains(pAnimation))
+    while (pCurrent != NULL && !pCurrent->m_lAnimations.Contains(pAnimation))
     {
         fScale *= pCurrent->m_fAnimationScale;
         pCurrent = pCurrent->m_pSupermodel;
     }
-    if (pCurrent == 0)
+    if (pCurrent == NULL)
     {
         return 1.0f;
     }
@@ -4691,7 +4691,7 @@ void Gob::Reset()
 
 float Gob::SetAnimationTime(char* sName, float fTime)
 {
-    if (sName == 0 || sName[0] == 0)
+    if (sName == NULL || sName[0] == 0)
     {
         return ANIMATION_TIME_UNAVAILABLE;
     }
@@ -4705,7 +4705,7 @@ float Gob::SetAnimationTime(char* sName, float fTime)
             break;
         }
     }
-    if (pRun == 0)
+    if (pRun == NULL)
     {
         return ANIMATION_TIME_UNAVAILABLE;
     }
@@ -4726,7 +4726,7 @@ float Gob::SetAnimationTime(char* sName, float fTime)
 
 float Gob::SetAnimationPercentage(char* sName, float fPercentage)
 {
-    if (sName == 0 || sName[0] == 0)
+    if (sName == NULL || sName[0] == 0)
     {
         return ANIMATION_TIME_UNAVAILABLE;
     }
@@ -4740,7 +4740,7 @@ float Gob::SetAnimationPercentage(char* sName, float fPercentage)
             break;
         }
     }
-    if (pRun == 0)
+    if (pRun == NULL)
     {
         return ANIMATION_TIME_UNAVAILABLE;
     }
@@ -4767,7 +4767,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
     nFlags &= ~AnimRun::FLAG_OUT_OF_ORDER;
     if ((nFlags & ANIMATION_FLAG_REMOVE_QUEUED) || (nFlags & ANIMATION_FLAG_STOP))
     {
-        if (!(nFlags & ANIMATION_FLAG_STOP) || (sName != 0 && *sName != 0))
+        if (!(nFlags & ANIMATION_FLAG_STOP) || (sName != NULL && *sName != 0))
         {
             SafePointer<CAurObject> pThis(this);
             bool bNullCalled = g_bPlayAnimationNullCalled;
@@ -4779,7 +4779,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
                 }
                 AnimRun* pRun = m_lstAnimRuns[nIndex];
                 if (((nFlags & ANIMATION_FLAG_STOP) || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
-                    (sName == 0 || *sName == 0 || stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
+                    (sName == NULL || *sName == 0 || stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
                 {
                     AnimRun* pOldRun = m_lstAnimRuns[nIndex];
                     m_lstAnimRuns.DelIndex(nIndex);
@@ -4791,7 +4791,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
         return 1;
     }
 
-    if (sName == 0 || *sName == 0 || stricmp("NULL", sName) == 0)
+    if (sName == NULL || *sName == 0 || stricmp("NULL", sName) == 0)
     {
         bool bNullCalled = g_bPlayAnimationNullCalled;
         g_bPlayAnimationNullCalled = true;
@@ -4846,7 +4846,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
     {
         fBlend = 0.0f;
     }
-    if (pAnimation != 0)
+    if (pAnimation != NULL)
     {
         while (fBlend > pAnimation->m_fLength)
         {
@@ -4855,9 +4855,9 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
     }
     if (pRun == 0)
     {
-        if (pAnimation == 0)
+        if (pAnimation == NULL)
         {
-            if (pnHandle != 0)
+            if (pnHandle != NULL)
             {
                 *pnHandle = 1;
             }
@@ -4953,7 +4953,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             DeleteAnimRun(pOldRun, true);
             if (pRun == 0 || pThis == 0)
             {
-                if (pnHandle != 0)
+                if (pnHandle != NULL)
                 {
                     *pnHandle = (pRun != 0) + 2;
                 }
@@ -4987,7 +4987,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
 // PC 0x00607F60
 void Gob::SetAnimationFlag(const char* sName, int nFlag, bool bSet)
 {
-    if (sName != 0)
+    if (sName != NULL)
     {
         int nMask = nFlag & (ANIMATION_FLAG_NO_LOOP | ANIMATION_FLAG_OUT_OF_PLACE | ANIMATION_FLAG_FORCE_ANIMATE | ANIMATION_FLAG_SETTABLE);
         for (int nIndex = 0; nIndex < m_lstAnimRuns.GetSize(); ++nIndex)
@@ -5012,24 +5012,24 @@ bool Gob::GetAnimationInfo(char* sName, float* pfLength, const char** psModelNam
 {
     Model* pModel;
     Animation* pAnimation = FindAnimation(this, sName, &pModel);
-    if (pAnimation == 0)
+    if (pAnimation == NULL)
     {
-        if (pfLength != 0)
+        if (pfLength != NULL)
         {
             *pfLength = 0.0f;
         }
-        if (psModelName != 0)
+        if (psModelName != NULL)
         {
             *psModelName = "";
         }
         return false;
     }
 
-    if (pfLength != 0)
+    if (pfLength != NULL)
     {
         *pfLength = pAnimation->m_fLength;
     }
-    if (psModelName != 0)
+    if (psModelName != NULL)
     {
         *psModelName = ((Model*)pAnimation->m_pBinaryData)->m_sName;
     }
@@ -5039,11 +5039,11 @@ bool Gob::GetAnimationInfo(char* sName, float* pfLength, const char** psModelNam
 // PC 0x00608040
 void* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
 {
-    if (sName == 0 || this == 0)
+    if (sName == NULL || this == NULL)
     {
         *pfTime = ANIMATION_TIME_UNAVAILABLE;
         *pfLength = ANIMATION_TIME_UNAVAILABLE;
-        return 0;
+        return NULL;
     }
 
     AnimRun* pRun = 0;
@@ -5056,27 +5056,27 @@ void* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
         }
     }
 
-    if (pRun != 0)
+    if (pRun != NULL)
     {
-        if (pfTime != 0)
+        if (pfTime != NULL)
         {
             *pfTime = pRun->m_fTime;
         }
-        if (pfLength != 0)
+        if (pfLength != NULL)
         {
             *pfLength = pRun->m_pAnimation->m_fLength;
         }
     }
     else
     {
-        Animation* pAnimation = FindAnimation(this, sName, 0);
-        if (pfTime != 0)
+        Animation* pAnimation = FindAnimation(this, sName, NULL);
+        if (pfTime != NULL)
         {
             *pfTime = ANIMATION_TIME_UNAVAILABLE;
         }
-        if (pfLength != 0)
+        if (pfLength != NULL)
         {
-            if (pAnimation != 0)
+            if (pAnimation != NULL)
             {
                 *pfLength = pAnimation->m_fLength;
             }
@@ -5129,7 +5129,7 @@ int Gob::GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength,
             break;
         }
     }
-    if (pRun != 0)
+    if (pRun != NULL)
     {
         *psName = pRun->m_pAnimation->m_sName;
         *pfTime = pRun->m_fTime;
@@ -5202,7 +5202,7 @@ char* play(char* sArguments)
     {
         return "unable to find object by that name";
     }
-    if (pGob->PlayAnimation(sAnimation, fSpeed, nFlags, fStartTime, fTransitionTime, 0) == 0)
+    if (pGob->PlayAnimation(sAnimation, fSpeed, nFlags, fStartTime, fTransitionTime, NULL) == 0)
     {
         return "didn't find animation by that name";
     }

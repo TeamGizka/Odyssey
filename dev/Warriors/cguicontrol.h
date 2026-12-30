@@ -251,7 +251,7 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-    int GetEnabled() { return m_bEnabled; }
+    BOOL GetEnabled() { return m_bEnabled; }
     void SetEnabledFlag(BOOL bEnabled) { m_bEnabled = bEnabled; }
     // Setters of the mouse flags, names inferred from the members
     void SetMouseClicks(BOOL bMouseClicks)
@@ -300,7 +300,7 @@ public:
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
     void SetEvents(const CExoArrayList<CGuiControlEvent>& lEvents) { m_lEvents = lEvents; } // name inferred: nothing calls it; the order of the list assignments shows it
-    int GetActive() { return m_bActive; } // name inferred: getter of SetActive
+    BOOL GetActive() { return m_bActive; } // name inferred: getter of SetActive
     char GetFocusSound() { return m_nFocusSound; } // name inferred
 
     CGuiObject* m_pParent;
@@ -318,7 +318,7 @@ public:
     char m_nClickSound;
     char m_nFocusSound;
     int m_nUserData;
-    int m_b6VertexPoly;
+    BOOL m_b6VertexPoly;
     CGuiEventScheduler m_cEventScheduler;
 };
 
@@ -776,7 +776,7 @@ public:
     void OrganizeUnequal();
     void OrganizeOversized();
     short GetTopForVisibleUnequal(short nItem);
-    int IsControlFullyInView(CGuiControl* pControl);
+    BOOL IsControlFullyInView(CGuiControl* pControl);
     void ClearAutoScroll();
     COrganizationInfo GetOrganizationInfo();
     void SetOrganizationInfo(COrganizationInfo cInfo);
@@ -852,7 +852,7 @@ public:
         m_fAutoScrollSpeed = fSpeed;
     }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
-    void ReplaceControl(int, CGuiControl*, int);
+    void ReplaceControl(int, CGuiControl*, BOOL);
     void SetupAddedControl(CGuiControl* pControl, int);
     BOOL m_bMouseScrolling;
     BOOL m_bMouseSelecting;

@@ -24,8 +24,8 @@ public:
         m_fTargetHeight = 0.0f;
         m_nBlendType = 0;
         m_nBlendOutType = 0;
-        m_bGroundFollow = 1;
-        m_bAllowFirstPerson = 1;
+        m_bGroundFollow = TRUE;
+        m_bAllowFirstPerson = TRUE;
         m_fViewAngle = 60.0f;
         m_fHeight = 2.0f;
         m_fDistance = 4.0f;

@@ -146,8 +146,8 @@
 // PC 0x0064F980
 CResTXB::CResTXB()
 {
-    m_bCompressed = 0;
-    m_bServiced = 0;
+    m_bCompressed = FALSE;
+    m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
@@ -161,15 +161,15 @@ CResTXB::~CResTXB()
 {
 }
 // PC 0x0064F9D0
-int CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
-                          int* pnCompressedSize, int* pnUncompressedSize,
-                          int* pnRemainingSize, int* pnTextureType,
-                          float* pfAlphaBlending, float* pfBumpMapScale,
-                          char* pnMipMapCount)
+BOOL CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
+                           int* pnCompressedSize, int* pnUncompressedSize,
+                           int* pnRemainingSize, int* pnTextureType,
+                           float* pfAlphaBlending, float* pfBumpMapScale,
+                           char* pnMipMapCount)
 {
     if (m_pHeader == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     *pnWidth = m_pHeader->m_nWidth;
@@ -184,14 +184,14 @@ int CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
     if (m_pHeader->m_bEncodingGray)
     {
         *pnFormat = CResTPC::TPC_ENCODING_SINGLE_CHANNEL;
-        return 1;
+        return TRUE;
     }
     else
     {
         if (m_pHeader->m_bEncodingRGB)
         {
             *pnFormat = CResTPC::TPC_ENCODING_RGB;
-            return 1;
+            return TRUE;
         }
         else
         {
@@ -199,7 +199,7 @@ int CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
             {
                 *pnFormat = CResTPC::TPC_ENCODING_RGBA;
             }
-            return 1;
+            return TRUE;
         }
     }
 }
@@ -217,7 +217,7 @@ unsigned char* CResTXB::GetTXBTXIPtr()
 // PC 0x0064FAA0
 int CResTXB::GetTXBSize()
 {
-    if (m_bCompressed != 0)
+    if (m_bCompressed != FALSE)
     {
         return m_nCompressedSize;
     }
@@ -231,11 +231,11 @@ int CResTXB::GetTXBTXISize()
 {
     return m_nRemainingSize;
 }
-int CResTXB::IsCompressed()
+BOOL CResTXB::IsCompressed()
 {
     return m_bCompressed;
 }
-int CResTXB::IsLoaded()
+BOOL CResTXB::IsLoaded()
 {
     return m_bServiced;
 }
@@ -243,8 +243,8 @@ int CResTXB::IsLoaded()
 // PC 0x0064FAB0
 BOOL CResTXB::OnResourceFreed()
 {
-    m_bCompressed = 0;
-    m_bServiced = 0;
+    m_bCompressed = FALSE;
+    m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
@@ -264,7 +264,7 @@ BOOL CResTXB::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
@@ -280,20 +280,20 @@ BOOL CResTXB::OnResourceServiced()
     m_pHeader = pTXB;
     EXOWARNING(pTXB->m_nDataSize > 0, "Bad binary texture format!");
     m_pData = (unsigned char*)m_pResource + sizeof(TXBHeader);
-    if (m_pHeader->m_bCompressed == 0)
+    if (m_pHeader->m_bCompressed == FALSE)
     {
         m_nUncompressedSize = m_pHeader->m_nDataSize;
         m_nCompressedSize = 0;
     }
     else
     {
-        m_bCompressed = 1;
+        m_bCompressed = TRUE;
         m_nUncompressedSize = 0;
         m_nCompressedSize = m_pHeader->m_nDataSize;
     }
     m_pEnd = m_pData + m_pHeader->m_nDataSize;
     m_nRemainingSize = m_nSize - m_pHeader->m_nDataSize - sizeof(TXBHeader);
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }
 TXBHeader* CResTXB::GetTXBHeaderPtr()

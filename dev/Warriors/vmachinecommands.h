@@ -17,7 +17,7 @@ class CExoString;
 extern int E3;
 extern int Kiosk;
 extern int CoverMount;
-extern int Preorder;
+extern BOOL Preorder;
 
 
 #define BUILDTYPE_NORMAL        0
@@ -1136,10 +1136,10 @@ public:
     virtual void ReportError(CExoString& sFileName, int nError);
     virtual void* CreateGameDefinedStructure(int nEngineStructure);
     virtual void DestroyGameDefinedStructure(int nEngineStructure, void* pStructure);
-    virtual int GetEqualGameDefinedStructure(int nEngineStructure, void* pStructure1, void* pStructure2);
+    virtual BOOL GetEqualGameDefinedStructure(int nEngineStructure, void* pStructure1, void* pStructure2);
     virtual void* CopyGameDefinedStructure(int nEngineStructure, void* pStructure);
-    virtual int SaveGameDefinedStructure(int nEngineStructure, void* pStructure, CResGFF* pRes, CResStruct* pStruct);
-    virtual int LoadGameDefinedStructure(int nEngineStructure, void** ppStructure, CResGFF* pRes, CResStruct* pStruct);
+    virtual BOOL SaveGameDefinedStructure(int nEngineStructure, void* pStructure, CResGFF* pRes, CResStruct* pStruct);
+    virtual BOOL LoadGameDefinedStructure(int nEngineStructure, void** ppStructure, CResGFF* pRes, CResStruct* pStruct);
     virtual CExoString GetGameDefinedStructureName(int nEngineStructure);
     virtual CExoString GetDebuggerLabelName(int nDebuggerLabel);
     virtual void GetEngineStructureWatchView(int nEngineStructure, void* pStructure, int* pnEntries, CExoString** ppNames, CExoString** ppValues);

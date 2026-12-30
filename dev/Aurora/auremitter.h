@@ -95,22 +95,22 @@ public:
                              Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual void OnGobCreated() {}
     virtual void OnStaticPartCreated() {}
-    virtual PartLight* AsPartLight() { return 0; }
-    virtual PartCamera* AsPartCamera() { return 0; }
-    virtual PartTriMesh* AsPartTriMesh() { return 0; }
-    virtual PartWeaponTrail* AsPartWeaponTrail() { return 0; }
-    virtual PartEmitter* AsPartEmitter() { return 0; }
-    virtual PartReference* AsPartReference() { return 0; }
-    virtual PartAABB* AsPartAABB() { return 0; }
-    virtual PartCloth* AsPartCloth() { return 0; }
-    virtual PartSkin* AsPartSkin() { return 0; }
-    virtual PartTrigger* AsPartTrigger() { return 0; }
-    virtual PartGob* AsPartGob() { return 0; }
-    virtual PartDanglyBone* AsPartDanglyBone() { return 0; }
-    virtual PartCollision* AsPartCollision() { return 0; }
-    virtual PartCollisionSphere* AsPartCollisionSphere() { return 0; }
-    virtual PartCollisionCapsule* AsPartCollisionCapsule() { return 0; }
-    virtual PartCollisionLozenge* AsPartCollisionLozenge() { return 0; }
+    virtual PartLight* AsPartLight() { return NULL; }
+    virtual PartCamera* AsPartCamera() { return NULL; }
+    virtual PartTriMesh* AsPartTriMesh() { return NULL; }
+    virtual PartWeaponTrail* AsPartWeaponTrail() { return NULL; }
+    virtual PartEmitter* AsPartEmitter() { return NULL; }
+    virtual PartReference* AsPartReference() { return NULL; }
+    virtual PartAABB* AsPartAABB() { return NULL; }
+    virtual PartCloth* AsPartCloth() { return NULL; }
+    virtual PartSkin* AsPartSkin() { return NULL; }
+    virtual PartTrigger* AsPartTrigger() { return NULL; }
+    virtual PartGob* AsPartGob() { return NULL; }
+    virtual PartDanglyBone* AsPartDanglyBone() { return NULL; }
+    virtual PartCollision* AsPartCollision() { return NULL; }
+    virtual PartCollisionSphere* AsPartCollisionSphere() { return NULL; }
+    virtual PartCollisionCapsule* AsPartCollisionCapsule() { return NULL; }
+    virtual PartCollisionLozenge* AsPartCollisionLozenge() { return NULL; }
     virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance,
                          const Plane& cPlane, CAurShadowData* pShadowData) {}
@@ -513,7 +513,7 @@ class Particle
 public:
     Particle(PartEmitter* pEmitter, float fTime);
     virtual ~Particle();
-    virtual Particle* AsChunkyParticle() { return 0; }
+    virtual Particle* AsChunkyParticle() { return NULL; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
     void SetRandomDirection();
     void SetRandomPosition(float fWidth, float fHeight);
@@ -561,7 +561,7 @@ public:
     virtual void Initialize();
     virtual void Update(float fTimeStep) = 0;
     virtual void CalculateRadius();
-    virtual LightningEmitter* AsLightningEmitter() { return 0; }
+    virtual LightningEmitter* AsLightningEmitter() { return NULL; }
 
     void AnimateParticles(float fTimeStep);
     void DoPreRendering(Scene* pScene, float fTimeStep);

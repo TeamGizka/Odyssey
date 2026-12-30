@@ -78,23 +78,23 @@ public:
         }
         return 0;
     }
-    int GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle))
         {
             CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
             return pMove->m_bFixedSpeed;
         }
-        return 0;
+        return FALSE;
     }
-    int GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle))
         {
             CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
             return pMove->m_bIgnoreTimeFactor;
         }
-        return 0;
+        return FALSE;
     }
     int GetMoveCameraBehavior(int nAnimation, unsigned int nStyle)
     {
@@ -105,14 +105,14 @@ public:
         }
         return 0;
     }
-    int GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle))
         {
             CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
             return pMove->m_bUninterruptible;
         }
-        return 0;
+        return FALSE;
     }
     int GetMoveNextMove(int nAnimation, unsigned int nStyle)
     {
@@ -194,14 +194,14 @@ public:
         }
         return 0;
     }
-    int GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
     {
         if (m_cStyleTree.GetStyleStorage(nStyle))
         {
             CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
             return pMove->m_bBreaksSlam;
         }
-        return 0;
+        return FALSE;
     }
     int GetMoveSpellId(int nAnimation, unsigned int nStyle)
     {
@@ -358,7 +358,7 @@ public:
     int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused);
     void ExecuteMove(unsigned long nInput, CPlayerCreature* pCreature);
     void ChargeChi(int, CCreature*);
-    int DoComboMoveLookup(unsigned long, int, int, int, int*, CPlayerCreature*);
+    int DoComboMoveLookup(unsigned long, int, int, BOOL, int*, CPlayerCreature*);
     BOOL DoPreBoundMove();
     void DumpState();
     void PrintLastFiveMoves();

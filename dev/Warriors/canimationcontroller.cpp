@@ -46,10 +46,10 @@ void CAnimationController::Init(CCreature* pCreature)
 // PC 0x00405B30
 int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, BOOL bLoop, float fBlend, float fLength)
 {
-    int nResult = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, 0);
+    int nResult = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, NULL);
     if (nResult && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
     {
-        m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, 0);
+        m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, NULL);
     }
     return nResult;
 }
@@ -109,7 +109,7 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
 //
 
 // PC 0x00405BE0
-int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation)
+BOOL CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation)
 {
     if (!m_pCreature->GetAnimBase())
     {
@@ -284,7 +284,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, BOOL bLoop, float&
 }
 
 // PC 0x00405FF0
-int CAnimationController::PlayAnimationBySpeed(int nDirection, BOOL bLoop)
+BOOL CAnimationController::PlayAnimationBySpeed(int nDirection, BOOL bLoop)
 {
     float fAnimationSpeed;
     float fTime = 0.0f;

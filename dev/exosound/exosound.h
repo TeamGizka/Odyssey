@@ -327,7 +327,7 @@ public:
     void SetName(const CExoString& sName) { m_sName = sName; }
     CSoundBankData* GetData() { return m_pData; }
     // PC 0x00668C90
-    int IsPrepared()
+    BOOL IsPrepared()
     {
         if (m_pData) return m_pData->m_pWaveBankData->m_bPrepared;
         return FALSE;
@@ -477,7 +477,7 @@ public:
 
     void Init();
     void Stop(BOOL bImmediate);
-    float GetMaxDistance(int* pOutOfRange);
+    float GetMaxDistance(BOOL* pOutOfRange);
     void Mute();
     void SetPosition(Vector vPosition);
     BOOL LoadLip(BOOL bNext);
@@ -491,7 +491,7 @@ public:
     void StartLipSync();
     void DeleteLip();
     void GetNextCutsceneLip();
-    int GetCutsceneNotification() { return m_bCutsceneNotification; } // name inferred
+    BOOL GetCutsceneNotification() { return m_bCutsceneNotification; } // name inferred
     unsigned int GetCutsceneLip() { return m_nCutsceneLip; } // name inferred
     unsigned int GetCue() { return m_nCue; } // name inferred
     BOOL IsPlaying() { return m_bPlaying; } // name inferred
@@ -715,7 +715,7 @@ public:
     virtual void RemoveSoundCue(unsigned long nCue);
     virtual void StopAllCues(BOOL bImmediate);
     virtual ~CSoundSource();
-    virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
+    virtual BOOL HandleNotification(const _PCSoundCue* pCue, long nNotification);
     virtual void HandleMute(BOOL bMute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual BOOL IsGameObject() { return FALSE; }

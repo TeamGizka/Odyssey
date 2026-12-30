@@ -231,7 +231,7 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
 
     m_pModel = NewCAurObject(sModel, "", NULL, NULL, NULL);
     m_pCdTree = new CCdTree();
-    m_pCdTree->BuildUnknown((Gob*)m_pModel, 0);
+    m_pCdTree->BuildUnknown((Gob*)m_pModel, FALSE);
 
     if (m_pModel != NULL)
     {

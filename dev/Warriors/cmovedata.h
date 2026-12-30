@@ -51,7 +51,7 @@ public:
     virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity) { SetPosition(vPosition); }
     virtual BOOL UseOwnRules() { return FALSE; }
     // PC 0x0045BF10
-    virtual int GetTestTriggers() { return m_bTestTriggers; }
+    virtual BOOL GetTestTriggers() { return m_bTestTriggers; }
     virtual void SetTestTriggers(BOOL bTestTriggers) { m_bTestTriggers = TRUE; }
     // PC 0x0045BF30
     virtual void SetBlockingMaterialMask(int nMask) { m_nBlockingMaterialMask = nMask; }

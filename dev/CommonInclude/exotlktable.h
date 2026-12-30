@@ -97,7 +97,7 @@ public:
     static const unsigned char GENDER_FEMALE = 1;
     static const unsigned int STRING_ID_MASK = 0x00FFFFFF;
     static const int CUSTOMTOKEN_RESERVED_END;
-    static int STRREF_ON;
+    static BOOL STRREF_ON;
 
     CTlkFile* m_pTlkFile[TLK_NUM_GENDERS];
     unsigned char m_currentGender;

@@ -30,7 +30,7 @@ BOOL CResLYT::IsLoaded()
 
 BOOL CResLYT::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = NULL;
     return TRUE;
@@ -43,13 +43,13 @@ BOOL CResLYT::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nLYTSize = m_nSize;
     m_pLYTData = (unsigned char*)m_pResource;
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }

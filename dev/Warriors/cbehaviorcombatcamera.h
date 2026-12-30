@@ -95,8 +95,8 @@ public:
     Vector Rotate2D(Vector& vDirection, float fDegrees);
     int FindTarget1Orientation(Vector& vDirection, Vector& vTarget1, Vector& vTarget2, BOOL bSideOnly);
     void CleanPlaceableTransparencyFlag();
-    int SetPlaceableTransparency();
-    int CreatureHitCheck(Vector vPosition);
+    BOOL SetPlaceableTransparency();
+    BOOL CreatureHitCheck(Vector vPosition);
     void ResetAlpha();
     void SetCameraOrientation(Vector vPosition, Vector vTarget, float fTimeStep, CPlayerCreature* pPlayer);
     void SetMemberVariables(CPlayerCreature* pPlayer);
@@ -107,12 +107,12 @@ public:
     int CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo);
     void UpdateAngle(int nMethod, BOOL bInstant, BOOL bLimit);
     Vector ClipCamera(Vector& vStart, Vector& vEnd);
-    int AdjustCameraAngle(float fDistance);
+    BOOL AdjustCameraAngle(float fDistance);
     int AdjustOrbitAngle(const CActionTrigger* pTrigger);
     void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, BOOL bInstant);
     void Activate(BOOL bInstant);
     void GetCameraPosition(Vector& vPosition, Vector& vTarget);
-    int SetCameraPosition(float fTimeStep);
+    BOOL SetCameraPosition(float fTimeStep);
     void AdjustDistance(const CActionTrigger*);
     void AdjustViewAngle(Vector&, Vector&, float);
     BOOL IsBetween(CGameObject*, CGameObject*, CGameObject*);

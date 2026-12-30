@@ -18,8 +18,8 @@ class CInterpNodeBase;
 class CAmpEffect
 {
 public:
-    static int LoadAmpFileToArrays(const CResRef& cResRef, unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue);
-    static int Create(const CResRef& cResRef, float fBlendTime);
+    static BOOL LoadAmpFileToArrays(const CResRef& cResRef, unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue);
+    static BOOL Create(const CResRef& cResRef, float fBlendTime);
     static void ClearAll();
     static void Remove(CResRef& cResRef);
     static void RemoveTop();

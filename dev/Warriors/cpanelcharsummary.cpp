@@ -36,7 +36,7 @@
 #define PLAYERS_LOADING_SCREEN      18
 
 extern int doframebuffer;
-int g_bStartNewGame = TRUE;
+BOOL g_bStartNewGame = TRUE;
 
 // PC 0x00540190
 CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
@@ -301,13 +301,13 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
         unsigned int nStyle1Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle1);
         unsigned int nStyle2Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle2);
         CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, FALSE);
-        sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
-        sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, FALSE);
+        sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, 0);
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, 0) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, 0);
         sText = sText + CExoString("\n\n");
-        sText = sText + pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_2, TRUE, FALSE);
-        sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
-        sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, FALSE);
+        sText = sText + pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_2, TRUE, 0);
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, 0) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, 0);
     }
     pLabel->m_cText.m_cParams.SetText(sText);
     cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);

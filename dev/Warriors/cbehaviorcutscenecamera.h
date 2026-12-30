@@ -176,16 +176,16 @@ public:
     void Stop();
     void SetOrientation(Quaternion qOrientation, float fTime, BOOL bPauseConversation);
     void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, BOOL bQueued, BOOL bSmooth);
-    int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
+    BOOL DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
     Vector GetYawPitchRoll();
     float GetHeadBodyInterp(unsigned char);
     float GetOffCenterAngle(unsigned char);
     float GetScreenInterp(unsigned char);
     float GetSeperationAngle(unsigned char);
     BOOL HitCheckCreatures(Vector&, CWalkHitInfo*, CGameObject*, CGameObject*);
-    void SetOrientation(Vector, float, int);
-    void SetPseudoRandomParameters(unsigned char&, unsigned char&, unsigned char&, float, float, CGameObject*, float, int, CGameObject*);
-    void SmoothPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float, int);
+    void SetOrientation(Vector, float, BOOL);
+    void SetPseudoRandomParameters(unsigned char&, unsigned char&, unsigned char&, float, float, CGameObject*, float, BOOL, CGameObject*);
+    void SmoothPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float, BOOL);
     // PC 0x0047A150
     CObjectId GetSpeaker()
     {

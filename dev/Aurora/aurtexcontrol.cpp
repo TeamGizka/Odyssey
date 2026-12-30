@@ -540,9 +540,9 @@ WaterTextureController::WaterTextureController(CAurTexture* pTexture)
     : TextureController(pTexture), m_fForceCycleSpeed(RAD_TO_DEG),
       m_fAngleCycleSpeed(RAD_TO_DEG / 20.0f)
 {
-    m_pfHeight = 0;
-    m_pfVelocity = 0;
-    m_pfNextHeight = 0;
+    m_pfHeight = NULL;
+    m_pfVelocity = NULL;
+    m_pfNextHeight = NULL;
     m_nWaterHeight = m_nWaterWidth = 31;
     m_pWaterImage = NULL;
     m_pDistortImage = NULL;
@@ -790,8 +790,8 @@ void WaterTextureController::Control()
 WaveTextureController::WaveTextureController(CAurTexture* pTexture)
     : TextureController(pTexture)
 {
-    m_pfWaveImage = 0;
-    m_pfOffsetImage = 0;
+    m_pfWaveImage = NULL;
+    m_pfOffsetImage = NULL;
 }
 
 // PC 0x0061A650
@@ -1060,9 +1060,9 @@ ArturoTextureController::ArturoTextureController(CAurTexture* pTexture)
     m_nArturoWidth = 15;
     m_nArturoHeight = 15;
     m_pArturoIndex = NULL;
-    m_pfArturoNext = 0;
-    m_pfArturoCurrent = 0;
-    m_pfArturoPrevious = 0;
+    m_pfArturoNext = NULL;
+    m_pfArturoCurrent = NULL;
+    m_pfArturoPrevious = NULL;
     m_nLastUpdate = -1;
 }
 

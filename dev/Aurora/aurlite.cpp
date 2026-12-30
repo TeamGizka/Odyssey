@@ -257,11 +257,11 @@ void DoBindings()
             {
                 BindingActivated = 0;
             }
-            bindings[i]->m_bDown = 1;
+            bindings[i]->m_bDown = TRUE;
         }
         else
         {
-            bindings[i]->m_bDown = 0;
+            bindings[i]->m_bDown = FALSE;
         }
     }
 }

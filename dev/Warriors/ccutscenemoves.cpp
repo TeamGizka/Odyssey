@@ -24,7 +24,7 @@
 #define COMBAT_ANIMATION_CUTSCENE_BLOCK     74
 
 // PC 0x00451CE0
-void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible)
+void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptible)
 {
     CCutsceneStyleMove* pMove = GetCutsceneMove(nIndex);
     if (pMove && pMove->m_pPerformer)
@@ -77,7 +77,7 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
 }
 
 // PC 0x00451A50
-void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts)
+void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts)
 {
     CCutsceneStyleMove cMove;
     cMove.m_pPerformer = pPerformer;
@@ -97,7 +97,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     m_lMoves.Add(cMove);
 }
 
-void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts)
+void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts)
 {
     CCutsceneStyleMove cMove;
     cMove.m_pPerformer = pPerformer;
@@ -118,7 +118,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMoveToTheTop(CCreature* pPerformer, CCre
 }
 
 // PC 0x00451BF0
-void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, int bSelectNext)
+void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, BOOL bResetCreatures, BOOL bSelectNext)
 {
     CCutsceneStyleMove* pMove = GetCutsceneMove(nIndex);
     if (pMove)

@@ -21,7 +21,7 @@ int countcontrollers = 0;
 extern List<Model*> Models;
 
 int uselastsupermodelname = 0;
-char* lastsupermodelname = 0;
+char* lastsupermodelname = NULL;
 // Binary models name their supermodel; 0 loads them without it.
 extern const int usesupermodels = 1;
 
@@ -40,7 +40,7 @@ char* FindSpace(char* sText)
 // PC 0x005B65D0
 char* skipspace(char* sText)
 {
-    if (sText == 0)
+    if (sText == NULL)
     {
         return sText;
     }
@@ -58,7 +58,7 @@ char* firstword(char* sLine)
     static char buf[1024];
     int nLength;
 
-    for (nLength = 0; sLine != 0; sLine++)
+    for (nLength = 0; sLine != NULL; sLine++)
     {
         if (*sLine == 0 || *sLine == ' ' || *sLine == '\t' || *sLine == '\n' ||
             *sLine == '\r')
@@ -840,7 +840,7 @@ void AddBezierController(char* sName, char* sText,
 void ParseMaterial(char* sText, CNodeMaterial* pMaterial)
 {
     char* sLine = skipspace(AurResGetNextLine());
-    while (sLine != 0)
+    while (sLine != NULL)
     {
         if (strncmp(sLine, "endmaterial", 11) == 0)
             break;
@@ -956,7 +956,7 @@ void CAurMaterialLibrary::InternalParseField(char* sField)
 // PC 0x005B82D0
 void MdlNode::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         Vector& vPosition = m_vPosition;
         Quaternion& qOrientation = m_qOrientation;
@@ -1006,7 +1006,7 @@ void MdlNode::InternalParseControl(char* sField, List<GenericController>& lstCon
 // PC 0x005B8460
 void MdlNodeGob::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("m_bMoveGob", firstword(sField)) == 0)
             Parse(sField + 10, m_bMoveGob);
@@ -1038,7 +1038,7 @@ void MdlNodeGob::InternalParseControl(char* sField, List<GenericController>& lst
 // PC 0x005B8590
 void MdlNodeCollisionSphere::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
         bool& bBlockLensFlares = m_bBlockLensFlares;
@@ -1066,7 +1066,7 @@ void MdlNodeCollisionSphere::InternalParseControl(char* sField, List<GenericCont
 // PC 0x005B86A0
 void MdlNodeCollisionCapsule::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
         bool& bBlockLensFlares = m_bBlockLensFlares;
@@ -1096,7 +1096,7 @@ void MdlNodeCollisionCapsule::InternalParseControl(char* sField, List<GenericCon
 // PC 0x005B87E0
 void MdlNodeCollisionLozenge::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
         bool& bBlockLensFlares = m_bBlockLensFlares;
@@ -1129,7 +1129,7 @@ void MdlNodeCollisionLozenge::InternalParseControl(char* sField, List<GenericCon
 // PC 0x005BA130
 void MdlNodeLight::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("ambientonly", firstword(sField)) == 0)
             Parse(sField + 11, m_bAmbientOnly);
@@ -1216,7 +1216,7 @@ void MdlNodeEmitter::InternalParseField(char* sField)
     if (stricmp("chunkName", firstword(sField)) == 0)
         Parse(sField + 9, m_sChunkName);
 
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("p2p", firstword(sField)) == 0)
             Parse(sField + 3, bPointToPoint);
@@ -1489,7 +1489,7 @@ void MdlNodeEmitter::InternalParseControl(char* sField, List<GenericController>&
 // PC 0x005BD9A0
 void MdlNodeDanglyBone::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("m_fLength", firstword(sField)) == 0)
             Parse(sField + 9, m_fLength);
@@ -1549,7 +1549,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         m_nMaterialID = nMaterialID;
     }
 
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (m_pPostProcess == NULL)
             m_pPostProcess = new MdlNodeTriMesh_PostProcess;
@@ -1612,12 +1612,12 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         if (strlen(m_sTexture1) != 0 && lstTextureCoordinates1.m_nCount > 0)
         {
             char* sPreviousField = sField;
-            void* pLightMap = AurResGet(texname, ".lmt", 0, true);
+            void* pLightMap = AurResGet(texname, ".lmt", NULL, true);
             if (pLightMap != NULL)
             {
                 List<int> lstOffsets;
                 sField = AurResGetNextLine();
-                while (sField != 0)
+                while (sField != NULL)
                 {
                     while (*sField == ' ' || *sField == '\t')
                         ++sField;
@@ -1729,7 +1729,7 @@ void MdlNodeWeaponTrail::InternalParseControl(char* sField, List<GenericControll
 // PC 0x005BFCD0
 void MdlNodeCloth::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         float& fWindMultiplier = m_fWindMultiplier;
 
@@ -1761,7 +1761,7 @@ void MdlNodeCloth::InternalParseControl(char* sField, List<GenericController>& l
 // PC 0x005BFE70
 void MdlNodeSkin::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("weights", firstword(sField)) == 0)
             Parse<SkinVertexWeight>(sField + 7, m_lstSkinWeights);
@@ -1780,7 +1780,7 @@ void MdlNodeSkin::InternalParseControl(char* sField, List<GenericController>& ls
 // PC 0x005B8960
 void MdlNodeReference::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("refModel", firstword(sField)) == 0)
             Parse(sField + 8, m_sRefModel);
@@ -1809,7 +1809,7 @@ void MdlNodeReference::InternalParseControl(char* sField, List<GenericController
 // PC 0x005BFEF0
 void MdlNodeAABB::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("aabb", firstword(sField)) == 0)
             Parse(sField + 4, m_pAABBTree);
@@ -1828,12 +1828,12 @@ void MdlNodeAABB::InternalParseControl(char* sField, List<GenericController>& ls
 // PC 0x005BDDD0
 void MdlNodeAnim::InternalParseField(char* sField)
 {
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("visemeindex", firstword(sField)) == 0)
             Parse(sField + 11, m_nVisemeIndex);
     }
-    if (disablepostprocessing == 0)
+    if (disablepostprocessing == false)
     {
         if (stricmp("sensitive", firstword(sField)) == 0)
             Parse(sField + 9, g_ModelParsingFlags.m_nSensitive);
@@ -1936,8 +1936,8 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         pAnimationNode->m_nAnimatedNodeType = pNode->m_nNodeType;
         MdlNode* pOldNode = pNode;
         pNode = pAnimationNode;
-        ppMaterial = 0;
-        pnMaterialID = 0;
+        ppMaterial = NULL;
+        pnMaterialID = NULL;
         if (pOldNode->IsMdlNodeAABB())
             delete pOldNode->AsMdlNodeAABB();
         else if (pOldNode->IsMdlNodeCamera())
@@ -1980,7 +1980,7 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
     while (!bEndNode)
     {
         char* sLine = AurResGetNextLine();
-        if (sLine == 0)
+        if (sLine == NULL)
             bEndNode = true;
         else
         {
@@ -1993,10 +1993,10 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         }
     }
     g_ModelParsingFlags.m_nSensitive = -1;
-    if (pnMaterialID != 0 && *pnMaterialID != (unsigned int)-1)
+    if (pnMaterialID != NULL && *pnMaterialID != (unsigned int)-1)
     {
         *ppMaterial = g_pMaterialLibrary->GetLocalMaterial(*pnMaterialID);
-        if (*ppMaterial != 0)
+        if (*ppMaterial != NULL)
             *pnMaterialID = (*ppMaterial)->m_nMaterialID;
     }
 
@@ -2033,8 +2033,8 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         throw 0;
     pNode->m_nNodeID = (short)pTree->m_nNodeCount;
     pTree->m_nNodeCount++;
-    if (disablepostprocessing == 0)
-        pNode->PostProcessDispatch(0, 0);
+    if (disablepostprocessing == false)
+        pNode->PostProcessDispatch(0, NULL);
     g_ModelParsingFlags.m_pNode = NULL;
     g_ModelParsingFlags.m_sNodeName[0] = 0;
     return pNode;
@@ -2360,7 +2360,7 @@ void InsertModel(Model* pModel)
 // PC 0x005BFFD0
 Model* FindModel(char* sName)
 {
-    if (sName == 0 || stricmp(sName, "NULL") == 0 || *sName == 0)
+    if (sName == NULL || stricmp(sName, "NULL") == 0 || *sName == 0)
         return NULL;
 
     int nLast = Models.m_nCount - 1;
@@ -2429,7 +2429,7 @@ char* setsupermodel(char* sArguments)
     char sModel[64];
     char sSuperModel[64];
 
-    if (lastsupermodelname == 0 && uselastsupermodelname)
+    if (lastsupermodelname == NULL && uselastsupermodelname)
     {
         lastsupermodelname = new char[64];
     }
@@ -2520,7 +2520,7 @@ void ModelParsingFlags::Clear()
     m_sSkinStumpAttachNode[0] = 0;
     for (int i = 0; i < m_lTransitionSnaps.m_nCount; i++)
     {
-        if (m_lTransitionSnaps[i] != 0)
+        if (m_lTransitionSnaps[i] != NULL)
             delete m_lTransitionSnaps[i];
     }
     m_lTransitionSnaps.SetSize(0);

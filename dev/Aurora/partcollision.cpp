@@ -324,7 +324,7 @@ bool PartCollisionCapsule::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 bool PartCollisionCapsule::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
 {
     fRadius += fOwnRadius;
-    if (DistPointSeg(vCenter, m_vCenter, m_vEnd2, 0) <= fRadius * fRadius)
+    if (DistPointSeg(vCenter, m_vCenter, m_vEnd2, NULL) <= fRadius * fRadius)
     {
         return true;
     }
@@ -333,7 +333,7 @@ bool PartCollisionCapsule::CollideSphere(const Vector& vCenter, float fRadius, f
 // PC 0x005E2490
 float PartCollisionCapsule::DistanceToPoint(const Vector& vPoint, float fRadius) const
 {
-    return (float)sqrt(DistPointSeg(vPoint, m_vCenter, m_vEnd2, 0)) - fRadius;
+    return (float)sqrt(DistPointSeg(vPoint, m_vCenter, m_vEnd2, NULL)) - fRadius;
 }
 // PC 0x005E24B0
 Vector PartCollisionCapsule::NormalAtPoint(const Vector& vPoint) const
@@ -532,7 +532,7 @@ bool PartCollisionLozenge::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 bool PartCollisionLozenge::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
 {
     fRadius += fOwnRadius;
-    if (DistPointParallelogram(vCenter, *GetParallelogram(), *GetNormal(), 0) <= fRadius * fRadius)
+    if (DistPointParallelogram(vCenter, *GetParallelogram(), *GetNormal(), NULL) <= fRadius * fRadius)
     {
         return true;
     }
@@ -541,7 +541,7 @@ bool PartCollisionLozenge::CollideSphere(const Vector& vCenter, float fRadius, f
 // PC 0x005E43E0
 float PartCollisionLozenge::DistanceToPoint(const Vector& vPoint, float fRadius) const
 {
-    return (float)sqrt(DistPointParallelogram(vPoint, *GetParallelogram(), *GetNormal(), 0)) - fRadius;
+    return (float)sqrt(DistPointParallelogram(vPoint, *GetParallelogram(), *GetNormal(), NULL)) - fRadius;
 }
 
 // PC 0x005E2F90
@@ -585,7 +585,7 @@ Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
     for (int i = 0; i < 4; i++)
     {
         float fDistance = DistPointSeg(vPoint, pParallelogram->GetVertex(i),
-                                       pParallelogram->GetVertex((i + 1) % 4), 0);
+                                       pParallelogram->GetVertex((i + 1) % 4), NULL);
         if (fDistance < fBest)
         {
             fBest = fDistance;

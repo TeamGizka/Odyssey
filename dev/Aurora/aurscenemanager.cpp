@@ -16,7 +16,7 @@
 
 // Set when the loaded rooms must be worked out again on the next frame.
 int nForceVGUpdate = 0;
-CHitInfo* CurrentHitInfo = 0;
+CHitInfo* CurrentHitInfo = NULL;
 extern const int enableselectors;
 int hit_ground_zero = 0;
 List<PartTriMesh*> g_backgroundbucket;
@@ -235,7 +235,7 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
     {
         if (m_pScene != NULL)
         {
-            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
+            m_pScene->m_pLightManager->RemoveLight(pLight, NULL);
         }
         m_lstDynamicLights.RemoveAny(pLight);
     }
@@ -433,7 +433,7 @@ void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
         {
             ProcessLocalTrigger(pRoom->m_lstTriggers[j], lstPlanes);
         }
-        if (CurrentCamera != 0)
+        if (CurrentCamera != NULL)
         {
             ProcessLocalBin(pRoom->m_lstBins, lstPlanes, CurrentCamera->m_vPosition, fFarRadius);
         }
@@ -701,7 +701,7 @@ bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
 // PC 0x00615DC0
 void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
 {
-    if (!PartOutside(pTriMesh, lstPlanes) || pTriMesh->AsPartAABB() != 0)
+    if (!PartOutside(pTriMesh, lstPlanes) || pTriMesh->AsPartAABB() != NULL)
     {
         MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
         if (pNode->IsBackgroundGeometry())
@@ -958,7 +958,7 @@ SceneNode::~SceneNode()
 int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHit, CHitInfo& hitInfo)
 {
     hit_ground_zero = 0;
-    if (pNode->m_pWalkMesh != NULL && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+    if (pNode->m_pWalkMesh != NULL && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != NULL)
     {
         return 1;
     }
@@ -970,7 +970,7 @@ int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHi
     {
         PartTrigger* pTrigger = pNode->m_lstTriggers[i];
         if (BoxIntersect(vStart, vEnd, pTrigger->m_vMinimum, pTrigger->m_vMaximum) &&
-            pTrigger->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+            pTrigger->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != NULL)
         {
             return 1;
         }

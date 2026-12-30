@@ -207,7 +207,7 @@ BOOL CGemRecipe::UseUnknownRecipeOnPlayer(int nMoney)
     return FALSE;
 }
 
-int CGemRecipe::GetPercentChanceOfCombining(int nMoney, int bAssumeValid)
+int CGemRecipe::GetPercentChanceOfCombining(int nMoney, BOOL bAssumeValid)
 {
     int nPercent;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

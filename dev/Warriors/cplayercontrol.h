@@ -43,7 +43,7 @@ public:
     virtual void RunKey() {}
     virtual void MouseLeftRight(float fValue) {}
     virtual void MouseUpDown(float fValue) {}
-    virtual int Control(float fTime) = 0;
+    virtual BOOL Control(float fTime) = 0;
     virtual void SetMaxSpeed(float fMaxSpeed) {}
     void SetEnabled(BOOL bEnabled);
     void Initialize();
@@ -86,7 +86,7 @@ public:
     virtual void UpDown(float fValue) { m_fUpDown = fValue; }  // PC 0x00463380
     // PC 0x0051B5A0
     virtual void LeftRight(float fValue) { m_fLeftRight = fValue; }
-    virtual int Control(float fTime);
+    virtual BOOL Control(float fTime);
     virtual void SetMaxSpeed(float fMaxSpeed);
     virtual void SetPlayer(CObjectId oidPlayer) { m_oidPlayer = oidPlayer; }  // PC 0x00463390
     // PC 0x004633A0
@@ -96,7 +96,7 @@ public:
     float GetMaxSpeed();
     float GetMaxAcceleration();
     Vector GetAcceleration(const Vector& vVelocity, const Vector& vDirection);
-    int ControlExplore(float fTime);
+    BOOL ControlExplore(float fTime);
     float GetAcceleration();
     //
     void ResestInput();

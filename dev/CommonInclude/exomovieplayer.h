@@ -56,12 +56,12 @@ public:
     int StartMovie(const CResRef& cMovie);
     int PlayBink(const CResRef& cMovie);
     int MapBinkError();
-    int StopBink();
+    BOOL StopBink();
     BOOL UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     BOOL CheckRenderSubtitle(int nFrame);
     int ProcessInput();
     void SetFrameTime(float fFrameTime) { m_fFrameTime = fFrameTime; }
-    int CanSkip() { return m_bSeenBefore && m_bCanSkip; }
+    BOOL CanSkip() { return m_bSeenBefore && m_bCanSkip; }
     void RemoveInputClass();
     BOOL RenderFrame(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     void PauseMovie();

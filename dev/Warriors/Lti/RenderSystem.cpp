@@ -28,7 +28,7 @@ UINT RenderSystem::iCurDev = NO_ADAPTER;
 RenderDevice* RenderSystem::pCurDev = NULL;
 RenderSettings RenderSystem::r_settings;
 
-int RenderSystem::ResetDevice = FALSE;
+BOOL RenderSystem::ResetDevice = FALSE;
 bool g_bDeviceResetting = false;
 static char s_szLogMode[] = "w";
 
@@ -271,8 +271,8 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
         }
         devices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
     }
-    enableshadowblur = pSettings->m_bSoftShadows != 0;
-    doframebuffer = pSettings->m_bFrameBufferEffects != 0;
+    enableshadowblur = pSettings->m_bSoftShadows != false;
+    doframebuffer = pSettings->m_bFrameBufferEffects != false;
     CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer = doframebuffer;
     if (pCurDev == NULL)
         return InitDevice(pSettings->m_nAdapter);

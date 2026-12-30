@@ -477,7 +477,7 @@ CGuiControl* CGuiNavigable::GetNextValidControl(int nDirection)
 void CGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CResStruct cMoveTo;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pGFF->GetStructFromStruct(&cMoveTo, &cStruct, "MOVETO"))
     {
@@ -769,7 +769,7 @@ void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
                        CResList& lControls, const CExoString& sName)
 {
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     m_pParent = pParent;
     int nCount = pGFF->GetListCount(&lControls);
@@ -789,7 +789,7 @@ void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
 // PC 0x0051EA70
 void CGuiControl::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cExtent.Load(pGFF, cStruct);
     SetExtent(m_cExtent);
@@ -1049,7 +1049,7 @@ void CGuiButtonToggle::SetExtent(const CGuiExtent& cExtent)
 // PC 0x00520A50
 void CGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
@@ -1197,7 +1197,7 @@ void CGuiSlider::Draw(float fElapsed)
 // PC 0x00520B30
 void CGuiSlider::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cHilite.Load(pGFF, cStruct, "HILIGHT");
@@ -1481,7 +1481,7 @@ void CGuiProgressBar::Draw(float fElapsed)
 // PC 0x00520CA0
 void CGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cFill.Load(pGFF, cStruct, "PROGRESS");
@@ -1577,7 +1577,7 @@ void CGuiProgressBarReveal::Draw(float fElapsed)
 // PC 0x00522180
 CGuiScrollBar::CGuiScrollBar()
 {
-    m_bDrawMode = 0;
+    m_bDrawMode = FALSE;
     m_bHilightOnOver = FALSE;
     m_nMaxValue = 0;
     m_nCurValue = 0;
@@ -1697,8 +1697,8 @@ void CGuiScrollBar::Draw(float fElapsed)
 {
     Update(fElapsed);
 
-    int bDrawTopArrow = FALSE;
-    int bDrawBottomArrow = FALSE;
+    BOOL bDrawTopArrow = FALSE;
+    BOOL bDrawBottomArrow = FALSE;
     switch (m_bDrawMode)
     {
     case 0:
@@ -1797,7 +1797,7 @@ void CGuiScrollBar::SetVisibleValue(int nValue)
 // PC 0x0051FE90
 void CGuiScrollBar::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cArrow.Load(pGFF, cStruct, "DIR");
@@ -1876,12 +1876,12 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         return;
     }
 
-    int bTopArrow = m_bDrawMode == 0 || (m_nMaxValue > 0 && m_nTopValue >= 1);
-    int bBottomArrow = m_bDrawMode == 0 ||
+    BOOL bTopArrow = m_bDrawMode == FALSE || (m_nMaxValue > 0 && m_nTopValue >= 1);
+    BOOL bBottomArrow = m_bDrawMode == FALSE ||
                        (m_nMaxValue > 0 && m_nTopValue < m_nMaxValue);
     CGuiExtent cArrow = m_cArrow.m_cExtent;
     CGuiExtent cThumb = m_cThumb.m_cExtent;
-    int bHandled = FALSE;
+    BOOL bHandled = FALSE;
     int nX;
     int nY;
 
@@ -1924,7 +1924,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         }
     }
     else if (nEvent >= GUIEVENT_MOUSE_FIRST && nEvent <= GUIEVENT_MOUSE_LAST &&
-             m_bDrawMode == 0)
+             m_bDrawMode == FALSE)
     {
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
         nX = pMouse->m_nX;
@@ -2026,7 +2026,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                 }
                 bHandled = TRUE;
             }
-            else if (m_bDrawMode == 0)
+            else if (m_bDrawMode == FALSE)
             {
                 if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
                 {
@@ -2063,7 +2063,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                     GetParent()->HandleInputEvent(GUIEVENT_SCROLL_DOWN, 1);
                 }
             }
-            else if (m_bDrawMode == 0)
+            else if (m_bDrawMode == FALSE)
             {
                 if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
                 {
@@ -2841,7 +2841,7 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
 void CGuiListBox::InitializeScrollBar(CGuiExtent& cExtent,
                                       const CGuiBorderParams& cBorder,
                                       const CResRef& cArrow,
-                                      const CResRef& cThumb, int bLeft)
+                                      const CResRef& cThumb, BOOL bLeft)
 {
     m_bScrollBarOnLeft = bLeft;
     if (cExtent.m_nWidth > m_cExtent.m_nWidth)
@@ -2924,7 +2924,7 @@ void CGuiListBox::SetExtent(const CGuiExtent& cExtent)
 //
 
 // PC 0x005202D0
-void CGuiListBox::SetScrollBarExtent(int nWidth, int bUpdate)
+void CGuiListBox::SetScrollBarExtent(int nWidth, BOOL bUpdate)
 {
     if (m_cExtent.m_nWidth)
     {
@@ -2965,7 +2965,7 @@ void CGuiListBox::SetScrollBarOnLeft(BOOL bLeft)
 // PC 0x005248A0
 void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
 {
-    int bChanged = FALSE;
+    BOOL bChanged = FALSE;
     if ((nEvent >= GUIEVENT_MOUSE_FIRST && nEvent <= GUIEVENT_MOUSE_LAST) ||
         (nEvent >= GUIEVENT_SELECT && nEvent <= GUIEVENT_SELECT_UP) ||
         nEvent == GUIEVENT_NONE)
@@ -3208,7 +3208,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
 }
 
 // PC 0x00523A40
-void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
+void CGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)
 {
     if (m_nSelectedItem == (short)nIndex &&
         (nIndex < 0 ||
@@ -3244,7 +3244,7 @@ void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
 }
 
 // PC 0x00523B90
-void CGuiListBox::SetSelectedControl(CGuiControl* pControl, int bPlaySound)
+void CGuiListBox::SetSelectedControl(CGuiControl* pControl, BOOL bPlaySound)
 {
     SetSelectedControl(m_lItems.IndexOf(pControl), bPlaySound);
 }
@@ -3300,7 +3300,7 @@ CGuiObject* CGuiListBox::HitCheckMouse(int nX, int nY)
 }
 
 // PC 0x005224B0
-void CGuiListBox::SetClickSelectItems(int bClickSelect)
+void CGuiListBox::SetClickSelectItems(BOOL bClickSelect)
 {
     if (bClickSelect != m_bClickSelectItems)
     {
@@ -3328,7 +3328,7 @@ void CGuiListBox::SetClickSelectItems(int bClickSelect)
 //
 
 // PC 0x00522580
-int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
+BOOL CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
 {
     int nIndex = -1;
     for (int i = 0; i < m_lItems.num; i++)
@@ -3408,7 +3408,7 @@ void CGuiListBox::OrganizeUnequal()
         }
         m_nVisibleItems = (m_cExtent.m_nHeight + 5) / m_nItemHeight;
         m_cScrollBar.SetVisibleValue(m_nVisibleItems);
-        int bClipItems = m_bClipItems;
+        BOOL bClipItems = m_bClipItems;
         m_bClipItems = TRUE;
         m_cScrollBar.SetMaxValue(GetTopForVisibleUnequal(nCount - 1));
         m_bClipItems = bClipItems;
@@ -4325,8 +4325,8 @@ void CGuiListBox::ClearAutoScroll()
 
 // PC 0x00523C40
 void CGuiListBox::AddControls(CExoArrayList<CGuiControl*>& lControls,
-                              int bOwnsItems, int bRestoreExtents,
-                              int bUnequalItems, int bCheckDuplicates)
+                              BOOL bOwnsItems, BOOL bRestoreExtents,
+                              BOOL bUnequalItems, BOOL bCheckDuplicates)
 {
     int nID = 0;
     int nCount = lControls.num;
@@ -4367,8 +4367,8 @@ void CGuiListBox::ReplaceControl(int nIndex, CGuiControl* pControl, BOOL bOrgani
 
 // PC 0x00523DD0
 void CGuiListBox::AddControls(CGuiControl** pControls, int nCount,
-                              int bOwnsItems, int bRestoreExtents,
-                              int bUnequalItems, int bCheckDuplicates)
+                              BOOL bOwnsItems, BOOL bRestoreExtents,
+                              BOOL bUnequalItems, BOOL bCheckDuplicates)
 {
     int nID = 0;
     ClearItems();
@@ -4412,7 +4412,7 @@ void CGuiListBox::SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
 }
 
 // PC 0x00523F40
-void CGuiListBox::SetActive(int bActive)
+void CGuiListBox::SetActive(BOOL bActive)
 {
     m_bActive = bActive;
     if (m_bActive)
@@ -4435,13 +4435,13 @@ void CGuiListBox::SetActive(int bActive)
 // PC 0x005252E0
 void CGuiListBox::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cScrollBar.CGuiControl::Load(this, pGFF, cStruct, "SCROLLBAR");
     SetScrollBarOnLeft(pGFF->ReadFieldBYTE(&cStruct, "LEFTSCROLLBAR", bSuccess, 1));
     SetPadding(pGFF->ReadFieldINT(&cStruct, "PADDING", bSuccess, 0));
     m_vColor = pGFF->ReadFieldVector(&cStruct, "COLOR", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    int bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess, 0);
+    BOOL bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess, 0);
     m_bLooping = bLooping;
     CGuiNavigable::Load(pGFF, cStruct);
     LoadProtoItem(pGFF, cStruct);
@@ -4558,7 +4558,7 @@ CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
 void CGuiListBox::LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct)
 {
     CResStruct cProtoItem;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pGFF->GetStructFromStruct(&cProtoItem, &cStruct, "PROTOITEM"))
     {
@@ -4630,7 +4630,7 @@ void CGuiLabelScrolling::Draw(float fElapsed)
     Update(fElapsed);
     if (m_fScrollDelay <= 0.0f)
     {
-        int bScroll;
+        BOOL bScroll;
         if (m_cExtent.m_nHeight > m_cViewPort.m_nHeight)
         {
             if (m_nScrollDirection <= 0)

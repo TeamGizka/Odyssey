@@ -77,7 +77,7 @@ void CTargetingSystem::Init(CCreature* pCreature)
 }
 
 // PC 0x004709C0
-int CTargetingSystem::VerifyTarget()
+BOOL CTargetingSystem::VerifyTarget()
 {
     if (m_pCreature == NULL || m_pCreature->GetCombatAIDisabled())
     {
@@ -199,7 +199,7 @@ int CTargetingSystem::VerifyTarget()
     }
 
 SelectTarget:
-    int bResult = SelectCombatTarget(TRUE);
+    BOOL bResult = SelectCombatTarget(TRUE);
     if (!bResult && m_oidTarget != CObjectId::INVALID_OID)
     {
         m_pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
@@ -209,7 +209,7 @@ SelectTarget:
 }
 
 // PC 0x00470470
-int CTargetingSystem::SelectCombatTarget(int bCheckArea)
+BOOL CTargetingSystem::SelectCombatTarget(BOOL bCheckArea)
 {
     if (m_pCreature == NULL || m_pCreature->AsCPlayerCreature())
     {
@@ -349,7 +349,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
 }
 
 // PC 0x0046FF70
-void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
+void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, BOOL bForce)
 {
     if (m_pCreature == NULL)
     {
@@ -677,7 +677,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     }
 }
 
-BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
+BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, BOOL bCheckArea)
 {
     CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
     if (pTarget)
@@ -689,7 +689,7 @@ BOOL CTargetingSystem::IsCombatAlly(const CObjectId& oidTarget, int bCheckArea)
 }
 
 // PC 0x00470420
-int CTargetingSystem::IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea)
+int CTargetingSystem::IsValidSubAreaCombatTarget(CCreature* pTarget, BOOL bCheckArea)
 {
     if (!bCheckArea)
     {
@@ -737,7 +737,7 @@ BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecon
 }
 
 // PC 0x0046F3A0
-int CTargetingSystem::GetCombatTargetValidity(CCreature* pTarget, int bCheckArea)
+int CTargetingSystem::GetCombatTargetValidity(CCreature* pTarget, BOOL bCheckArea)
 {
     if (pTarget == NULL)
     {
@@ -820,7 +820,7 @@ BOOL CTargetingSystem::HasLockedPlayer()
 }
 
 // PC 0x0046F5B0
-void CTargetingSystem::VerifyTargetClass(int bClearTarget)
+void CTargetingSystem::VerifyTargetClass(BOOL bClearTarget)
 {
     switch (m_nFavoredTargetClass)
     {

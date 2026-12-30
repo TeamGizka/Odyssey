@@ -85,7 +85,7 @@ public:
     int operator!=(const CObjectId& oid) const { return m_nId != oid.m_nId; }
 
     unsigned long GetId() const { return m_nId; }
-    int IsValid() const { return m_nId != INVALID_ID; }
+    BOOL IsValid() const { return m_nId != INVALID_ID; }
     void Invalidate() { m_nId = INVALID_ID; }
 
     unsigned long GetObjectType() const { return (m_nId & MASK_OBJECTTYPE) >> SHIFT_OBJECTTYPE; }
@@ -108,8 +108,8 @@ public:
         return (m_nId & MASK_NP_INDEX) >> SHIFT_NP_INDEX;
     }
 
-    int GetDeleted() const { return (m_nId & MASK_DELETED) != 0; }
-    int GetPersistant() const { return (m_nId & MASK_PERSISTANT) != 0; }
+    BOOL GetDeleted() const { return (m_nId & MASK_DELETED) != 0; }
+    BOOL GetPersistant() const { return (m_nId & MASK_PERSISTANT) != 0; }
 
     void SetArea(unsigned long nArea)
     {

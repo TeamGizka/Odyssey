@@ -33,7 +33,7 @@ public:
     CCombatAIQueue();
 
     BOOL CheckClearEvasion(CCreature* pCreature, int nMove);
-    int ValidOrientation(CCreature* pCreature);
+    BOOL ValidOrientation(CCreature* pCreature);
     int GetMove(int nIndex);
     void SendNextElementToCombatAnimationSystem(CCreature* pCreature);
     int GetType(int nIndex);
@@ -42,7 +42,7 @@ public:
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
-    int CalculateDesiredPosition(CCreature* pCreature);
+    BOOL CalculateDesiredPosition(CCreature* pCreature);
     BOOL VerifyNextMovePosition(CCreature* pCreature);
     void AddToQueue(int, int, float, Vector);
     void RemoveElement(int);

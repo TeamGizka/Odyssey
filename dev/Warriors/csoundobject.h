@@ -36,7 +36,7 @@ public:
 
     void SetPosition(const Vector& vPosition);
     void Stop();
-    void EnableVisualization(int);
+    void EnableVisualization(BOOL);
     void UpdateTimeOfDay();
 
     CGameObject_Positional m_cPositional;   // +64

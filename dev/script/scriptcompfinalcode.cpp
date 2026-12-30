@@ -663,7 +663,7 @@ int CScriptCompiler::WriteDebuggerOutputToFile(const CExoString& sFileName)
         CExoString sModifiedFileName;
         sModifiedFileName.Format("%s:%s", m_sOutputAlias.CStr(), sFileName.CStr());
 
-        CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NDB, CExoFile::ACCESSMODE_WRITE, 0, FALSE);
+        CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NDB, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
         if (!pFile->FileOpened())
         {
             delete pFile;
@@ -735,7 +735,7 @@ int CScriptCompiler::WriteFinalCodeToFile(const CExoString& sFileName)
     CExoString sModifiedFileName;
     sModifiedFileName.Format("%s:%s", m_sOutputAlias.CStr(), sFileName.CStr());
 
-    CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE, 0, FALSE);
+    CExoFile* pFile = new CExoFile(sModifiedFileName, RESTYPE_NCS, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
 
     if (!pFile->FileOpened())
     {
@@ -5962,7 +5962,7 @@ int CScriptCompiler::GetStructureField(const CExoString& sStructureName, const C
     return STRREF_CSCRIPTCOMPILER_ERROR_UNDEFINED_STRUCTURE;
 }
 
-int CScriptCompiler::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
+BOOL CScriptCompiler::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
 {
     if (pNode == NULL)
     {

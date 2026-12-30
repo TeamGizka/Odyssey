@@ -2,7 +2,7 @@
 // PC 0x0064FC20
 CResMAT::CResMAT()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMATSize = 0;
     m_pMATData = NULL;
     m_bAllocPrefix = TRUE;
@@ -20,13 +20,13 @@ unsigned int CResMAT::GetMATSize()
 {
     return m_nMATSize;
 }
-int CResMAT::IsLoaded()
+BOOL CResMAT::IsLoaded()
 {
     return m_bServiced;
 }
 BOOL CResMAT::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMATSize = 0;
     m_pMATData = NULL;
     return TRUE;
@@ -37,20 +37,20 @@ BOOL CResMAT::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
     m_nMATSize = m_nSize;
     m_pMATData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }
 
 // PC 0x0064FC60
 CResMAB::CResMAB()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMABSize = 0;
     m_pMABData = NULL;
     m_bAllocPrefix = TRUE;
@@ -68,13 +68,13 @@ unsigned int CResMAB::GetMABSize()
 {
     return m_nMABSize;
 }
-int CResMAB::IsLoaded()
+BOOL CResMAB::IsLoaded()
 {
     return m_bServiced;
 }
 BOOL CResMAB::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMABSize = 0;
     m_pMABData = NULL;
     return TRUE;
@@ -85,12 +85,12 @@ BOOL CResMAB::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
     m_nMABSize = m_nSize;
     m_pMABData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }

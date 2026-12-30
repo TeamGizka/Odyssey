@@ -109,7 +109,7 @@ static void LtiDebug_DumpException(EXCEPTION_RECORD* pRecord)
     RenderSystem::Log(LTI_DEBUG_RULE);
 }
 
-static LtiDebugMemDelta* dbg_pMemDelta = 0;
+static LtiDebugMemDelta* dbg_pMemDelta = NULL;
 static bool dbg_bMemLog = false;
 static int dbg_iHookRefs = 0;
 // INFERRED: an unread 1 in the executable, between the input settings and the render device.

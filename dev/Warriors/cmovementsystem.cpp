@@ -72,13 +72,13 @@ float CMovementSystem::GetDegreesBetweenVectors(const Vector& vFirst, const Vect
 }
 
 // PC 0x0045E9F0
-int CMovementSystem::Move(CMoveData& cMoveData)
+BOOL CMovementSystem::Move(CMoveData& cMoveData)
 {
     if (cMoveData.CheckPositionOnly())
     {
         if (cMoveData.m_pArea)
         {
-            int bReached;
+            BOOL bReached;
             Vector vPosition;
             vPosition = FindClosestPosition(cMoveData, cMoveData.GetDesiredPosition(), bReached);
             cMoveData.ApplyNewValuesToObject(vPosition, cMoveData.GetOrientation(), cMoveData.GetVelocity());
@@ -109,7 +109,7 @@ BOOL CMovementSystem::ShouldNotMoveYet(CMoveData& cMoveData)
 }
 
 // PC 0x0045D6B0
-Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, int& bReached)
+Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, BOOL& bReached)
 {
     Vector vResult;
     if (cMoveData.m_nMoveFlags & MOVE_FLAG_NO_COLLISION)
@@ -123,8 +123,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         Vector vStart = cMoveData.GetPosition();
         Vector vEnd = vDesired;
         Vector vNormal(0.0f, 0.0f, 0.0f);
-        int bWalkable;
-        int bDrivable;
+        BOOL bWalkable;
+        BOOL bDrivable;
 
         switch (cMoveData.GetNonBlockingMaterialMask())
         {
@@ -215,7 +215,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             vProjected = vMoved - vNormal * ((vMoved - vHit) * vNormal);
             if (nAttempt == 0)
             {
-                if (cMoveData.GetArea()->TestDirectLine(vStart, vStart + xaxis * 0.001f, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
+                if (cMoveData.GetArea()->TestDirectLine(vStart, vStart + xaxis * 0.001f, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE) != TRUE)
                 {
                     bStartBlocked = TRUE;
                 }
@@ -386,9 +386,9 @@ BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
 }
 
 // PC 0x0045E300
-int CMovementSystem::MoveExplore(CMoveData& cMoveData)
+BOOL CMovementSystem::MoveExplore(CMoveData& cMoveData)
 {
-    int bReached;
+    BOOL bReached;
 
     if (cMoveData.UseOwnRules())
     {

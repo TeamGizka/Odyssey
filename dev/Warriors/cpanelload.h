@@ -65,7 +65,7 @@ public:
     // PC 0x0055BBC0
     void ClearPicture()
     {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", 0);
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
     }
 
     CGuiLabel m_lblPicture;                 // +5404
@@ -143,7 +143,7 @@ public:
     // PC 0x0055BBF0
     void ClearPicture()
     {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", 0);
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
     }
 
     CGuiLabel m_lblPicture;                 // +5392

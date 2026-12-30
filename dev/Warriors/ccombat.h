@@ -53,7 +53,7 @@ public:
 
     void Update();
     void ResetCombatSystem();
-    int GetSignalBlockBroken() { return m_bSignalBlockBroken; }
+    BOOL GetSignalBlockBroken() { return m_bSignalBlockBroken; }
     BOOL CheckSelectNewTarget();
     // PC 0x0043F3C0
     void AddStuntModel(unsigned int nStyle)
@@ -88,12 +88,12 @@ public:
         return m_pCombatStyles->GetMoveWeaponStreak(nAnimation, nStyle);
     }
     // PC 0x0043F560
-    int GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveUninterruptible(nAnimation, nStyle);
     }
     // PC 0x0043F5B0
-    int GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveFixedSpeed(nAnimation, nStyle);
     }
@@ -119,7 +119,7 @@ public:
         }
     }
     // PC 0x0043F700
-    int GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveIgnoreTimeFactor(nAnimation, nStyle);
     }
@@ -186,7 +186,7 @@ public:
         return m_pCombatStyles->GetMoveEffectParameter(nAnimation, nStyle);
     }
     // PC 0x00423CC0
-    int GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
+    BOOL GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->GetMoveBreaksSlam(nAnimation, nStyle);
     }

@@ -290,7 +290,7 @@ void CPanelPlayerStatus::PositionMoneyText()
 }
 
 // PC 0x0057ECC0
-int CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent)
+BOOL CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent)
 {
     int nNumStatus = m_lStatus.num;
     BOOL bFound = FALSE;
@@ -310,7 +310,7 @@ int CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent*
 }
 
 // PC 0x0057ED80
-int CPanelPlayerStatus::IsStatusActive(ePlayerStatus nStatus)
+BOOL CPanelPlayerStatus::IsStatusActive(ePlayerStatus nStatus)
 {
     return GetIndexOfStatus(nStatus) >= 0;
 }

@@ -38,8 +38,8 @@ public:
     void SetTarget(CObjectId oidTarget, unsigned short nTargetType);
 
     void Init(CCreature* pCreature);
-    int VerifyTarget();
-    int SelectCombatTarget(BOOL bCheckArea);
+    BOOL VerifyTarget();
+    BOOL SelectCombatTarget(BOOL bCheckArea);
     BOOL UnlockTarget();
     BOOL HasLockedPlayer();
     CObjectId GetMainCombatTarget();
@@ -59,7 +59,7 @@ public:
     void ResolveTargettingChanges();
     void FindNewTargetForPlayer(class CPlayerCreature* pPlayer);
     BOOL HasLockedTarget();
-    BOOL IsCombatAlly(const CObjectId&, int);
+    BOOL IsCombatAlly(const CObjectId&, BOOL);
     void SetIsPlayerTarget(BOOL bIsPlayerTarget);
 
     CObjectId m_oidTarget;                  // +0

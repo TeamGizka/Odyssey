@@ -85,7 +85,7 @@ void CPanelCurrentSelectedHenchman::Draw(float fElapsed)
 }
 
 // PC 0x00549E90
-void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, int bAdd)
+void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned long nStatus, BOOL bAdd)
 {
     CExoArrayList<unsigned long> lStatuses;
     int nCount = m_lbStatus.GetNumItems();

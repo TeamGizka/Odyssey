@@ -183,7 +183,7 @@ inline void D3DRender::SetDepthFunc(Aurora::AuroraCompareFuncs nFunc)
     SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
 }
 //
-__forceinline void D3DRender::SetDepthMask(int bWrite)
+__forceinline void D3DRender::SetDepthMask(BOOL bWrite)
 {
     SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
 }
@@ -305,7 +305,7 @@ inline D3DXMATRIX* D3DRender::GetCurrentMatrix()
     case 3:
         return cm_pTextureStack->GetTop();
     }
-    return 0;
+    return NULL;
 }
 
 // PC 0x005C7BB0

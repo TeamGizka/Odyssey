@@ -37,7 +37,7 @@ public:
 List<PostedString*> posts;
 List<TraceString*> TraceStrings;
 
-extern int g_ltiShowHud;
+extern BOOL g_ltiShowHud;
 int countreset();
 void AurInitFont();
 
@@ -97,7 +97,7 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 {
     int aViewport[4];
 
-    if (g_bEnableAurPostString == 0)
+    if (g_bEnableAurPostString == FALSE)
     {
         if (!RenderSystem::r_settings.m_bShowFPS)
         {
@@ -320,7 +320,7 @@ void PostTraceStrings()
 void AurRenderStrings()
 {
 
-    if (g_ltiShowHud != 0)
+    if (g_ltiShowHud != FALSE)
     {
         D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
         D3DRender::PushCurrentMatrix();

@@ -25,10 +25,10 @@ public:
 
     void Init(CCreature* pCreature);
 
-    int SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation);
+    BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation);
     int PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, BOOL bLoop, float fBlend, float fLength);
     int GetAnimationBySpeed(int nDirection, BOOL bLoop, float& fAnimationSpeed);
-    int PlayAnimationBySpeed(int nDirection, BOOL bLoop);
+    BOOL PlayAnimationBySpeed(int nDirection, BOOL bLoop);
     void Deactivate();
     BOOL Update(unsigned long);
 

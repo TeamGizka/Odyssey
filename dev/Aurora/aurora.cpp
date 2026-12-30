@@ -33,7 +33,7 @@ extern const int debugsquareframe = -1;
 bool disablepostprocessing = false;
 
 
-bool* g_rgbFaceMaterialsTable = 0;
+bool* g_rgbFaceMaterialsTable = NULL;
 int g_nFaceMaterialsNum = 0;
 unsigned int g_rgbaPauseOverlayColor = 0x7f000000;
 int AUR_FACEMATERIAL_TRIGGER = 0x40000000;
@@ -189,7 +189,7 @@ char* removeallsquarestorender(char* sArguments)
 // PC 0x005D4AA0
 CAurPathInfo::CAurPathInfo()
 {
-    m_pfCoordinates = 0;
+    m_pfCoordinates = NULL;
     m_nCoordinates = 0;
 }
 // PC 0x005D4AC0
@@ -696,7 +696,7 @@ VertexData::VertexData(const Vector& vPosition, const Vector& vNormal, const Vec
     {
         m_vColor = *pColor;
     }
-    if (pfAlpha != 0)
+    if (pfAlpha != NULL)
     {
         m_fAlpha = *pfAlpha;
     }
@@ -835,7 +835,7 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
 // PC 0x005D4FB0
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 {
-    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && g_nFaceMaterialsNum > nMaterial)
+    if (g_rgbFaceMaterialsTable != NULL && nMaterial >= 0 && g_nFaceMaterialsNum > nMaterial)
     {
         return g_rgbFaceMaterialsTable[nMaterial * AURORA_FACE_MATERIAL_PROPERTIES + nProperty];
     }

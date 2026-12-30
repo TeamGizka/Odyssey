@@ -43,7 +43,7 @@
 #define GRID_COST_NOT_WALKABLE          254
 #define GRID_COST_BLOCKED               255
 extern unsigned __int64 g_nCurrentUpdate;
-int g_CrowdVisualize = FALSE;
+BOOL g_CrowdVisualize = FALSE;
 const unsigned char CCrowdVehicle::STATE_NONE = 1;
 const unsigned char CCrowdVehicle::STATE_SEEK = 2;
 const unsigned char CCrowdVehicle::STATE_WAIT = 3;
@@ -1850,7 +1850,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     BOOL bFlat;
-    m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : 0;
+    m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : FALSE;
     return TRUE;
 }
 

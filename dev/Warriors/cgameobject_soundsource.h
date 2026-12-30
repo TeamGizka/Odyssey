@@ -56,7 +56,7 @@ public:
     virtual void RemoveSoundCue(unsigned long nCue);
     virtual void StopAllCues(BOOL bFade);
     virtual ~CGameObject_SoundSource();
-    virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
+    virtual BOOL HandleNotification(const _PCSoundCue* pCue, long nNotification);
     virtual void HandleMute(BOOL bUnmute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual void SlowModePitchShift();

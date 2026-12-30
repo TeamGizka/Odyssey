@@ -61,7 +61,7 @@ public:
             SetButtonActiveState(nButton, bActive);
         }
     }
-    int GetButtonActiveState(int nButton);
+    BOOL GetButtonActiveState(int nButton);
     BOOL IsQueueEmpty();
 
     unsigned int m_nButtons;                // +0, the buttons held

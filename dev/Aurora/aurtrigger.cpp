@@ -40,12 +40,12 @@ MdlNodeTrigger::MdlNodeTrigger(char* sName)
 
 Part* MdlNodeTrigger::InternalCreateInstance()
 {
-    return 0;
+    return NULL;
 }
 
 // PC 0x00618420
 PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
-                                  int nVertices, int bHitCheck, float* pfColor,
+                                  int nVertices, BOOL bHitCheck, float* pfColor,
                                   void* pHitData)
 {
     // [INFERRED] A debug line. The image keeps bHitCheck in memory and reads it there at each use; this compiler
@@ -59,7 +59,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     int i;
     for (i = 0; i < nVertices; i++)
     {
-        if (bHitCheck == 0)
+        if (bHitCheck == FALSE)
         {
             Vector vStart = pVertices[i];
             vStart.m_fZ = TRIGGER_PROJECT_TOP;

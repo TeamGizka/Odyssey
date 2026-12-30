@@ -36,7 +36,7 @@ public:
     static UINT iCurDev;
     static RenderDevice* pCurDev;
     static RenderSettings r_settings;
-    static int ResetDevice;
+    static BOOL ResetDevice;
 };
 
 #endif

@@ -187,7 +187,7 @@ void CAurBehaviorAttach::UpdateGobPosition()
 {
     Gob* pGob = (Gob*)m_pObject;
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, 0);
+    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, NULL);
 }
 
 // PC 0x005DEB80
@@ -202,11 +202,11 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
     m_nReserved1C = 0;
     m_nDieWithoutParent = 0;
     Gob* pGob = (Gob*)m_pObject;
-    pGob->SetScene(0, 1, 3);
+    pGob->SetScene(NULL, 1, 3);
     Gob* pParentGob = (Gob*)(CAurObject*)m_pParent;
     pGob->SetScene(pParentGob->m_pScene, pParentGob->GetSceneBucket(), 3);
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, 0);
+    pGob->DoIDEvent(AURORA_EVENT_UPDATE_POSITION, NULL);
     pParentGob->AddAttachment(pGob);
     if (pParentGob->m_fScale != pGob->m_fScale / pGob->m_fBaseScale)
     {
@@ -281,7 +281,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
             delete m_pObject;
             return 1;
         }
-        pGob->SetBehavior(0, true);
+        pGob->SetBehavior(NULL, true);
         return 1;
     }
     m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
@@ -581,7 +581,7 @@ int CAurBehaviorCameraOnAStick::Control(float fTimeStep)
     {
         if (!m_pTarget)
         {
-            m_pObject->SetBehavior(0, true);
+            m_pObject->SetBehavior(NULL, true);
             return 1;
         }
         Vector vPosition = m_pObject->GetPosition();
@@ -874,7 +874,7 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
         if (!pTarget)
         {
             Gob* pGob = (Gob*)m_pObject;
-            pGob->SetBehavior(0, true);
+            pGob->SetBehavior(NULL, true);
             return 1;
         }
         m_fYaw += fTimeStep * m_fTurn;

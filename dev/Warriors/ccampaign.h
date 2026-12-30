@@ -213,7 +213,7 @@ public:
     void CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
     void CutsceneEnableAllTriggers(BOOL bEnable);
     void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
-    int PolymorphPlayerToHenchman(int nHenchman);
+    BOOL PolymorphPlayerToHenchman(int nHenchman);
     BOOL ImportPlayer(CExoString& sFileName, int nPolymorph);
     BOOL ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);

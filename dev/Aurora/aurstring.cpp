@@ -122,7 +122,7 @@ StringGob::StringGob(int nMaxLength)
     }
     else
     {
-        m_pFont = 0;
+        m_pFont = NULL;
     }
     m_lstColors.SetSize(1);
     m_DisplayInfo.m_nTopLine = 0;
@@ -236,7 +236,7 @@ int StringGob::SetFont(char* sFontName)
     if (m_pFont)
     {
         m_pFont->m_nRefCount--;
-        m_pFont = 0;
+        m_pFont = NULL;
     }
     int nFont;
     for (nFont = 0; nFont < CAurFont::s_LoadedFontList.GetSize(); nFont++)
@@ -271,7 +271,7 @@ int StringGob::SetFontPassword(char* sFontName, char cPassword)
     if (m_pFont)
     {
         m_pFont->m_nRefCount--;
-        m_pFont = 0;
+        m_pFont = NULL;
     }
     CAurFont* pFont = CAurFont::s_LoadedFontList[nFont];
     if (pFont->m_nPasswordFontIndex)
@@ -290,7 +290,7 @@ int StringGob::SetFontPassword(char* sFontName, char cPassword)
 int StringGob::SuggestDeleteCurrentFont()
 {
     CAurFont* pFont = m_pFont;
-    m_pFont = 0;
+    m_pFont = NULL;
     if (--pFont->m_nRefCount == 0)
     {
         delete pFont;
@@ -325,11 +325,11 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     Vector vSize = qRelative * (vCorner2 - vCorner1);
     m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.m_fX : -vSize.m_fX;
     m_DisplayInfo.m_fHeight = vSize.m_fY > 0.0f ? vSize.m_fY : -vSize.m_fY;
-    if (m_pFont != 0)
+    if (m_pFont != NULL)
     {
         RecalcDisplayData();
     }
-    return Gob::AttachToObject(pObject, sPart1, 0, 3) != 0;
+    return Gob::AttachToObject(pObject, sPart1, 0, 3) != NULL;
 }
 
 CAurString* NewCAurString(int nMaxLength)
@@ -498,12 +498,12 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
     aVertices[1] = Vector(-m_DisplayInfo.m_fLineWidth, -m_DisplayInfo.m_fHeight, 0.0f);
     aVertices[2] = Vector(m_DisplayInfo.m_fLineWidth + m_DisplayInfo.m_fWidth, -m_DisplayInfo.m_fHeight, 0.0f);
     aVertices[3] = Vector(m_DisplayInfo.m_fLineWidth + m_DisplayInfo.m_fWidth, 0.0f, 0.0f);
-    if (!polyhit(aVertices, 4, vStart, vEnd, &vEnd, 0))
+    if (!polyhit(aVertices, 4, vStart, vEnd, &vEnd, NULL))
     {
-        return 0;
+        return NULL;
     }
     CAurObject* pResult = this;
-    if (pHit != 0)
+    if (pHit != NULL)
     {
         *pHit = m_vPosition + m_qOrientation * vEnd;
     }
@@ -529,10 +529,10 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
         vStart = -m_qOrientation * (vStart - Vector(fPixels, -pItem->m_fBaseline, 0.0f));
         vEnd = -m_qOrientation * (vEnd - Vector(fPixels, -pItem->m_fBaseline, 0.0f));
         fLastOffset = fOffset;
-        if (pItem->m_pAttachedGob != 0)
+        if (pItem->m_pAttachedGob != NULL)
         {
             CAurObject* pObject = pItem->m_pAttachedGob->HitCheck(vStart, vEnd, pHit, pInfo);
-            if (pObject != 0)
+            if (pObject != NULL)
             {
                 pResult = pObject;
             }
@@ -950,7 +950,7 @@ Vector StringGob::SetPosition(Vector vPosition)
 int StringGob::SetPositionOffset(Vector vOffset)
 {
     CAurBehavior* pBehavior = GetBehavior(-1);
-    if (pBehavior == 0 || pBehavior->GetType() != CAurBehavior::TYPE_ATTACH_TRANSLATE)
+    if (pBehavior == NULL || pBehavior->GetType() != CAurBehavior::TYPE_ATTACH_TRANSLATE)
     {
         return 0;
     }
@@ -985,7 +985,7 @@ CAurObject* StringGob::GetAttachedModel(int nIndex)
     {
         return pGob->AsCAurObject();
     }
-    return 0;
+    return NULL;
 }
 
 // PC 0x0064ABC0

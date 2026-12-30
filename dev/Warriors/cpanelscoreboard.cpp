@@ -64,7 +64,7 @@ int ScoreListCompareDown(const void* pFirst, const void* pSecond)
 }
 
 // PC 0x00581380
-BOOL CScoreList::Load(const CResRef& cResRef, int bAscending)
+BOOL CScoreList::Load(const CResRef& cResRef, BOOL bAscending)
 {
     m_bAscending = bAscending;
     CResStruct cTop;
@@ -94,7 +94,7 @@ BOOL CScoreList::Load(const CResRef& cResRef, int bAscending)
         delete pGFF;
         return FALSE;
     }
-    int bSuccess;
+    BOOL bSuccess;
     CScoreEntry* pEntries = new CScoreEntry[pGFF->GetListCount(&cList)];
     unsigned int i;
     for (i = 0; i < pGFF->GetListCount(&cList); i++)
@@ -211,14 +211,14 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     CExoString sText;
     int nFormat;
     int nMove;
-    int bDescending;
-    int bTitle;
+    BOOL bDescending;
+    BOOL bTitle;
     int nTitle;
-    int bName;
+    BOOL bName;
     int nName;
-    int bScore;
+    BOOL bScore;
     int nScore;
-    int bBackground;
+    BOOL bBackground;
     float fTime;
     g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_FILE, &sFile);
     g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_FORMAT, &nFormat);
@@ -234,7 +234,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_BACKGROUND, &sBackground);
     g_pRules->Get2DArrays()->GetScoreBoardsTable()->GetFLOATEntry(nBoard, SCORE_BOARD_COLUMN_TIME, &fTime);
     CScoreList cScoreList;
-    cScoreList.Load(sFile, bDescending == 0);
+    cScoreList.Load(sFile, bDescending == FALSE);
 
     StartLoadFromLayout("scoreboard");
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelScoreBoard::OnBackButton);

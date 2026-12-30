@@ -303,8 +303,8 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
         }
         CGuiExtent cProtoExtent = pProto->m_cExtent;
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
-        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, FALSE);
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, 1);
         pButton->m_bFixedIconSize = TRUE;
         pButton->m_cText.m_cParams.SetText(sText);
         CGuiExtent cExtent = pButton->m_cExtent;

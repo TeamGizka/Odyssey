@@ -663,9 +663,9 @@ BOOL CMGGroundEnemy::Spawn(int nType, Vector& vPosition, float fFrequency)
     if (CMGEnemy::Spawn(nType, vPosition, 0.0f, fFrequency, 0))
     {
         m_bGroundUnit = true;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0068B050

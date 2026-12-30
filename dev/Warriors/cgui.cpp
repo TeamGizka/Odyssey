@@ -31,7 +31,7 @@ extern int WindowActive;
 extern HWND g_hWnd;
 extern float g_ScrXScale;
 extern float g_ScrYScale;
-extern int g_ltiShowHud;
+extern BOOL g_ltiShowHud;
 
 // The cursors of the executable for the screen heights
 #define CURSOR_LARGE                2
@@ -428,14 +428,14 @@ CGuiPanel::CGuiPanel(CGuiManager* pManager)
     m_pGameDrawBlock = NULL;
     m_pInputTypeManager = NULL;
     m_nTutorial = 0;
-    m_bLoading = 0;
-    m_bVisible = 1;
-    m_bDrawGame = 0;
-    m_bCenter = 0;
-    m_bNeedToDraw = 1;
-    m_bToBeDeleted = 0;
+    m_bLoading = FALSE;
+    m_bVisible = TRUE;
+    m_bDrawGame = FALSE;
+    m_bCenter = FALSE;
+    m_bNeedToDraw = TRUE;
+    m_bToBeDeleted = FALSE;
     m_nExitState = 0;
-    m_bGrabsInput = 0;
+    m_bGrabsInput = FALSE;
     m_fAlpha = 1.0f;
     m_nOpenSound = -1;
     m_bDrawControls = TRUE;
@@ -507,7 +507,7 @@ void CGuiPanel::HandleInputEvent(int nEvent, long nParam)
             pTarget = m_pMouseOver;
         }
     }
-    m_bPassInputToControl = 1;
+    m_bPassInputToControl = TRUE;
     for (int i = 0; i < nEvents; i++)
     {
         CGuiControlEvent& cEvent = m_lEvents[i];
@@ -744,7 +744,7 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
         }
         SetAlpha(pGFF->ReadFieldFLOAT(&cStruct, "ALPHA", bSuccess, 1.0f));
         pGFF->GetList(&m_lLayoutControls, &cStruct, "CONTROLS");
-        m_bLoading = 1;
+        m_bLoading = TRUE;
     }
     else
     {
@@ -770,7 +770,7 @@ void CGuiPanel::StopLoadFromLayout()
         {
             delete m_pLayout;
         }
-        m_bLoading = 0;
+        m_bLoading = FALSE;
         m_pLayout = NULL;
         ConnectControlMoves();
     }
@@ -1040,7 +1040,7 @@ CGuiManager::CGuiManager()
     m_nScreenHeight = 0;
     m_nBackgroundPanels = 0;
     m_bNeedToDraw = FALSE;
-    m_bInputGrabbed = 0;
+    m_bInputGrabbed = FALSE;
     m_pSafeRegionPanel = NULL;
     m_pSafeRegionBorder = NULL;
     m_pFullScreenBG = NULL;
@@ -1109,7 +1109,7 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
     {
         if (pPanel->m_nExitState == CGuiPanel::DELETE_ME || pPanel->m_nExitState != 0)
         {
-            pPanel->m_bToBeDeleted = 0;
+            pPanel->m_bToBeDeleted = FALSE;
             pPanel->m_nExitState = 0;
             if (nFlags & GUI_PANEL_FLAG_PUSH_MODAL)
             {
@@ -2441,7 +2441,7 @@ void CGuiManager::GetSafeMargin(int& nX, int& nY)
 void CGuiManager::DrawPCBG(float fElapsed)
 {
     AurGUIStartLayer();
-    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
+    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), false, 1.0f))
     {
         if (m_pFullScreenBG == NULL)
         {
@@ -2758,4 +2758,4 @@ CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
 };
 CGuiMouseInfo CGuiManager::m_MouseInfo;
 
-int g_ltiShowHud = 1;
+BOOL g_ltiShowHud = TRUE;

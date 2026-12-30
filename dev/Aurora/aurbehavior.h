@@ -37,15 +37,15 @@ public:
     virtual int GetType() { return 0; }
     virtual CAurBehaviorAttach* AsBehaviorAttach()
     {
-        return 0;
+        return NULL;
     }
     virtual CAurBehaviorNavigate* AsBehaviorNavigate()
     {
-        return 0;
+        return NULL;
     }
     virtual CAurBehaviorCameraFollow* AsBehaviorCameraFollow()
     {
-        return 0;
+        return NULL;
     }
 
     void AddDependency(CAurObject* pObject);

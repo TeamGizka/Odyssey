@@ -20,7 +20,7 @@ public:
     CResCreatureStyle()
     {
         m_nLevel = 0;
-        m_bActive = 0;
+        m_bActive = FALSE;
         m_nStyle = 0;
     }
 

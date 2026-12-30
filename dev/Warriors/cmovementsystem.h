@@ -25,11 +25,11 @@ public:
     float GetDegreesBetweenVectors(const Vector& vFirst, const Vector& vSecond);
     Vector ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees);
     BOOL IsStandingStill(CMoveData& cMoveData);
-    Vector FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, int& bReached);
+    Vector FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, BOOL& bReached);
     Vector ModifyOrientation(CMoveData& cMoveData);
     Vector ModifyVelocity(CMoveData& cMoveData);
-    int MoveExplore(CMoveData& cMoveData);
-    int Move(CMoveData& cMoveData);
+    BOOL MoveExplore(CMoveData& cMoveData);
+    BOOL Move(CMoveData& cMoveData);
     void GetResultingPositionAndVelocity(CMoveData&, const Vector&, const Vector&, Vector*, Vector*);
     BOOL IsValidMove(CMoveData&);
     BOOL ShouldNotMoveYet(CMoveData&);

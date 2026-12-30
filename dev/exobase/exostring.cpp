@@ -854,7 +854,7 @@ BOOL CExoLocString::operator==(const CExoLocString& lsString) const
 // CExoLocString
 ///////////////////////////////////////////////////////////////////////////////
 // PC 0x00654810
-int CExoLocString::QuickCompare(const CExoLocString& lsString) const
+BOOL CExoLocString::QuickCompare(const CExoLocString& lsString) const
 {
     if (m_dwStringRef == lsString.m_dwStringRef)
     {

@@ -115,7 +115,7 @@ void AurTextureCalculateNewTexMem(List<CAurTextureBasic*>& lstTextures,
 unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP,
                                   int* pnCompressedSize, int* pnDataSize, int* pnTxiSize, int* pnMipMaps,
                                   Aurora::AuroraTextureFormats* pFormat, float* pfAlphaMean, float* pfByteMean,
-                                  bool* pbProcessed, short* pnNumMipMaps, int bAllowCompression);
+                                  bool* pbProcessed, short* pnNumMipMaps, BOOL bAllowCompression);
 int AurTextureGetAvailableTextureMemory();
 
 enum TXILoadedState

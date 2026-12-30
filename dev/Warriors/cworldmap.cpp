@@ -21,7 +21,7 @@
 #include "../Math3D/math3d.h"
 #include "../script/script.h"
 #define STRREF_CONFIRM_TRAVEL           7673
-static int s_bStartInAreaMap = 1;
+static BOOL s_bStartInAreaMap = TRUE;
 float g_fWorldMapMovePerFrame = 2.25f;
 float g_fWorldMapSpeedUpCount = 15.0f;
 float g_fWorldMapSpeedUpMax = 2.25f;
@@ -485,7 +485,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
     m_bUpdateSelection = TRUE;
-    m_nViewMode = s_bStartInAreaMap != 0;
+    m_nViewMode = s_bStartInAreaMap != FALSE;
     m_nPlayerArea = -1;
     m_nCurrentMapNote = -1;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

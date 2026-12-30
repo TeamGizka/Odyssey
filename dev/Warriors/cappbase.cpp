@@ -194,12 +194,12 @@ int Kiosk = 0;
 int CoverMount = 0;
 int CAppBase::DISPLAY_FPSMEM = 1;
 char g_sLaunchDir[MAX_PATH];
-int Preorder = 0;
+BOOL Preorder = FALSE;
 
-int gUsingDVD = 0;
+BOOL gUsingDVD = FALSE;
 int gUseVince = 0;
 
-extern int g_bAreaOverride;
+extern BOOL g_bAreaOverride;
 extern const float fSepiaDesaturation;
 extern const Vector vSepiaColor;
 const Vector focusmodesatcolor1(1.0f, 1.0f, 1.0f);
@@ -3345,7 +3345,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
     CExoString sDirectory("SAVE:");
     CExoString sFile;
     CExoString sSaveName;
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, NULL);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
     sFile = sDirectory + "*";
     WIN32_FIND_DATA cFindData;
     HANDLE hFind = FindFirstFile(sFile.CStr(), &cFindData);
@@ -3510,7 +3510,7 @@ char* GetPlayerModelName(char* sArguments)
     return "";
 }
 
-void CAppBase::CreateFakeRebootInfo(int bForce)
+void CAppBase::CreateFakeRebootInfo(BOOL bForce)
 {
     if (bForce || m_pRebootInfo == NULL)
     {
@@ -3535,7 +3535,7 @@ void CAppBase::CreateFakeRebootInfo(int bForce)
     }
 }
 
-void CAppBase::CreateFakeMinigameRebootInfo(int bForce)
+void CAppBase::CreateFakeMinigameRebootInfo(BOOL bForce)
 {
     if (bForce || m_pRebootInfo == NULL)
     {

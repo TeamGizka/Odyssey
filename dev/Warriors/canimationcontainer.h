@@ -53,7 +53,7 @@ public:
 
     void Load();
 
-    int GetTwitchOverplayed(int nAnimation);
+    BOOL GetTwitchOverplayed(int nAnimation);
     void SetTwitchOverplayed(int nAnimation, BOOL bOverplayed);
 
     int ConvertAnimVersion(int nAnimation, CCreature* pCreature);
@@ -61,16 +61,16 @@ public:
     float GetAnimSpeed(int nAnimation, CCreature* pCreature);
     float GetTransTime(int nAnimation, CCreature* pCreature);
     int GetPriorityType(int nAnimation, CCreature* pCreature);
-    int GetLooping(int nAnimation, CCreature* pCreature);
-    int GetNoLookAt(int nAnimation, CCreature* pCreature);
-    int GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature);
+    BOOL GetLooping(int nAnimation, CCreature* pCreature);
+    BOOL GetNoLookAt(int nAnimation, CCreature* pCreature);
+    BOOL GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature);
     int GetNextModification(int nAnimation, CCreature* pCreature);
     int GetModFlags(int nAnimation, CCreature* pCreature);
     int GetNextTwitchAnim(int nAnimation, CCreature* pCreature);
     float GetTwitchWeight(int nAnimation, CCreature* pCreature);
     float GetMoveSpeedFactor(int nAnimation, CCreature* pCreature);
-    int GetMale(int nAnimation, CCreature* pCreature);
-    int GetFemale(int nAnimation, CCreature* pCreature);
+    BOOL GetMale(int nAnimation, CCreature* pCreature);
+    BOOL GetFemale(int nAnimation, CCreature* pCreature);
 
     CAnimationStruct* m_pAnimations;        // +0
     int m_nNumAnimations;                   // +4

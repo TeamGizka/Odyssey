@@ -77,7 +77,7 @@
 // The rare animation of the character is played once in so many.
 #define RARE_ANIMATION_CHANCE       50
 
-extern int Preorder;
+extern BOOL Preorder;
 // INFERRED: an unread rectangle in the executable, stored as the other panels store theirs.
 // DEBT: the name, and which of the panels from the amulet to this one it belongs to.
 static CGuiExtent s_cDescriptionExtent(215, 130, 365, 260);
@@ -913,7 +913,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
             CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
-            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
+            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, 0);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);
@@ -1105,7 +1105,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
             p2DA->GetCExoStringEntry(nRow, PLAYERS_RARE_ANIMATION, &pPlayer->m_sRareAnimation);
             p2DA->GetINTEntry(nRow, PLAYERS_TYPE, &pPlayer->m_nTypeStrRef);
             BOOL bHideInKiosk;
-            pPlayer->m_bHideInKiosk = p2DA->GetINTEntry(nRow, PLAYERS_HIDE_IN_KIOSK, &bHideInKiosk) ? bHideInKiosk : 0;
+            pPlayer->m_bHideInKiosk = p2DA->GetINTEntry(nRow, PLAYERS_HIDE_IN_KIOSK, &bHideInKiosk) ? bHideInKiosk : FALSE;
             int nStyle;
             if (p2DA->GetINTEntry(nRow, PLAYERS_STYLE1, &nStyle))
             {
@@ -1165,9 +1165,9 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
             nStyle1StrRef = pPlayer->m_nStyle1StrRef;
             nStyle2StrRef = pPlayer->m_nStyle2StrRef;
         }
-        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1StrRef, TRUE, FALSE);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1StrRef, TRUE, 0);
         m_lblStyle1.m_cText.m_cParams.SetText(sText);
-        sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2StrRef, TRUE, FALSE);
+        sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2StrRef, TRUE, 0);
         m_lblStyle2.m_cText.m_cParams.SetText(sText);
         int nBody = m_pCustomData != NULL ? m_pCustomData->m_nBody : pPlayer->m_nBody;
         int nMind = m_pCustomData != NULL ? m_pCustomData->m_nMind : pPlayer->m_nMind;
@@ -1229,18 +1229,18 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
             nStyle2Name = 0;
         }
         CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-        sText = pTlkTable->GetSimpleString(nDescription, TRUE, FALSE);
+        sText = pTlkTable->GetSimpleString(nDescription, TRUE, 0);
         if (nStyle1Description != 0)
         {
             sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, FALSE);
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, 0) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, 0);
         }
         if (nStyle2Description != 0)
         {
             sText = sText + CExoString("\n\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
-            sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, FALSE);
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, 0) + CExoString("\n");
+            sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, 0);
         }
     }
     else

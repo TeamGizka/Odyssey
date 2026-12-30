@@ -168,6 +168,6 @@ inline int GetOppositeWalkMeshCheck(int nCheckType)
 }
 
 // The lowest root of a quadratic equation between zero and the largest root
-int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot);
+BOOL GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot);
 
 #endif

@@ -205,7 +205,7 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
                 m_nTexCoord3Offset = nOffset;
                 nOffset += 8;
             }
-            if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
+            if (m_pNodeMaterial != NULL && m_pNodeMaterial->HasBumpMap())
             {
                 m_nVertexFormat |= VERTEX_FORMAT_TANGENT_SPACE;
                 m_TangentBases = nOffset;
@@ -237,10 +237,10 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     MdlNode* pRoot = m_pModel->m_pRootNode;
     List<MdlNode*> lstRootChildren;
 
-    if (pAttachRoot != 0)
+    if (pAttachRoot != NULL)
     {
         Copy(lstRootChildren, pRoot->m_lChildren);
-        pRoot->m_lChildren.m_pList = 0;
+        pRoot->m_lChildren.m_pList = NULL;
         pRoot->m_lChildren.allocate(0);
         pRoot->m_lChildren.Add(pAttachRoot);
     }
@@ -249,7 +249,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     const Quaternion& qNode = m_qOrientation;
     Vector vTranslation = -qNode * -m_vPosition;
     Quaternion qRotation = -qNode;
-    while (pNode->m_pParentNode != 0)
+    while (pNode->m_pParentNode != NULL)
     {
         pNode = pNode->m_pParentNode;
         Vector vRotated = qRotation * (-pNode->m_qOrientation * -pNode->m_vPosition);
@@ -331,7 +331,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     m_lstSkinWeights.SetSize(0);
     D3DRender::UnlockPool(m_pModel->AsModel()->GetVertexPool());
 
-    if (pAttachRoot != 0)
+    if (pAttachRoot != NULL)
     {
         pRoot->m_lChildren.SetSize(0);
         Copy(pRoot->m_lChildren, lstRootChildren);
@@ -357,13 +357,13 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
             int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
             Vector* pPosition = &m_pPostProcess->m_lPositions[nPosition];
             Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : NULL;
             Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : NULL;
             Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : NULL;
             Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : NULL;
             Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             float* pfAlpha = 0;
             if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
@@ -372,7 +372,7 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
             }
 
             VertexData* pVertex = new VertexData(*pPosition, *pNormal, pTexture0, pTexture1, pTexture2, pTexture3,
-                                                 0, pfAlpha);
+                                                 NULL, pfAlpha);
             int bFound = FALSE;
             for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
@@ -402,7 +402,7 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
         m_lstSkinWeights[i] = lstSkinWeights[lstPositions[i]];
     }
 
-    if (AsMdlNodeAABB() == 0)
+    if (AsMdlNodeAABB() == NULL)
     {
         i = m_lFaces.m_nCount;
         while (i--)
@@ -525,7 +525,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     D3DRender::SetVertexBuffer(sizeof(Vector), 0, vertexToken, pNode->m_nVertexCount);
 
     CBaseMaterial* pMaterial;
-    if (pPart->m_pLocalMaterial != 0)
+    if (pPart->m_pLocalMaterial != NULL)
     {
         pMaterial = pPart->m_pLocalMaterial;
     }
@@ -533,7 +533,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     {
         pMaterial = pNode->m_pNodeMaterial;
     }
-    if ((pPart->m_pAurObject != 0 && pPart->m_pAurObject->m_pEnvironmentMap != 0) || pMaterial->HasEnvMap())
+    if ((pPart->m_pAurObject != NULL && pPart->m_pAurObject->m_pEnvironmentMap != NULL) || pMaterial->HasEnvMap())
     {
         RenderEnvironmentMapped(pPart, false);
     }
@@ -560,7 +560,7 @@ void RenderSkinned(PartSkin* pPart)
     Part* pRoot = pPart;
     Vector vTranslation = -pRoot->m_qOrientation * -pRoot->m_vPosition;
     Quaternion qRotation = -pRoot->m_qOrientation;
-    while (pRoot->m_pParent != 0)
+    while (pRoot->m_pParent != NULL)
     {
         pRoot = pRoot->m_pParent;
         vTranslation = vTranslation + qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
@@ -622,7 +622,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         Part* pRoot = pPart;
         if (pPart->m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
         {
-            while (pRoot->m_pParent != 0)
+            while (pRoot->m_pParent != NULL)
             {
                 pRoot = pRoot->m_pParent;
             }
@@ -636,7 +636,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         const Quaternion& qPart = pRoot->m_qOrientation;
         Vector vTranslation = -qPart * -pRoot->m_vPosition;
         Quaternion qRotation = -qPart;
-        while (pRoot->m_pParent != 0)
+        while (pRoot->m_pParent != NULL)
         {
             pRoot = pRoot->m_pParent;
             const Vector& vRotated = qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
@@ -731,7 +731,7 @@ void RenderSkinnedVP(PartSkin* pPart)
     }
 
     CBaseMaterial* pMaterial;
-    if (pPart->m_pLocalMaterial != 0)
+    if (pPart->m_pLocalMaterial != NULL)
     {
         pMaterial = pPart->m_pLocalMaterial;
     }
@@ -746,13 +746,13 @@ void RenderSkinnedVP(PartSkin* pPart)
         D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
         D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 0.5f);
     }
-    if (enabledoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forcedoublesided != 0))
+    if (enabledoublesided != 0 && ((pMaterial != NULL && pMaterial->m_bDoublesided) || forcedoublesided != 0))
     {
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
     }
 
     int nRenderPath = 1;
-    if (pMaterial != 0)
+    if (pMaterial != NULL)
     {
         nRenderPath = pMaterial->m_nRenderPathID;
     }
@@ -823,7 +823,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         RenderLightMapped(pPart);
         break;
     default:
-        if (pMaterial != 0)
+        if (pMaterial != NULL)
         {
             RenderFlatDecal(pPart);
         }
@@ -834,7 +834,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         break;
     }
 
-    if (enabledoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forcedoublesided != 0))
+    if (enabledoublesided != 0 && ((pMaterial != NULL && pMaterial->m_bDoublesided) || forcedoublesided != 0))
     {
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
@@ -847,7 +847,7 @@ void PartSkin::DrawNormals()
 // PC 0x0062E080
 void PartSkin::Draw(bool bRenderLast)
 {
-    if (!AurVertexProgramsAvailable() || currentscene == 0)
+    if (!AurVertexProgramsAvailable() || currentscene == NULL)
     {
         RenderSkinned(this);
         return;
@@ -865,10 +865,10 @@ void PartSkin::Draw(bool bRenderLast)
 // PC 0x006293B0
 SkinVertexWeight::SkinVertexWeight()
 {
-    m_apBones[0] = 0;
-    m_apBones[1] = 0;
-    m_apBones[2] = 0;
-    m_apBones[3] = 0;
+    m_apBones[0] = NULL;
+    m_apBones[1] = NULL;
+    m_apBones[2] = NULL;
+    m_apBones[3] = NULL;
 }
 // PC 0x006293C0
 SkinVertexWeight::~SkinVertexWeight()

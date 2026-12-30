@@ -134,7 +134,7 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
 }
 
 // PC 0x00410080
-float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
+float CArea::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
 {
     float fHeight = AREA_HEIGHT_INVALID;
     CRoomSurfaceMeshHitInfo cRoomHit(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
@@ -190,7 +190,7 @@ float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
 }
 
 // PC 0x00410360
-BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid)
 {
     float fRadius = pPathInfo->m_pCreature->GetPersonalSpace();
     Vector vStart = vPosition;
@@ -207,7 +207,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
             return FALSE;
     }
 
-    int bRoomClear = FALSE;
+    BOOL bRoomClear = FALSE;
     while (!bRoomClear)
     {
         CWalkHitInfo cRoomHit;
@@ -255,7 +255,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
 }
 
 // PC 0x00411860
-BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid)
 {
     float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
     Vector vCandidate;
@@ -295,7 +295,7 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
 }
 
 // PC 0x004106B0
-BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, int bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bTestCreatures, int bTestPlaceables, int bTestGrid)
+BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bCheckLine, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bTestCreatures, BOOL bTestPlaceables, BOOL bTestGrid)
 {
     float fStep = pPathInfo->m_pCreature->GetPersonalSpace();
     CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
@@ -362,7 +362,7 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
     return FALSE;
 }
 
-BOOL CArea::ResolveSubAreaTransitions(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plEntered, CExoArrayList<CObjectId>* plExited, int bIgnoreFrom)
+BOOL CArea::ResolveSubAreaTransitions(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plEntered, CExoArrayList<CObjectId>* plExited, BOOL bIgnoreFrom)
 {
     if (vFrom != vTo || bIgnoreFrom)
     {
@@ -379,7 +379,7 @@ BOOL CArea::ResolveSubAreaTransitions(const Vector& vFrom, const Vector& vTo, CE
 }
 
 // PC 0x00410A70
-BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
+BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bInSubArea = FALSE;
@@ -434,7 +434,7 @@ BOOL CArea::ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector
 }
 
 // PC 0x0040EEF0
-BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo)
+BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, BOOL bIgnorePlayer, BOOL bIgnoreHenchmen, CObjectId* pBlocker, BOOL bTestOnly, CWalkHitInfo* pHitInfo)
 {
     float fRoot = AREA_LINE_NO_ROOT;
     float fRadius;
@@ -607,7 +607,7 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
 }
 
 // PC 0x00410B60
-BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, int bAll)
+BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bIntersect = FALSE;
@@ -635,7 +635,7 @@ BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectI
 }
 
 // PC 0x00410D30
-BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, int bTestOnly)
+BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, BOOL bTestOnly)
 {
     Vector vPosition = vStart;
     Vector vFrom;
@@ -794,7 +794,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
 }
 
 // PC 0x0040FAC0
-BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, int bTestOnly, CObjectId oidIgnore)
+BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, BOOL bTestOnly, CObjectId oidIgnore)
 {
     BOOL bClear = TRUE;
     float fNearest = AREA_PLACEABLE_MAX_DISTANCE;

@@ -1360,7 +1360,7 @@ void CCombatStyles::ChargeChi(int nAnimation, CCreature* pCreature)
     pCreature->StartCharging();
 }
 
-int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, int bPayCosts, int* pnAnimation, CPlayerCreature* pCreature)
+int CCombatStyles::DoComboMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bPayCosts, int* pnAnimation, CPlayerCreature* pCreature)
 {
     unsigned int nStyle = pCreature->GetCurrentStyle();
     pCreature->GetCurrentStyleLevel();
@@ -1503,7 +1503,7 @@ void CCombatStyles::StopChargingChi(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x0044C420
-int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, int bUnused)
+int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused)
 {
     unsigned int nInput = pMove->m_nInput;
     if (nInput != 0)
@@ -1533,7 +1533,7 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
 }
 
 // PC 0x0044AE80
-int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature)
+int CCombatStyles::DoMoveLookup(unsigned long nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature)
 {
     unsigned int nStyle = pCreature->GetCurrentStyle();
     pCreature->GetCurrentStyleLevel();
@@ -1670,7 +1670,7 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
 }
 
 // PC 0x0044C4A0
-int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible)
+int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bInterruptible)
 {
     int nCutsceneMove = pPerformer->m_nCutsceneMove;
     CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nCutsceneMove);
@@ -1889,7 +1889,7 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x0044B790
-void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, int bInstant)
+void CCombatStyles::DeactivateBlocking(int nAnimation, CCreature* pCreature, BOOL bInstant)
 {
     if (pCreature->GetCombatAnimation()->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1)
     {

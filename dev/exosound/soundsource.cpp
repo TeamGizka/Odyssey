@@ -531,7 +531,7 @@ CSoundSource::~CSoundSource()
 }
 
 // PC 0x006767F0
-void CSoundSource::ClearVoice(int bStop)
+void CSoundSource::ClearVoice(BOOL bStop)
 {
     if (g_pExoSound != NULL && g_pExoSound->m_bAudioStarted)
     {
@@ -606,7 +606,7 @@ BOOL CSoundSource::GetCueWithinRangeOfListener(CSoundCue* pCue)
     {
         return FALSE;
     }
-    int bOutOfRange = TRUE;
+    BOOL bOutOfRange = TRUE;
     Vector vListener = g_pExoSound->GetListenerPosition();
     float fDistance = magnitude(vListener - m_vPosition);
     if (pCue->GetMaxDistance(&bOutOfRange) <= fDistance)
@@ -631,7 +631,7 @@ void CSoundSource::UpdatePosition(Vector vPosition)
 }
 
 // PC 0x00676F70
-BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, float fVolume, int bLoop)
+BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, float fVolume, BOOL bLoop)
 {
     unsigned long nResult = 0;
     if (!g_pExoSound->m_bAudioStarted)
@@ -704,7 +704,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         return nResult;
                     }
                     pCue->m_pSource = this;
-                    int bOutOfRange = TRUE;
+                    BOOL bOutOfRange = TRUE;
                     float fMaxDistance = pCue->GetMaxDistance(&bOutOfRange);
                     pCueBank->m_fMaxDistance = fMaxDistance;
                     UpdateMaxDistance(fMaxDistance);
@@ -826,7 +826,7 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
 }
 
 // PC 0x00677740
-void CSoundSource::StopCue(CSoundCue* pCue, int bImmediate)
+void CSoundSource::StopCue(CSoundCue* pCue, BOOL bImmediate)
 {
     if (g_pExoSound->m_bAudioStarted && pCue != NULL && pCue->m_pSoundBank != NULL && (pCue->m_bPlaying || bImmediate))
     {
@@ -868,7 +868,7 @@ void CSoundSource::StopCue(CSoundCue* pCue, int bImmediate)
 }
 
 // PC 0x006774E0
-int CSoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
+BOOL CSoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
 {
     if (!g_pExoSound->m_bAudioStarted)
     {
@@ -1029,7 +1029,7 @@ void CSoundSource::AddSoundCue(CSoundCue* pCue)
 }
 
 // PC 0x00677890
-void CSoundSource::HandleMute(int bUnmute)
+void CSoundSource::HandleMute(BOOL bUnmute)
 {
     if (g_pExoSound->m_bAudioStarted)
     {
@@ -1098,7 +1098,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
 }
 
 // PC 0x006778E0
-void CSoundSource::StopAllCues(int bFade)
+void CSoundSource::StopAllCues(BOOL bFade)
 {
     StopCue(m_pSoundCue, !bFade);
 }
@@ -1461,7 +1461,7 @@ BOOL CSoundSource::GetCuesOutOfRangeMuted()
 }
 
 // PC 0x00676D10
-void CSoundSource::CalculateObstruction(int bForce)
+void CSoundSource::CalculateObstruction(BOOL bForce)
 {
     if (m_pVoice != NULL)
     {

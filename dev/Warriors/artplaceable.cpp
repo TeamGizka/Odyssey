@@ -234,9 +234,9 @@ CArtPlaceable::CArtPlaceable()
     vGlowColor.m_fY = 0.0f;
     vGlowColor.m_fZ = 0.0f;
     m_pBackupPatch = NULL;
-    m_bAutoUsePending = 0;
+    m_bAutoUsePending = FALSE;
     m_lsAreaTransition.SetString("");
-    m_bStatueEye = 0;
+    m_bStatueEye = FALSE;
     m_fDefaultAlpha = 1.0f;
     m_pCrustEffect = NULL;
     m_nHiliteFloaty = FLOATY_ID_NONE;
@@ -266,7 +266,7 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
     if (bSuccess)
     {
         m_cAppearance = pRes->ReadFieldCResRef(pStruct, "Appearance", bFound, "");
-        bSuccess = bFound != 0;
+        bSuccess = bFound != FALSE;
         m_cReference = pRes->ReadFieldCResRef(pStruct, "Reference", bFound, "");
         bSuccess = bSuccess && bFound;
         m_lsFullName = pRes->ReadFieldCExoLocString(pStruct, "Name", bFound, CExoLocString());
@@ -430,7 +430,7 @@ void CArtPlaceable::Activate()
 }
 
 // PC 0x004A8880
-void CArtPlaceable::Deactivate(int bKeepActive)
+void CArtPlaceable::Deactivate(BOOL bKeepActive)
 {
     CGameObject::Deactivate(bKeepActive);
     if (m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL))
@@ -1664,7 +1664,7 @@ void CArtPlaceable::Hilite()
 }
 
 // PC 0x004AA280
-BOOL CArtPlaceable::LabelCanActivate(int bCanActivate)
+BOOL CArtPlaceable::LabelCanActivate(BOOL bCanActivate)
 {
     BOOL bChanged = m_nCanActivate != bCanActivate;
     if (bChanged)
@@ -1732,14 +1732,14 @@ void CArtPlaceable::Unhilite()
 }
 
 // PC 0x004AA540
-int CArtPlaceable::CanUse(char* sUse)
+BOOL CArtPlaceable::CanUse(char* sUse)
 {
     int nInput = GetFSM().GetInputId(sUse);
     return CanUse(nInput);
 }
 
 // PC 0x004AB840
-BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
+BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, BOOL bNoIntersect)
 {
     BOOL bResult = FALSE;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
@@ -1780,7 +1780,7 @@ BOOL CArtPlaceable::CanUse(int nDoorAction)
 }
 
 // PC 0x004A9010
-const CExoString& CArtPlaceable::GetUse(int bFirst)
+const CExoString& CArtPlaceable::GetUse(BOOL bFirst)
 {
     if (bFirst)
         m_nNextUse = 0;
@@ -2429,9 +2429,9 @@ void CArtPlaceable::RelinquishInput()
 //
 
 // PC 0x004AA790
-int CArtPlaceable::ToggleHexGridPatch(int nToggle)
+BOOL CArtPlaceable::ToggleHexGridPatch(int nToggle)
 {
-    int bToggled = FALSE;
+    BOOL bToggled = FALSE;
     if (nToggle)
     {
         if (m_pBackupPatch && GetPatch(m_nState))

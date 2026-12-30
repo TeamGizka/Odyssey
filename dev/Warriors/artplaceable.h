@@ -175,8 +175,8 @@ public:
         EXOASSERTMSG(m_pStaticCResObject, "CArtPlaceable::GetConversation(): m_pStaticCResObject == NULL");
         return ((CResArtPlaceable*)m_pStaticCResObject)->m_cConversation;
     }
-    int CanUse(int nDoorAction);
-    int CanUse(char* sUse);
+    BOOL CanUse(int nDoorAction);
+    BOOL CanUse(char* sUse);
     const CExoString& GetState();
     const CExoString& GetPreviousState();
     const CExoString& GetUse(BOOL bFirst);
@@ -200,11 +200,11 @@ public:
     BOOL IsAreaTransition()
     {
         BOOL bResult = m_lsAreaTransition.GetString(0) != "";
-        return bResult != 0;
+        return bResult != FALSE;
     }
     CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
-    int ToggleHexGridPatch(int nToggle);
+    BOOL ToggleHexGridPatch(int nToggle);
     BOOL AllocPatches(int nPatches);
     class CGridPatch* GetPatch(int nPatch);
     void SetOrientation(const Vector&);

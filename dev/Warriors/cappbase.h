@@ -113,8 +113,8 @@ public:
     void HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen);
     void ActivatePlayerCombatMode(CObjectId oidObject);
     void Clean();
-    void CreateFakeMinigameRebootInfo(int);
-    void CreateFakeRebootInfo(int);
+    void CreateFakeMinigameRebootInfo(BOOL);
+    void CreateFakeRebootInfo(BOOL);
     void DeactivatePlayerCombatSystems();
     float GetObjectTimeFactor(CCreature*, CCreature*);
     void GiveLastWorldMapDestination(CExoString*);

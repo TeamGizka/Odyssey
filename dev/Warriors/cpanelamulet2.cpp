@@ -697,14 +697,14 @@ void CPanelAmuletBase::SetAsStandAloneGUI()
         m_pManager->PushModalPanel(this);
         EXOASSERT(m_pInputTypeManager == NULL);
         m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
-        m_lblButtonB.m_cBorder.m_cParams.SetFillImage("UI_BUTTON_B", 0);
+        m_lblButtonB.m_cBorder.m_cParams.SetFillImage("UI_BUTTON_B", FALSE);
     }
 }
 
 // PC 0x00534F00
 void CPanelAmuletBase::SetTotalGemsText()
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS, TRUE, FALSE);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TOTAL_GEMS, TRUE, 0);
     int nNumGems = m_lbGems.GetNumItems();
     CExoString sText;
     sText.Format(sFormat.CStr(), nNumGems);
@@ -714,7 +714,7 @@ void CPanelAmuletBase::SetTotalGemsText()
 // PC 0x005343B0
 void CPanelAmuletBase::SetUsedSlotsText()
 {
-    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED, TRUE, FALSE);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_SLOTS_USED, TRUE, 0);
     int nNumSlots = 0;
     int nUsedSlots = 0;
     if (m_pAmulet != NULL)
@@ -1012,7 +1012,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
     CGuiEquipableGemButton* pButton = new CGuiEquipableGemButton;
     CGuiButton* pProto = (CGuiButton*)m_lbGems.GetProtoItem();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite,
-                        m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, 0);
+                        m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, FALSE);
     pButton->m_cText.SetStrRef(pGem->GetNameStrRef());
     CResRef cIcon = pGem->m_cIcon;
     CResRef cIconHilite = pGem->m_cIcon;
@@ -1130,7 +1130,7 @@ void CPanelAmuletBase::OnSelectGem(CGuiControl* pControl, long nParam)
 //
 
 // PC 0x00535080
-CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbEquipped)
+CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, BOOL* pbEquipped)
 {
     CGem* pGem;
     int nSlot = GetAmuletSlot(pControl);

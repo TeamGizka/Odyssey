@@ -1133,7 +1133,7 @@ void CPanelMenu::KioskShowMenu()
 // PC 0x00569B90
 void CPanelMenu::PostCreation()
 {
-    static int boShown = FALSE;
+    static BOOL boShown = FALSE;
 
     if (!boShown)
     {

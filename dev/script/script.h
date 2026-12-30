@@ -291,7 +291,7 @@ public:
     int m_nInstructionCount;
     int m_nCurrentScript;
     CVirtualMachineScript m_aScripts[VM_MAX_SCRIPTS];
-    int m_abValidObjectRunScript[VM_MAX_SCRIPTS];
+    BOOL m_abValidObjectRunScript[VM_MAX_SCRIPTS];
     unsigned int m_aoidObjectRunScript[VM_MAX_SCRIPTS];
     CVirtualMachineStack m_cStack;
     int m_nReturnStackPointer;

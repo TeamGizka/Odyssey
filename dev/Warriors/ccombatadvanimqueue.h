@@ -72,7 +72,7 @@ public:
         return m_nInput;
     }
 
-    int GetCombo()
+    BOOL GetCombo()
     {
         return m_bCombo;
     }
@@ -132,13 +132,13 @@ public:
     unsigned char GetHeadStyleLevel() { return GetHead()->m_nStyleLevel; }
     float GetHeadSpeed() { return GetHead()->m_fSpeed; }
     int GetHeadType() { return GetHead()->m_nType; }
-    int GetCurrentTransition() { return m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition; }
-    int GetHeadTransition() { return GetHead()->m_bTransition; }
+    BOOL GetCurrentTransition() { return m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition; }
+    BOOL GetHeadTransition() { return GetHead()->m_bTransition; }
     int GetHeadIndex() { return m_nHead; }
     void SetHeadAnimation(int nAnimation) { m_aQueue[GetHeadIndex()].m_nAnimation = nAnimation; }
     void SetHeadMove(int nMove) { m_aQueue[GetHeadIndex()].m_nReserved4 = nMove; }
-    int GetHeadHold() { return GetHead()->m_bHold; }
-    int GetHeadFollowUp() { return GetHead()->m_bFollowUp; }
+    BOOL GetHeadHold() { return GetHead()->m_bHold; }
+    BOOL GetHeadFollowUp() { return GetHead()->m_bFollowUp; }
     float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }
     CCombatAnimationElement* GetHead() { return &m_aQueue[m_nHead]; }
 

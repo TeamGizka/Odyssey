@@ -45,15 +45,15 @@ public:
     void StopBlocking();
     void Reset();
     void Initialize(CObjectId oidCreature);
-    int SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial);
+    BOOL SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial);
     void SetInitialProbabilities();
-    int SetAttackPattern(int nPattern);
+    BOOL SetAttackPattern(int nPattern);
     void SetCreature(unsigned long oidCreature, CCreature* pCreature)
     {
         m_oidCreature.m_nId = oidCreature;
         m_pCreature = pCreature;
     }
-    int SetAvoidState(int nState, BOOL bAvoid);
+    BOOL SetAvoidState(int nState, BOOL bAvoid);
     BOOL GetIsMoving(BOOL bIncludeRotate);
     void CleanMovementVariables();
     BOOL ShouldMoveToPowerUp();
@@ -89,7 +89,7 @@ public:
     BOOL MoveAwayFromClosestCreature();
     void AvoidObstacle();
     BOOL CheckAdvancedEvasionRules();
-    int DoAttack(int nMove);
+    BOOL DoAttack(int nMove);
     void TakeCombatDecision();
     void UpdateCreatureRankVariables();
     void SetDamageRanges();
@@ -104,9 +104,9 @@ public:
     float GetMoveMinRange(int nAnimation, int nStyle);
     float GetMoveMaxRange(int nAnimation, int nStyle);
     void QueueEvasion(int nDirection);
-    int WaitForScriptedMoveReorientation();
+    BOOL WaitForScriptedMoveReorientation();
     void OpponentChanged();
-    int GetAvoidCombatState(int nState);
+    BOOL GetAvoidCombatState(int nState);
     void CleanAvoidStates();
     int GetDamageRange(int nDamage);
     float GetSlamBreakChance();
@@ -124,7 +124,7 @@ public:
     void CalculateCenter(Vector&, Vector&, Vector&);
     void CleanReflexMovementVariables();
     BOOL FindInitialPosition(Vector&, Vector&, Vector&);
-    int GetAvoidState(int);
+    BOOL GetAvoidState(int);
     void RemoveAllNeutralStatus();
     BOOL VerifyInCameraCone();
     BOOL VerifyNPCPosition(Vector&);
@@ -139,7 +139,7 @@ public:
     CExoArrayList<int> m_lIdleAnimations;   // +36
     float m_afBaseProbabilities[6];         // +48
     float m_afStateProbabilities[6];        // +72
-    int m_abAvoidCombatState[6];            // +96
+    BOOL m_abAvoidCombatState[6];           // +96
     int m_nReserved120;                     // +120, not named yet
     int GetRecoveryTime() const { return m_nReserved120; }  // name inferred: the 2DA column RecoveryTime it is read from
     int m_nAggressiveness;                  // +124

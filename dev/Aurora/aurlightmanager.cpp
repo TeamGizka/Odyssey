@@ -115,7 +115,7 @@ void SetRenderInterfaceLight(int nLight, const Vector& vDiffuse, const Vector& v
 // PC 0x0064CAB0
 LightManager::LightManager()
 {
-    m_pSceneAmbientLight = 0;
+    m_pSceneAmbientLight = NULL;
     m_fFadeRate = 1.0f;
     m_bChanged = true;
 }
@@ -142,7 +142,7 @@ void LightManager::RemoveLight(PartLight* pLight, Scene* pScene)
     }
     m_lstLensFlareLights.RemoveAny(pLight);
     if (m_pSceneAmbientLight == pLight)
-        m_pSceneAmbientLight = 0;
+        m_pSceneAmbientLight = NULL;
 }
 // PC 0x0064CC80
 void LightManager::SetSceneLocalLights(List<PartLight*>& lstLights)
@@ -241,7 +241,7 @@ void LightManager::SetupRenderLights(const Vector& vPosition, float fRadius, flo
         lstLights.SetSize(nLights);
         for (int i = 0; i < nLights; i++)
             lstLights[i] = m_lstIlluminationLights[i];
-        SetupRenderLights(lstLights.m_pList, 0, nLights);
+        SetupRenderLights(lstLights.m_pList, NULL, nLights);
     }
 }
 
@@ -308,7 +308,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
                                          float fTimeStep, float fFadeRate)
 {
     PartLight* pLight = *ppLight;
-    if (pLight == 0 && pNewLight != 0)
+    if (pLight == NULL && pNewLight != NULL)
     {
         *ppLight = pNewLight;
         pLight = pNewLight;
@@ -320,9 +320,9 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         {
             *pfAlpha = 1.0f;
         }
-        pNewLight = 0;
+        pNewLight = NULL;
     }
-    else if (pLight == 0 || (pNewLight != 0 && pLight == pNewLight))
+    else if (pLight == NULL || (pNewLight != NULL && pLight == pNewLight))
     {
         *pfAlpha = min(1.0f, fTimeStep * fFadeRate + *pfAlpha);
     }
@@ -341,9 +341,9 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         *ppLight = pNewLight;
         pLight = pNewLight;
     }
-    if (pLight != 0)
+    if (pLight != NULL)
     {
-        if (pNewLight != 0)
+        if (pNewLight != NULL)
         {
             m_vAmbient = pLight->m_vColor * *pfAlpha + pNewLight->m_vColor * (1.0f - *pfAlpha);
             return;
@@ -351,7 +351,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         m_vAmbient = pLight->m_vColor * *pfAlpha;
         return;
     }
-    if (pNewLight != 0)
+    if (pNewLight != NULL)
     {
         m_vAmbient = pNewLight->m_vColor * (1.0f - *pfAlpha);
         return;
@@ -362,9 +362,9 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
 void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight* pNewLight,
                                   float fTimeStep, float fFadeRate)
 {
-    if (*ppLight == 0)
+    if (*ppLight == NULL)
     {
-        if (pNewLight == 0)
+        if (pNewLight == NULL)
             return;
         *ppLight = pNewLight;
         if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
@@ -380,7 +380,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         }
         return;
     }
-    if (pNewLight == 0)
+    if (pNewLight == NULL)
     {
         if (((MdlNodeLight*)(*ppLight)->m_pNode->AsMdlNodeLight())->m_bFadingLight)
         {
@@ -392,7 +392,7 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         }
         if (*pfAlpha <= 0.0f)
         {
-            *ppLight = 0;
+            *ppLight = NULL;
         }
         return;
     }
@@ -656,14 +656,14 @@ PartLight* LightManager::DetermineRimLightForThisPosition(const Vector& vPositio
 {
     PartLight* pRimLight = 0;
     if (!enablerimlighting)
-        return 0;
+        return NULL;
     for (int i = 0; i < m_lstIlluminationLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstIlluminationLights.m_pList[i];
         if ((pLight->m_vRimLightColor.m_fX != 0.0f || pLight->m_vRimLightColor.m_fY != 0.0f || pLight->m_vRimLightColor.m_fZ != 0.0f) &&
             (pLight->m_nAffectType & 2) &&
             pLight->m_fPriorityValue < AUR_RIM_LIGHT_MAXIMUM_PRIORITY &&
-            (pRimLight == 0 || rimlightcmp(&pLight, &pRimLight) > 0))
+            (pRimLight == NULL || rimlightcmp(&pLight, &pRimLight) > 0))
         {
             Vector vFromCamera;
             Vector vFromLight;
@@ -802,7 +802,7 @@ void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
 // PC 0x0064C360
 void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWorldSpace, bool bCameraSpace)
 {
-    if (CurrentCamera == 0)
+    if (CurrentCamera == NULL)
         return;
     // The constants of the camera
     {

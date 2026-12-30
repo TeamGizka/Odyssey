@@ -91,7 +91,7 @@ void CSoundCue::SetPosition(Vector vPosition)
 }
 
 // PC 0x00676520
-float CSoundCue::GetMaxDistance(int* pOutOfRange)
+float CSoundCue::GetMaxDistance(BOOL* pOutOfRange)
 {
     *pOutOfRange = TRUE;
     if (g_pExoSound->IsAudioStarted() && m_pSoundBank != NULL && m_pSoundBank->GetData() != NULL && (unsigned long)m_pSoundBank->GetData() != FREED_MEMORY)

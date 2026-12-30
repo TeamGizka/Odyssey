@@ -131,7 +131,7 @@
 #define TLK_STRREF_NO_CHI               113474
 #define TLK_STRREF_NO_HEAL_TRANSFORMED  115440
 
-extern const int EnableDebugMenu;
+extern const BOOL EnableDebugMenu;
 
 
 
@@ -410,7 +410,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 pEffect->SetSubType(CGameEffect::SUBTYPE_SUPERNATURAL);
                                 pEffect->SetInteger(0, nFocus);
                                 pEffect->SetUnblockable(TRUE);
-                                pFocusPlayer->ApplyEffect(pEffect, 0, 0);
+                                pFocusPlayer->ApplyEffect(pEffect, FALSE, FALSE);
                             }
                             else
                             {
@@ -832,7 +832,7 @@ void CCombatInput::Update()
 void CCombatInput::FlushInput()
 {
     unsigned int nMoves = 0;
-    int bPaused = g_pAppBase->m_bCombatPaused;
+    BOOL bPaused = g_pAppBase->m_bCombatPaused;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nAnimation = pPlayer->GetCurrentAnimation();
     bool bEvading = pPlayer->GetCurrentStyle() == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
@@ -1007,7 +1007,7 @@ BOOL CCombatInput::GetButtonActiveState(int nButton)
 }
 
 // PC 0x00448A00
-void CCombatInput::SetButtonActiveState(int nButton, int bActive)
+void CCombatInput::SetButtonActiveState(int nButton, BOOL bActive)
 {
     if (nButton >= 0 && nButton < COMBAT_BUTTON_COUNT)
     {

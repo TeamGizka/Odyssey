@@ -33,9 +33,9 @@ public:
     ~CStateMesh();
 
     virtual void ComputeMeshNormals();
-    virtual int GetMeshLocalCenter(Vector& vCenter);
-    virtual int GetMeshRadius(float& fRadius);
-    virtual int GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
+    virtual BOOL GetMeshLocalCenter(Vector& vCenter);
+    virtual BOOL GetMeshRadius(float& fRadius);
+    virtual BOOL GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
     // PC 0x00403210
     virtual int GetNumTriangles() { return m_nFaceCount; }
     virtual void GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond, int* pnThird);
@@ -59,7 +59,7 @@ public:
     virtual void SetVertexCount(int nCount);
 
     CWalkToPoint* GetWalkTo(int nWalkTo);
-    int InitWalkTos(int nWalkTos);
+    BOOL InitWalkTos(int nWalkTos);
 
     int m_nVertexCount;                     // +160
     Vector* m_pVertices;                    // +164
@@ -85,19 +85,19 @@ public:
     CArtPlaceableMesh();
     ~CArtPlaceableMesh();
 
-    int Init(int nMeshes);
-    int SetActiveMesh(int nMesh);
+    BOOL Init(int nMeshes);
+    BOOL SetActiveMesh(int nMesh);
     CStateMesh* GetActiveMesh();
     CStateMesh* GetMesh(int nMesh);
     int LoadMesh();
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const float& fMinHeight,
-                       const float& fMaxHeight, const float& fRadius, CWalkHitInfo* pHitInfo);
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
-                       const Vector& vMax, const float& fRadius, CWalkHitInfo* pHitInfo);
-    int GetMeshBoundingBox(Vector& vMin, Vector& vMax);
-    int GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
-    int GetMeshLocalCenter(Vector& vCenter);
-    int GetMeshRadius(float& fRadius);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const float& fMinHeight,
+                        const float& fMaxHeight, const float& fRadius, CWalkHitInfo* pHitInfo);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
+                        const Vector& vMax, const float& fRadius, CWalkHitInfo* pHitInfo);
+    BOOL GetMeshBoundingBox(Vector& vMin, Vector& vMax);
+    BOOL GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
+    BOOL GetMeshLocalCenter(Vector& vCenter);
+    BOOL GetMeshRadius(float& fRadius);
 
     // Inferred: CArea::NoPlaceablesOnLine holds both bodies expanded (the active mesh test, then
     // the copy through a reference of its own) and no build has a copy or a symbol of them.

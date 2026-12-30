@@ -24,13 +24,13 @@ float AurGUIGlobals::cm_fViewportAlpha[AURGUI_MAX_VIEWPORTS];
 float CAurGUIImage::cm_fGUIBuffer[2048];
 int CAurGUIImage::cm_nGUIBufferSizeUsed = 0;
 int CAurGUIImage::cm_nGUITID = 0;
-CBaseMaterial* CAurGUIImage::cm_pMaterial = 0;
+CBaseMaterial* CAurGUIImage::cm_pMaterial = NULL;
 bool CAurGUIImage::cm_bIsVTC = false;
 float CAurGUIImage::cm_fAlpha = 1.0f;
 
 bool g_bGUIRenderViewportSet = false;
 int g_rgnGUIRenderOldViewport[4];
-void* g_csForceLoad = 0;
+void* g_csForceLoad = NULL;
 
 CCacheFontManager* CAurGUIStringInternal::m_cCacheFontManager = &CAurFont::m_cCacheFontManager;
 
@@ -871,7 +871,7 @@ CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
 
 CAurGUIImageInternal::CAurGUIImageInternal(CAurTexture* pTexture)
 {
-    m_cMaterial.InitializeTextures(pTexture->GetName(), 0, 0, 0);
+    m_cMaterial.InitializeTextures(pTexture->GetName(), NULL, NULL, NULL);
     m_nImageTID = -1;
     m_nNumY = -1;
     m_nNumX = -1;

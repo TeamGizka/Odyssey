@@ -139,7 +139,7 @@ public:
 class CStringItem
 {
 public:
-    CStringItem() : m_sString(0), m_pAttachedGob(0)
+    CStringItem() : m_sString(NULL), m_pAttachedGob(NULL)
     {
         m_nLength = 0;
         m_nVisibleLength = 0;
@@ -200,7 +200,7 @@ public:
     virtual void SetExternalData(void* pData) { m_pExternalData = pData; }  // PC 0x0064A460
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
-    virtual CAurObject* AsCAurObject() { return 0; }
+    virtual CAurObject* AsCAurObject() { return NULL; }
     virtual StringGob* AsString() { return this; }
     virtual BOOL AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* sPart2);
     virtual int SetPositionOffset(Vector vOffset);

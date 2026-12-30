@@ -124,7 +124,7 @@ BOOL CStyleAnimStorage::DumpAnimArrayImage(const char* szFileName)
 }
 
 // PC 0x0046A5F0
-int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
+BOOL CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
 {
     CExoString sText;
     m_nNumMoves = *(int*)pImage;

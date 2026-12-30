@@ -209,7 +209,7 @@ public:
     int* m_pnLastDamageAmount;          // +52, GAMEOBJECT_NUM_DAMAGE_TYPES amounts
     int m_nRoom;                        // +56
     BOOL m_bClearingEffects;             // +60
-    int IsConversationEntrySkippable() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation && pConversation->m_pEntries && pConversation->m_nCurrentEntry < pConversation->m_nEntries) { return pConversation->m_pEntries[pConversation->m_nCurrentEntry].m_bSkippable; } } return FALSE; }  // PC 0x0055BB50
+    BOOL IsConversationEntrySkippable() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation && pConversation->m_pEntries && pConversation->m_nCurrentEntry < pConversation->m_nEntries) { return pConversation->m_pEntries[pConversation->m_nCurrentEntry].m_bSkippable; } } return FALSE; } // PC 0x0055BB50
     BOOL IsConversationPaused() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bInConversation > 0; } return FALSE; }  // PC 0x0055BB90
     BOOL GetConversationAlienVOSkip() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationAlienVOSkip(); } return FALSE; }
     BOOL IsInConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->IsInConversation(); } return FALSE; }
@@ -266,7 +266,7 @@ public:
     unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation; } return 0xFFFFFFFF; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
     // PC 0x00479DD0
-    int GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }
+    BOOL GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }
     BOOL GetConversationInterruptable() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationInterruptable(); } return TRUE; } // PC 0x004D8EB0
     // PC 0x004D8ED0
     void AI_ResumeConversation(int nResumes) { if (GetCGameObject_AI()) { CGameObject_AI* pAI = GetCGameObject_AI(); if (nResumes > 0) { pAI->m_bInConversation -= min(pAI->m_bInConversation, (unsigned long)nResumes); } } }

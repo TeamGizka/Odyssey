@@ -48,7 +48,7 @@ unsigned int CResTGA::GetTGASize()
 
 BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bLoaded == 0)
+    if (m_bLoaded == FALSE)
     {
         return FALSE;
     }
@@ -91,8 +91,8 @@ BOOL CResTGA::OnResourceFreed()
 
     m_bDataOwned = FALSE;
     m_bColorMapped = FALSE;
-    m_bCompressed = 0;
-    m_bLoaded = 0;
+    m_bCompressed = FALSE;
+    m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = NULL;
@@ -109,7 +109,7 @@ BOOL CResTGA::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -160,14 +160,14 @@ BOOL CResTGA::OnResourceServiced()
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_bColorMapped = TRUE;
-        m_bCompressed = 1;
+        m_bCompressed = TRUE;
         bResult = ReadColorMappedRLETGA();
         break;
     case TGA_IMAGE_RLE_TRUE_COLOR:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bCompressed = 1;
+        m_bCompressed = TRUE;
         bResult = ReadUnmappedRLETGA();
         break;
     default:
@@ -182,7 +182,7 @@ BOOL CResTGA::OnResourceServiced()
         OnResourceFreed();
         return FALSE;
     }
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 

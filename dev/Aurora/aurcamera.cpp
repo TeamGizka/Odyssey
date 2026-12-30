@@ -3,13 +3,13 @@
 #include "aurcamera.h"
 #include "aurrenderdx.h"
 
-Camera* CurrentCamera = 0;
+Camera* CurrentCamera = NULL;
 extern const int wireframe = 0;
 
 int g_maxclipdist = 10000;
 Vector cameraposition;
 Quaternion cameraorientation;
-Camera* g_pLastCamera = 0;
+Camera* g_pLastCamera = NULL;
 
 #define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 
@@ -42,7 +42,7 @@ Camera::~Camera()
 // PC 0x005DF0A0
 void Camera::Render()
 {
-    if (CurrentCamera != this && CurrentCamera != 0)
+    if (CurrentCamera != this && CurrentCamera != NULL)
     {
         Gob::Render();
     }
@@ -262,7 +262,7 @@ void Camera::RenderScene()
 
         CurrentCamera = this;
         m_pScene->Render();
-        CurrentCamera = 0;
+        CurrentCamera = NULL;
         UnSetupRenderTransforms();
     }
 }
@@ -286,7 +286,7 @@ void Camera::RenderSceneStage(int nStage)
         {
             CurrentCamera = this;
             m_pScene->RenderStage(nStage);
-            CurrentCamera = 0;
+            CurrentCamera = NULL;
         }
 
         ++m_nRenderStage;
@@ -393,7 +393,7 @@ void Camera::DrawSphere(float fRadius, const Vector& vCenter,
     rendervolumesassolids = !bWireframe;
     D3DRender::DrawSphere(fRadius, vCenter, vColor, Aurora::FILL_SOLID);
     rendervolumesassolids = bOldSolids;
-    CurrentCamera = 0;
+    CurrentCamera = NULL;
 }
 // PC 0x005DF7F0
 Vector Camera::MapToScreen(Vector vPoint, bool bNormalize)
@@ -454,7 +454,7 @@ Quaternion CAurCamera::GetLookAtOrientation(const Vector& vDirection,
 // PC 0x005DFDD0
 CAurObject* Camera::HitCheck(Vector vStart, Vector vEnd, Vector* pHit)
 {
-    return Gob::HitCheck(vStart, vEnd, pHit, 0);
+    return Gob::HitCheck(vStart, vEnd, pHit, NULL);
 }
 // PC 0x005DFE20
 void Camera::AnimateExternal(float fTimeStep)
@@ -665,7 +665,7 @@ void Camera::SetFollow(CAurObject* pObject)
     }
     else
     {
-        SetBehavior(0, true);
+        SetBehavior(NULL, true);
     }
 }
 // PC 0x005E00D0
@@ -676,7 +676,7 @@ void Camera::BehaviorMessage(char* sMessage)
 // PC 0x005E00E0
 float Camera::GetYaw()
 {
-    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != NULL)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fYaw;
     }
@@ -686,7 +686,7 @@ float Camera::GetYaw()
 // PC 0x005E0110
 float Camera::GetPitch()
 {
-    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != NULL)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fPitch;
     }
@@ -696,7 +696,7 @@ float Camera::GetPitch()
 // PC 0x005E0140
 float Camera::GetDist()
 {
-    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != NULL)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fDistance;
     }

@@ -58,7 +58,7 @@ public:
     bool GetAndSetIsChanged();
     List<PartLight*> GetRenderLights();
     List<float> GetRenderAlphas();
-    Vector GetAmbientLightAtPosition(const Vector& vPosition, BOOL bDynamicOnly);
+    Vector GetAmbientLightAtPosition(const Vector& vPosition, int nMaxLights);
     void GetDiffuseLightColors(int nLights, Vector* pColors);
     void SetupVertexProgramLightShaderConstants(int nLights, bool bWorldSpace, bool bSkipAmbient);
     static char* SetupVertexProgramLights(char* sProgram, int nLights, bool bWorldSpace);

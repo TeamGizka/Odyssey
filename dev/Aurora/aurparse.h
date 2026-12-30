@@ -26,7 +26,7 @@ template <class T> void Parse(char* sText, List<T>& lstValues)
             for (int i = 0; i < lstValues.m_nCount; i++)
             {
                 char* sLine = AurResGetNextLine();
-                if (sLine == 0)
+                if (sLine == NULL)
                     break;
                 Parse(sLine, lstValues[i]);
             }
@@ -41,7 +41,7 @@ template <class T> void Parse(char* sText, List<T>& lstValues)
     else
     {
         char* sLine = AurResGetNextLine();
-        while (sLine != 0)
+        while (sLine != NULL)
         {
             if (strncmp(skipspace(sLine), "endlist", 7) == 0)
                 break;

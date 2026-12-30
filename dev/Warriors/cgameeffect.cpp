@@ -758,7 +758,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldFLOAT(pStruct, fValue, "Duration");
     }
     BOOL bSkipOnLoad = m_bSkipOnLoad;
-    if ((unsigned char)bSkipOnLoad != 0)
+    if ((unsigned char)bSkipOnLoad != FALSE)
     {
         pRes->WriteFieldBYTE(pStruct, (unsigned char)bSkipOnLoad, "SkipOnLoad");
     }

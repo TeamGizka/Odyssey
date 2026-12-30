@@ -329,7 +329,7 @@ void CLYT::ClearParsedData()
 }
 
 // PC 0x0065E750
-static int LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
+static BOOL LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
 {
     char* pText = *ppText;
     int nLength;

@@ -16,7 +16,7 @@ CPanelLabelAndIcon::CPanelLabelAndIcon(CManagerWarriors* pManager)
     StartLoadFromLayout("onelabel");
     InitControl(cProto, "Label1", TRUE);
     StopLoadFromLayout();
-    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, 0);
+    m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, FALSE);
     m_btnText.m_cIconImage.m_cParams.SetFillMode(GUI_BORDER_FILL_MODE_STRETCH);
     RemoveControl(&cProto);
     AddControl(&m_btnText);

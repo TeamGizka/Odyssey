@@ -1214,7 +1214,7 @@ class PartReference : public Part
 {
 public:
     // PC 0x005B1E30
-    PartReference(MdlNode* pNode) : Part(pNode) { m_pReferenceObject = 0; }
+    PartReference(MdlNode* pNode) : Part(pNode) { m_pReferenceObject = NULL; }
     virtual ~PartReference() { delete m_pReferenceObject; }
     virtual PartReference* AsPartReference() { return this; }
 
@@ -1341,10 +1341,10 @@ public:
 
     Gob(char* sName);
     virtual ~Gob();
-    virtual CAurCamera* AsCAurCamera() { return 0; }
-    virtual Camera* AsCamera() { return 0; }
+    virtual CAurCamera* AsCAurCamera() { return NULL; }
+    virtual Camera* AsCamera() { return NULL; }
     virtual CAurObject* AsCAurObject() { return this; }
-    virtual StringGob* AsString() { return 0; }
+    virtual StringGob* AsString() { return NULL; }
     virtual void SetObjectFlags(unsigned int nFlags) { m_nObjectFlags |= nFlags; }  // PC 0x005B4A40
     virtual char* GetModelName();
     virtual void Render();
@@ -1523,7 +1523,7 @@ public:
         if (fSpeed != m_fAnimationSpeed)
         {
             m_fAnimationSpeed = fSpeed;
-            DoIDEvent(AURORA_EVENT_ANIMATION_SPEED, 0);
+            DoIDEvent(AURORA_EVENT_ANIMATION_SPEED, NULL);
         }
     }
     int GetPreviousEmotionalState() { return m_nPreviousEmotionalState; }
@@ -1537,7 +1537,7 @@ public:
                 m_lstCloths[i]->SetNewAnimationSpeed(fSpeed, m_fBaseAnimationSpeed);
             m_fBaseAnimationSpeed = fSpeed;
             if (bNotify)
-                DoIDEvent(AURORA_EVENT_BASE_ANIMATION_SPEED, 0);
+                DoIDEvent(AURORA_EVENT_BASE_ANIMATION_SPEED, NULL);
         }
     }
     virtual float GetTotalAlpha();

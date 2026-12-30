@@ -1911,7 +1911,7 @@ float radiandifference(const Vector& vFirst, const Vector& vSecond,
         }
         return 0.0f;
     }
-    if (pbDegenerate != 0)
+    if (pbDegenerate != NULL)
     {
         *pbDegenerate = false;
     }
@@ -2752,14 +2752,14 @@ float DistanceBetweenLines(const Vector& vFirstPoint, const Vector& vFirstDirect
     float fSignedDistance = -(cp * vFirstPoint) - -(cp * vSecondPoint);
     float fDistance = fSignedDistance < 0.0f ? -fSignedDistance : fSignedDistance;
 
-    if (pvFirstClosest != 0)
+    if (pvFirstClosest != NULL)
     {
         Vector vNormal = normalize(cross(vSecondDirection, cp));
         float fPlaneDistance = -(vNormal * vSecondPoint);
         *pvFirstClosest = planelineintersection(vNormal, fPlaneDistance,
                                                vFirstPoint, vFirstPoint + vFirstDirection);
     }
-    if (pvSecondClosest != 0)
+    if (pvSecondClosest != NULL)
     {
         Vector vNormal = normalize(cross(vFirstDirection, cp));
         float fPlaneDistance = -(vNormal * vFirstPoint);

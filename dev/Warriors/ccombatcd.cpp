@@ -88,7 +88,7 @@
 #define DAMAGEARMOR_COLUMN_HEALTH       2
 #define DAMAGEARMOR_NUM_TYPES           4
 
-int bEvadeDebug = 0;
+BOOL bEvadeDebug = FALSE;
 CCombat* CCombatCD::m_pCombatParent = NULL;
 
 //
@@ -714,7 +714,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
 }
 
 // PC 0x00445F70
-void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, int bDamage, const Vector& vPosition, int bFacing, int nPart, int nDamageReaction, int nUnused, int bNoArmor)
+void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nUnused, BOOL bNoArmor)
 {
     BOOL bWasHelpless = FALSE;
 //
@@ -1113,7 +1113,7 @@ void CCombatCD::OutOfCombatCollisionCheck(CObjectId oidObject)
 }
 
 // PC 0x00445490
-void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned long nStyle, int bUnblockable)
+void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned long nStyle, BOOL bUnblockable)
 {
     CExoString sSound;
     int nHitSoundType = 0;
@@ -1212,11 +1212,11 @@ void CCombatCD::PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlac
 }
 
 // PC 0x00446B20
-void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, int bFacing, int nPart)
+void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, BOOL bFacing, int nPart)
 {
     int nAnimation = pElements[nIndex].m_nAnimation;
     int nMove = pElements[nIndex].m_nMove;
     unsigned int nStyle = pElements[nIndex].m_nStyle;
-    int bDamage = pElements[nIndex].m_bEnabled;
+    BOOL bDamage = pElements[nIndex].m_bEnabled;
     ApplyAllDamageEffectsWork(pElements[nIndex].m_oidAttacker, pElements[nIndex].m_oidTarget, nAnimation, nStyle, nMove, bDamage, vPosition, bFacing, nPart, g_pAppBase->GetCombat()->GetMoveDamageReaction(nAnimation, nStyle), 0, FALSE);
 }

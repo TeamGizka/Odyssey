@@ -48,7 +48,7 @@ extern int g_nRenderedVertices;
 extern char* g_sConsoleBuffer;
 extern bool g_LogRenderPaths;
 const int hitcheckflare = 1;
-Scene* currentscene = 0;
+Scene* currentscene = NULL;
 int g_bInScreenshotMode = 0;
 Quaternion Scene::m_qLastCameraOrientation(1.0f, 0.0f, 0.0f, 0.0f);
 bool g_bNeedDistortion = false;
@@ -64,7 +64,7 @@ int g_nModelsRead = 0;
 int g_nImagesDownSampled = 0;
 int g_nImagesDecoded = 0;
 int skippauseplaneforscreenshot = 0;
-PartTrigger* parttrigger = 0;
+PartTrigger* parttrigger = NULL;
 float fShadowRadiusHack;
 extern float alphatest;
 Vector Scene::m_vLastCameraPosition(0.0f, 0.0f, 0.0f);
@@ -1412,7 +1412,7 @@ Scene::Scene(char* sName)
     m_FocusGob.m_pModel->AddRef(&m_FocusGob);
 
     m_vAmbient = Vector(0.0f, 0.0f, 0.0f);
-    m_bFog = 0;
+    m_bFog = FALSE;
     m_nFogMode = 0;
     m_vFogColor = Vector(1.0f, 1.0f, 1.0f);
     m_fFogNear = 5.0f;
@@ -1434,16 +1434,16 @@ Scene::Scene(char* sName)
 
     m_bAnimating = true;
     m_bBinsPopulated = false;
-    m_pReserved20 = 0;
+    m_pReserved20 = NULL;
     m_fReserved24 = 1.0f;
     m_FocusGob.SetScene(this, 1, 3);
-    m_pCurrentRoom = 0;
+    m_pCurrentRoom = NULL;
 
     m_pFilmNoiseTexture = AurTextureGet("GG_FilmNoiseTex");
     m_pDistortionTexture = AurTextureGet("GG_DistortionTex");
     m_pAccumMaskTexture = AurTextureGet("GG_AccumMask");
 
-    m_pOceanMaterial = 0;
+    m_pOceanMaterial = NULL;
     m_bOceanEnabled = false;
     m_fOceanTiling = 0.25f;
     m_afOceanWaveHeights[0] = 0.0f;
@@ -1607,7 +1607,7 @@ Scene* FindScene(char* sName)
             return Scenes[i];
         }
     }
-    return 0;
+    return NULL;
 }
 // PC 0x005E80A0
 CAurObject* Scene::GetObjectA(char* sName)
@@ -1622,7 +1622,7 @@ CAurObject* Scene::GetObjectA(char* sName)
             }
         }
     }
-    return 0;
+    return NULL;
 }
 // PC 0x005E8110
 CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
@@ -1655,14 +1655,14 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
             if (!nFound)
             {
                 CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
-                if (pObject != 0)
+                if (pObject != NULL)
                 {
                     pHitObject = pObject;
                 }
             }
         }
     }
-    if (pHitObject != 0 && pHit != 0)
+    if (pHitObject != NULL && pHit != NULL)
     {
         *pHit = vEnd;
     }
@@ -1703,14 +1703,14 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
             if (!nFound)
             {
                 CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
-                if (pObject != 0)
+                if (pObject != NULL)
                 {
                     pHitObject = pObject;
                 }
             }
         }
     }
-    if (pHitObject != 0 && pHit != 0)
+    if (pHitObject != NULL && pHit != NULL)
     {
         *pHit = vEnd;
     }
@@ -1739,9 +1739,9 @@ void CHitInfo::ClearOutput()
     m_vOutputPosition = vZero;
     m_vOutputVector = vZero;
     m_nOutputMaterial = 0;
-    m_sOutputPartName = 0;
-    m_pOutputHitData = 0;
-    m_pOutputRoom = 0;
+    m_sOutputPartName = NULL;
+    m_pOutputHitData = NULL;
+    m_pOutputRoom = NULL;
     m_nOutputType = -1;
 }
 // PC 0x005EFBB0
@@ -1838,7 +1838,7 @@ bool CHitInfo::MatchesMaterialRequirements(int nMaterial)
 int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
 {
 
-    if (pHitInfo == 0)
+    if (pHitInfo == NULL)
     {
         pHitInfo = &DefaultHitInfo;
         pHitInfo->Reset(0, 0);
@@ -1854,7 +1854,7 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
         {
             pHitInfo->m_nOutputFlags = CHitInfo::HIT_STATIC;
             pHitInfo->m_vOutputPosition = vHit;
-            if (pHit != 0)
+            if (pHit != NULL)
             {
                 *pHit = vHit;
             }
@@ -1872,11 +1872,11 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
         {
             pObject = HitCheckGob(vStart, vEnd, &vEnd, pHitInfo);
         }
-        if (pObject != 0)
+        if (pObject != NULL)
         {
             pHitInfo->m_nOutputFlags = CHitInfo::HIT_GOB;
             pHitInfo->m_vOutputPosition = vEnd;
-            if (pHit != 0)
+            if (pHit != NULL)
             {
                 *pHit = vEnd;
             }
@@ -1890,12 +1890,12 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
 // PC 0x005EB7F0
 void Scene::ChildAdd(Gob* pGob, int nList, int nFlags)
 {
-    if (pGob->m_pModel != 0)
+    if (pGob->m_pModel != NULL)
     {
         m_pSceneManager->AddGob(pGob);
     }
     m_alstObjects[nList].Add(pGob);
-    if (pGob->AsCamera() != 0)
+    if (pGob->AsCamera() != NULL)
     {
         m_lstCameras.Add(pGob);
     }
@@ -1907,7 +1907,7 @@ void Scene::ChildAdd(Gob* pGob, int nList, int nFlags)
 // PC 0x005EB8B0
 void Scene::ChildRemove(Gob* pGob)
 {
-    if (pGob->m_pModel != 0)
+    if (pGob->m_pModel != NULL)
     {
         m_pSceneManager->RemoveGob(pGob);
     }
@@ -1920,7 +1920,7 @@ void Scene::ChildRemove(Gob* pGob)
             break;
         }
     }
-    if (pGob->AsCamera() != 0)
+    if (pGob->AsCamera() != NULL)
     {
         m_lstCameras.Remove(pGob);
     }
@@ -1929,7 +1929,7 @@ void Scene::ChildRemove(Gob* pGob)
 // PC 0x005E83F0
 void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
 {
-    CAurObject* pShadowObject = pGob->m_pShadowGraft ? pGob->m_pShadowGraft->m_pObject : 0;
+    CAurObject* pShadowObject = pGob->m_pShadowGraft ? pGob->m_pShadowGraft->m_pObject : NULL;
     if (pShadowObject)
     {
         pShadowObject->SetObjectFlags(GOB_FLAG_GATHER_BONES);
@@ -2206,7 +2206,7 @@ void Scene::EnableDesignerCutScene(bool bEnable)
 // PC 0x005EB980
 void Scene::DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible)
 {
-    if (pRenderables != 0)
+    if (pRenderables != NULL)
     {
         lstVisible.SetSize(pRenderables->m_nCount);
         for (int i = 0; i < pRenderables->m_nCount; i++)
@@ -2268,7 +2268,7 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
         Vector vRimLightColor;
         Vector vRimLightPosition;
         PartLight* pLight = pLightManager->DetermineRimLightForThisPosition(vPosition);
-        if (pLight != 0)
+        if (pLight != NULL)
         {
             const Vector& vLightPosition = pLight->m_vWorldPosition;
             Vector vOffset = vPosition - vLightPosition;
@@ -2365,7 +2365,7 @@ void Scene::DoBlurBuckets()
     numgobs = g_blurbucket.GetSize();
     for (int i = 0; i < g_blurbucket.GetSize(); i++)
     {
-        m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fReserved1E8, DeltaT, 3, 0, 0);
+        m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fReserved1E8, DeltaT, 3, 0, NULL);
         g_blurbucket[i]->RenderBlur();
     }
 }
@@ -2446,7 +2446,7 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
             {
                 continue;
             }
-            if (CurrentCamera != 0)
+            if (CurrentCamera != NULL)
             {
                 Vector vCameraOffset = CurrentCamera->GetPosition() - pGob->m_vPosition;
                 float fFogFar = m_fFogFar;
@@ -3188,7 +3188,7 @@ public:
     SingleEmitterContainer(PartEmitter* pEmitter)
     {
         m_pEmitter = pEmitter;
-        if (pEmitter->m_pAurObject == 0)
+        if (pEmitter->m_pAurObject == NULL)
         {
             m_vPosition = pEmitter->m_vPosition;
         }
@@ -3875,7 +3875,7 @@ void Scene::RenderLensFlares()
             continue;
         if ((vToLight / fLightDistance) * CurrentCamera->GetLookDir() < LENS_FLARE_MINIMUM_FACING)
             continue;
-        if (hitcheckflare && pNode->m_bFlareHitCheck == 1)
+        if (hitcheckflare && pNode->m_bFlareHitCheck == TRUE)
         {
             CHitInfo hitInfo(0, 0);
             hitInfo.m_nResult = 1;
@@ -4062,7 +4062,7 @@ void Scene::Render()
     RenderPostAnimation();
     UnSetupRenderInvariants();
     m_bRendered = true;
-    currentscene = 0;
+    currentscene = NULL;
 }
 // PC 0x005E6FE0
 void Scene::RenderPreAnimation()
@@ -4161,7 +4161,7 @@ void Scene::RenderStage(int nStage)
         m_bRendered = true;
         break;
     }
-    currentscene = 0;
+    currentscene = NULL;
 }
 // PC 0x005E7310
 void Scene::FinishMultistageRender(int nStage)
@@ -4364,7 +4364,7 @@ void Scene::AnimateCameras(float fTimeStep)
             m_lstCameras[i]->Animate(fTimeStep);
         }
     }
-    currentscene = 0;
+    currentscene = NULL;
 }
 // PC 0x005E9DD0
 void Scene::Animate(float fTimeStep, bool bCameras)
@@ -4386,7 +4386,7 @@ void Scene::Animate(float fTimeStep, bool bCameras)
             }
         }
     }
-    currentscene = 0;
+    currentscene = NULL;
 }
 
 // PC 0x005E7960
@@ -4658,14 +4658,14 @@ CAurRoom* Scene::FindRoom(char* sName)
             return m_lstRooms[i];
         }
     }
-    return 0;
+    return NULL;
 }
 
 // PC 0x005E79D0
 int Scene::EnableVisibilityGraph()
 {
     m_pSceneManager->SetNodeCullingEnabled(true);
-    return m_pCurrentRoom != 0;
+    return m_pCurrentRoom != NULL;
 }
 // PC 0x005E79F0
 void Scene::DisableVisibilityGraph()
@@ -4725,12 +4725,12 @@ int Scene::LoadVisibility(char* sName)
     char sVisibleRoomName[64];
     ClearVisibility();
     ClearWalkability();
-    void* pVisibility = AurResGet(sName, ".vis", 0, true);
-    if (pVisibility == 0)
+    void* pVisibility = AurResGet(sName, ".vis", NULL, true);
+    if (pVisibility == NULL)
     {
         return 0;
     }
-    for (char* sLine = AurResGetNextLine(); sLine != 0; sLine = AurResGetNextLine())
+    for (char* sLine = AurResGetNextLine(); sLine != NULL; sLine = AurResGetNextLine())
     {
         sRoomName[0] = 0;
         nVisibleRooms = 0;
@@ -4740,7 +4740,7 @@ int Scene::LoadVisibility(char* sName)
             bAdjacent = true;
         }
         CAurRoom* pRoom = FindRoom(sRoomName);
-        if (pRoom != 0 && nVisibleRooms != 0)
+        if (pRoom != NULL && nVisibleRooms != 0)
         {
             for (int i = 0; i < nVisibleRooms; i++)
             {
@@ -4748,7 +4748,7 @@ int Scene::LoadVisibility(char* sName)
                 sLine = AurResGetNextLine();
                 sscanf(sLine, "%s", sVisibleRoomName);
                 CAurRoom* pVisibleRoom = FindRoom(sVisibleRoomName);
-                if (pVisibleRoom != 0)
+                if (pVisibleRoom != NULL)
                 {
                     if (bAdjacent)
                     {
@@ -4800,15 +4800,15 @@ void Scene::SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, BOOL bVisible
 int Scene::SaveVisibility(char* sPath, char* sName)
 {
     char sFileName[256];
-    if (sPath == 0 || *sPath == 0)
+    if (sPath == NULL || *sPath == 0)
     {
         sPath = ".";
     }
     sprintf(sFileName, "%s/%s.VIS", sPath, sName);
     FILE* pFile = fopen(sFileName, "w");
-    if (pFile == 0)
+    if (pFile == NULL)
     {
-        return pFile != 0;
+        return pFile != NULL;
     }
     for (int i = 0; i < m_lstRooms.GetSize(); i++)
     {
@@ -4832,7 +4832,7 @@ CAurRoom* Scene::GetRoom(int nRoom)
 {
     if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
     {
-        return 0;
+        return NULL;
     }
     return m_lstRooms[nRoom];
 }
@@ -4865,7 +4865,7 @@ void Scene::SetCurrentRoom(int nRoom)
 {
     if (nRoom < 0 || nRoom >= m_lstRooms.GetSize())
     {
-        m_pCurrentRoom = 0;
+        m_pCurrentRoom = NULL;
     }
     else
     {
@@ -4912,19 +4912,19 @@ char* visibilityset(char* sArguments)
 // PC 0x005E7A40
 int Scene::SpawnRooms(char* sName)
 {
-    void* pLayout = AurResGet(sName, ".lyt", 0, true);
+    void* pLayout = AurResGet(sName, ".lyt", NULL, true);
     int nRoomCount;
     int nTrackCount;
     char sObjectName[128];
     char* sLine;
-    if (pLayout == 0)
+    if (pLayout == NULL)
     {
         return 0;
     }
     nRoomCount = 0;
     nTrackCount = 0;
     Vector vPosition;
-    for (sLine = AurResGetNextLine(); sLine != 0; sLine = AurResGetNextLine())
+    for (sLine = AurResGetNextLine(); sLine != NULL; sLine = AurResGetNextLine())
     {
         while (*sLine == ' ' || *sLine == '\t')
         {
@@ -4946,8 +4946,8 @@ int Scene::SpawnRooms(char* sName)
             CAurObject* pObject;
             sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.m_fX,
                    &vPosition.m_fY, &vPosition.m_fZ);
-            pObject = NewCAurObject(sObjectName, sObjectName, 0, 0, 0);
-            if (pObject != 0)
+            pObject = NewCAurObject(sObjectName, sObjectName, NULL, NULL, NULL);
+            if (pObject != NULL)
             {
                 pObject->AttachToScene(this, 3);
                 pObject->SetPosition(vPosition);
@@ -5092,7 +5092,7 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
         return;
     }
     char* sRoomName = pRoom->m_sName;
-    if (sRoomName != 0 && stricmp(sRoomName, "NULL") != 0 &&
+    if (sRoomName != NULL && stricmp(sRoomName, "NULL") != 0 &&
         pRoom->m_sName[strlen(pRoom->m_sName) - 1] != '_')
     {
         sprintf(sName, "%s-a", sRoomName);
@@ -5171,7 +5171,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
             if (pGob)
             {
                 pGob->m_pRootPart = pChild;
-                pChild->m_pParent = 0;
+                pChild->m_pParent = NULL;
                 List<Part*> lstGobParts;
                 MakeInlinePartList(pChild, lstGobParts);
                 for (int k = 0; k < lstGobParts.m_nCount; k++)
@@ -5188,7 +5188,7 @@ static void LoadRoomParts(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene
             }
         }
         pPart->m_lstChildren.Clear();
-        pPart->m_pParent = 0;
+        pPart->m_pParent = NULL;
         pPart->OnStaticPartCreated();
         PartReference* pReference = pPart->AsPartReference();
         BOOL bReference = pReference && pScene;
@@ -5326,7 +5326,7 @@ void Scene::UnloadRoom(CAurRoom* pRoom)
     DeleteRoomParts(this, pRoom);
 
     Model* pModel = BinaryFindModel(pRoom->m_sName);
-    if (pModel == 0 || pModel->DelRef((Model*)0) == 0)
+    if (pModel == NULL || pModel->DelRef((Model*)0) == 0)
     {
         char sName[64];
         sprintf(sName, "%s-a", pRoom->m_sName);
@@ -5340,29 +5340,29 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
     int i;
     for (i = 0; i < pRoom->m_lstTriMeshes.GetSize(); i++)
     {
-        if (pRoom->m_lstTriMeshes[i]->m_pAurObject == 0)
+        if (pRoom->m_lstTriMeshes[i]->m_pAurObject == NULL)
         {
             delete pRoom->m_lstTriMeshes[i];
         }
     }
     for (i = 0; i < pRoom->m_lstLights.GetSize(); i++)
     {
-        if (pRoom->m_lstLights[i]->m_pAurObject == 0)
+        if (pRoom->m_lstLights[i]->m_pAurObject == NULL)
         {
-            pScene->m_pLightManager->RemoveLight(pRoom->m_lstLights[i], 0);
+            pScene->m_pLightManager->RemoveLight(pRoom->m_lstLights[i], NULL);
             delete pRoom->m_lstLights[i];
         }
     }
     for (i = 0; i < pRoom->m_lstEmitters.GetSize(); i++)
     {
-        if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
+        if (pRoom->m_lstEmitters[i]->m_pAurObject == NULL)
         {
             delete pRoom->m_lstEmitters[i];
         }
     }
     for (i = 0; i < pRoom->m_lstCloths.GetSize(); i++)
     {
-        if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
+        if (pRoom->m_lstEmitters[i]->m_pAurObject == NULL)
         {
             delete pRoom->m_lstCloths[i];
         }
@@ -5377,7 +5377,7 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
     pRoom->m_lstLights.m_nCount = 0;
     pRoom->m_lstCloths.m_nCount = 0;
     pRoom->m_lstBins.m_nCount = 0;
-    pRoom->m_pWalkMesh = 0;
+    pRoom->m_pWalkMesh = NULL;
     for (i = 0; i < pRoom->m_lstNonShadowedGobs.GetSize(); i++)
     {
         delete pRoom->m_lstNonShadowedGobs[i];
@@ -5520,13 +5520,13 @@ char* addtrigger(char* sArguments)
     lstVertices.Add(Vector(8.2f, 6.2f, 1.0f));
     lstVertices.Add(Vector(4.9f, 9.0f, 1.0f));
     lstVertices.Add(Vector(9.5f, 9.0f, 1.0f));
-    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, NULL);
     lstVertices.m_nCount = 0;
     lstVertices.Add(Vector(0.0f, 0.0f, 1.0f));
     lstVertices.Add(Vector(1.0f, 0.0f, 4.0f));
     lstVertices.Add(Vector(6.0f, 7.0f, 5.0f));
     lstVertices.Add(Vector(0.0f, 1.0f, 10.0f));
-    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, NULL);
     return "OK, added the trigger to the scene";
 }
 
@@ -5575,7 +5575,7 @@ char* deletetrigger(char* sArguments)
     if (!parttrigger)
         return "Trigger does not exist";
     AurPartTriggerDelete(Scenes[0], parttrigger);
-    parttrigger = 0;
+    parttrigger = NULL;
     return "OK, deleted the trigger from the scene";
 }
 
@@ -5897,11 +5897,11 @@ char* setwindmaxgust(char* sArguments)
 bool AurSetGlobalWind(Vector vWind)
 {
     Scene* pScene = FindScene("mainscene");
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
-    if (pScene != 0)
+    if (pScene != NULL)
     {
         Vector vGlobalWind = vWind;
         pScene->m_pWindManager->SetGlobalWind(vGlobalWind);
@@ -5913,15 +5913,15 @@ bool AurSetGlobalWind(Vector vWind)
 Vector AurGetGlobalWind()
 {
     Scene* pScene = currentscene;
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("mainscene");
     }
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
-    if (pScene != 0)
+    if (pScene != NULL)
     {
         return pScene->m_pWindManager->GetBaseWind();
     }
@@ -5931,11 +5931,11 @@ Vector AurGetGlobalWind()
 bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
 {
     Scene* pScene = FindScene("mainscene");
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
-    if (pScene != 0)
+    if (pScene != NULL)
     {
         pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
         return true;
@@ -5946,15 +5946,15 @@ bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
 Vector AurGetGlobalWindVariation()
 {
     Scene* pScene = currentscene;
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("mainscene");
     }
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
-    if (pScene != 0)
+    if (pScene != NULL)
     {
         return Vector(pScene->m_pWindManager->m_fMaximumDeviation,
                       pScene->m_pWindManager->m_fMaximumDeviationVariation, 0.0f);
@@ -6035,11 +6035,11 @@ unsigned char Scene::SetGeomFadeProperties(int nFade)
 bool AurSetGlobalWindUpdate(float fInterval)
 {
     Scene* pScene = currentscene;
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("mainscene");
     }
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
@@ -6054,11 +6054,11 @@ bool AurSetGlobalWindUpdate(float fInterval)
 bool AurSetGlobalWindGustMax(float fGustMax)
 {
     Scene* pScene = currentscene;
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("mainscene");
     }
-    if (pScene == 0)
+    if (pScene == NULL)
     {
         pScene = FindScene("scene");
     }
@@ -6085,7 +6085,7 @@ void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
             for (i = 0; i < gobs.GetSize(); i++)
             {
                 Gob* pGob = gobs[i];
-                if (pGob->m_pScene == this || pGob->m_pScene == 0)
+                if (pGob->m_pScene == this || pGob->m_pScene == NULL)
                 {
                     pGob->SetBaseAnimationSpeed(fSpeed, false);
                 }
@@ -6118,7 +6118,7 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
             for (int i = 0; i < gobs.GetSize(); i++)
             {
                 Gob* pGob = gobs[i];
-                if (pGob->m_pScene == this || pGob->m_pScene == 0)
+                if (pGob->m_pScene == this || pGob->m_pScene == NULL)
                 {
                     pGob->SetBaseAnimationSpeed(pGob->GetBaseAnimationSpeed() * fMultiplier, false);
                 }
@@ -6201,7 +6201,7 @@ char* setgeomfade(char* sArguments)
 
 RenderOptions::RenderOptions()
 {
-    m_pScene = 0;
+    m_pScene = NULL;
     m_bBrightenEnabled = false;
 }
 
@@ -6218,10 +6218,10 @@ Scene* RenderOptions::GetScene()
 // PC 0x005E7FB0
 void RenderOptions::SetFilmNoiseTexture(const char* sTexture)
 {
-    if (m_pScene->m_pFilmNoiseTexture != 0)
+    if (m_pScene->m_pFilmNoiseTexture != NULL)
     {
         AurTextureRelease(m_pScene->m_pFilmNoiseTexture);
-        m_pScene->m_pFilmNoiseTexture = 0;
+        m_pScene->m_pFilmNoiseTexture = NULL;
     }
     m_pScene->m_pFilmNoiseTexture = AurTextureGet((char*)sTexture);
 }
@@ -6238,12 +6238,12 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
     int i;
     for (i = 0; i < m_lstNonShadowedGobs.GetSize(); i++)
     {
-        int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
+        int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, NULL);
         bPlayed = bPlayed && nResult != 0;
     }
     for (i = 0; i < m_lstShadowedGobs.GetSize(); i++)
     {
-        int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
+        int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, NULL);
         bPlayed = bPlayed && nResult != 0;
     }
     return bPlayed ? 1 : 0;
@@ -6260,7 +6260,7 @@ CAurObject* Scene::GetClosestVisibleObjectToObject(CAurObject* pObject)
         for (int j = 0; j < m_alstObjects[i].GetSize(); j++)
         {
             Gob* pGob = m_alstObjects[i][j];
-            if (pGob->m_pModel != 0 && pGob->AsCamera() == 0 && pGob != &m_FocusGob)
+            if (pGob->m_pModel != NULL && pGob->AsCamera() == NULL && pGob != &m_FocusGob)
             {
                 if (!pGob->IsAllRooms() && !(char)pGob->m_pModel->m_Classification.m_bNoSceneAmbient)
                 {
@@ -6303,9 +6303,9 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     }
 
     Model* pModel = FindModel(pRoom->m_sName);
-    if (pModel == 0)
+    if (pModel == NULL)
     {
-        return 0;
+        return NULL;
     }
     pModel->m_Classification.m_bAllRooms = 1;
     pModel->AddRef((Model*)0);

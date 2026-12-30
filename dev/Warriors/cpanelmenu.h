@@ -64,7 +64,7 @@ public:
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void InitMenuItems();
     void ActivateNextInRing(unsigned long, int);
-    static void ActivatePanel(unsigned long, int);
+    static void ActivatePanel(unsigned long, BOOL);
     BOOL DemosExist();
     static BOOL IsRingPanel(unsigned long);
     void KioskShowMenu();

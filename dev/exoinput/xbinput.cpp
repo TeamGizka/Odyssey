@@ -21,7 +21,7 @@ extern bool g_PrevJadeTimeout;
 #define RELEASE_DEVICE(p)               if (p) { (p)->Unacquire(); (p)->Release(); (p) = NULL; }
 
 int g_MouseWheelGranularity = 1;
-static int s_bFirstInput = 1;
+static BOOL s_bFirstInput = TRUE;
 
 //
 //
@@ -1004,7 +1004,7 @@ float CXbInput::ApplyDeadZone(int nPort, int nControl, float fValue)
 }
 
 // PC 0x00666290
-int CXbInput::OpenGamepad(int nPort)
+BOOL CXbInput::OpenGamepad(int nPort)
 {
     m_aGamepads[nPort].m_pKeyboard = m_pKeyboard;
     m_aGamepads[nPort].m_pKeyState = m_aKeyState;
@@ -1040,7 +1040,7 @@ int CXbInput::OpenGamepad(int nPort)
 
 // Reads the devices, and takes them back when the game had lost them.
 // PC 0x00666420
-int CXbInput::UpdateGamepads()
+BOOL CXbInput::UpdateGamepads()
 {
     HRESULT hResult;
     if (FPS == 0.0f)
@@ -1146,7 +1146,7 @@ BOOL CXbInput::HasMUs(int nGamepad)
 }
 
 // PC 0x00666760
-int CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad)
+BOOL CXbInput::SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad)
 {
     BOOL bResult = FALSE;
     if (g_pAppBase->GetGameOptions()->m_bRumble)

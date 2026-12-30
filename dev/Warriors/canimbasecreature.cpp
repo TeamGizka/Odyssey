@@ -11,7 +11,7 @@
 #include "canimbasecreature.h"
 
 // PC 0x004FFF40
-int CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)
+BOOL CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)
 {
     switch (nType)
     {

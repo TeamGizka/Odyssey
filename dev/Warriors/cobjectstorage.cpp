@@ -49,7 +49,7 @@ const unsigned char CObjectStorage::RC_AREAMISMATCH = 9;
 
 const int CObjectStorageLists::USE_DEFAULT_DYNAMIC_LIST_SIZE = -1;
 const int CObjectStorageLists::MINIMUM_DYNAMIC_LIST_SIZE = 8;
-int g_bAreaOverride = FALSE;
+BOOL g_bAreaOverride = FALSE;
 
 //
 //
@@ -736,7 +736,7 @@ void CObjectStorageLists::CalculateRoom()
 }
 
 // PC 0x00460D60
-CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange, unsigned char nNth, int bSelectable)
+CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange, unsigned char nNth, BOOL bSelectable)
 {
     if (nNth > OBJECTSTORAGE_MAX_NEAREST - 1)
     {
@@ -749,7 +749,7 @@ CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange,
 }
 
 // PC 0x0045F290
-void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, int bSelectable)
+void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, BOOL bSelectable)
 {
     float afDistance[OBJECTSTORAGE_MAX_NEAREST];
     Vector vTarget;
@@ -879,7 +879,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
 }
 
 // PC 0x0045F7B0
-int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
+int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, BOOL bUpdateable, BOOL bFlat)
 {
     int nCount = 0;
     float fRangeSquared = fRange * fRange;
@@ -1479,7 +1479,7 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
         return TRUE;
     }
 
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     unsigned int nArea;
     sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess, "");
     if (bSuccess)
@@ -2428,7 +2428,7 @@ CObjectId CObjectStorage::GetNearest(unsigned long nArea, const Vector& vPositio
 //
 
 // PC 0x00461970
-CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
+CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, BOOL bPrevious)
 {
     Vector vObject;
     Vector vTemp;
@@ -2696,7 +2696,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned long nObjectType, const 
 }
 
 // PC 0x00460920
-int CObjectStorage::GetAllInRange(unsigned long nArea, const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
+int CObjectStorage::GetAllInRange(unsigned long nArea, const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bUpdateable, BOOL bFlat)
 {
     switch (nObjectType)
     {
@@ -2724,7 +2724,7 @@ int CObjectStorage::GetAllInRange(unsigned long nArea, const Vector& vPosition, 
     return 0;
 }
 
-int CObjectStorage::GetAllInArc(unsigned long nArea, const Vector& vPosition, const Vector& vDirection, unsigned long nObjectType, float fRange, float fArc, int bRadians, CObjectId** ppList)
+int CObjectStorage::GetAllInArc(unsigned long nArea, const Vector& vPosition, const Vector& vDirection, unsigned long nObjectType, float fRange, float fArc, BOOL bRadians, CObjectId** ppList)
 {
     fArc *= 0.5f;
     if (!bRadians)

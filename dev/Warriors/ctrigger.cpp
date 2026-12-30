@@ -221,7 +221,7 @@ void CTrigger::Init()
 // PC 0x004FBFB0
 BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     if (!CGameObject::Load(pRes, pStruct))
     {
         return FALSE;
@@ -248,7 +248,7 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
         pInfo->m_cRandomRewards.m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess, 0);
         pInfo->m_cRandomRewards.m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
-        int bFlatCombat;
+        BOOL bFlatCombat;
         if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat)))
         {
             m_pCombatAreaInfo->m_bFlatCombat = FALSE;
@@ -280,12 +280,12 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         if (GetCombatAreaInfo()->m_bStartActive)
         {
-            int bActive = GetCombatAreaInfo()->m_bStartActive;
+            BOOL bActive = GetCombatAreaInfo()->m_bStartActive;
             pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive", 0);
         }
         else
         {
-            int bActive = GetCombatAreaInfo()->m_bActive;
+            BOOL bActive = GetCombatAreaInfo()->m_bActive;
             pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive", 0);
         }
         pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->GetCombatMusicState(), "CombatMusicState");
@@ -319,7 +319,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bWeightOverride, "RRewardWOver");
         }
-        if (pInfo->m_cRandomRewards.m_bActive != 1)
+        if (pInfo->m_cRandomRewards.m_bActive != TRUE)
         {
             pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bActive, "RRewardActive");
         }
@@ -375,7 +375,7 @@ void CTrigger::Update()
 }
 
 // PC 0x004FD670
-void CTrigger::Deactivate(int bKeepActive)
+void CTrigger::Deactivate(BOOL bKeepActive)
 {
     CGameObject::Deactivate(bKeepActive);
     if (m_pCombatAreaInfo)
@@ -658,7 +658,7 @@ void CCombatAreaInfo::OnEnter(const CObjectId& oidObject)
 }
 
 // PC 0x004FAE20
-void CTrigger::OnEnterTrap(int bForce)
+void CTrigger::OnEnterTrap(BOOL bForce)
 {
     CExoString sScript;
     g_pAppBase->GetCampaign()->GetGameObject(m_oidLastEntered);
@@ -1282,7 +1282,7 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
 }
 
 // PC 0x004FB1F0
-void CCombatAreaInfo::SetExitable(int bExitable)
+void CCombatAreaInfo::SetExitable(BOOL bExitable)
 {
     m_bExitable = m_bSubCombat ? FALSE : bExitable;
 }
@@ -1328,9 +1328,9 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
 }
 
 // PC 0x004FD800
-void CCombatAreaInfo::SetCombatOverride(int bOverride)
+void CCombatAreaInfo::SetCombatOverride(BOOL bOverride)
 {
-    int bWasOverride = m_nCombatOverride;
+    BOOL bWasOverride = m_nCombatOverride;
     m_nCombatOverride = bOverride;
     if (bWasOverride && !bOverride && !ShouldBeInCombat())
     {
@@ -1367,8 +1367,8 @@ CObjectId CCombatAreaInfo::GetParticipant(int nIndex)
 // PC 0x004FD590
 void CCombatAreaInfo::SetActive(int nActive)
 {
-    int bSubCombat = m_bSubCombat;
-    int bActive = FALSE;
+    BOOL bSubCombat = m_bSubCombat;
+    BOOL bActive = FALSE;
     if (nActive == COMBATAREA_ACTIVATE)
     {
         bActive = TRUE;
@@ -1381,7 +1381,7 @@ void CCombatAreaInfo::SetActive(int nActive)
     {
         m_bSubCombat = FALSE;
     }
-    int bWasActive = m_bActive;
+    BOOL bWasActive = m_bActive;
     m_bActive = bActive;
     if (!bWasActive && bActive)
     {
@@ -1470,7 +1470,7 @@ BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
 }
 
 // PC 0x004FBB60
-BOOL CCombatAreaInfo::IsHostileInCombatArea(int bCheckTargets)
+BOOL CCombatAreaInfo::IsHostileInCombatArea(BOOL bCheckTargets)
 {
     BOOL bHostile = FALSE;
     if (m_lParticipants.num > 1)
@@ -1758,7 +1758,7 @@ void CCombatAreaInfo::ActivateParticipantsCombat()
 }
 
 // PC 0x004FBCF0
-void CCombatAreaInfo::SetParticipantsCombatAI(int bEnable)
+void CCombatAreaInfo::SetParticipantsCombatAI(BOOL bEnable)
 {
     for (int i = 0; i < m_lParticipants.num; i++)
     {
@@ -1804,9 +1804,9 @@ void CCombatAreaInfo::CalculateCombatAreaRewards()
 }
 
 // PC 0x004FC340
-int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious)
+BOOL CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious)
 {
-    int bChanged = FALSE;
+    BOOL bChanged = FALSE;
     CObjectId oidLeft;
 
     // Whatever the creature is still in is not left
@@ -1841,7 +1841,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
         }
     }
 
-    int bUseAreaTransitions = FALSE;
+    BOOL bUseAreaTransitions = FALSE;
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
     if (pCreature)
     {
@@ -1874,7 +1874,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
 }
 
 // PC 0x004FCBE0
-void CTriggerList::AddToCombatAreas(int bActiveOnly)
+void CTriggerList::AddToCombatAreas(BOOL bActiveOnly)
 {
     for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
@@ -1890,7 +1890,7 @@ void CTriggerList::AddToCombatAreas(int bActiveOnly)
 }
 
 // PC 0x004FD830
-void CTriggerList::RemoveFromCombatAreas(int bActiveOnly)
+void CTriggerList::RemoveFromCombatAreas(BOOL bActiveOnly)
 {
     for (int i = 0; i < m_lTriggers.num; i++)
     {
@@ -1903,7 +1903,7 @@ void CTriggerList::RemoveFromCombatAreas(int bActiveOnly)
 }
 
 // PC 0x004FCCC0
-void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, int bActiveOnly)
+void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, BOOL bActiveOnly)
 {
     for (int i = 0; i < m_lTriggers.num; i++)
     {
@@ -1916,7 +1916,7 @@ void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, int bActiveOnly)
 }
 
 // PC 0x004FC6B0
-CTrigger* CTriggerList::GetCombatArea(int nIndex, int bActiveOnly)
+CTrigger* CTriggerList::GetCombatArea(int nIndex, BOOL bActiveOnly)
 {
     CTrigger* pTrigger = NULL;
     if (nIndex < m_lTriggers.num)
@@ -1953,7 +1953,7 @@ CObjectId CTriggerList::GetTriggerAtIndex(int nIndex)
 }
 
 // PC 0x004FC740
-CTrigger* CTriggerList::GetFirstCombatArea(int bActiveOnly)
+CTrigger* CTriggerList::GetFirstCombatArea(BOOL bActiveOnly)
 {
     CTrigger* pTrigger = NULL;
     for (int i = 0; i < m_lTriggers.num; i++)
@@ -1992,7 +1992,7 @@ BOOL CTriggerList::IsInCombatArea(const CObjectId& oidObject)
 }
 
 // PC 0x004FC790
-BOOL CTriggerList::IsParticipant(int bActiveOnly)
+BOOL CTriggerList::IsParticipant(BOOL bActiveOnly)
 {
     BOOL bParticipant = FALSE;
     for (int i = 0; i < m_lTriggers.num; i++)
@@ -2012,7 +2012,7 @@ BOOL CTriggerList::IsParticipant(int bActiveOnly)
 }
 
 // PC 0x004FC7F0
-BOOL CTriggerList::IsInCombatAreaCutsceneMode(int bCheckAll)
+BOOL CTriggerList::IsInCombatAreaCutsceneMode(BOOL bCheckAll)
 {
     BOOL bCutsceneMode = FALSE;
     for (int i = 0; i < m_lTriggers.num; i++)
@@ -2058,7 +2058,7 @@ int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
 }
 
 // PC 0x004FC980
-int CTriggerList::GetCombatAreaCount(int bActiveOnly)
+int CTriggerList::GetCombatAreaCount(BOOL bActiveOnly)
 {
     int nCount = 0;
     for (int i = 0; i < m_lTriggers.num; i++)
@@ -2072,7 +2072,7 @@ int CTriggerList::GetCombatAreaCount(int bActiveOnly)
 }
 
 // PC 0x004FB340
-void CTriggerList::TimeStopAllCombatAreas(int bStop)
+void CTriggerList::TimeStopAllCombatAreas(BOOL bStop)
 {
     float fFactor;
     if (bStop)

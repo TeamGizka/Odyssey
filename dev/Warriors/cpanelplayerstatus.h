@@ -59,9 +59,9 @@ public:
 
     void AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount);
     void RemoveStatus(ePlayerStatus nStatus);
-    int IsStatusActive(ePlayerStatus nStatus);
+    BOOL IsStatusActive(ePlayerStatus nStatus);
     int GetIndexOfStatus(ePlayerStatus nStatus);
-    int GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent);
+    BOOL GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent);
     void AddFarRightStatus(ePlayerStatus nStatus);
     void AddStandardStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount);
     void SetMoneyTextExtent(CGuiExtent cExtent);

@@ -252,7 +252,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
         if (pPlayer != NULL && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
         {
             CCreature* pCurrent = pPlayer->GetHenchmanObject(pPlayer->GetCurrentHenchman());
-            if (pPlayer->GetCombatState() != 0 || (pCurrent != NULL && pCurrent->GetCombatState() != 0))
+            if (pPlayer->GetCombatState() != FALSE || (pCurrent != NULL && pCurrent->GetCombatState() != FALSE))
             {
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
@@ -439,7 +439,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             int nCombatMode = pPlayer->GetHenchmanCombatMode(nHenchman);
             C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
-            CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, FALSE) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, FALSE);
+            CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, 0) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, 0);
             m_lblMode.m_bEnabled = TRUE;
             m_lblMode.m_cText.m_cParams.SetText(sMode);
         }

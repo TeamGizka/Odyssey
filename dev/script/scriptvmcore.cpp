@@ -1636,7 +1636,7 @@ CVirtualMachineScript::CVirtualMachineScript()
     m_nSecondaryPtr = 0;
     m_pCode = NULL;
     m_nCodeSize = 0;
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
 }
 
 CVirtualMachineStack::CVirtualMachineStack()
@@ -1644,8 +1644,8 @@ CVirtualMachineStack::CVirtualMachineStack()
     m_nStackPointer = 0;
     m_nBasePointer = 0;
     m_nTotalSize = 0;
-    m_pTypes = 0;
-    m_pValues = 0;
+    m_pTypes = NULL;
+    m_pValues = NULL;
 }
 
 // PC 0x00695190
@@ -2131,7 +2131,7 @@ CVirtualMachineFile::~CVirtualMachineFile()
 BOOL CVirtualMachineFile::LoadFile(const CExoString& sFileName)
 {
     SetResRef(sFileName, FALSE);
-    return m_pRes->Demand() != 0;
+    return m_pRes->Demand() != NULL;
 }
 
 // PC 0x00695540
@@ -2337,7 +2337,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
                     oidObject = OBJECT_INVALID;
                 }
                 else if (nObject == 0 &&
-                         m_abValidObjectRunScript[m_nCurrentScript] == 1)
+                         m_abValidObjectRunScript[m_nCurrentScript] == TRUE)
                 {
                     oidObject = m_aoidObjectRunScript[m_nCurrentScript];
                 }
@@ -2971,13 +2971,13 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
         return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
     }
 
-    if (psScript != 0)
+    if (psScript != NULL)
     {
         sScript = *psScript;
     }
     CVirtualMachineFile* pFile = &m_cVMFile;
     pFile->SetResRef(sScript, FALSE);
-    if (pFile->m_pRes->Demand() == 0)
+    if (pFile->m_pRes->Demand() == NULL)
     {
         m_nCurrentScript--;
         return VM_ERROR_FILE_NOT_OPENED;
@@ -3232,7 +3232,7 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
     nInstructionPtr = nStartInstructionPtr;
     nReturn = ExecuteCode(&nInstructionPtr,
                           m_aScripts[m_nCurrentScript].m_pCode,
-                          m_aScripts[m_nCurrentScript].m_nCodeSize, 0);
+                          m_aScripts[m_nCurrentScript].m_nCodeSize, NULL);
     if (nReturn < 0 || nReturnStackPointer != m_nReturnStackPointer)
     {
         CExoString sScriptName(m_aScripts[m_nCurrentScript].m_sName.CStr());
@@ -3497,7 +3497,7 @@ BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
 BOOL CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
 {
     *ppCommand = new CVirtualMachineScript();
-    if (m_aScripts[m_nCurrentScript].m_bLoaded == 0)
+    if (m_aScripts[m_nCurrentScript].m_bLoaded == FALSE)
     {
         (*ppCommand)->m_nCodeSize = 0;
         (*ppCommand)->m_pCode = NULL;
@@ -3603,7 +3603,7 @@ BOOL CVirtualMachine::LoadScriptSituation_Internal(
     }
 
     pGFF->ReadFieldVOID(pStruct, (*ppScript)->m_pCode,
-                       (*ppScript)->m_nCodeSize, "Code", bSuccess, 0);
+                       (*ppScript)->m_nCodeSize, "Code", bSuccess, NULL);
     (*ppScript)->m_bLoaded = 1;
     (*ppScript)->m_nInstructionPtr =
         pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess, 0);
@@ -3767,7 +3767,7 @@ void CVirtualMachine::Debugger(int* pnInstructionPtr)
         }
         pDebugger->ShutDownDebugger();
     }
-    pDebugger->m_pnInstructionPointer = 0;
+    pDebugger->m_pnInstructionPointer = NULL;
     pDebugger->m_pVMachine = NULL;
     delete pDebugger;
 }

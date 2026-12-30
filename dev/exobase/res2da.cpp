@@ -33,7 +33,7 @@ BOOL CRes2DA::IsLoaded()
 // PC 0x0065E610
 BOOL CRes2DA::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = NULL;
     m_p2DAHeader = 0;
@@ -50,7 +50,7 @@ BOOL CRes2DA::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -74,7 +74,7 @@ BOOL CRes2DA::OnResourceServiced()
     }
 
     m_p2DAData = pData + 2;
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 

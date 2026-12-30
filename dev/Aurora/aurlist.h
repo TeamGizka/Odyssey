@@ -222,7 +222,7 @@ template <class T> void List<T>::allocate(int nAllocated)
     {
         m_pList[i] = pOldList[i];
     }
-    if (pOldList != 0)
+    if (pOldList != NULL)
     {
         delete[] pOldList;
     }
@@ -247,7 +247,7 @@ public:
     TightList()
     {
         m_nCount = 0;
-        m_pList = 0;
+        m_pList = NULL;
     }
 
     ~TightList();
@@ -323,7 +323,7 @@ template <class T> void TightList<T>::allocate(int nCount)
     {
         m_pList[i] = pOldList[i];
     }
-    if (pOldList != 0)
+    if (pOldList != NULL)
     {
         delete[] pOldList;
     }

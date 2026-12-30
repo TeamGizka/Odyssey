@@ -44,7 +44,7 @@ char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 // The layout an artist loads in place of the area's own
 extern CExoString g_strArtOverrideINI;
 extern CAurScene* g_pScene;
-int g_bOverrideStartPosition = FALSE;
+BOOL g_bOverrideStartPosition = FALSE;
 Vector g_vPlayerStartPosition;
 
 //
@@ -798,8 +798,8 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->Activate(sWaypoint);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), TRUE);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), TRUE);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), 1);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), 1);
     InitFogOfWar();
     m_pAreaAmbients = new CAreaAmbients(this);
     LOADING_SCREEN_STEP();
@@ -865,49 +865,49 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     int nValue;
 
     float fGrassBinSize = CAurRenderOptions::GetGrassBinSizeDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "grassbinsize", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "grassbinsize", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fGrassBinSize = fValue;
     }
     CAurRenderOptions::SetGrassBinSize(fGrassBinSize);
 
-    int b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "use2passocean", 0, 0) == 1 && sscanf(szValue, "%d", &nValue) == 1)
+    BOOL b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "use2passocean", FALSE, FALSE) == 1 && sscanf(szValue, "%d", &nValue) == 1)
     {
         b2PassOcean = nValue;
     }
     CAurRenderOptions::Set2PassOcean(b2PassOcean);
 
     float fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "shadowlodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "shadowlodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fShadowLODFar = fValue;
     }
     CAurRenderOptions::SetShadowLODFar(fShadowLODFar);
 
     float fAnimateHierarchyLODFar = CAurRenderOptions::GetAnimateHierarchyLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "animatehierarchylodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "animatehierarchylodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fAnimateHierarchyLODFar = fValue;
     }
     CAurRenderOptions::SetAnimateHierarchyLODFar(fAnimateHierarchyLODFar);
 
     float fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "clothlodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "clothlodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fClothLODFar = fValue;
     }
     CAurRenderOptions::SetClothLODFar(fClothLODFar);
 
     float fWindUpdateLODFar = CAurRenderOptions::GetWindUpdateLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "windupdatelodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "windupdatelodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fWindUpdateLODFar = fValue;
     }
     CAurRenderOptions::SetWindUpdateLODFar(fWindUpdateLODFar);
 
     float fDanglyBoneLODFar = CAurRenderOptions::GetDanglyBoneLODFarDefault();
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "danglybonelodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "danglybonelodfar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fDanglyBoneLODFar = fValue;
     }
@@ -916,11 +916,11 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     float fFadeNear;
     float fFadeFar;
     CAurRenderOptions::GetCharacterFadeDistanceDefault(&fFadeNear, &fFadeFar);
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadefar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadefar", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fFadeFar = fValue;
     }
-    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadenear", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadenear", FALSE, FALSE) == 1 && sscanf(szValue, "%f", &fValue) == 1)
     {
         fFadeNear = fValue;
     }
@@ -949,7 +949,7 @@ BOOL CArea::LoadHexGrid()
 }
 
 // PC 0x004AF6A0
-void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
+void CArea::ActivateObjects(unsigned long nObjectType, BOOL bSleep)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = m_oidSelf.GetArea();
@@ -1006,7 +1006,7 @@ void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
 }
 
 // PC 0x004AD3A0
-void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
+void CArea::DeactivateObjects(unsigned long nObjectType, BOOL bKeepActive)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = m_oidSelf.GetArea();
@@ -1023,7 +1023,7 @@ void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
     }
 }
 
-void CArea::ActivateAllGroundPiles(int bActivate)
+void CArea::ActivateAllGroundPiles(BOOL bActivate)
 {
     int nGroundPiles = m_lGroundPiles.num;
     for (int nGroundPile = 0; nGroundPile < nGroundPiles; nGroundPile++)
@@ -1040,7 +1040,7 @@ void CArea::ActivateAllGroundPiles(int bActivate)
 }
 
 // PC 0x004AF980
-void CArea::ShowAllGroundPiles(int bShow)
+void CArea::ShowAllGroundPiles(BOOL bShow)
 {
     int nGroundPiles = m_lGroundPiles.num;
     for (int nGroundPile = 0; nGroundPile < nGroundPiles; nGroundPile++)
@@ -1082,7 +1082,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
     {
         sSection = "autoload";
         sEntry = "StartPosition";
-        if (CExoIni::ReadIniEntry(sValue, g_strArtOverrideINI.CStr(), sSection, sEntry, FALSE) == 1)
+        if (CExoIni::ReadIniEntry(sValue, g_strArtOverrideINI.CStr(), sSection, sEntry, FALSE) == TRUE)
         {
             g_bOverrideStartPosition = TRUE;
             float fX;
@@ -1569,7 +1569,7 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
     }
     LoadObjectList(pRes, pStruct, "CameraList", OBJECT_TYPE_CAMERAWAYPOINT);
 
-    int bSuccess;
+    BOOL bSuccess;
     m_lsName = pRes->ReadFieldCExoLocString(pStruct, "AreaName", bSuccess, CExoLocString());
     m_bOceanOverride = pRes->ReadFieldINT(pStruct, "OceanOverride", bSuccess, 0);
 
@@ -1733,7 +1733,7 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldFLOAT(pStruct, fFresnel, "OceanFresnel");
         }
-        int bOceanEnabled = pScene->m_bOceanEnabled;
+        BOOL bOceanEnabled = pScene->m_bOceanEnabled;
         if (bOceanEnabled)
         {
             pRes->WriteFieldINT(pStruct, bOceanEnabled, "OceanEnabled");
@@ -1977,7 +1977,7 @@ void CArea::Update()
     }
     Vector vMoved;
     vMoved = m_vLastPosition - vPosition;
-    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.05f * 0.05f) && ShouldCutsceneUpdateRooms() && pPlayer->GetCombatState() == 0)
+    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.05f * 0.05f) && ShouldCutsceneUpdateRooms() && pPlayer->GetCombatState() == FALSE)
     {
         int nRoom = GetRoomIndex(vPosition);
         CRoom* pRoom = GetRoom(nRoom);
@@ -2014,19 +2014,19 @@ CObjectId CArea::GetNearest(const Vector& vPosition, unsigned long nObjectType, 
 }
 
 // PC 0x004AD770
-int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable)
+int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bSelectable)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
 
-int CArea::GetAllInArc(const Vector& vPosition, const Vector& vOrientation, unsigned long nObjectType, float fRange, float fAngle, int bSelectable, CObjectId** ppList)
+int CArea::GetAllInArc(const Vector& vPosition, const Vector& vOrientation, unsigned long nObjectType, float fRange, float fAngle, BOOL bSelectable, CObjectId** ppList)
 {
     return g_pAppBase->GetCampaign()->GetAllInArc(m_oidSelf.GetArea(), vPosition, vOrientation, nObjectType, fRange, fAngle, bSelectable, ppList);
 }
 
 // PC 0x004AD7B0
-CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile)
+CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, BOOL bHostile)
 {
     return g_pAppBase->GetCampaign()->GetNearestSelectable(m_oidSelf.GetArea(), vPosition, fRange, nCount, fAngle, oidExclude, bHostile);
 }
@@ -2400,7 +2400,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     float fZ;
     float fW;
     sEntry = "windvariation";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
         {
@@ -2409,7 +2409,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "winddirection";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2419,22 +2419,22 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "windgustmultiplier";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fWindGustMax = sValue.AsFLOAT();
     }
     sEntry = "FogNear";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fFogNear = sValue.AsFLOAT();
     }
     sEntry = "fogfar";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fFogFar = sValue.AsFLOAT();
     }
     sEntry = "fogcolor";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2444,17 +2444,17 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "fogenabled";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.SetFog(sValue.AsINT());
     }
     sEntry = "WindUpdate";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fWindUpdate = sValue.AsFLOAT();
     }
     sEntry = "pixelflarethreshold";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2463,13 +2463,13 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "AmpFile";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         CResRef cAmpFile(sValue);
         cRoom.SetAmpFile(cAmpFile);
     }
     sEntry = "FadeTime";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fFadeTime = sValue.AsFLOAT();
     }
@@ -2478,32 +2478,32 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.m_fFadeTime = 1.0f;
     }
     sEntry = "oceanEnabled";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.SetOcean(sValue.AsINT());
     }
     sEntry = "OceanTiling";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fOceanTiling = sValue.AsFLOAT();
     }
     sEntry = "oceanHeight";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fOceanHeight = sValue.AsFLOAT();
     }
     sEntry = "oceanCubemap";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_cOceanCubeMap = sValue;
     }
     sEntry = "oceanBumpMap";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_cOceanBumpMap = sValue;
     }
     sEntry = "oceanAmbient";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2513,7 +2513,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanDiffuse";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2523,12 +2523,12 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanFresnel";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         cRoom.m_fOceanFresnel = sValue.AsFLOAT();
     }
     sEntry = "oceanFalloff";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
         {
@@ -2537,7 +2537,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanwavedirx";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2548,7 +2548,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanwavediry";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2559,7 +2559,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanwavefreqs";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2570,7 +2570,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanwaveheights";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2581,7 +2581,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanwaveoffsets";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
         {
@@ -2592,7 +2592,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanuvdir";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
         {
@@ -2601,7 +2601,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanuvspeed";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f", &fX) == 1)
         {
@@ -2609,7 +2609,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanminimum";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2617,7 +2617,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "oceanmaximum";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
         {
@@ -2627,7 +2627,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     CCameraParameters* pCameraParameters = new CCameraParameters;
     CBezierTrack* pBezierTrack = NULL;
     sEntry = "CamPointCount";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         CBezierTrack* pTrack = new CBezierTrack;
         pBezierTrack = pTrack;
@@ -2636,7 +2636,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         for (int i = 0; i < nCount; i++)
         {
             sEntry.Format("CamPoint%d", i);
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
             {
                 vStartControl = vOut;
                 if (sscanf(sValue.CStr(), "%f %f %f %f %f %f %f %f %f", &vPoint.m_fX, &vPoint.m_fY, &vPoint.m_fZ, &vIn.m_fX, &vIn.m_fY, &vIn.m_fZ, &vOut.m_fX, &vOut.m_fY, &vOut.m_fZ) != 9)
@@ -2659,32 +2659,32 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
             }
         }
         sEntry = "CamStationary";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             pTrack->m_bStationary = sValue.AsINT();
         }
         sEntry = "CamTargetType";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             pTrack->m_nTargetType = sValue.AsINT();
         }
         sEntry = "CamTargetDistance";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             pTrack->m_fTargetDistance = sValue.AsFLOAT();
         }
         sEntry = "CamTargetDistanceMin";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             pTrack->m_fTargetDistanceMin = sValue.AsFLOAT();
         }
         sEntry = "CamStartPosition";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             pTrack->m_fCurvePosition = sValue.AsFLOAT();
         }
         sEntry = "CamPathOffset";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             Vector vOffset;
             if (sscanf(sValue.CStr(), "%f %f %f", &vOffset.m_fX, &vOffset.m_fY, &vOffset.m_fZ) == 3)
@@ -2694,17 +2694,17 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "CamAllowFirstPerson";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_bAllowFirstPerson = sValue.AsINT();
     }
     sEntry = "CamTransTime";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_fTransitionTime = sValue.AsFLOAT();
     }
     sEntry = "CamTransitions";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         int nBlendType;
         int nBlendOutType;
@@ -2715,39 +2715,39 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         }
     }
     sEntry = "CamTargetOffset";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_fTargetHeight = Clamp(sValue.AsFLOAT(), 0.0f, 10.0f);
     }
     sEntry = "CamDistance";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_fDistance = Clamp(sValue.AsFLOAT(), 1.0f, 10.0f);
     }
     sEntry = "CamHeight";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_fHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
     }
     sEntry = "CamHeightMax";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_fMaxHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
     }
     sEntry = "CamGroundFollow";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->m_bGroundFollow = sValue.AsINT();
     }
     sEntry = "CamFOV";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         pCameraParameters->SetViewAngle(sValue.AsFLOAT());
     }
     pCameraParameters->SetBezierTrack(pBezierTrack);
     cRoom.SetCameraParameters(pCameraParameters);
     sEntry = "FootstepDust";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         CResRef cFootstep(sValue);
         cRoom.m_cFootstepDust = cFootstep;
@@ -2760,7 +2760,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.m_cFootstepDust = cFootstep;
     }
     sEntry = "FootstepSplash";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         CResRef cFootstep(sValue);
         cRoom.m_cFootstepSplash = cFootstep;
@@ -2773,7 +2773,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.m_cFootstepSplash = cFootstep;
     }
     sEntry = "Raining";
-    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
     {
         CResRef cRain(sValue);
         cRoom.SetRain(cRain);
@@ -2797,7 +2797,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
     sEntry = "grasstexture";
     if (szSection != NULL)
     {
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             strncpy(cGrassInfo.m_szTextureName, sValue.CStr(), sizeof(cGrassInfo.m_szTextureName));
         }
@@ -2805,7 +2805,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
     sEntry = "grasscount";
     if (szSection != NULL)
     {
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), FALSE) == 1)
         {
             nGrassCount = sValue.AsINT();
         }
@@ -2822,12 +2822,12 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
         if (szGrassSection != NULL)
         {
             sEntry = "grassid";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 nGrassId = sValue.AsINT();
             }
             sEntry = "grassdiffuse";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
@@ -2837,7 +2837,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
                 }
             }
             sEntry = "grassambient";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
@@ -2847,22 +2847,22 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
                 }
             }
             sEntry = "grasssize";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_fQuadSize = sValue.AsFLOAT();
             }
             sEntry = "grasssize_rand";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_fSizeVariation = sValue.AsFLOAT();
             }
             sEntry = "grassdensity";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_fDensity = sValue.AsFLOAT();
             }
             sEntry = "grassprobability";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
                 {
@@ -2873,7 +2873,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
                 }
             }
             sEntry = "grassfalloff";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
                 {
@@ -2882,17 +2882,17 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
                 }
             }
             sEntry = "GrasssParselevel";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_fClumpDensity = sValue.AsFLOAT();
             }
             sEntry = "GrasssParseclumpsize";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_nClumpSize = sValue.AsINT();
             }
             sEntry = "GrasssParseclumpradius";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), FALSE) == 1)
             {
                 cGrassInfo.m_fClumpRadius = sValue.AsFLOAT();
             }
@@ -2902,7 +2902,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
 }
 
 // PC 0x004ADF00
-void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
+void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, BOOL bFade)
 {
     if (m_bArtSettingsLoaded == TRUE)
     {
@@ -2995,7 +2995,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
         CCreature* pCreature;
         for (pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
         {
-            if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == 0)
+            if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == FALSE)
             {
                 int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
                 if (nAction != 5 && nAction != 26 && nAction != 14)
@@ -3187,7 +3187,7 @@ void CArea::EnableFullShadowsAllCreatures()
     }
 }
 
-int CArea::EnableHalfShadows(CObjectId oidObject)
+BOOL CArea::EnableHalfShadows(CObjectId oidObject)
 {
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
     if (pCreature)
@@ -3202,7 +3202,7 @@ int CArea::EnableHalfShadows(CObjectId oidObject)
     return FALSE;
 }
 
-int CArea::EnableFullShadows(CObjectId oidObject)
+BOOL CArea::EnableFullShadows(CObjectId oidObject)
 {
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidObject);
     if (pCreature)
@@ -3554,7 +3554,7 @@ void CArea::ClearFOWCell(int nX, int nY)
     }
 }
 
-void CArea::ToggleMiniMap(int bShow)
+void CArea::ToggleMiniMap(BOOL bShow)
 {
     if (bShow)
     {
@@ -3573,7 +3573,7 @@ void CArea::ToggleMiniMap(int bShow)
 // PC 0x004B2950
 void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     m_ppFogOfWar = NULL;
     m_nFogOfWarWidth = pRes->ReadFieldINT(pStruct, "FogOfWarW", bSuccess, 0);
     m_nFogOfWarHeight = pRes->ReadFieldINT(pStruct, "FogOfWarH", bSuccess, 0);
@@ -3854,7 +3854,7 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
     CExoString sRim;
     for (int nColumn = 2; nColumn < nColumns; nColumn++)
     {
-        int bInRoom;
+        BOOL bInRoom;
         if (pFollowerRooms->GetINTEntry(nBaseCamp, nColumn, &bInRoom) && bInRoom)
         {
             pFollowerRooms->GetColumnLabel(nColumn, &sHenchman);
@@ -3913,7 +3913,7 @@ void CArea::PreLoadVOBanks()
         delete pGFF;
         return;
     }
-    int bSuccess;
+    BOOL bSuccess;
     unsigned long nEntry;
     for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
     {

@@ -97,12 +97,12 @@ public:
         return NULL;
     }
 
-    int GetShowOpponentChi(int nStyle)
+    BOOL GetShowOpponentChi(int nStyle)
     {
         return m_pStyleGroups[nStyle].m_bShowOpponentChi;
     }
 
-    int GetEvasionAllowed(int nStyle)
+    BOOL GetEvasionAllowed(int nStyle)
     {
         return m_pStyleGroups[nStyle].m_bEvasionAllowed;
     }

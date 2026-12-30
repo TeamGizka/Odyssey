@@ -54,7 +54,7 @@
 //
 //
 // PC 0x00404500
-int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, const char* pData, unsigned long nDataSize)
+BOOL CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, const char* pData, unsigned long nDataSize)
 {
     int nLength;
     BOOL bSuccess = TRUE;

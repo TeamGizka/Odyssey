@@ -21,9 +21,9 @@ public:
     BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, int nStyleIndex, BOOL bInstant);
     void ResetExcludingMeta(BOOL bResetQueue, BOOL bResetMeta);
     void Reset(BOOL bResetQueue, BOOL bResetMeta);
-    int QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);
-    int QueueMetaAnimation(CCombatAnimationElement& cElement);
-    int CheckEligibleForQueuing(int nType, BOOL bCombo);
+    BOOL QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);
+    BOOL QueueMetaAnimation(CCombatAnimationElement& cElement);
+    BOOL CheckEligibleForQueuing(int nType, BOOL bCombo);
     BOOL CheckStyleLoadStatus();
     BOOL IsAnimationPlaying();
     void PlayGetUpAnimation(BOOL bInstant, int nAnimation);
@@ -40,7 +40,7 @@ public:
     BOOL RemoveMetaAnimation(int nAnimation);
     BOOL RemoveLastInputBasedMoveAndFollowUp();
     void CancelPendingStyleSwitches();
-    int PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
+    BOOL PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
     void AddFollowUpAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel, int nType, BOOL bShared, int nMove);
     void AddFakeTransitionAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel);
     int GetMoveType(int nMove, int nAnimation, int nStyle);

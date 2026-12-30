@@ -56,7 +56,7 @@ public:
     void CloseFile();
     void ParseFile(char* szSheetName, C2DA* p2DA);
     void Read(int, int, COleRecord*, unsigned char*);
-    int ResolveBIFFVersion();
+    BOOL ResolveBIFFVersion();
     int UnicodeStringSize(const unsigned char*);
     int UnicodeStrlen(const unsigned char*);
 

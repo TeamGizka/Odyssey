@@ -83,11 +83,11 @@ int __cdecl SiblingOrderCmp(const void* pFirst, const void* pSecond)
 {
     MdlNodeTriMesh* pFirstMesh = (*(MdlNode**)pFirst)->AsMdlNodeTriMesh();
     MdlNodeTriMesh* pSecondMesh = (*(MdlNode**)pSecond)->AsMdlNodeTriMesh();
-    if (pFirstMesh == 0)
+    if (pFirstMesh == NULL)
     {
         return pSecondMesh ? -1 : 0;
     }
-    if (pSecondMesh == 0)
+    if (pSecondMesh == NULL)
     {
         return 1;
     }
@@ -107,7 +107,7 @@ void MdlNode::ReorderChildren()
     int i;
     for (i = 0; i < m_lChildren.m_nCount; i++)
     {
-        if (m_lChildren[i]->AsMdlNodeTriMesh() != 0 &&
+        if (m_lChildren[i]->AsMdlNodeTriMesh() != NULL &&
             m_lChildren[i]->AsMdlNodeTriMesh()->m_nTransparencyHint > 0)
         {
             qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), SiblingOrderCmp);
@@ -131,13 +131,13 @@ int MdlNode::CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes)
     int nSkinNodes = 0;
     for (int i = 0; i < m_lChildren.m_nCount; i++)
     {
-        if (m_lChildren[i]->AsMdlNodeWeaponTrail() == 0)
+        if (m_lChildren[i]->AsMdlNodeWeaponTrail() == NULL)
         {
-            if (m_lChildren[i]->AsMdlNodeTriMesh() != 0 &&
+            if (m_lChildren[i]->AsMdlNodeTriMesh() != NULL &&
                 m_lChildren[i]->AsMdlNodeTriMesh()->IsMarkedRenderable())
             {
                 lstNodes.Add(m_lChildren[i]->AsMdlNodeTriMesh());
-                if (m_lChildren[i]->AsMdlNodeSkin() != 0)
+                if (m_lChildren[i]->AsMdlNodeSkin() != NULL)
                 {
                     nSkinNodes++;
                 }
@@ -185,7 +185,7 @@ void MdlNode::ProcessSkinSeams()
     {
         strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
         pStumpModel = FindModel(sModelName);
-        if (pStumpModel == 0)
+        if (pStumpModel == NULL)
         {
             sprintf(sBuffer, "WARNING: Skinstump Model %s was not found!\n", g_ModelParsingFlags.m_sSkinStumpModel);
         }
@@ -203,14 +203,14 @@ void MdlNode::ProcessSkinSeams()
         strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
         pAttachNode = findnode(m_pModel->m_pRootNode, sNodeName);
         pNode = pAttachNode;
-        if (pAttachNode == 0)
+        if (pAttachNode == NULL)
         {
             sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
                     g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
         }
         else
         {
-            while (pNode != 0)
+            while (pNode != NULL)
             {
                 const Vector& vNodePosition = pNode->m_vPosition;
                 vStumpPosition = pNode->m_qOrientation * vStumpPosition;
@@ -221,7 +221,7 @@ void MdlNode::ProcessSkinSeams()
             }
         }
     }
-    if (pStumpModel != 0)
+    if (pStumpModel != NULL)
     {
         if (strlen(g_ModelParsingFlags.m_sSkinStumpNode) != 0 &&
             stricmp(g_ModelParsingFlags.m_sSkinStumpNode, "NULL") != 0)
@@ -230,7 +230,7 @@ void MdlNode::ProcessSkinSeams()
             strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
             pNode = findnode(pStumpModel->m_pRootNode, sNodeName);
             pStumpNode = pNode;
-            if (pNode == 0)
+            if (pNode == NULL)
             {
                 sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
                         g_ModelParsingFlags.m_sSkinStumpNode, m_pModel->m_sName);
@@ -238,7 +238,7 @@ void MdlNode::ProcessSkinSeams()
             else
             {
                 bStumpNode = true;
-                while (pNode != 0)
+                while (pNode != NULL)
                 {
                     vStumpPosition = pNode->m_qOrientation * vStumpPosition;
                     vStumpPosition = pNode->m_vPosition + vStumpPosition;
@@ -255,7 +255,7 @@ void MdlNode::ProcessSkinSeams()
         pNode = lstNodes[nNode];
         Vector vTranslation;
         Quaternion qOrientation;
-        while (pNode != 0)
+        while (pNode != NULL)
         {
             const Vector& vNodePosition = pNode->m_vPosition;
             vTranslation = pNode->m_qOrientation * vTranslation;
@@ -341,7 +341,7 @@ void MdlNode::ProcessSkinSeams()
                 }
             }
 
-            if (pStumpModel != 0 && (pStumpNode != 0 || pAttachNode != 0))
+            if (pStumpModel != NULL && (pStumpNode != NULL || pAttachNode != NULL))
             {
                 if (ProcessExternalSkinSeams(lstStumpNodes, vStumpPosition, qStumpOrientation, vPosition, vNormal,
                                              bStumpNode))
@@ -396,7 +396,7 @@ void MdlNode::ProcessSkinSeams()
         nPool = lstNodes[0]->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::UnlockPool(nPool);
     }
-    if (pStumpModel != 0)
+    if (pStumpModel != NULL)
     {
         pStumpModel->DelRef((Model*)m_pModel);
     }
@@ -423,9 +423,9 @@ void Animation::PostProcess()
     if (strcmp(m_sAnimRoot, "") != 0 && stricmp(m_sAnimRoot, "NULL") != 0)
     {
         MdlNode* pNode = findnode(m_pRootNode, m_sAnimRoot);
-        if (pNode != 0)
+        if (pNode != NULL)
         {
-            while (pNode->m_pParentNode != 0)
+            while (pNode->m_pParentNode != NULL)
             {
                 MdlNode* pParent = pNode->m_pParentNode;
                 pParent->AsMdlNodeAnim()->m_lControllers.SetSize(0);
@@ -455,12 +455,12 @@ void Animation::PostProcess()
 
 void SynchronizeNodes(MdlNode* pDestination, MdlNode* pSource, int& nNodeID)
 {
-    pDestination->m_nNodeID = (short)(pSource != 0 ? pSource->m_nNodeID : nNodeID++);
+    pDestination->m_nNodeID = (short)(pSource != NULL ? pSource->m_nNodeID : nNodeID++);
     for (int i = 0; i < pDestination->m_lChildren.m_nCount; i++)
     {
         MdlNode* pChild = pDestination->m_lChildren[i];
         MdlNode* pMatch = 0;
-        if (pSource != 0)
+        if (pSource != NULL)
         {
             for (int j = 0; j < pSource->m_lChildren.m_nCount; j++)
             {
@@ -491,14 +491,14 @@ int GetMaxID(MdlNode* pNode, int nMaximumID)
 
 void MaxTree::SynchronizeTree(MaxTree* pTree)
 {
-    if (pTree != 0)
+    if (pTree != NULL)
     {
         MdlNode* pNode = pTree->m_pRootNode;
         int nNodeID = GetMaxID(pNode, -1) + 1;
 
         SynchronizeNodes(m_pRootNode, pNode, nNodeID);
 
-        if (AsAnimation() != 0)
+        if (AsAnimation() != NULL)
         {
             animationfootprint += 144;
             animationfootprint += AsAnimation()->m_lEvents.m_nCount * sizeof(EventKey);
@@ -510,10 +510,10 @@ void MaxTree::SynchronizeTree(MaxTree* pTree)
 // PC 0x0061DB00
 float MdlNode::RecursiveGetMaxAnimDistance(Model* pSupermodel, MdlNode* pNode)
 {
-    if (pSupermodel != 0)
+    if (pSupermodel != NULL)
     {
         MdlNode* pSuperNode = FindMdlNode(pSupermodel->m_pRootNode, pNode->TranslateNodeName());
-        if (pSuperNode != 0)
+        if (pSuperNode != NULL)
         {
             if (pSuperNode->m_fMaxAnimDistance != 1.0e10f)
             {
@@ -561,7 +561,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         MdlNode* pNode = lstNodes[nNode];
         Vector vTranslation(0.0f, 0.0f, 0.0f);
         Quaternion qRotation;
-        while (pNode != 0)
+        while (pNode != NULL)
         {
             vTranslation = pNode->m_qOrientation * vTranslation;
             vTranslation = vTranslation + pNode->m_vPosition;
@@ -752,13 +752,13 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
             int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
             Vector& vPosition = m_pPostProcess->m_lPositions[nPosition];
             Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : NULL;
             Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : NULL;
             Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : NULL;
             Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : NULL;
             Vector& vNormal = m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             Vector* pColor = 0;
             if (m_pPostProcess->m_lColors.m_nCount > 0)
@@ -792,7 +792,7 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
         }
     }
     m_nVertexCount = m_pPostProcess->m_lstVertices.GetSize();
-    if (AsMdlNodeAABB() == 0)
+    if (AsMdlNodeAABB() == NULL)
     {
         for (i = m_lFaces.GetSize(); i--;)
         {
@@ -1831,7 +1831,7 @@ void MdlNodeTriMesh::InternalPostProcess(int nPass, MdlNode* pRoot)
                     m_nVertexStride = 0;
                 }
             }
-            if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
+            if (m_pNodeMaterial != NULL && m_pNodeMaterial->HasBumpMap())
             {
                 CalculateTangentSpaceBasis();
             }
@@ -1917,7 +1917,7 @@ void MdlNodeTriMesh::CreateInterleavedData()
         m_nTexCoord3Offset = nStride;
         nStride += 2 * sizeof(float);
     }
-    if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
+    if (m_pNodeMaterial != NULL && m_pNodeMaterial->HasBumpMap())
     {
         m_nVertexFormat |= VERTEX_FORMAT_TANGENT_SPACE;
         m_TangentBases = nStride;
@@ -1978,7 +1978,7 @@ bool MdlNodeTriMesh::VerifyValidTriMeshDataDispatch()
 bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
 {
     char sBuffer[256];
-    if (m_pPostProcess != 0 && m_pPostProcess->m_lFaces.m_nCount != 0)
+    if (m_pPostProcess != NULL && m_pPostProcess->m_lFaces.m_nCount != 0)
     {
         int nFaces = m_pPostProcess->m_lFaces.m_nCount;
         const char* sIndices = 0;
@@ -1994,7 +1994,7 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
         {
             sIndices = "texture3";
         }
-        if (sIndices != 0)
+        if (sIndices != NULL)
         {
             sprintf(sBuffer, "Trimesh %s on model %s does not have the same number of %s indices as the number of faces.",
                     TranslateNodeName(), m_pModel->m_sName, sIndices);
@@ -2299,13 +2299,13 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
             int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
             Vector& vPosition = m_pPostProcess->m_lPositions[nPosition];
             Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : NULL;
             Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : NULL;
             Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : NULL;
             Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : NULL;
             Vector& vNormal = m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             Vector* pColor = 0;
             if (m_pPostProcess->m_lColors.m_nCount > 0)
@@ -2369,7 +2369,7 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
         attachment.m_nVertex = lstRenderVertices[lstAsciiVertices.IndexOf(attachment.m_nVertex)];
     }
 
-    if (AsMdlNodeAABB() == 0)
+    if (AsMdlNodeAABB() == NULL)
     {
         for (i = m_lFaces.m_nCount; i--;)
         {
@@ -2452,7 +2452,7 @@ void MdlNodeTriMesh::InternalRemoveTemporaryArrays()
         m_pPostProcess->m_lstVertices.SetSize(0);
     }
     delete m_pPostProcess;
-    m_pPostProcess = 0;
+    m_pPostProcess = NULL;
 }
 
 void MdlNodeSkin::InternalRemoveTemporaryArrays()
@@ -2493,11 +2493,11 @@ void PostProcessModel(Model* pModel)
 {
     if (!(pModel->m_nType & MaxTree::BINARY_TYPE_FLAG) && !disablepostprocessing)
     {
-        if (pModel->m_pRootNode != 0)
+        if (pModel->m_pRootNode != NULL)
         {
             if (pModel->m_Classification.m_bAllRooms)
             {
-                PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, false);
+                PostProcessModelRecursive(pModel->m_pRootNode, NULL, pModel, false);
                 for (int i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
                 {
                     MdlNode* pChild = pModel->m_pRootNode->m_lChildren[i];
@@ -2508,13 +2508,13 @@ void PostProcessModel(Model* pModel)
                     }
                     else
                     {
-                        PostProcessModelRecursive(pChild, 0, pModel, true);
+                        PostProcessModelRecursive(pChild, NULL, pModel, true);
                     }
                 }
             }
             else
             {
-                PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, true);
+                PostProcessModelRecursive(pModel->m_pRootNode, NULL, pModel, true);
             }
             if (g_bTrimeshPerformancePostProcess)
             {
@@ -2526,7 +2526,7 @@ void PostProcessModel(Model* pModel)
                 TransitionSnap_PostProcess* pParsed = g_ModelParsingFlags.m_lTransitionSnaps[i];
                 MdlNode* pFirst = findnode(pModel->m_pRootNode, pParsed->m_sFirstNode);
                 MdlNode* pSecond = findnode(pModel->m_pRootNode, pParsed->m_sSecondNode);
-                if (pFirst != 0 && pSecond != 0)
+                if (pFirst != NULL && pSecond != NULL)
                 {
                     TransitionSnap snap;
                     snap.m_pFirstNode = pFirst;
@@ -2544,14 +2544,14 @@ void PostProcessModel(Model* pModel)
                     AurPrintf("%s", sBuffer);
                 }
             }
-            if (pModel->m_pSupermodel != 0)
+            if (pModel->m_pSupermodel != NULL)
             {
                 for (int i = 0; i < pModel->m_pSupermodel->m_lTransitionSnaps.m_nCount; i++)
                 {
                     TransitionSnap& super = pModel->m_pSupermodel->m_lTransitionSnaps[i];
                     MdlNode* pFirst = findnode(pModel->m_pRootNode, super.m_pFirstNode->TranslateNodeName());
                     MdlNode* pSecond = findnode(pModel->m_pRootNode, super.m_pSecondNode->TranslateNodeName());
-                    if (pFirst != 0 && pSecond != 0)
+                    if (pFirst != NULL && pSecond != NULL)
                     {
                         TransitionSnap snap;
                         snap.m_pFirstNode = pFirst;
@@ -2583,7 +2583,7 @@ void PostProcessModel(Model* pModel)
                 MdlNode* pNode;
                 vFirstPosition = Vector(0.0f, 0.0f, 0.0f);
                 qFirstOrientation = Quaternion();
-                for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
+                for (pNode = snap.m_pFirstNode; pNode != NULL; pNode = pNode->m_pParentNode)
                 {
                     // INFERRED: vRotated and the order of the terms in the two walks. DEBT: found by search; the Mac body accepts
                     // them and does not single them out.
@@ -2593,7 +2593,7 @@ void PostProcessModel(Model* pModel)
                 }
                 vSecondPosition = Vector(0.0f, 0.0f, 0.0f);
                 qSecondOrientation = Quaternion();
-                for (pNode = snap.m_pSecondNode; pNode != 0; pNode = pNode->m_pParentNode)
+                for (pNode = snap.m_pSecondNode; pNode != NULL; pNode = pNode->m_pParentNode)
                 {
                     vSecondPosition = pNode->m_vPosition + pNode->m_qOrientation * vSecondPosition;
                     qSecondOrientation = pNode->m_qOrientation * qSecondOrientation;

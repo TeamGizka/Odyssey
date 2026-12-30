@@ -64,7 +64,7 @@ void CGameObject_SoundSource::UpdatePosition()
 }
 
 // PC 0x004E2B00
-void CGameObject_SoundSource::HandleMute(int bUnmute)
+void CGameObject_SoundSource::HandleMute(BOOL bUnmute)
 {
     if (g_pExoSound->m_bAudioStarted)
     {
@@ -266,7 +266,7 @@ void CGameObject_SoundSource::RemoveSoundCue(unsigned long nCue)
 }
 
 // PC 0x004E2C40
-int CGameObject_SoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
+BOOL CGameObject_SoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification)
 {
     if (!g_pExoSound->m_bAudioStarted)
     {
@@ -298,7 +298,7 @@ void CGameObject_SoundSource::PlaySoundSet(int nEntry)
 }
 
 // PC 0x004E2CD0
-void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterrupt, int nPriority)
+void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, BOOL bInterrupt, int nPriority)
 {
     unsigned long nResult = 0;
     if (g_pExoSound->m_bAudioStarted && (!bInterrupt || (m_nSoundSetMask & 0x80000000)))
@@ -350,7 +350,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
             }
 
             pCue->m_pSource = this;
-            int bOutOfRange = TRUE;
+            BOOL bOutOfRange = TRUE;
             UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
             if (!GetCueWithinRangeOfListener(pCue))
             {
@@ -358,7 +358,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                 return;
             }
 
-            int bObstruction = g_pExoSound->m_bSlowMode;
+            BOOL bObstruction = g_pExoSound->m_bSlowMode;
             if (bObstruction && m_pParent->AsCPlayerCreature())
             {
                 bObstruction = FALSE;
@@ -447,7 +447,7 @@ void CGameObject_SoundSource::AddSoundCue(CSoundCue* pCue)
 }
 
 // PC 0x004E2F30
-void CGameObject_SoundSource::StopAllCues(int bFade)
+void CGameObject_SoundSource::StopAllCues(BOOL bFade)
 {
     for (int i = 0; i < m_lSoundCues.num; i++)
     {
@@ -503,7 +503,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     CExoString sCueName;
     unsigned long nResult = 0;
     int nCue;
-    int bOutOfRange;
+    BOOL bOutOfRange;
     _PCSoundCue* pPCCue;
     if (sCue.IsEmpty())
     {

@@ -392,7 +392,7 @@ int CAuroraInterface::GetResourceImageFileState(char* szFileName)
 }
 
 // PC 0x005D6EC0
-int CAuroraInterface::ResourceImageFileExists(char* szFileName)
+BOOL CAuroraInterface::ResourceImageFileExists(char* szFileName)
 {
     CExoString sFileName;
     sFileName = AURORAINTERFACE_RESOURCE_IMAGE_DIRECTORY;
@@ -410,7 +410,7 @@ int CAuroraInterface::RemoveResourceImageFile(char* szFileName)
 }
 
 // PC 0x005D7040
-int CAuroraInterface::AddResourceImageFile(char* szFileName, BOOL bBackgroundLoad)
+BOOL CAuroraInterface::AddResourceImageFile(char* szFileName, BOOL bBackgroundLoad)
 {
     CExoString sFileName;
     sFileName = AURORAINTERFACE_RESOURCE_IMAGE_DIRECTORY;

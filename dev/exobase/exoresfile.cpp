@@ -2251,8 +2251,8 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
 CExoPackedFile::CExoPackedFile()
 {
-    m_bLoaded = 0;
-    m_bHeaderLoaded = 0;
+    m_bLoaded = FALSE;
+    m_bHeaderLoaded = FALSE;
 }
 
 // PC 0x00660620

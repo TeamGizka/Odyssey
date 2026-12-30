@@ -82,7 +82,7 @@ bool NoSoundFlag = false;
 bool FreeSomeSounds = false;
 
 // Set while the player talks
-int g_bInConversation = FALSE;
+BOOL g_bInConversation = FALSE;
 
 CRITICAL_SECTION ExoSoundCriticalSection;
 
@@ -830,7 +830,7 @@ void CExoSound::ActivateUpdateThread()
 }
 
 // PC 0x0066E0C0
-void CExoSound::InitMusic(int bMiniGame)
+void CExoSound::InitMusic(BOOL bMiniGame)
 {
     bool bTransition = false;
     if (!m_bAudioStarted)
@@ -1076,7 +1076,7 @@ void CExoSound::LoadEnvironmentalAudioPresets()
 }
 
 // PC 0x00669280
-void CExoSound::SetMusicState(unsigned short nState, int bImmediate, int bForce)
+void CExoSound::SetMusicState(unsigned short nState, BOOL bImmediate, BOOL bForce)
 {
     if (!m_bDisableMusicStateChanges)
     {
@@ -1110,7 +1110,7 @@ void CExoSound::SetCombatMusicState(unsigned short nState)
 }
 
 // PC 0x0066F8C0
-void CExoSound::StopCombatMusic(int bVictory)
+void CExoSound::StopCombatMusic(BOOL bVictory)
 {
     if (m_nNormalMusicState != m_nMusicState)
     {
@@ -1169,7 +1169,7 @@ BOOL CExoSound::LoadSoundCueList()
 
     m_pSoundBanks = new CSoundBank[m_nNumSoundBanks];
     if (m_pSoundBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     // The names of the banks, one on each line
     unsigned int nBank;
     for (nBank = 0; bSuccess && nBank < m_nNumSoundBanks; nBank++)
@@ -1284,7 +1284,7 @@ CSoundCueBank* CExoSound::GetSoundCueBank(const CExoString& sCue)
 }
 
 // PC 0x0066F940
-void CExoSound::Update(CAurCamera* pCamera, int bPaused)
+void CExoSound::Update(CAurCamera* pCamera, BOOL bPaused)
 {
     static unsigned int counter = 0;
     counter++;
@@ -2359,7 +2359,7 @@ void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsig
 }
 
 // PC 0x0066CB10
-BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, int bPaused, int bCutscene)
+BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nVariation, BOOL bPaused, BOOL bCutscene)
 {
     unsigned long nResult = 0;
     _PCSoundCue* pPCCue;
@@ -5593,7 +5593,7 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
 //
 
 // PC 0x0066B9C0
-BOOL CExoSound::ActivateSoundBank(const CExoString& sBank, int bActivate)
+BOOL CExoSound::ActivateSoundBank(const CExoString& sBank, BOOL bActivate)
 {
     if (!IsAudioStarted())
     {
@@ -5653,7 +5653,7 @@ BOOL CExoSound::ActivateSoundBank(const CExoString& sBank, int bActivate)
 //
 
 // PC 0x0066BB40
-BOOL CExoSound::ActivateWaveBank(const CExoString& sBank, int bActivate)
+BOOL CExoSound::ActivateWaveBank(const CExoString& sBank, BOOL bActivate)
 {
     if (!IsAudioStarted())
     {
@@ -5745,7 +5745,7 @@ CWaveBank* CExoSound::GetWaveBank(unsigned long nWaveBank)
 }
 
 // PC 0x00669B30
-void CExoSound::ActivateSlowMode(float fPitch, int bFade, int bMusic)
+void CExoSound::ActivateSlowMode(float fPitch, BOOL bFade, BOOL bMusic)
 {
     if (IsAudioStarted())
     {
@@ -5793,7 +5793,7 @@ void CExoSound::ActivateSlowMode(float fPitch, int bFade, int bMusic)
 }
 
 // PC 0x0066BCD0
-void CExoSound::DeactivateSlowMode(int bFade, int bMusic)
+void CExoSound::DeactivateSlowMode(BOOL bFade, BOOL bMusic)
 {
     if (IsAudioStarted() && m_bSlowMode)
     {
@@ -5839,7 +5839,7 @@ void CExoSound::DeactivateSlowMode(int bFade, int bMusic)
 }
 
 // PC 0x00669CE0
-void CExoSound::Pause(int bMusic)
+void CExoSound::Pause(BOOL bMusic)
 {
     if (m_bAudioStarted)
     {
@@ -6495,7 +6495,7 @@ void CExoSound::RemoveFromMutedLoopingList(CSoundSource* pSource)
 }
 
 // PC 0x0066CA20
-void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
+void CExoSound::Stop2DCue(CSoundCue* pCue, BOOL bImmediate)
 {
     if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->m_bPlaying)
     {
@@ -6524,7 +6524,7 @@ void CExoSound::Remove2DSoundCue(unsigned long nCue)
 }
 
 // The PC has no headphones to look for
-void CExoSound::HeadphoneSupport(int bHeadphones)
+void CExoSound::HeadphoneSupport(BOOL bHeadphones)
 {
 }
 
@@ -6539,7 +6539,7 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
     CResList cLips;
     CResList cAreas;
     CExoString sUnused;
-    int bSuccess;
+    BOOL bSuccess;
     CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "cutscenelips");
     if (pGFF == NULL)
     {

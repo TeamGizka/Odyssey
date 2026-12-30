@@ -31,7 +31,7 @@
 
 // The room between two icons of the bar.
 #define STYLE_ICON_SPACING          30
-int CPanelCombatStyleSelector1::m_showingCross;
+BOOL CPanelCombatStyleSelector1::m_showingCross;
 float fStyleSwitchDelay = 0.5f;
 
 CPanelCombatStyleSelector::CPanelCombatStyleSelector(CManagerWarriors* pManager)

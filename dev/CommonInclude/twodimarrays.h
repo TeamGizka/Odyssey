@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include "exo2da.h"
 
-extern int gUsingDVD;
+extern BOOL gUsingDVD;
 
 // The game's tables, listed by the 2DAs table and loaded in its row order.
 class CTwoDimArrays

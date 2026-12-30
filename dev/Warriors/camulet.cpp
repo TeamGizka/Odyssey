@@ -92,7 +92,7 @@ BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cGemList;
     CResStruct cGemStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     m_bActive = pRes->ReadFieldINT(pStruct, "Active", bSuccess, 0);
     m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
@@ -234,7 +234,7 @@ int CAmulet::GetNumEmptySlots()
 }
 
 // PC 0x004ACBC0
-void CAmulet::ResolveCombatGems(int bEquip)
+void CAmulet::ResolveCombatGems(BOOL bEquip)
 {
     if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
     {

@@ -40,7 +40,7 @@ const int CPlayerControl::WARDRIVE_DOWN = 0x2000;
 const float COMBAT_FORWARD_ANGLE = 60.0f;
 extern const float COMBAT_FACING_ANGLE = 15.0f;    // nothing in the program reads it any more
 
-static int playerIsEvading = FALSE;
+static BOOL playerIsEvading = FALSE;
 #define INPUT_CLASS_EXPLORE             5
 #define SAME_INPUT_COSINE               0.985f
 #define STAND_STILL_SPEED               0.25
@@ -342,7 +342,7 @@ void CPlayerControl::SetCamera(CAurCamera* pCamera)
 }
 
 // PC 0x006767D0
-void CPlayerControl::SetEnabled(int bEnabled)
+void CPlayerControl::SetEnabled(BOOL bEnabled)
 {
     m_bEnabled = bEnabled;
 }
@@ -412,7 +412,7 @@ CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer,
 }
 
 // PC 0x00464AA0
-int CPlayerControlCamRelative::Control(float fTime)
+BOOL CPlayerControlCamRelative::Control(float fTime)
 {
     if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE)
     {
@@ -660,7 +660,7 @@ int CPlayerControlCamRelative::Control(float fTime)
                     vOffset = YawPitchRoll(fSnapped - fAngle, 0.0f, 0.0f) * vOffset;
                     vPosition = m_pPlayer->m_cPositional.GetPosition() + vOffset * m_pPlayer->GetTimeFactor();
                 }
-                if (m_pPlayer->SetPrecalculatedPosition(vPosition, NULL) != 1)
+                if (m_pPlayer->SetPrecalculatedPosition(vPosition, NULL) != TRUE)
                 {
                     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
                 }
@@ -714,7 +714,7 @@ void CPlayerControlCamRelative::Init()
 }
 
 // PC 0x00463570
-int CPlayerControlCamRelative::ControlExplore(float fTime)
+BOOL CPlayerControlCamRelative::ControlExplore(float fTime)
 {
     m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
     EXOASSERT(m_pPlayer);

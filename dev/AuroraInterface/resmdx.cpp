@@ -2,7 +2,7 @@
 // PC 0x0064FD40
 CResMDX::CResMDX()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = NULL;
     m_bAllocSuffix = TRUE;
@@ -24,7 +24,7 @@ BOOL CResMDX::IsLoaded()
 }
 BOOL CResMDX::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = NULL;
     return TRUE;
@@ -39,13 +39,13 @@ BOOL CResMDX::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nMDXSize = m_nSize;
     m_pMDXData = pData;
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }

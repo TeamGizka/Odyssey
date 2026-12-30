@@ -14,7 +14,7 @@ char CResRef::RETURN_BUFFER[17];
 
 FILE* g_fpNRL = NULL;
 
-int CExoResMan::m_sbSupressMissingResources = 0;
+BOOL CExoResMan::m_sbSupressMissingResources = FALSE;
 // Unread in the executable; the Android build has it at this place.
 int g_nTotalContiguousMemory = 0;
 //
@@ -1309,9 +1309,9 @@ BOOL CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
 }
 
 // PC 0x00657A00
-int CExoResMan::AddResourceImageFile(const CExoString& sFileName,
-                                     BOOL bBackgroundLoad, BOOL bAutoRemove,
-                                     BOOL bReserved)
+BOOL CExoResMan::AddResourceImageFile(const CExoString& sFileName,
+                                      BOOL bBackgroundLoad, BOOL bAutoRemove,
+                                      BOOL bReserved)
 {
     if (GetResourceImageFileState(sFileName) != 3)
     {
@@ -2329,7 +2329,7 @@ CExoKeyTable* CExoResMan::GetRimKeyTable(const CExoString& sFileName)
 }
 
 // PC 0x00655570
-int CExoResMan::AddFakeResourceReference(const CExoString& sFileName)
+BOOL CExoResMan::AddFakeResourceReference(const CExoString& sFileName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sFileName);
 
@@ -2342,14 +2342,14 @@ int CExoResMan::AddFakeResourceReference(const CExoString& sFileName)
         {
             m_nFakeReferences++;
         }
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00657AF0
-int CExoResMan::RemoveFakeResourceReference(const CExoString& sFileName)
+BOOL CExoResMan::RemoveFakeResourceReference(const CExoString& sFileName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sFileName);
 
@@ -2369,13 +2369,13 @@ int CExoResMan::RemoveFakeResourceReference(const CExoString& sFileName)
     {
         AddRimToBeRemoved(sFileName);
     }
-    return 1;
+    return TRUE;
 }
 return FALSE;
 }
 
 // PC 0x00657520
-int CExoResMan::ResourceImageFileExists(CExoString& sFileName)
+BOOL CExoResMan::ResourceImageFileExists(CExoString& sFileName)
 {
     return GetResourceImageFileState(sFileName) == 3;
 }

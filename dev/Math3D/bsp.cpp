@@ -10,10 +10,10 @@ BSPNode::BSPNode(Vector vNormal, float fDistance)
       m_lstPositivePlanes(0),
       m_lstVertices(0)
 {
-    m_pNegative = 0;
-    m_pPositive = 0;
+    m_pNegative = NULL;
+    m_pPositive = NULL;
     m_bLeaf = 0;
-    m_pData = 0;
+    m_pData = NULL;
 }
 
 BSPNode::~BSPNode()
@@ -30,9 +30,9 @@ BSPNode::~BSPNode()
 
 int HitCheck(BSPNode* pNode, int nSide, Vector vStart, Vector vEnd, Vector* pHit)
 {
-    if (pNode == 0 || pNode->m_bLeaf)
+    if (pNode == NULL || pNode->m_bLeaf)
     {
-        if (nSide && pHit != 0)
+        if (nSide && pHit != NULL)
         {
             *pHit = vStart;
         }
@@ -69,7 +69,7 @@ int HitCheck(BSPNode* pNode, int nSide, Vector vStart, Vector vEnd, Vector* pHit
 
 void BSPTraverse(BSPNode* pNode, BSPTraverseCallback pCallback, void* pData)
 {
-    while (pNode != 0)
+    while (pNode != NULL)
     {
         pCallback(pNode, pData);
         BSPTraverse(pNode->m_pNegative, pCallback, pData);
@@ -80,7 +80,7 @@ void BSPTraverse(BSPNode* pNode, BSPTraverseCallback pCallback, void* pData)
 void BSPTraverse(BSPNode* pNode, Vector vPoint, BSPPlaneCallback pCallback,
                  void* pData)
 {
-    if (pNode == 0)
+    if (pNode == NULL)
     {
         return;
     }
@@ -100,7 +100,7 @@ void BSPTraverse(BSPNode* pNode, Vector vPoint, BSPPlaneCallback pCallback,
 void BSPTraverse(BSPNode* pNode, const Vector& vCenter, float fRadiusSquared,
                  BSPVolumeCallback pCallback)
 {
-    if (pNode != 0)
+    if (pNode != NULL)
     {
         float fRadius = (float)sqrt(fRadiusSquared);
         do
@@ -118,7 +118,7 @@ void BSPTraverse(BSPNode* pNode, const Vector& vCenter, float fRadiusSquared,
                 break;
             }
             pNode = pNode->m_pNegative;
-        } while (pNode != 0);
+        } while (pNode != NULL);
     }
 }
 
@@ -141,7 +141,7 @@ void BSPTraverseVolumeApprox(BSPNode* pNode, const Vector& vPoint,
                              List<Plane>& planes,
                              BSPPlaneCallback pCallback, void* pData)
 {
-    if (pNode == 0)
+    if (pNode == NULL)
     {
         return;
     }
@@ -329,7 +329,7 @@ BSPNode* BSPSearch(BSPNode* pNode, Vector vPoint, BSPSearchCallback pCallback,
     }
     if (pNode->m_bLeaf)
     {
-        return 0;
+        return NULL;
     }
 
     BSPNode* pFirst;
@@ -346,7 +346,7 @@ BSPNode* BSPSearch(BSPNode* pNode, Vector vPoint, BSPSearchCallback pCallback,
     }
 
     BSPNode* pResult = BSPSearch(pFirst, vPoint, pCallback, pData);
-    if (pResult != 0)
+    if (pResult != NULL)
     {
         return pResult;
     }
@@ -357,7 +357,7 @@ int BSPHitCheck(BSPNode* pNode, Vector vStart, Vector vEnd, Vector* pHit,
                 BSPHitCallback pCallback)
 {
     int nHit = 0;
-    if (pNode == 0)
+    if (pNode == NULL)
     {
         return 0;
     }
@@ -372,7 +372,7 @@ int BSPHitCheck(BSPNode* pNode, Vector vStart, Vector vEnd, Vector* pHit,
     {
         if (pCallback == 0 && pNode->m_bLeaf == 1)
         {
-            if (pHit != 0)
+            if (pHit != NULL)
             {
                 *pHit = vStart;
             }

@@ -402,7 +402,7 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
                     m_anCombatActions[nButton] = GetCustomActionForString(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
             }
-            m_pManager->AddPanel(m_pNewButton, 1, 1);
+            m_pManager->AddPanel(m_pNewButton, 1, TRUE);
             m_pManager->BringPanelToFront(m_pNewButton);
             m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(120);
             int nSchemeIndex = (nScheme != CONTROL_SCHEME_DEFAULT);
@@ -439,7 +439,7 @@ void CPanelOptionsController::OnRightLeftTrigger(CGuiControl* pControl, long nPa
 // PC 0x00577CE0
 void CPanelOptionsController::SpawnNewButton(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AddPanel(m_pNewButton, 1, 1);
+    m_pManager->AddPanel(m_pNewButton, 1, TRUE);
     m_pManager->BringPanelToFront(m_pNewButton);
     m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(57201);
 }

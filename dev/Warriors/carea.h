@@ -186,24 +186,24 @@ public:
     int GetNumberEnvironments();
     CSoundEnvironmentTrigger* GetSoundEnvironmentTriggers(unsigned int nTrigger);
     int GetNumberEnvironmentTriggerss();
-    void ActivateAllGroundPiles(int);
+    void ActivateAllGroundPiles(BOOL);
     int ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition);
     BOOL AttachHenchmen(int);
     void ClearFOWCell(int, int);
-    int EnableFullShadows(CObjectId oidObject);
+    BOOL EnableFullShadows(CObjectId oidObject);
     void EnableFullShadowsAllCreatures();
-    int EnableHalfShadows(CObjectId oidObject);
-    int GetAllInArc(const Vector&, const Vector&, unsigned long, float, float, int, CObjectId**);
+    BOOL EnableHalfShadows(CObjectId oidObject);
+    int GetAllInArc(const Vector&, const Vector&, unsigned long, float, float, BOOL, CObjectId**);
     int GetSurfaceMaterial(Vector& vPosition);
     static CRoom* LoadRooms(CLYT* pLayout);
     BOOL PositionDrivable(Vector&);
     BOOL PositionWalkable(Vector& vPosition);
     BOOL RemoveHenchmen(int);
-    int ResolveSubAreaTransitions(const Vector&, const Vector&, CExoArrayList<CObjectId>*, CExoArrayList<CObjectId>*, int);
+    BOOL ResolveSubAreaTransitions(const Vector&, const Vector&, CExoArrayList<CObjectId>*, CExoArrayList<CObjectId>*, BOOL);
     void SetAllFOWCell();
     void SetFOWCell(int, int);
     void SetFogOfWarDirtyRectToAll();
-    void ToggleMiniMap(int);
+    void ToggleMiniMap(BOOL);
 
     CGameObject_VisualEffects m_cVisualEffects;     // +68
     CGameObject_AI m_cAI;                           // +88

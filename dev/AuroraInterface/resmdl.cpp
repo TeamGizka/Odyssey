@@ -26,7 +26,7 @@ BOOL CResMDL::IsLoaded()
 
 BOOL CResMDL::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMDLSize = 0;
     m_pMDLData = NULL;
     return TRUE;
@@ -40,13 +40,13 @@ BOOL CResMDL::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
 
     m_nMDLSize = m_nSize;
     m_pMDLData = pData;
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }

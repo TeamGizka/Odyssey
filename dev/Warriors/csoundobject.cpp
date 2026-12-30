@@ -174,7 +174,7 @@ void CSoundObject::CreateStaticCResObject()
 
 char* VisibleSoundObjects(char* sArguments)
 {
-    int bEnable = atoi(sArguments);
+    BOOL bEnable = atoi(sArguments);
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (!pArea)
     {

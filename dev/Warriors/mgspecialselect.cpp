@@ -321,7 +321,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
             if (!bSelected)
             {
                 CGuiIconTextButton* pButton = new CGuiIconTextButton();
-                pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, 0);
+                pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, FALSE);
                 pButton->m_cText.SetStrRef(nStrRef);
                 pButton->SetExtent(cExtent);
                 pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
@@ -367,7 +367,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
         CGuiIconTextButton* pNewButton = new CGuiIconTextButton();
         if (pNewButton)
         {
-            pNewButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, 0);
+            pNewButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, FALSE);
             CExoString sIcon(m_btnSpecial[nSlot].m_cIcon.m_cParams.m_cFillImage.GetResRefStr());
             pNewButton->InitializeIcon(sIcon, sIcon, FALSE);
             pNewButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);

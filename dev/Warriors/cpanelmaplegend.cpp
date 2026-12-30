@@ -50,7 +50,7 @@ CPanelMapLegend::CPanelMapLegend(CManagerWarriors* pManager)
         {
             sIcon = "ui_mapnote";
         }
-        m_lblIcons[i].m_cBorder.m_cParams.SetFillImage(sIcon, 0);
+        m_lblIcons[i].m_cBorder.m_cParams.SetFillImage(sIcon, FALSE);
         int nStrRef;
         p2DA->GetINTEntry(i, MAPPINS_COLUMN_NAME, &nStrRef);
         m_lblNames[i].m_cText.m_cParams.SetStrRef(nStrRef);

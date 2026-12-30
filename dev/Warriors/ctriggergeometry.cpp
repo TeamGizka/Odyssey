@@ -211,7 +211,7 @@ void CTriggerGeometry::AddToRender(CAurScene* pScene, float fRed, float fGreen, 
         float afColor[4] = { fRed, fGreen, fBlue, fAlpha };
         int nVertices = m_nVertices;
         Vector* pVertices = m_pVertices;
-        m_pPartTrigger = AurPartTriggerCreate(m_pScene, pVertices, nVertices, 0, afColor, this);
+        m_pPartTrigger = AurPartTriggerCreate(m_pScene, pVertices, nVertices, FALSE, afColor, this);
     }
 }
 
@@ -227,7 +227,7 @@ void CTriggerGeometry::RemoveFromRender()
 }
 
 // PC 0x004FE7F0
-void CTriggerGeometry::UpdateTriggerColor(int bHilited, int bDetectable, int bTrap, int bAreaTransition)
+void CTriggerGeometry::UpdateTriggerColor(BOOL bHilited, BOOL bDetectable, BOOL bTrap, BOOL bAreaTransition)
 {
     if (m_pPartTrigger)
     {

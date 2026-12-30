@@ -42,8 +42,8 @@
 
 // The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
 extern int WindowActive;
-int g_bDisplaySoundSet = FALSE;
-int g_bDisplayProbabilities = FALSE;
+BOOL g_bDisplaySoundSet = FALSE;
+BOOL g_bDisplayProbabilities = FALSE;
 #define MAX_COMBAT_TARGETS          30
 #define MIN_CLOSE_TARGETS           3
 #define TARGET_CHANGE_DELAY         30
@@ -467,7 +467,7 @@ void CCombat::CombatCameraUpdate()
     {
         unsigned int nPass = 0;
         unsigned int nCount = 0;
-        int bFound = FALSE;
+        BOOL bFound = FALSE;
         CObjectId* pList = NULL;
         for (; nPass < 2; nPass++)
         {
@@ -549,7 +549,7 @@ void CCombat::CombatCameraUpdate()
             pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
         }
     }
-    int bNoTargets = FALSE;
+    BOOL bNoTargets = FALSE;
     if (m_nReserved36)
     {
         bNoTargets = TRUE;
@@ -612,7 +612,7 @@ void CCombat::CombatCameraUpdate()
 }
 
 // PC 0x00434B90
-void CCombat::SelectNextCombatTarget(int bLeft)
+void CCombat::SelectNextCombatTarget(BOOL bLeft)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CCombatTargetInfo** ppTargets = new CCombatTargetInfo*[MAX_COMBAT_TARGETS];
@@ -701,7 +701,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
         if (nNumTargets)
         {
             // With a few targets close by the far ones do not count
-            int bWideRange = TRUE;
+            BOOL bWideRange = TRUE;
             if (nNumClose >= MIN_CLOSE_TARGETS)
             {
                 bWideRange = FALSE;
@@ -807,7 +807,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
 //
 
 // PC 0x00433710
-int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange)
+int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, BOOL bWideRange)
 {
     const Vector& vPosition = ppTargets[nCurrent]->m_vPosition;
     double dX = vPosition.m_fX - vCenter.m_fX;
@@ -822,7 +822,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
     float fCurrentZ = dZ;
     float fCurrentX = dX;
     float fCurrentY = dY;
-    int bWantNearer = bClockwise;
+    BOOL bWantNearer = bClockwise;
     int nBest = -1;
     float fBestDelta = 0.0f;
     float fBestAngle = 0.0f;
@@ -830,7 +830,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
     float fBestZ = 0.0f;
     float fBestX = 0.0f;
     float fBestY = 0.0f;
-    int bBestBehind = FALSE;
+    BOOL bBestBehind = FALSE;
     for (int i = 0; i < nNumTargets; i++)
     {
         if (nCurrent == i)
@@ -856,7 +856,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             fDelta += TWO_PI;
         }
         // A target in the same direction comes after the current one when it is farther away
-        int bBehind = FALSE;
+        BOOL bBehind = FALSE;
         if (fAngle == fCurrentAngle)
         {
             if (fDistance > fCurrentDistance)
@@ -889,7 +889,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                 }
             }
         }
-        int bNearer = FALSE;
+        BOOL bNearer = FALSE;
         if (nBest == -1)
         {
             bNearer = TRUE;
@@ -1164,7 +1164,7 @@ unsigned short CCombat::GetCombatState()
 }
 
 // PC 0x00434010
-void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
+void CCombat::DeactivatePlayerCombatAreas(BOOL bStopFight)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     for (int i = 0; i < pPlayer->m_pTriggerList->GetCombatAreaCount(TRUE); i++)
@@ -1182,7 +1182,7 @@ void CCombat::DeactivatePlayerCombatAreas(int bStopFight)
 }
 
 // PC 0x00435260
-void CCombat::DisableCombatAI(int bDisable)
+void CCombat::DisableCombatAI(BOOL bDisable)
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nIterator;
@@ -1283,7 +1283,7 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
     int nRow = -1;
     int nModifier;
     int nTargetModifier = 0;
-    int bContinue = TRUE;
+    BOOL bContinue = TRUE;
     C2DA* p2DA = new C2DA();
     CExoString sTable("CombatAIProb");
     p2DA->SetResRef(sTable, FALSE);

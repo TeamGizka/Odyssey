@@ -130,7 +130,7 @@
 #define MODELVIEW_ALIGNMENT_BOTTOM  230
 
 // The layout an artist loads in place of the area's own
-int g_bArtistOverride = FALSE;
+BOOL g_bArtistOverride = FALSE;
 CResRef g_cOverrideLayout;
 
 static Vector vYellow(0.75f, 0.55f, 0.01f);
@@ -275,7 +275,7 @@ CPanelConversationEntry::CPanelConversationEntry(CManagerWarriors* pManager)
 // PC 0x0055BED0
 void CPanelConversationEntry::Draw(float fElapsed)
 {
-    int bEnabled = m_lbEntry.m_bEnabled;
+    BOOL bEnabled = m_lbEntry.m_bEnabled;
     if (m_cEventScheduler.GetNumPendingEvents())
     {
         m_lbEntry.m_bEnabled = FALSE;
@@ -472,7 +472,7 @@ void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
 // PC 0x00567700
 void CPanelConversationReply::Draw(float fElapsed)
 {
-    int bEnabled = m_lbReplies.m_bEnabled;
+    BOOL bEnabled = m_lbReplies.m_bEnabled;
     if (m_cEventScheduler.GetNumPendingEvents())
     {
         m_lbReplies.m_bEnabled = FALSE;
@@ -485,7 +485,7 @@ void CPanelConversationReply::Draw(float fElapsed)
     m_lbReplies.SetEnabledFlag(bEnabled);
 
     CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwner);
-    int bAlienVOSkip = pOwner ? pOwner->GetConversationAlienVOSkip() : FALSE;
+    BOOL bAlienVOSkip = pOwner ? pOwner->GetConversationAlienVOSkip() : FALSE;
     CPanelCutsceneSkip* pPanel = (CPanelCutsceneSkip*)m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
     if (bAlienVOSkip)
     {
@@ -570,7 +570,7 @@ void CPanelConversationReply::SetEntry(const CExoString& sEntry, unsigned long o
 }
 
 // PC 0x00561750
-void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, int bEndOfConversation)
+void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation)
 {
     if (nReplies > 0)
     {
@@ -867,7 +867,7 @@ void CPanelFloatingText::ResizeForCurrentText()
 }
 
 // PC 0x0055C660
-void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, int bBark)
+void CPanelFloatingText::SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, BOOL bBark)
 {
     CExoString sName;
     CExoString sText;
@@ -1395,7 +1395,7 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
         int nCurrent = nExperience - nBase;
         int nNext = nNeeded - nBase;
         m_pbLevel.SetMaxValue(nNext);
-        m_pbLevel.SetCurValue(nCurrent, FALSE);
+        m_pbLevel.SetCurValue(nCurrent, 0.0f);
 
         CExoString sExperience;
         CExoString sFormat;
@@ -1533,7 +1533,7 @@ void CPanelCharacterRecord::PlaceModelView()
 
         BOOL bNotInCombat = pPlayer->m_nCombatState == 0;
         BOOL bPending = pPlayer->IsLevelUpPending() || pPlayer->m_nUnspentStylePoints;
-        if (bPending & (pPlayer->m_bLevelUpDisabled == 0) & bNotInCombat)
+        if (bPending & (pPlayer->m_bLevelUpDisabled == FALSE) & bNotInCombat)
         {
             m_btnLevelUp.SetEnabledFlag(TRUE);
             cExtent = m_lblLevelUp.m_cExtent;
@@ -2722,7 +2722,7 @@ ePanelTypes CManagerWarriors::GetPanelType(CGuiPanel* pPanel)
 }
 
 // PC 0x0055D840
-void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
+void CManagerWarriors::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
 {
     if (m_pFade == NULL)
     {
@@ -2755,7 +2755,7 @@ void CManagerWarriors::ResetFade()
 }
 
 // PC 0x0055D920
-int CManagerWarriors::IsFadeDone()
+BOOL CManagerWarriors::IsFadeDone()
 {
     if (m_pFade)
     {
@@ -2779,7 +2779,7 @@ void CManagerWarriors::EndFade()
 }
 
 // PC 0x0055FF10
-void CManagerWarriors::ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui)
+void CManagerWarriors::ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui)
 {
     if (m_pChapterScreen == NULL)
     {
@@ -6707,7 +6707,7 @@ void CManagerWarriors::DeletePanel(CGuiPanel* pPanel)
 }
 
 // PC 0x005600D0
-void CManagerWarriors::ShowAllInGameGUIs(int bShow, int nReason)
+void CManagerWarriors::ShowAllInGameGUIs(BOOL bShow, int nReason)
 {
     if (!bShow)
     {

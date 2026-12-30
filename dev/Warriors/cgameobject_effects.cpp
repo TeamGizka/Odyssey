@@ -21,7 +21,7 @@
 #include "resgff.h"
 
 // Lets every effect through, whatever the state of the object
-extern int g_boForceAllowEffects;
+extern BOOL g_boForceAllowEffects;
 
 // The crust effects shown when an effect is resisted
 #define CRUSTEFFECT_RESIST          185

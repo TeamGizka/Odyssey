@@ -291,7 +291,7 @@ BOOL CCombatAdvAnimQueue::RemoveLastInputBasedMoveAndFollowUpButNotHead()
         nIndex = GetValidComboValue(nIndex + 1);
     }
 
-    return m_aQueue[m_nHead].m_bInputBased != 0;
+    return m_aQueue[m_nHead].m_bInputBased != FALSE;
 }
 
 // PC 0x00435D20

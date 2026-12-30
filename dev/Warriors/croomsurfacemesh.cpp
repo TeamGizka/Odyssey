@@ -94,8 +94,8 @@ BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfac
 BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     CHitInfo cHitInfo(0, 0);
-    cHitInfo.m_bIgnoreCutSceneObjects = 1;
-    cHitInfo.m_bIgnoreCharacters = 1;
+    cHitInfo.m_bIgnoreCutSceneObjects = TRUE;
+    cHitInfo.m_bIgnoreCharacters = TRUE;
     cHitInfo.m_nType = CHitInfo::HIT_STATIC;
 
     if (hitInfo.GetMaterialMask() & GetWalkableMaterialMask())
@@ -166,7 +166,7 @@ BOOL CRoomSurfaceMesh::ComputeClippedLineSegment(Vector vStart, Vector vEnd, Vec
 }
 
 // PC 0x004697C0
-int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int bDrivable, Vector vDirection,
+int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL bDrivable, Vector vDirection,
                                    CCollisionMesh** ppMesh, RequirementListCombinationType nCombination)
 {
     Vector vLocal = WorldToLocal(vPosition);
@@ -367,7 +367,7 @@ int CRoomSurfaceMesh::GetAdjacentEdge(int nEdge)
 }
 
 // PC 0x00469D00
-float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
+float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
 {
     int nSecond;
     CCollisionMesh* pMesh = NULL;

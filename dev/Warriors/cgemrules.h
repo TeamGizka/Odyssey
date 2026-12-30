@@ -29,7 +29,7 @@ public:
     BOOL CheckPlayerBackpackForGems();
     int GetGemItem2daRow();
     CResRef GetIcon();
-    int GetPercentChanceOfCombining(int, int);
+    int GetPercentChanceOfCombining(int, BOOL);
     int GetRecipeName();
     int IsSimple();
     BOOL UseRecipeOnPlayer();

@@ -8,7 +8,7 @@ CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
                           FILE* pTextureFile, FILE* pAnimationFile);
 
 
-CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
+CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = NULL;
 
 CAurShadowGraftManager* NewCAurShadowGraftManager()
 {
@@ -18,7 +18,7 @@ CAurShadowGraftManager* NewCAurShadowGraftManager()
 // PC 0x0062F8E0
 CShadowGraft::CShadowGraft(char* sName)
 {
-    m_pObject = NewCAurObject(sName, "", 0, 0, 0);
+    m_pObject = NewCAurObject(sName, "", NULL, NULL, NULL);
     m_lstShadowParts.m_nCount = 0;
     m_nReferences = 0;
     CreateInlineList();
@@ -59,7 +59,7 @@ void CShadowGraft::CreateInlineList()
                 m_lstShadowParts.SetSize(nNodeID + 8);
                 for (int i = nCount; i < m_lstShadowParts.GetSize(); i++)
                 {
-                    m_lstShadowParts[i] = 0;
+                    m_lstShadowParts[i] = NULL;
                 }
             }
             m_lstShadowParts[nNodeID] = pPart;
@@ -75,7 +75,7 @@ void CShadowGraft::CreateInlineList()
 // PC 0x0062F7E0
 CAurShadowGraftManager* CAurShadowGraftManager::CreateCAurShadowGraftManager()
 {
-    if (ShadowGraftManagerInstance == 0)
+    if (ShadowGraftManagerInstance == NULL)
     {
         ShadowGraftManagerInstance = new CAurShadowGraftManager;
     }

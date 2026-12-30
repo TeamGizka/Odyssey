@@ -138,7 +138,7 @@ public:
     CStyleRequirement m_aRequirements[STYLEMAPPING_NUM_SLOTS]; // +6220
     float m_fControlsAlpha;                 // +6380
 
-    static int m_showingCross;
+    static BOOL m_showingCross;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -106,7 +106,7 @@ public:
     // PC 0x00513D10
     void SetImage(const CResRef& cImage)
     {
-        SetImage(cImage, 0);
+        SetImage(cImage, FALSE);
     }
     void SetImageObject(CGuiImage* pImage);
     void SetAlignment(int nAlignment);
@@ -144,18 +144,18 @@ public:
     CGuiBorderParams& operator=(const CGuiBorderParams& cParams);
     void SetCornerImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x0051E720
-    void SetCornerImage(const CResRef& cImage) { SetCornerImage(cImage, 0); }
+    void SetCornerImage(const CResRef& cImage) { SetCornerImage(cImage, FALSE); }
     void SetAlpha(float fAlpha) { m_fHilightAlpha = fAlpha; }
 
     void SetEdgeImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x0051E730
-    void SetEdgeImage(const CResRef& cImage) { SetEdgeImage(cImage, 0); }
+    void SetEdgeImage(const CResRef& cImage) { SetEdgeImage(cImage, FALSE); }
 
 
     void SetFillImage(const CResRef& cImage, BOOL bForceReload);
     void SetFillImage(const CResRef& cImage)
     {
-        SetFillImage(cImage, 0);
+        SetFillImage(cImage, FALSE);
     }
     void SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha, BOOL bHighAlpha);
     void SetBorder(CGuiBorder* pBorder);
@@ -180,7 +180,7 @@ public:
     CResRef m_cEdgeImage;
     CResRef m_cFillImage;
     CGuiBorder* m_pBorder;
-    int m_b6VertexPoly;
+    BOOL m_b6VertexPoly;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -402,7 +402,7 @@ public:
     int IsLayoutLoaded(CExoString& sLayout);
     int GetFreeLayoutIndex();
     void ReferenceLayout(CExoString& sLayout);
-    int LoadLayout(CExoString& sLayout);
+    BOOL LoadLayout(CExoString& sLayout);
     CRoom* ActivateCameraParms();
     BOOL ActivateCameraParms(CRoom* pRoom);
     Vector GetModelAttachPoint(CRoom* pRoom);

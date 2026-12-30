@@ -50,16 +50,16 @@ public:
     void Update(CGameObject* pConversationObject);
     void Clean(CGameObject* pConversationObject);
     void AddStuntModel(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, CGameObject* pConversationObject, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale);
-    int LoadProp(CResRef& cResRef, CExoString& sPropTag);
-    int UnloadProp(CExoString& sPropTag);
-    int AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart);
-    int DetachProp(CExoString& sPropTag);
-    int SetPropPosition(CExoString& sPropTag, Vector vPosition);
-    int SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
+    BOOL LoadProp(CResRef& cResRef, CExoString& sPropTag);
+    BOOL UnloadProp(CExoString& sPropTag);
+    BOOL AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart);
+    BOOL DetachProp(CExoString& sPropTag);
+    BOOL SetPropPosition(CExoString& sPropTag, Vector vPosition);
+    BOOL SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
     CCutsceneStuntModel* FindStuntModelByOwner(CObjectId oidOwner);
     CCutsceneStuntModel* FindStuntModelByStuntTag(CExoString& sStuntTag);
-    int DeleteStuntModelByStuntTag(CExoString& sStuntTag);
-    int PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
+    BOOL DeleteStuntModelByStuntTag(CExoString& sStuntTag);
+    BOOL PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
     BOOL SetPropOrientation(CExoString&, Vector);
 
     CExoArrayList<CCutsceneStuntModel*> m_lStuntModels; // +0

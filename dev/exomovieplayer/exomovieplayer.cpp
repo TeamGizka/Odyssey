@@ -888,7 +888,7 @@ BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, in
 }
 
 // PC 0x0067E670
-int CExoMoviePlayer::StopBink()
+BOOL CExoMoviePlayer::StopBink()
 {
     g_pExoSound->SetListenerVolume(GAME_LISTENER_VOLUME);
     g_pExoSound->Resume();

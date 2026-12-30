@@ -190,7 +190,7 @@ void CExcelReader::ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA
     }
 }
 // PC 0x00663BE0
-BOOL CExcelReader::CheckReadingCurrentSheet(int bExact)
+BOOL CExcelReader::CheckReadingCurrentSheet(BOOL bExact)
 {
     char* szName = GetCurrentSheetName();
 
@@ -859,7 +859,7 @@ void CExcelReader::Read(int nSize, int nCount, COleRecord* pRecord, unsigned cha
     m_cOleReader.Read(pBuffer != NULL ? pBuffer : m_aRecord, nSize, nCount, pRecord);
 }
 
-int CExcelReader::ResolveBIFFVersion()
+BOOL CExcelReader::ResolveBIFFVersion()
 {
     return TRUE;
 }

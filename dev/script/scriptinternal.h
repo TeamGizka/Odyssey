@@ -740,7 +740,7 @@ private:
     void ShutdownIncludeFile(int nCompileFileLevel);
     void TokenInitialize();
     void PushSRStack(int nState, int nRule, int nTerm, CScriptParseTreeNode* pCurrentTree);
-    int PopSRStack(int* nState, int* nRule, int* nTerm, CScriptParseTreeNode** pCurrentTree, CScriptParseTreeNode** pReturnTree);
+    BOOL PopSRStack(int* nState, int* nRule, int* nTerm, CScriptParseTreeNode** pCurrentTree, CScriptParseTreeNode** pReturnTree);
     void ModifySRStackReturnTree(CScriptParseTreeNode* pReturnTree);
     int GenerateParseTree();
     float ParseFloatFromTokenString();
@@ -846,8 +846,8 @@ public:
     CScriptCompilerStackEntry* m_pSRStack;
     int m_nSRStackEntries;
     int m_nSRStackStates;
-    int m_bCompileIdentifierList;
-    int m_bCompileIdentifierConstants;
+    BOOL m_bCompileIdentifierList;
+    BOOL m_bCompileIdentifierConstants;
     int m_nIdentifierListState;
     int m_nIdentifierListVector;
     int m_nIdentifierListEngineStructure;
@@ -887,7 +887,7 @@ public:
     int m_nNumEngineDefinedStructures;
     BOOL* m_pbEngineDefinedStructureValid;
     CExoString* m_psEngineDefinedStructureName;
-    int m_bAssignmentToVariable;
+    BOOL m_bAssignmentToVariable;
     BOOL m_bInStructurePart;
     BOOL m_bFunctionImp;
     CExoString m_sFunctionImpName;
@@ -953,7 +953,7 @@ private:
     void ClearSwitchLabelList();
     int GenerateCodeForSwitchLabels(CScriptParseTreeNode* pNode);
     int GenerateIdentifiersFromConstantVariables(CScriptParseTreeNode* pNode);
-    int FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode);
+    BOOL FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode);
     void AddVariableToStack(int nVariableType, CExoString* psVariableTypeName, BOOL bGenerateCode);
     void AddStructureToStack(const CExoString& sStructureName, BOOL bGenerateCode);
     void AddToSymbolTableVarStack(int nOccupiedIdentifier, int nStackCurrentDepth, int nGlobalVariableSize);

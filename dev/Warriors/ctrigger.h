@@ -77,7 +77,7 @@ public:
 
     BOOL m_bActive;                          // +0
     BOOL m_bSubCombatActive;                 // +4
-    int GetSubCombatActive() { return m_bSubCombatActive; }
+    BOOL GetSubCombatActive() { return m_bSubCombatActive; }
     BOOL m_bEnterable;                       // +8
     BOOL m_bExitable;                        // +12
     BOOL m_bInvulnerable;                    // +16
@@ -87,7 +87,7 @@ public:
     BOOL m_bStartActive;                     // +32
     void SetStartActive(BOOL bStartActive) { m_bStartActive = bStartActive; }
     BOOL m_bSubCombat;                       // +36
-    int GetSubCombat() { return m_bSubCombat; }
+    BOOL GetSubCombat() { return m_bSubCombat; }
     CExoArrayList<CObjectId> m_lParticipants; // +40
     CResRef m_cEnterScript;                 // +52
     CResRef m_cExitScript;                  // +68
@@ -391,7 +391,7 @@ public:
     ~CTriggerList() {}
 
     BOOL IsParticipant(BOOL bActiveOnly);
-    int HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
+    BOOL HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
     void AddToCombatAreas(BOOL bActiveOnly);
     CTrigger* GetCombatArea(int nIndex, BOOL bActiveOnly);
     void RemoveFromCombatAreas(BOOL bActiveOnly);

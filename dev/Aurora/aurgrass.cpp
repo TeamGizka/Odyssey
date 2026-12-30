@@ -127,13 +127,13 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
 {
     m_nTriangles = 0;
     m_nFlags = 0;
-    m_pTexture = 0;
+    m_pTexture = NULL;
     m_nGrassInfo = -1;
     m_pAABB = pAABB;
     m_nVertexPool = (unsigned long)-1;
     m_nTexturePool = (unsigned long)-1;
-    m_pVertices = 0;
-    if (pAABB != 0)
+    m_pVertices = NULL;
+    if (pAABB != NULL)
     {
         if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
         {
@@ -146,15 +146,15 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB, const Vector& vMinimum, const 
 {
     m_nTriangles = 0;
     m_nFlags = 0;
-    m_pTexture = 0;
+    m_pTexture = NULL;
     m_vBoundingBoxMinimum = vMinimum;
     m_vBoundingBoxMaximum = vMaximum;
     m_nGrassInfo = -1;
     m_pAABB = pAABB;
     m_nVertexPool = (unsigned long)-1;
     m_nTexturePool = (unsigned long)-1;
-    m_pVertices = 0;
-    if (pAABB != 0)
+    m_pVertices = NULL;
+    if (pAABB != NULL)
     {
         if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && enablelightmap)
         {
@@ -232,7 +232,7 @@ void CAurTriangleBin::DestroyGrassPolys()
     if (m_nFlags & GRASS_POLYS_BUILT)
     {
         delete[] m_pVertices;
-        m_pVertices = 0;
+        m_pVertices = NULL;
         D3DRender::DeletePool(GetVertexPool());
         m_nVertexPool = (unsigned long)-1;
         D3DRender::DeletePool(GetTexturePool());
@@ -281,10 +281,10 @@ void CAurTriangleBin::CreateArrays()
                            &m_nTexturePool);
     m_pVertices = new Vector[nVertices];
     if ((nVertices * sizeof(Vector) != 0 && m_nVertexPool == (unsigned long)-1) ||
-        (nTextureSize != 0 && m_nTexturePool == (unsigned long)-1) || m_pVertices == 0)
+        (nTextureSize != 0 && m_nTexturePool == (unsigned long)-1) || m_pVertices == NULL)
     {
         delete[] m_pVertices;
-        m_pVertices = 0;
+        m_pVertices = NULL;
         D3DRender::DeletePool(GetVertexPool());
         m_nVertexPool = (unsigned long)-1;
         D3DRender::DeletePool(GetTexturePool());
@@ -511,7 +511,7 @@ void CAurTriangleBin::SetupGrassRender()
     D3DRender::SetActiveTexture(1);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     D3DRender::SetActiveTexture(0);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, true, 0, 0, 0, 0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, true, NULL, NULL, NULL, NULL);
     float afColor[4];
     afColor[0] = 0.5f;
     afColor[1] = 0.5f;
@@ -530,7 +530,7 @@ void CAurTriangleBin::UnSetupGrassRender()
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     AurTextureGetNULL()->Bind();
     D3DRender::SetActiveTexture(0);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, false, 0, 0, 0, 0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, false, NULL, NULL, NULL, NULL);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
 }
 
@@ -565,7 +565,7 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
         }
         if (m_nFlags & MULTI_TEXTURE)
         {
-            if (m_pAABB->m_pTexture1 != 0 && !m_pAABB->m_pTexture1->IsInvalid())
+            if (m_pAABB->m_pTexture1 != NULL && !m_pAABB->m_pTexture1->IsInvalid())
             {
                 int nTextureStride = m_nVertexSize - sizeof(Vector);
                 D3DRender::SetVertexShaderConstant(94, 0.0f, 0.0f, 0.0f, fAlpha);
@@ -810,7 +810,7 @@ char* grassprobability(char* sArguments)
 // PC 0x00611420
 CAurTriangleListElem::CAurTriangleListElem()
 {
-    m_pFace = 0;
+    m_pFace = NULL;
     m_nBlades = 0;
 }
 

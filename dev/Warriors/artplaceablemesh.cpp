@@ -116,7 +116,7 @@ CArtPlaceableMesh::~CArtPlaceableMesh()
 }
 
 // PC 0x00403CB0
-int CArtPlaceableMesh::Init(int nMeshes)
+BOOL CArtPlaceableMesh::Init(int nMeshes)
 {
     BOOL bResult = FALSE;
     if (nMeshes > 0)
@@ -136,14 +136,14 @@ int CArtPlaceableMesh::Init(int nMeshes)
 }
 
 // PC 0x00402D90
-int CArtPlaceableMesh::SetActiveMesh(int nMesh)
+BOOL CArtPlaceableMesh::SetActiveMesh(int nMesh)
 {
     if (nMesh < 0 || nMesh >= m_nMeshes)
     {
-        return 0;
+        return FALSE;
     }
     m_nActiveMesh = nMesh;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x00402DB0
@@ -196,29 +196,29 @@ int CArtPlaceableMesh::LoadMesh()
 }
 
 // PC 0x00402F30
-int CArtPlaceableMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const float& fMinHeight,
-                                      const float& fMaxHeight, const float& fRadius, CWalkHitInfo* pHitInfo)
+BOOL CArtPlaceableMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const float& fMinHeight,
+                                       const float& fMaxHeight, const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     if (m_nActiveMesh < 0 || m_nActiveMesh >= m_nMeshes)
     {
-        return 1;
+        return TRUE;
     }
     return m_pMeshes[m_nActiveMesh].NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, pHitInfo);
 }
 
 // PC 0x00402F80
-int CArtPlaceableMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
-                                      const Vector& vMax, const float& fRadius, CWalkHitInfo* pHitInfo)
+BOOL CArtPlaceableMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
+                                       const Vector& vMax, const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     if (m_nActiveMesh < 0 || m_nActiveMesh >= m_nMeshes)
     {
-        return 1;
+        return TRUE;
     }
     return m_pMeshes[m_nActiveMesh].NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
 // PC 0x00402FB0
-int CArtPlaceableMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
+BOOL CArtPlaceableMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
 {
     if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
     {
@@ -226,11 +226,11 @@ int CArtPlaceableMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
     }
     vMin.m_fX = vMin.m_fY = vMin.m_fZ = 0.0f;
     vMax.m_fX = vMax.m_fY = vMax.m_fZ = 0.0f;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00402FF0
-int CArtPlaceableMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
+BOOL CArtPlaceableMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
 {
     if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
     {
@@ -238,29 +238,29 @@ int CArtPlaceableMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
     }
     vMin.m_fX = vMin.m_fY = vMin.m_fZ = 0.0f;
     vMax.m_fX = vMax.m_fY = vMax.m_fZ = 0.0f;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00403030
-int CArtPlaceableMesh::GetMeshLocalCenter(Vector& vCenter)
+BOOL CArtPlaceableMesh::GetMeshLocalCenter(Vector& vCenter)
 {
     if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
     {
         return m_pMeshes[m_nActiveMesh].GetMeshLocalCenter(vCenter);
     }
     vCenter = Vector(0.0f, 0.0f, 0.0f);
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00403090
-int CArtPlaceableMesh::GetMeshRadius(float& fRadius)
+BOOL CArtPlaceableMesh::GetMeshRadius(float& fRadius)
 {
     if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
     {
         return m_pMeshes[m_nActiveMesh].GetMeshRadius(fRadius);
     }
     fRadius = 0.0f;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x004030C0
@@ -324,7 +324,7 @@ CStateMesh::~CStateMesh()
 }
 
 // PC 0x00403D80
-int CStateMesh::InitWalkTos(int nWalkTos)
+BOOL CStateMesh::InitWalkTos(int nWalkTos)
 {
     BOOL bResult = FALSE;
     if (nWalkTos > 0)
@@ -1120,19 +1120,19 @@ void CStateMesh::ComputeMeshNormals()
 }
 
 // PC 0x00403910
-int CStateMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
+BOOL CStateMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
 {
     if (!m_vBoundingBoxMin.IsZero() && !m_vBoundingBoxMax.IsZero())
     {
         vMin = m_vBoundingBoxMin;
         vMax = m_vBoundingBoxMax;
-        return 1;
+        return TRUE;
     }
 
     BOOL bFound = FALSE;
     if (m_pVertices == NULL)
     {
-        return 0;
+        return FALSE;
     }
     for (int nVertex = 0; nVertex < m_nVertexCount; nVertex++)
     {
@@ -1177,7 +1177,7 @@ int CStateMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
 }
 
 // PC 0x00403B00
-int CStateMesh::GetMeshLocalCenter(Vector& vCenter)
+BOOL CStateMesh::GetMeshLocalCenter(Vector& vCenter)
 {
     Vector vMin;
     Vector vMax;
@@ -1196,7 +1196,7 @@ int CStateMesh::GetMeshLocalCenter(Vector& vCenter)
 }
 
 // PC 0x00403BC0
-int CStateMesh::GetMeshRadius(float& fRadius)
+BOOL CStateMesh::GetMeshRadius(float& fRadius)
 {
     Vector vMin;
     Vector vMax;

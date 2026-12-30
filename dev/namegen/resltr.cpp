@@ -27,7 +27,7 @@ BOOL CResLTR::OnResourceFreed()
     unsigned char i;
     unsigned char j;
 
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     if (m_pnLetterTable != NULL)
     {
         delete m_pnLetterTable;
@@ -135,7 +135,7 @@ BOOL CResLTR::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
@@ -155,15 +155,15 @@ BOOL CResLTR::OnResourceServiced()
     m_pnLetterTable = new float[m_pLTRData->m_nLetterCount];
     m_pnLetterTable2 = new float[m_pLTRData->m_nLetterCount];
     m_pnLetterTable3 = new float[m_pLTRData->m_nLetterCount];
-    if (m_pnLetterTable == 0)
+    if (m_pnLetterTable == NULL)
     {
         return FALSE;
     }
-    if (m_pnLetterTable2 == 0)
+    if (m_pnLetterTable2 == NULL)
     {
         return FALSE;
     }
-    if (m_pnLetterTable3 == 0)
+    if (m_pnLetterTable3 == NULL)
     {
         return FALSE;
     }
@@ -171,8 +171,8 @@ BOOL CResLTR::OnResourceServiced()
     m_ppnLetterTable = new float*[m_pLTRData->m_nLetterCount];
     m_ppnLetterTable2 = new float*[m_pLTRData->m_nLetterCount];
     m_ppnLetterTable3 = new float*[m_pLTRData->m_nLetterCount];
-    if (m_ppnLetterTable == 0 || m_ppnLetterTable2 == 0 ||
-        m_ppnLetterTable3 == 0)
+    if (m_ppnLetterTable == NULL || m_ppnLetterTable2 == NULL ||
+        m_ppnLetterTable3 == NULL)
     {
         return FALSE;
     }
@@ -184,8 +184,8 @@ BOOL CResLTR::OnResourceServiced()
                 new float[m_pLTRData->m_nLetterCount];
             m_ppnLetterTable3[i] =
                 new float[m_pLTRData->m_nLetterCount];
-            if (m_ppnLetterTable[i] == 0 || m_ppnLetterTable2[i] == 0 ||
-                m_ppnLetterTable3[i] == 0)
+            if (m_ppnLetterTable[i] == NULL || m_ppnLetterTable2[i] == NULL ||
+                m_ppnLetterTable3[i] == NULL)
             {
                 return FALSE;
             }
@@ -195,8 +195,8 @@ BOOL CResLTR::OnResourceServiced()
     m_pppnLetterTable = new float**[m_pLTRData->m_nLetterCount];
     m_pppnLetterTable2 = new float**[m_pLTRData->m_nLetterCount];
     m_pppnLetterTable3 = new float**[m_pLTRData->m_nLetterCount];
-    if (m_pppnLetterTable == 0 || m_pppnLetterTable2 == 0 ||
-        m_pppnLetterTable3 == 0)
+    if (m_pppnLetterTable == NULL || m_pppnLetterTable2 == NULL ||
+        m_pppnLetterTable3 == NULL)
     {
         return FALSE;
     }
@@ -209,8 +209,8 @@ BOOL CResLTR::OnResourceServiced()
                 new float*[m_pLTRData->m_nLetterCount];
             m_pppnLetterTable3[i] =
                 new float*[m_pLTRData->m_nLetterCount];
-            if (m_pppnLetterTable[i] == 0 || m_pppnLetterTable2[i] == 0 ||
-                m_pppnLetterTable3[i] == 0)
+            if (m_pppnLetterTable[i] == NULL || m_pppnLetterTable2[i] == NULL ||
+                m_pppnLetterTable3[i] == NULL)
             {
                 return FALSE;
             }
@@ -222,9 +222,9 @@ BOOL CResLTR::OnResourceServiced()
                     new float[m_pLTRData->m_nLetterCount];
                 m_pppnLetterTable3[i][j] =
                     new float[m_pLTRData->m_nLetterCount];
-                if (m_pppnLetterTable[i][j] == 0 ||
-                    m_pppnLetterTable2[i][j] == 0 ||
-                    m_pppnLetterTable3[i][j] == 0)
+                if (m_pppnLetterTable[i][j] == NULL ||
+                    m_pppnLetterTable2[i][j] == NULL ||
+                    m_pppnLetterTable3[i][j] == NULL)
                 {
                     return FALSE;
                 }
@@ -278,6 +278,6 @@ BOOL CResLTR::OnResourceServiced()
     {
         return FALSE;
     }
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }

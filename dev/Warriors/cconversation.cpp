@@ -222,14 +222,14 @@ void CConversation::Cleanup()
 //
 
 // PC 0x0044D300
-BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
+BOOL CConversation::LoadConversation(CResGFF* pGFF, BOOL bLoadReplies)
 {
     CResStruct cTopLevel;
     CResStruct cEntry;
     CResStruct cLink;
     CResList lList;
     CResList lSubList;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned long i;
     unsigned long j;
 
@@ -459,7 +459,7 @@ void CConversation::SetOwnerForCamera(unsigned long oidOwner)
 //
 
 // PC 0x0044E310
-CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpeaker)
+CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, BOOL bSpeaker)
 {
     unsigned long oidObject;
 
@@ -575,7 +575,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
 }
 
 // PC 0x0044E610
-BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber)
+BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript, BOOL bReverseCond, int nDesignerNumber)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
 
@@ -763,7 +763,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned
 //
 
 // PC 0x0044F290
-BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEntry, int bOneLiner)
+BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEntry, BOOL bOneLiner)
 {
     CExoString sVoiceOver;
 
@@ -1126,7 +1126,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
 }
 
 // PC 0x0044EBA0
-BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long nReply, int bEscape, unsigned long nEntry)
+BOOL CConversation::HandleReply(BOOL bPlayer, CGameObject* pOwner, unsigned long nReply, BOOL bEscape, unsigned long nEntry)
 {
     if (!bEscape && nEntry != m_nCurrentEntry)
     {
@@ -1327,7 +1327,7 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
 }
 
 // PC 0x0044EF40
-void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, unsigned long oidLastSpeaker, float& fDuration, int bBark, int bSkippable, int bClear)
+void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, unsigned long oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear)
 {
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (pSpeaker)
@@ -1344,7 +1344,7 @@ void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocS
 }
 
 // PC 0x0044F070
-void CConversation::ModifyNonConversationGUIs(int bVisible)
+void CConversation::ModifyNonConversationGUIs(BOOL bVisible)
 {
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
     {

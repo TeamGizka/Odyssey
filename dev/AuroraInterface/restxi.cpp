@@ -24,7 +24,7 @@ BOOL CResTXI::IsLoaded()
 }
 BOOL CResTXI::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_nTXISize = 0;
     m_pTXIData = NULL;
     return TRUE;
@@ -35,12 +35,12 @@ BOOL CResTXI::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
     m_nTXISize = m_nSize;
     m_pTXIData = (unsigned char*)m_pResource;
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }

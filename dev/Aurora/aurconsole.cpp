@@ -44,14 +44,14 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize,
         pOpenResource->m_nDataLeft = -1 - nSize;
     }
 
-    if (pnSize != 0)
+    if (pnSize != NULL)
     {
         *pnSize = nSize;
     }
 
     pOpenResource->m_nResType = nResType;
 
-    if (pnResType != 0)
+    if (pnResType != NULL)
     {
         *pnResType = nResType;
     }
@@ -62,15 +62,15 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize,
 
 OpenResource::OpenResource(int nBufferSize)
 {
-    m_pFile = 0;
+    m_pFile = NULL;
     m_nLines = -1;
     m_nBufferSize = nBufferSize;
-    m_pBuffer = 0;
-    m_pData = 0;
+    m_pBuffer = NULL;
+    m_pData = NULL;
     m_nDataLeft = 0;
     m_nResType = 0;
     m_nBytesRead = 0;
-    m_pResource = 0;
+    m_pResource = NULL;
 }
 
 OpenResource::~OpenResource()
@@ -84,14 +84,14 @@ OpenResource::~OpenResource()
 // PC 0x00613CD0
 void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
 {
-    if (sExtension == 0)
+    if (sExtension == NULL)
     {
         sExtension = "";
     }
 
     if (AurGetResource != 0)
     {
-        OpenResource* pResource = GetOpenResource(sName, sExtension, pnSize, 0);
+        OpenResource* pResource = GetOpenResource(sName, sExtension, pnSize, NULL);
 
         if (pResource != NULL)
         {
@@ -303,10 +303,10 @@ char* AurResGetNextLine()
 
     if (Resources.m_pList[Resources.GetSize() - 1]->m_pFile != NULL)
     {
-        return getnextline_file(0);
+        return getnextline_file(NULL);
     }
 
-    return getnextline_res(0);
+    return getnextline_res(NULL);
 }
 // PC 0x00613B80
 char* AurResGetNextLine(void* pResource)

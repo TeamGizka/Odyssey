@@ -493,8 +493,8 @@ public:
 
     AABB()
     {
-        m_pRightChild = 0;
-        m_pLeftChild = 0;
+        m_pRightChild = NULL;
+        m_pLeftChild = NULL;
         m_nFaceIndex = INTERNAL_NODE;
         m_nSplitMask = 0;
     }

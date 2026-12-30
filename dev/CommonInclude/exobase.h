@@ -207,9 +207,9 @@ class CExoLinkedListNode
 public:
     CExoLinkedListNode()
     {
-        m_pData = 0;
-        m_pNext = 0;
-        m_pPrev = 0;
+        m_pData = NULL;
+        m_pNext = NULL;
+        m_pPrev = NULL;
     }
 
     CExoLinkedListNode* m_pPrev;
@@ -222,8 +222,8 @@ class CExoLinkedList
 public:
     CExoLinkedList()
     {
-        m_pTail = 0;
-        m_pHead = 0;
+        m_pTail = NULL;
+        m_pHead = NULL;
         m_nCount = 0;
     }
     ~CExoLinkedList();
@@ -240,24 +240,24 @@ public:
 
     void* GetHead() const
     {
-        if (m_pHead == 0)
+        if (m_pHead == NULL)
         {
-            return 0;
+            return NULL;
         }
         return m_pHead->m_pData;
     }
     void* GetTail() const
     {
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
-            return 0;
+            return NULL;
         }
         return m_pTail->m_pData;
     }
     CExoLinkedListNode* GetHeadPos() const { return m_pHead; }
     CExoLinkedListNode* GetTailPos() const { return m_pTail; }
     unsigned long Count() const { return m_nCount; }
-    int IsEmpty() const { return m_nCount == 0; }
+    BOOL IsEmpty() const { return m_nCount == 0; }
 
     CExoLinkedListNode* m_pHead;
     CExoLinkedListNode* m_pTail;
@@ -621,7 +621,7 @@ public:
     void ReadAsync(void* pData, unsigned long nSize, unsigned long nCount);
     BOOL ReadAsyncComplete(BOOL bWait);
     unsigned long ReadAsyncBytesRead();
-    int CloseAsync();
+    BOOL CloseAsync();
     unsigned int Write(const void* pData, unsigned long nSize, unsigned long nCount);
     unsigned long Write(const char* szText);
     unsigned long Write(const CExoString& sText);
@@ -741,11 +741,11 @@ public:
     }
     unsigned long GetStringRef() const { return m_dwStringRef; }
     void SetTlkFlags(int nTlkFlags) { m_nTlkFlags = nTlkFlags; }
-    int QuickCompare(const CExoLocString& lsString) const;
+    BOOL QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
     // PC 0x00423950
-    int IsEmpty() const { return m_dwStringRef == STRREF_INVALID && m_sString.IsEmpty(); }
+    BOOL IsEmpty() const { return m_dwStringRef == STRREF_INVALID && m_sString.IsEmpty(); }
     CExoString m_sString;
     unsigned long m_dwStringRef;
     int m_nTlkFlags;

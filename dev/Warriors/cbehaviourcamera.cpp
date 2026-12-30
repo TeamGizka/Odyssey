@@ -90,7 +90,7 @@ extern int WindowActive;
 extern unsigned char* g_KeyState;
 extern CAurScene* g_pScene;
 
-static int KingdomHandleInputWasCalled = FALSE;       // PC 0x0076C5B0, the look input counts this frame
+static BOOL KingdomHandleInputWasCalled = FALSE;      // PC 0x0076C5B0, the look input counts this frame
 float CameraLookUp = 30.0f;
 float CameraLookDown = 30.0f;
 float CameraRotate = 90.0f;
@@ -1094,7 +1094,7 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
 // PC 0x004215A0
 void CCameraKingdom::OrbitCam(float fTurn, float fLook)
 {
-    int bPanelOpen = g_pAppBase && g_pAppBase->GetGuiManager() && g_pAppBase->GetGuiManager()->AsWarriorsManager() &&
+    BOOL bPanelOpen = g_pAppBase && g_pAppBase->GetGuiManager() && g_pAppBase->GetGuiManager()->AsWarriorsManager() &&
         (g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_STYLE_SELECT_QUICK) ||
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HIDE_LOAD) ||
          g_pAppBase->GetGuiManager()->AsWarriorsManager()->IsPanelOpen(PANEL_HINT) ||
@@ -1263,7 +1263,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
 }
 
 // PC 0x00421CB0
-void CCameraKingdom::SetDefaultCamPosition(int bInstant)
+void CCameraKingdom::SetDefaultCamPosition(BOOL bInstant)
 {
     if (m_pTarget != NULL && m_pCamera != NULL)
     {
@@ -1282,11 +1282,11 @@ BOOL CCameraKingdom::HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo
 int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
 {
     int nHit = CAMERA_HIT_NONE;
-    int bPlaceablesClear = TRUE;
+    BOOL bPlaceablesClear = TRUE;
     Vector vPlaceableHit(0.0f, 0.0f, 0.0f);
     float fPlaceableDistance = FLT_MAX;
     Vector vCreatureHit(0.0f, 0.0f, 0.0f);
-    int bRoomClear = TRUE;
+    BOOL bRoomClear = TRUE;
     Vector vRoomHit(0.0f, 0.0f, 0.0f);
     float fRoomDistance = FLT_MAX;
     CWalkHitInfo cHitInfo;
@@ -1389,7 +1389,7 @@ Vector CCameraKingdom::ClipCamera(Vector& vPosition)
 }
 
 // PC 0x00420910
-float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, int bFollow)
+float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, BOOL bFollow)
 {
     if (!bFollow || m_bFixedHeight)
     {
@@ -1426,7 +1426,7 @@ float CCameraKingdom::GetDesiredCameraHeight(Vector vPosition, int bFollow)
 }
 
 // PC 0x00420A30
-Vector CCameraKingdom::GetCameraPosition(Vector vPosition, int bInstant)
+Vector CCameraKingdom::GetCameraPosition(Vector vPosition, BOOL bInstant)
 {
     Vector vCamera(0.0f, 0.0f, 0.0f);
     Vector vDirection = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation;
@@ -1499,7 +1499,7 @@ int CCameraKingdom::Control(float fTimeStep)
         Vector vHook;
         m_pTarget->GetPartPosition(CAMERA_HOOK, &vHook, NULL);
         m_vTargetPosition = vHook;
-        if (m_vTargetPosition.m_fZ - m_pTarget->GetPosition().m_fZ > KINGDOM_CAMERA_MAX_HEIGHT && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() != 0)
+        if (m_vTargetPosition.m_fZ - m_pTarget->GetPosition().m_fZ > KINGDOM_CAMERA_MAX_HEIGHT && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() != FALSE)
         {
             m_vTargetPosition.m_fZ = m_pTarget->GetPosition().m_fZ + KINGDOM_CAMERA_MAX_HEIGHT;
         }
@@ -1543,7 +1543,7 @@ int CCameraKingdom::Control(float fTimeStep)
 }
 
 // PC 0x00422B90
-void CCameraKingdom::Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, int bReset)
+void CCameraKingdom::Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, BOOL bReset)
 {
     if (bReset)
     {
@@ -1642,7 +1642,7 @@ Vector CCameraTrackFollower::Activate(CCameraParameters* pParameters, CAurObject
         Vector vCamera = m_pCamera->GetPosition();
         m_pTrack->ComputeTrackDirection();
         m_pTrack->SetCurrentCurve(0);
-        if (m_pTrack->m_bStationary == 1)
+        if (m_pTrack->m_bStationary == TRUE)
         {
             m_pTrack->BezierGetPointOnCurve(0, 0.0f, &vPosition);
         }
@@ -1702,7 +1702,7 @@ int CCameraTrackFollower::Control(float fTimeStep)
             m_vTargetPosition = vHook;
         }
         m_vTargetPosition.m_fZ += m_fTargetHeight;
-        if (m_pTrack->m_bStationary == 0)
+        if (m_pTrack->m_bStationary == FALSE)
         {
             Vector vPosition;
             GetCameraPointOnTrack(&vPosition);
@@ -2068,7 +2068,7 @@ int CCameraTransition::Control(float fTimeStep)
     {
         float fBlend = GetBlendFactor(fTimeStep);
         Vector vPosition;
-        if (m_pTrack && m_pTrack->m_bStationary == 1)
+        if (m_pTrack && m_pTrack->m_bStationary == TRUE)
         {
             vPosition = m_pCamera->GetPosition() + m_vMove * fBlend;
         }
@@ -2084,7 +2084,7 @@ int CCameraTransition::Control(float fTimeStep)
         }
         if (m_fElapsed >= m_fDuration)
         {
-            if (m_pTrack && m_pTrack->m_bStationary == 0)
+            if (m_pTrack && m_pTrack->m_bStationary == FALSE)
             {
                 m_pCamera->SetPosition(vPosition);
             }
@@ -2184,7 +2184,7 @@ void CCameraTransition::PointToTarget(float fTimeStep)
 }
 
 // PC 0x0041F920
-void CCameraTransition::SetTransitionToHeadCam(int bHeadCam)
+void CCameraTransition::SetTransitionToHeadCam(BOOL bHeadCam)
 {
     m_bFadeTarget = bHeadCam;
     m_bToHeadCam = bHeadCam;

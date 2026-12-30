@@ -27,7 +27,7 @@ int totalexplosionemitters = 0;
 int totalsingleemitters = 0;
 int totallightningemitters = 0;
 
-void* PartEmitter::cm_pvParticlePoolBuffer = 0;
+void* PartEmitter::cm_pvParticlePoolBuffer = NULL;
 unsigned int PartEmitter::cm_nPoolSize = 1000;
 List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 List<Particle*> PartEmitter::cm_lstDeadParticles;
@@ -123,7 +123,7 @@ void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void
     PartEmitter* pEmitter = (PartEmitter*)pData;
     for (int i = 0; i < pEmitter->m_lstChildren.m_nCount; i++)
     {
-        if (pEmitter->m_lstChildren[i]->AsPartReference() != 0)
+        if (pEmitter->m_lstChildren[i]->AsPartReference() != NULL)
         {
             pEmitter->m_pTarget = pEmitter->m_lstChildren[i]->AsPartReference()->m_pReferenceObject;
             pEmitter->CalculateRadius();
@@ -177,7 +177,7 @@ unsigned char MdlNodeEmitter::IsInheriting()
 
 bool PartEmitter::IsInheritingLocal()
 {
-    return m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
+    return m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal();
 }
 
 // PC 0x0062FA50
@@ -490,20 +490,20 @@ void Particle::inheritVelocity(float fTime)
 ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
     : Particle(pEmitter, fTime)
 {
-    if (pEmitter != 0)
+    if (pEmitter != NULL)
     {
         char* sChunkName = static_cast<MdlNodeEmitter*>(pEmitter->m_pNode)->m_sChunkName;
-        if (sChunkName != 0)
+        if (sChunkName != NULL)
         {
-            m_pGob = static_cast<Gob*>(NewCAurObject(sChunkName, "", 0, 0, 0));
+            m_pGob = static_cast<Gob*>(NewCAurObject(sChunkName, "", NULL, NULL, NULL));
         }
         else
         {
-            m_pGob = 0;
+            m_pGob = NULL;
             sChunkName = "";
         }
 
-        if (m_pGob == 0)
+        if (m_pGob == NULL)
         {
             char sMessage[256];
             safesprintf(sMessage, sizeof(sMessage),
@@ -527,11 +527,11 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
 {
     Particle::initialize(pEmitter, fTime, 1.0f);
 
-    if (m_pGob != 0)
+    if (m_pGob != NULL)
     {
         m_pGob->AttachToScene(currentscene, 3);
         m_pGob->SetObjectScale(fScale, true);
-        m_pGob->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, 0);
+        m_pGob->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, NULL);
         m_pGob->SetPosition(m_vPosition);
         m_pGob->SetOrientation(Quaternion(m_vHeading, m_fRotation) * m_qOrientation);
     }
@@ -593,7 +593,7 @@ PartEmitter::PartEmitter(MdlNode* pNode)
     m_pWindManager = 0;
     m_pHitInfo = &g_EmitterHitInfo;
     totalemitters++;
-    if (cm_pvParticlePoolBuffer == 0)
+    if (cm_pvParticlePoolBuffer == NULL)
         cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
 }
 // PC 0x0063A510
@@ -660,7 +660,7 @@ void PartEmitter::Initialize()
     m_bStarted = false;
     if (pNode->m_EmitterFlags.m_bPointToPoint)
     {
-        if (m_pAurObject != 0)
+        if (m_pAurObject != NULL)
             m_pEmitterTargetCallback = m_pAurObject->RegisterIDCallBack(
                 SetEmitterTarget, AURORA_EVENT_EMITTER_TARGET, this, 10.0f, true);
     }
@@ -673,7 +673,7 @@ void PartEmitter::Initialize()
     else
         m_nBlendMode = BLEND_OTHER;
 
-    m_EmitterMaterial.InitializeTextures(pNode->m_sTexture, 0, 0, 0);
+    m_EmitterMaterial.InitializeTextures(pNode->m_sTexture, NULL, NULL, NULL);
     m_fLightningElapsed = EMITTER_INITIAL_ELAPSED_TIME;
     m_fControlPointElapsed = EMITTER_INITIAL_ELAPSED_TIME;
     m_vSpawnRemainder = Vector(0.0f, 0.0f, 0.0f);
@@ -738,7 +738,7 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
     if (pNode->m_sChunkName[0] != 0)
     {
         Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
-        if (pGob != 0)
+        if (pGob != NULL)
         {
             m_pHitInfo->m_lIgnoreObjects.Add(pGob);
         }
@@ -766,7 +766,7 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
         }
         if (bSettle)
         {
-            pParticle->m_bSettled = 1;
+            pParticle->m_bSettled = true;
             pParticle->m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
             pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), m_pHitInfo->m_vOutputNormal);
             pParticle->m_vHeading = m_pHitInfo->m_vOutputNormal;
@@ -824,7 +824,7 @@ void PartEmitter::moveParticlesP2PBezier(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != NULL)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -908,7 +908,7 @@ void PartEmitter::moveParticlesP2PGrav(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != NULL)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -993,7 +993,7 @@ void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != 0)
+    else if (pNode->IsNodeInheritingLocal() && m_pAurObject != NULL)
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -1066,7 +1066,7 @@ void PartEmitter::moveParticlesStandard(float fTimeStep, List<int>& lstDead)
 // PC 0x00635810
 void PartEmitter::AddDeadParticle(Particle* pParticle)
 {
-    if (pParticle == 0)
+    if (pParticle == NULL)
         return;
 
     if (pParticle->AsChunkyParticle())
@@ -1133,10 +1133,10 @@ void PartEmitter::RenderFunc()
         for (int i = 0; i < m_lstActive.m_nCount; i++)
         {
             ChunkyParticle* pParticle = static_cast<ChunkyParticle*>(m_lstActive[i]);
-            if (pParticle->m_pGob != 0)
+            if (pParticle->m_pGob != NULL)
             {
                 pParticle->m_pGob->SetPosition(pParticle->m_vPosition);
-                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == 0)
+                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == false)
                 {
                     pParticle->m_pGob->SetOrientation(Quaternion(pParticle->m_vHeading, pParticle->m_fRotation) *
                                                       pParticle->m_qOrientation);
@@ -1147,7 +1147,7 @@ void PartEmitter::RenderFunc()
     else if (m_nRenderMode == Linked)
     {
         LightningEmitter* pLightning = AsLightningEmitter();
-        if (pLightning != 0)
+        if (pLightning != NULL)
         {
             if (m_pTarget == 0)
             {
@@ -2005,14 +2005,14 @@ void PartEmitter::StartEmitterLayer()
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, true, 0, 0, 0, 0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, true, NULL, NULL, NULL, NULL);
 }
 // PC 0x00632310
 void PartEmitter::StopEmitterLayer()
 {
     D3DRender::SetDepthMask(TRUE);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, false, 0, 0, 0, 0);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, false, NULL, NULL, NULL, NULL);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_NORMAL);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
@@ -2113,7 +2113,7 @@ void LightningEmitter::CalculateRadius()
 void PartEmitter::CalculateRadius()
 {
     if (m_lstActive.m_nCount == 0 && (m_fBirthRate == 0.0f || m_nUpdateMode == UPDATE_EXPLOSION) &&
-        (m_nUpdateMode != UPDATE_EXPLOSION || m_bDetonated != 1))
+        (m_nUpdateMode != UPDATE_EXPLOSION || m_bDetonated != true))
     {
         m_fRadius = 0.0f;
         return;
@@ -2128,7 +2128,7 @@ void PartEmitter::CalculateRadius()
         m_fRadius = fXSize > fYSize ? fXSize : fYSize;
 
         float fSpeed = m_fVelocity + m_fVelocityRandom;
-        if (currentscene != 0)
+        if (currentscene != NULL)
         {
             fSpeed += magnitude(currentscene->m_pWindManager->GetGlobalWindNoPoint(m_vOrigin, 1.0f, false));
         }
@@ -2176,7 +2176,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_vXAxis = m_qOrientation.xdir();
         m_vYAxis = m_qOrientation.ydir();
         m_vDirection = m_qOrientation.zdir();
-        if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
+        if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
         {
             m_vInheritPosition = m_pAurObject->m_vPosition;
         }
@@ -2186,16 +2186,16 @@ void PartEmitter::AnimateParticles(float fTimeStep)
             m_pParent->GetWorld(m_vInheritPosition, qOrientation);
         }
         LightningEmitter* pLightning = AsLightningEmitter();
-        if (pLightning != 0 && m_pTarget != 0)
+        if (pLightning != NULL && m_pTarget != 0)
         {
             Vector vDirection = m_pTarget->GetPosition() - m_vOrigin;
             pLightning->m_vTargetDirection = vDirection;
             pLightning->m_vStart = m_vOrigin;
         }
-        m_bStarted = 1;
+        m_bStarted = true;
     }
 
-    if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
+    if (m_pAurObject != NULL && static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal())
     {
         m_vLastInheritPosition = m_vInheritPosition;
         m_vInheritPosition = m_pAurObject->m_vPosition;
@@ -2207,7 +2207,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_pParent->GetWorld(m_vInheritPosition, qOrientation);
     }
 
-    if ((m_pAurObject == 0 || !static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal()) &&
+    if ((m_pAurObject == NULL || !static_cast<MdlNodeEmitter*>(m_pNode)->IsNodeInheritingLocal()) &&
         !pNode->IsInheritingPart())
     {
         m_vLastOrigin = m_vOrigin;
@@ -2290,7 +2290,7 @@ void PartEmitter::SetupRenderProperties(bool* pbRestore)
     }
     if (bDisableFog)
     {
-        *pbRestore = D3DRender::IsEnabled(Aurora::ENABLE_FOG) != 0;
+        *pbRestore = D3DRender::IsEnabled(Aurora::ENABLE_FOG) != false;
         D3DRender::Disable(Aurora::ENABLE_FOG);
     }
 }
@@ -2348,9 +2348,9 @@ void PartEmitter::chkParticleLife(float fTimeStep)
                     if (bChunky)
                     {
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
-                        if (pGob != 0)
+                        if (pGob != NULL)
                         {
-                            pGob->AttachToScene(0, 3);
+                            pGob->AttachToScene(NULL, 3);
                         }
                     }
                     m_lstActive.m_nCount--;
@@ -2399,7 +2399,7 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
     {
         pParticle = new Particle(this, fTime);
     }
-    if (pParticle != 0)
+    if (pParticle != NULL)
     {
         pParticle->initialize(this, fTime, fScale);
         chkRandom(pParticle);
@@ -2426,7 +2426,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
-    else if (m_pAurObject != 0 && pNode->IsNodeInheritingLocal())
+    else if (m_pAurObject != NULL && pNode->IsNodeInheritingLocal())
     {
         pfnInherit = &PartEmitter::moveParticleInheritLocal;
     }
@@ -2483,9 +2483,9 @@ void PartEmitter::AgeParticles(float fTimeStep)
                     if (bChunky)
                     {
                         Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
-                        if (pGob != 0)
+                        if (pGob != NULL)
                         {
-                            pGob->AttachToScene(0, 3);
+                            pGob->AttachToScene(NULL, 3);
                         }
                     }
                     m_lstActive.m_nCount--;
@@ -2661,7 +2661,7 @@ void FountainEmitter::Update(float fTimeStep)
     float fBirthRate = m_fBirthRate;
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
     float fScale;
-    if (m_pAurObject != 0)
+    if (m_pAurObject != NULL)
     {
         fScale = m_pAurObject->m_fScale;
     }
@@ -2696,7 +2696,7 @@ void FountainEmitter::Update(float fTimeStep)
             for (int i = 0; i < nParticles; i++)
             {
                 Particle* pParticle = GetNewParticle(fTimeStep, fScale);
-                if (pParticle != 0)
+                if (pParticle != NULL)
                 {
                     m_lstActive.Add(pParticle);
                     if (m_fXSize == 0.0f && m_fYSize == 0.0f)
@@ -2716,7 +2716,7 @@ void FountainEmitter::Update(float fTimeStep)
                 for (int i = 0; i < nParticles; i++)
                 {
                     Particle* pParticle = GetNewParticle(fTimeStep, fScale);
-                    if (pParticle != 0)
+                    if (pParticle != NULL)
                     {
                         m_lstActive.Add(pParticle);
                     }
@@ -2740,7 +2740,7 @@ void ExplosionEmitter::Update(float fTimeStep)
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
     int nParticles = (int)m_fBirthRate;
     float fScale;
-    if (m_pAurObject != 0)
+    if (m_pAurObject != NULL)
     {
         fScale = m_pAurObject->m_fScale;
     }
@@ -2765,7 +2765,7 @@ void ExplosionEmitter::Update(float fTimeStep)
         for (int i = 0; i < nParticles; i++)
         {
             Particle* pParticle = GetNewParticle(fTimeStep, fScale);
-            if (pParticle != 0)
+            if (pParticle != NULL)
             {
                 m_lstActive.Add(pParticle);
             }
@@ -2803,7 +2803,7 @@ void SingleEmitter::Update(float fTimeStep)
                 for (int i = 0; i < nCount; i++)
                 {
                     pParticle = GetNewParticle(fTimeStep, 1.0f);
-                    if (pParticle != 0)
+                    if (pParticle != NULL)
                     {
                         pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
                         m_lstActive.Add(pParticle);
@@ -2813,7 +2813,7 @@ void SingleEmitter::Update(float fTimeStep)
             else
             {
                 pParticle = GetNewParticle(fTimeStep, 1.0f);
-                if (pParticle != 0)
+                if (pParticle != NULL)
                 {
                     m_lstActive.Add(pParticle);
                 }
@@ -2829,7 +2829,7 @@ void SingleEmitter::Update(float fTimeStep)
                     for (int i = nActive; i < nCount; i++)
                     {
                         pParticle = GetNewParticle(fTimeStep, 1.0f);
-                        if (pParticle != 0)
+                        if (pParticle != NULL)
                         {
                             pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
                             m_lstActive.Add(pParticle);
@@ -2905,7 +2905,7 @@ void LightningEmitter::Initialize()
 {
     PartEmitter::Initialize();
     m_fLifeTime = 1.0f;
-    if (m_pAurObject != 0)
+    if (m_pAurObject != NULL)
     {
         m_pEmitterTargetCallback = m_pAurObject->RegisterIDCallBack(SetEmitterTarget, AURORA_EVENT_EMITTER_TARGET,
                                                                     this, 10.0f, true);
@@ -3116,7 +3116,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     while (m_lstActive.m_nCount < nParticles)
     {
         Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
-        if (pParticle == 0)
+        if (pParticle == NULL)
         {
             break;
         }
@@ -3357,7 +3357,7 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
         if (pScene->IsAnimating())
         {
             float fTime = min(fTimeStep, 0.1f);
-            if (pGob != 0)
+            if (pGob != NULL)
             {
                 fTime *= pGob->GetAnimationSpeed() * pGob->GetBaseAnimationSpeed();
             }
@@ -3453,7 +3453,7 @@ void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
         m_vMaximum = VectorMax(m_vMaximum, vCorner2);
         m_vMinimum = VectorMin(m_vMinimum, vCorner3);
         m_vMaximum = VectorMax(m_vMaximum, vCorner3);
-        if (CurrentCamera == 0)
+        if (CurrentCamera == NULL)
         {
             m_fDistance = 0.0f;
         }

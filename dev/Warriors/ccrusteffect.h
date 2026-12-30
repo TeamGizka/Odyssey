@@ -119,7 +119,7 @@ public:
     BOOL AddVisualEffectPositional(int, int, Vector&, int);
     static CCrustEffect* CreateFireAndForget(int, Vector&, EffectLodability, int);
     static CCrustEffect* CreatePositional(int, Vector&, EffectLodability, int);
-    static void FinishWithAnimation(CCrustEffect*, CExoString&, int);
+    static void FinishWithAnimation(CCrustEffect*, CExoString&, BOOL);
     BOOL LodAllowsSound();
     static BOOL ReattachCrustEffects(CObjectId oidObject);
     void UpdateAnimationSpeeds();

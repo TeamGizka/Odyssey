@@ -326,7 +326,7 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     CExoString sIconHilite(sIcon);
     CGuiButton* pProto = (CGuiButton*)m_lbItems.GetProtoItem();
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
-    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, INVENTORY_ICON_SIZE, 0);
+    pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, INVENTORY_ICON_SIZE, FALSE);
     pButton->m_bFixedIconSize = TRUE;
     pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
     CGuiExtent cExtent = pButton->m_cExtent;

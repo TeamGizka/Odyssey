@@ -1063,16 +1063,16 @@ public:
     int GetExperienceValue() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetExperienceValue() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nExperienceValue; }
     int GetRank() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetRank() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nRank; }
     int GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAutoBalance() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAutoBalance; }
-    virtual void Transform(int nAppearance, BOOL bInstant);
+    virtual void Transform(int nAppearance, int nHeadType);
     virtual CCreatureAppearance* LoadAnimBase(const CResRef& cResRef, unsigned char nAppearanceType);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, BOOL bForce);
     virtual BOOL IsActive() { return GetActive() && m_pAnimBase; }
-    virtual BOOL IsUpdateable() { return GetActive() != 0; }
+    virtual BOOL IsUpdateable() { return GetActive() != FALSE; }
     virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual void SetCombatState(int nCombatState) { m_nCombatState = nCombatState; }
     virtual bool HasCollisionVolume() { return m_pCdFighter != NULL; }
-    int GetCombatState() { return m_nCombatState; }
+    BOOL GetCombatState() { return m_nCombatState; }
     virtual BOOL GetUseCombatWalk() { return m_nCombatState && !m_cStatusList.HasStatus(STATUS_NO_COMBAT_WALK) && GetNeutralCombatWalk(); }
     virtual int GetCurrentStyle();
     virtual int GetCurrentStyleIndex() { return m_nCurrentStyleIndex; }
@@ -1118,26 +1118,26 @@ public:
     void RemoveDeathEffect();
     static void EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
     BOOL GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange);
-    int SetAnimation(unsigned short, float, int, float, CAnimation*);
-    int ForceMoveToPoint(CForcedAction*);
+    BOOL SetAnimation(unsigned short, float, int, float, CAnimation*);
+    BOOL ForceMoveToPoint(CForcedAction*);
     BOOL IsLarge();
     void SetTimeFactorOverall(float);
     void SetTimeFactorProjectiles(float);
-    BOOL IsTargetInYawRange(CGameObject*, int);
+    BOOL IsTargetInYawRange(CGameObject*, BOOL);
     void EndLookAt();
-    int LookAt(unsigned long, float, int);
+    BOOL LookAt(unsigned long, float, BOOL);
     int ModifyDamageChiGiven(int);
     int ModifyDamageFocusGiven(int);
     int ModifyDamageDrunkGiven(int);
     int ModifyDamageEffectGiven(int);
     int GetCurrentAnimation();
     int GetRequirementForStyle(int, int, int*);
-    void DisableCreatureCombatAI(int);
-    void DisableCreatureCombatAIFromScripting(int);
+    void DisableCreatureCombatAI(BOOL);
+    void DisableCreatureCombatAIFromScripting(BOOL);
     float GetCombatProbabilities(int);
     void SetCombatProbabilities(float* pProbabilities);
     static int CompAurPart(void const*, void const*);
-    int StopLipSync();
+    BOOL StopLipSync();
     BOOL GetStatus(unsigned short);
     BOOL GetStatus(unsigned short, unsigned long);
     BOOL GetIsStunnedOrKnockedDown();
@@ -1145,13 +1145,13 @@ public:
     int GetStatusFlag(unsigned short);
     void SetAggressivenessValue(unsigned short);
     void SetWalkAnimation();
-    void AcquireWeapon(int, int, int);
+    void AcquireWeapon(int, int, BOOL);
     int GetFocusTimeMax();
     float GetFocusPacketsRemaining();
     void HealFocusToFull();
     void PlayHealSound();
     void PlayAttackSound();
-    void SetEmotion(ECreatureEmotions, int, float);
+    void SetEmotion(ECreatureEmotions, BOOL, float);
     void DeleteAnimBaseSafe();
     void ResetAppearanceType();
     void SetCombatTemplate(unsigned short);
@@ -1162,8 +1162,8 @@ public:
     BOOL GetIsHenchman();
     BOOL CheckHexGrid();
     BOOL RemoveStyleRIM(int nStyle);
-    void SetPlotGiver(int);
-    void SetTravelGiver(int);
+    void SetPlotGiver(BOOL);
+    void SetTravelGiver(BOOL);
     BOOL IsBossCreature();
     void ApplyPauseType();
     BOOL IsMoving();
@@ -1175,18 +1175,18 @@ public:
     // PC 0x00448840
     int GetChiCharge() { return (int)m_fChiCharge; }
     void SetDestAlpha(float fAlpha) { m_fReserved1936 = fAlpha; }
-    int GetMaterialOverride() { return m_bMaterialOverride; }
+    BOOL GetMaterialOverride() { return m_bMaterialOverride; }
     void ControlCreatureAlpha();
     void ResetHeight();
-    int PlayAnimationBySpeed(int, int);
+    BOOL PlayAnimationBySpeed(int, int);
     void UnEquipWeapons();
-    void ToggleWeaponStreak(int);
+    void ToggleWeaponStreak(BOOL);
     void ModifyStyleResistanceBasedOnApperance();
     void LoadModelAnimState(CResGFF*, CResStruct*);
     void HandleLandingEvent();
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
-    BOOL IsInvulnerable(int);
-    void SetChi(float, int);
+    BOOL IsInvulnerable(BOOL);
+    void SetChi(float, BOOL);
     void SetChi(int nChi, BOOL bForce) { SetChi((float)nChi, bForce); }
     void SetChi(unsigned int nChi, BOOL bForce) { SetChi((float)nChi, bForce); }
     void SetFocus(float);
@@ -1197,7 +1197,7 @@ public:
     static void CombatCollisionDeactivationCallBack(CAurObject*, char*, void*, void*);
     void RemoveSlamVisualEffect();
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
-    BOOL SafePoint(Vector const&, int, unsigned long);
+    BOOL SafePoint(Vector const&, BOOL, unsigned long);
     BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bUnused, BOOL bNoLineOfSight);
     void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
@@ -1210,7 +1210,7 @@ public:
     void SetMainCombatTarget(CObjectId oidTarget, BOOL bForce) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
     void LookAtNearestObject();
     int ModifyDamageHealthGiven(int nDamage);
-    float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
+    float ModifyDamageTaken(int, float, unsigned long, CObjectId, BOOL, BOOL, BOOL&);
     BOOL GetHasStyle(int);
     int GetStyleIndex(int);
     int GetStyle(int);
@@ -1223,7 +1223,7 @@ public:
     BOOL UpdateCombatPosition(float);
     BOOL SameCombatArea(CCreature* pCreature);
     BOOL SameCombatArea(CObjectId oidObject);
-    void SetStatus(unsigned short, int, unsigned long, float);
+    void SetStatus(unsigned short, BOOL, unsigned long, float);
     void ClearEffect(int);
     void SetPauseAnimation(int);
     void AcquireMGWeapon(int, int, int);
@@ -1234,54 +1234,54 @@ public:
     void ResolveDamageAnimation(int nDamage, int nDamageType, BOOL bKnockdown, int nDirection, int* pnAnimation, int* pnType);
     void RemoveNon2daStyles(int, C2DA*);
     void RemoveTemporaryStyle(int);
-    int SetCombatForceAnimate(CCreature*, CCreature*);
-    int SwitchToPreviousStyle();
+    BOOL SetCombatForceAnimate(CCreature*, CCreature*);
+    BOOL SwitchToPreviousStyle();
     int IlluminationCountR(Part*);
     void IlluminationRestoreR(Part*, Vector*, unsigned long&);
     void IlluminationSetR(Part*, Vector*, Vector*, unsigned long&);
     void IlluminationRestore();
     void IlluminationSet(Vector, float);
     void NormalizeHeight(float fHeight);
-    int SetOrientation(Vector, int, int, float);
+    BOOL SetOrientation(Vector, BOOL, int, float);
     void RegisterSoundCallbacks();
-    void EquipWeapons(int);
-    int LoadStyles(CResGFF*, CResStruct*);
+    void EquipWeapons(BOOL);
+    BOOL LoadStyles(CResGFF*, CResStruct*);
     void SetAlignment(int);
     BOOL UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea);
     BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, BOOL bNoIntersect);
     CObjectId GetClosestTarget();
     void ResolveBlockEffects();
     void BreakBlock();
-    void EndBlockEffects(int);
-    int ResolveTextureReplace(int);
+    void EndBlockEffects(BOOL);
+    BOOL ResolveTextureReplace(int);
     int ResolveTransformation(int nStyle, BOOL bStyleOnly);
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, BOOL bReport);
     void AddStyle(int, unsigned char);
-    void ReorientToCombatTarget(CGameObject*, int, int);
+    void ReorientToCombatTarget(CGameObject*, BOOL, BOOL);
     BOOL GetCombatAIDisabled() { return m_bDisableCombatAI || m_bDisableCombatAIFromScripting; } // PC 0x0046F0E0
     void StartCharging();
     void StopCharging();
-    void AcquireGem(int, int, int);
+    void AcquireGem(int, int, BOOL);
     float GetMaxMovementSpeed(BOOL bRunning);
-    int DoEvasion(float, float, int);
+    BOOL DoEvasion(float, float, int);
     void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);
-    int SetOverrideBodyMaterial(int);
-    int SetOverrideHeadMaterial(int);
-    int ApplyEffect(CGameEffect*, int, int);
+    BOOL SetOverrideBodyMaterial(int);
+    BOOL SetOverrideHeadMaterial(int);
+    BOOL ApplyEffect(CGameEffect*, BOOL, BOOL);
     void DecrementTemporaryStyleDuration();
     void LoadSharedCombatStuntmodel();
-    void CleanTemporaryStyle(int);
+    void CleanTemporaryStyle(BOOL);
     void UpdateFloatyIcons();
     int VerifyDyingIndex(CGameEffect* pEffect);
     BOOL AttachAreaStuntModel();
-    int SetPosition(Vector const&, int);
+    BOOL SetPosition(Vector const&, BOOL);
     void UpdateOrientation();
-    int SetPrecalculatedPosition(Vector const&, Vector*);
-    int SaveStyles(CResGFF*, CResStruct*);
+    BOOL SetPrecalculatedPosition(Vector const&, Vector*);
+    BOOL SaveStyles(CResGFF*, CResStruct*);
     void AnimateGob();
     void CheckScriptedAnimation();
-    void SetHealth(float, int);
+    void SetHealth(float, BOOL);
     void SetHealth(int nHealth, BOOL bForce) { SetHealth((float)nHealth, bForce); }
     void SetHealth(unsigned int nHealth, BOOL bForce) { SetHealth((float)nHealth, bForce); }
     void UpdateHenchmanHealth(float fHealth);
@@ -1291,21 +1291,21 @@ public:
     int WalkUpdateLocation();
     void RemoveCombatStatus();
     BOOL ExecuteScriptedMoveEffect();
-    int ResolveHarmonicCombos(CObjectId const&, int, int);
+    BOOL ResolveHarmonicCombos(CObjectId const&, int, int);
     void DoTargettedCombatAI(CCreature*);
     void DoBackgroundCombatAI(CCreature*);
     void DoNonTargetAI();
-    void AcquireImprovement(int, int, int);
+    void AcquireImprovement(int, int, BOOL);
     void ApplyStyleLevelUpRow(CStyleDescriptorSimple*, int);
     void ActivateNeutralBehavior();
     void ModifyStat(int, float);
     void UpdateState();
-    void DoDying(int, int, int);
-    void EndCombatMode(int);
+    void DoDying(BOOL, int, BOOL);
+    void EndCombatMode(BOOL);
     void ResolveCastSpellEffects(int, CObjectId, int, int);
     void CancelCombat(BOOL bForce);
     void DoCombatAI();
-    void AcquireItem(int, int, int);
+    void AcquireItem(int, int, BOOL);
     void SetCombatNeutralBehavior(int);
     void CastSpell(int, CObjectId, int, int, float);
     void SurrenderToEnemies();
@@ -1314,10 +1314,10 @@ public:
     static void CombatSpellAnimationCallBack(CAurObject*, char*, void*, void*);
     void CheckStyleList();
     void RegisterCombatCallbacks();
-    int AddCastSpellActions(unsigned long, unsigned long, unsigned char);
-    int AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
-    int AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int);
-    int AddPathfindingWaitActionToFront(unsigned short);
+    BOOL AddCastSpellActions(unsigned long, unsigned long, unsigned char);
+    BOOL AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
+    BOOL AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int);
+    BOOL AddPathfindingWaitActionToFront(unsigned short);
     int AIActionCastSpell(CAIActionNode*);
     int AIActionSetFacing(CAIActionNode*);
     int AIActionChangeFacingPoint(CAIActionNode*);
@@ -1331,10 +1331,10 @@ public:
     int AIActionJumpToObject(CAIActionNode*);
     int AIActionJumpToPoint(CAIActionNode*);
     int AIActionRandomWalk(CAIActionNode*);
-    void AcquireJade(int nItem, int nCount, int bSilent);
-    void AcquirePlotItem(int nItem, int nCount, int bSilent);
-    void AcquireSpirit(int nItem, int nCount, int bSilent);
-    void ApplyKnockbackInRadius(float, int, int);
+    void AcquireJade(int nItem, int nCount, BOOL bSilent);
+    void AcquirePlotItem(int nItem, int nCount, BOOL bSilent);
+    void AcquireSpirit(int nItem, int nCount, BOOL bSilent);
+    void ApplyKnockbackInRadius(float, int, BOOL);
     void ApplyStyleLevelUpChoice(CStyleDescriptorSimple*, int, int, C2DA*);
     void ClearAllStatusesWithReason(unsigned short);
     BOOL CreateKnockbackEffect(int, CObjectId const&, int);
@@ -1362,11 +1362,11 @@ public:
     void ResetChiCharge();
     void ResetChiMode();
     void ResolveTransformationEffects();
-    void SetAnimModBit(int, int);
+    void SetAnimModBit(int, BOOL);
     void SetJogAnimation();
     BOOL UpdateStatusOnEffectRemoval(CGameEffect*, unsigned short);
     void CastSpell(char*, CObjectId);
-    void PlayLoopingSound(unsigned long, int);
+    void PlayLoopingSound(unsigned long, BOOL);
     CGameObject_Positional m_cPositional; // +64
     CGameObject_Inventory m_cInventory; // +104
     CGameObject_AI m_cAI;               // +128
@@ -1494,7 +1494,7 @@ public:
     BOOL m_bPowerUpWanted;                // +1604, the wait for a power up is over
     BOOL m_bObtainPowerUp;               // +1608
     BOOL m_bUseDefaultStyleAI;               // +1612
-    int GetUseDefaultStyleAI() const { return m_bUseDefaultStyleAI; }
+    BOOL GetUseDefaultStyleAI() const { return m_bUseDefaultStyleAI; }
     unsigned short m_nCombatTemplate;       // +1616
     unsigned short GetCombatTemplate() const { return m_nCombatTemplate; }
     unsigned char m_pReserved1618[2]; // +1618, not named yet

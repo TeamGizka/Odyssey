@@ -199,22 +199,22 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
     {
         bUnblockable = FALSE;
     }
-    int bScaled = 0;
+    BOOL bScaled = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
-    int bDamage = 0;
+    BOOL bDamage = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
     int nFloaty = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_FLOATY, &nFloaty);
-    int bAnimation = 0;
+    BOOL bAnimation = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_ANIMATION, &bAnimation);
-    int bDamagedEvent = 0;
+    BOOL bDamagedEvent = FALSE;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGEDEVENT, &bDamagedEvent);
     BOOL bAnimationPlayed = FALSE;
     BOOL bEventSent = FALSE;
     for (int nStat = 0; nStat < STATMODIFY_NUM_STATS; nStat++)
     {
         float fAmount = 0.0f;
-        int bAbsorbed = FALSE;
+        BOOL bAbsorbed = FALSE;
         pTable->GetFLOATEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &fAmount);
         if (fAmount != 0.0f)
         {
@@ -362,9 +362,9 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
 
         int nFloaty = 0;
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_FLOATY, &nFloaty);
-        int bCompound = 0;
+        BOOL bCompound = FALSE;
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_COMPOUND, &bCompound);
-        int bModifyStat = 0;
+        BOOL bModifyStat = FALSE;
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_MODIFYSTAT, &bModifyStat);
 
         for (int nStat = 0; nStat < STATMODIFYBASE_NUM_STATS; nStat++)
@@ -389,7 +389,7 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
             }
         }
 
-        int bInvulnerable = 0;
+        BOOL bInvulnerable = FALSE;
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_INVULNERABLE, &bInvulnerable);
         if (bInvulnerable > 0)
         {
@@ -401,7 +401,7 @@ int CEffectListHandler::OnApplyEffectStatModifyBase(CGameObject* pObject, CGameE
             }
         }
 
-        int bUnlimitedChi = 0;
+        BOOL bUnlimitedChi = FALSE;
         pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_UNLIMITEDCHI, &bUnlimitedChi);
         if (bUnlimitedChi > 0)
         {
@@ -453,14 +453,14 @@ int CEffectListHandler::OnRemoveEffectStatModifyBase(CGameObject* pObject, CGame
                 pCreature->AsCPlayerCreature()->MoveGemFromAmuletToInventory(pEffect->GetGemSlot());
             }
 
-            int bInvulnerable = 0;
+            BOOL bInvulnerable = FALSE;
             pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_INVULNERABLE, &bInvulnerable);
             if (bInvulnerable > 0)
             {
                 pCreature->ClearBit(GAMEOBJECT_BIT_PLOT);
             }
 
-            int bUnlimitedChi = 0;
+            BOOL bUnlimitedChi = FALSE;
             pStatModifyBase->GetINTEntry(nRow, STATMODIFYBASE_COLUMN_UNLIMITEDCHI, &bUnlimitedChi);
             if (bUnlimitedChi > 0)
             {
@@ -504,7 +504,7 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
 
             int nTargetAmount = 0;
             int nAttackerAmount = 0;
-            int bCompound = 0;
+            BOOL bCompound = FALSE;
             pStatTransfer->GetINTEntry(nRow, "Compound", &bCompound);
             if (bCompound > 0)
             {
@@ -665,7 +665,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
             int nRow = pEffect->GetRowIndex();
             int nStatus = 0;
             pTable->GetINTEntry(nRow, "Status", &nStatus);
-            int bStackable = 0;
+            BOOL bStackable = FALSE;
             pTable->GetINTEntry(nRow, "Stackable", &bStackable);
             BOOL bValid = TRUE;
             if ((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow))
@@ -698,7 +698,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
                 {
                     pCreature->SetTimeFactorOverall(fTimeFactor);
                 }
-                int bDisableAI = 0;
+                BOOL bDisableAI = FALSE;
                 pTable->GetINTEntry(nRow, "DisableAI", &bDisableAI);
                 if (bDisableAI > 0)
                 {
@@ -783,7 +783,7 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
         pCreature->SetTimeFactorOverall(1.0f / fTimeFactor);
     }
 
-    int bDisableAI = 0;
+    BOOL bDisableAI = FALSE;
     pDebilitation->GetINTEntry(nRow, "DisableAI", &bDisableAI);
     if (bDisableAI > 0)
     {
@@ -811,7 +811,7 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
         pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
 
-    int bTextureReplace = 0;
+    BOOL bTextureReplace = FALSE;
     pDebilitation->GetINTEntry(nRow, "TextureReplace", &bTextureReplace);
     if (bTextureReplace > 0)
     {
@@ -958,7 +958,7 @@ int CEffectListHandler::OnApplyEffectDecapitation(CGameObject* pObject, CGameEff
                     if (nReplacementHead > 0)
                     {
                         pCreature->m_nHeadType = nReplacementHead;
-                        pCreature->GetAppearance()->CreateHeadAppearance(pCreature->GetHeadType(), 0);
+                        pCreature->GetAppearance()->CreateHeadAppearance(pCreature->GetHeadType(), FALSE);
                     }
                 }
             }
@@ -1261,7 +1261,7 @@ int CEffectListHandler::OnApplyEffectEffectOverTime(CGameObject* pObject, CGameE
                 pEffectsOverTime->GetCExoStringEntry(nRow, EFFECTSOVERTIME_COLUMN_PARAMETER, &sParameter);
                 pEffect->SetString(0, sParameter);
 
-                int bImmediatePulse = 0;
+                BOOL bImmediatePulse = FALSE;
                 pEffectsOverTime->GetINTEntry(nRow, EFFECTSOVERTIME_COLUMN_IMMEDIATEPULSE, &bImmediatePulse);
                 if (bImmediatePulse > 0)
                 {
@@ -1955,7 +1955,7 @@ int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffe
             CCreature* pCreature = pObject->AsCCreature();
             int nRow = pEffect->GetRowIndex();
 
-            int bOnlyCheckForRemove = 0;
+            BOOL bOnlyCheckForRemove = FALSE;
             g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
             if (bOnlyCheckForRemove <= 0)
             {
@@ -2151,13 +2151,13 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
         {
             int nParameter = 0;
             pTable->GetINTEntry(nRow, "Parameter", &nParameter);
-            int bIncludeApplier = 0;
+            BOOL bIncludeApplier = FALSE;
             pTable->GetINTEntry(nRow, "IncludeApplier", &bIncludeApplier);
             float fDisableAI = 0.0f;
             pTable->GetFLOATEntry(nRow, "DisableAI", &fDisableAI);
-            int bCombatAreaOnly = 0;
+            BOOL bCombatAreaOnly = FALSE;
             pTable->GetINTEntry(nRow, "CombatAreaOnly", &bCombatAreaOnly);
-            int bApplyToCorpses = 0;
+            BOOL bApplyToCorpses = FALSE;
             pTable->GetINTEntry(nRow, "ApplyToCorpses", &bApplyToCorpses);
             float fMaxDelay = 0.0f;
             float fMinDelay = 0.0f;
@@ -2189,7 +2189,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                     }
                 }
             }
-            int bIncludeCaster = 0;
+            BOOL bIncludeCaster = FALSE;
             pTable->GetINTEntry(nRow, "IncludeCaster", &bIncludeCaster);
             for (int nTarget = 0; nTarget < lTargets.num; nTarget++)
             {
@@ -3009,7 +3009,7 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
             pTable->GetFLOATEntry(nRow, FLOATY_COLUMN_ENDHEIGHT, &fEndHeight);
             cFloaty.m_fHeight = fEndHeight;
             {
-                int bRandom;
+                BOOL bRandom;
                 if (pTable->GetINTEntry(nRow, FLOATY_COLUMN_RANDOMHEIGHT, &bRandom) && bRandom)
                 {
                     cFloaty.m_fHeight = rand() % 100 * 0.01f + fEndHeight;
@@ -3032,13 +3032,13 @@ int CEffectListHandler::OnApplyEffectFloaty(CGameObject* pObject, CGameEffect* p
             pTable->GetFLOATEntry(nRow, "ColorG", &vColor.m_fY);
             pTable->GetFLOATEntry(nRow, "ColorB", &vColor.m_fZ);
             cFloaty.m_vColor = vColor;
-            int bFanX = 0;
+            BOOL bFanX = FALSE;
             pTable->GetINTEntry(nRow, "Fan", &bFanX);
             cFloaty.UseFanX(bFanX);
             CExoString sImage;
             pTable->GetCExoStringEntry(nRow, "Image", &sImage);
             cFloaty.SetImage(sImage);
-            int bManaged = 0;
+            BOOL bManaged = FALSE;
             pTable->GetINTEntry(nRow, "Managed", &bManaged);
             if (!bManaged)
             {
@@ -3152,7 +3152,7 @@ int CEffectListHandler::OnRemoveEffectDying(CGameObject* pObject, CGameEffect* p
 
     CCreature* pCreature = pObject->AsCCreature();
     int nRow = pEffect->GetRowIndex();
-    int bDeactivate = 0;
+    BOOL bDeactivate = FALSE;
     g_pRules->Get2DArrays()->Get2DA(TWODA_DEATH)->GetINTEntry(nRow, "Deactivate", &bDeactivate);
     if (bDeactivate > 0 && !pCreature->GetStatus(STATUS_STUNNED))
     {
@@ -3235,7 +3235,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                     }
                 }
             }
-            pCreature->SetEmotion((ECreatureEmotions)6, 0, 0.0f);
+            pCreature->SetEmotion((ECreatureEmotions)6, FALSE, 0.0f);
             if (pCreature->GetIsSelectedHenchman())
             {
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanDead(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchman());
@@ -4307,7 +4307,7 @@ int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pE
             pEffect->m_fDuration = fDuration;
 
             int nStyle = pCreature->GetCurrentStyle();
-            int bEvasionAllowed = 0;
+            BOOL bEvasionAllowed = FALSE;
             g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "EvasionAllowed", &bEvasionAllowed);
             if (bEvasionAllowed > 0 && !pCreature->GetStatus(STATUS_TRANSFORMED))
             {
@@ -4538,7 +4538,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
             int nRow = pEffect->GetRowIndex();
             int nStatus = 0;
             pTable->GetINTEntry(nRow, "Status", &nStatus);
-            int bStackable = 0;
+            BOOL bStackable = FALSE;
             pTable->GetINTEntry(nRow, "Stackable", &bStackable);
             BOOL bValid = TRUE;
             if ((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow))
@@ -4573,7 +4573,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                 {
                     pCreature->SetTimeFactorOverall(fTimeFactor);
                 }
-                int bDisableAI = 0;
+                BOOL bDisableAI = FALSE;
                 pTable->GetINTEntry(nRow, "DisableAI", &bDisableAI);
                 if (bDisableAI > 0)
                 {
@@ -4596,7 +4596,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                     }
                     CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, nDuration, TRUE, FALSE, TRUE);
                 }
-                int bChangeFaction = 0;
+                BOOL bChangeFaction = FALSE;
                 pTable->GetINTEntry(nRow, "ChangeFaction", &bChangeFaction);
                 if (bChangeFaction)
                 {
@@ -4695,7 +4695,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
         }
     }
 
-    int bDisableAI = 0;
+    BOOL bDisableAI = FALSE;
     pConfusion->GetINTEntry(nRow, "DisableAI", &bDisableAI);
     if (bDisableAI > 0)
     {
@@ -4945,9 +4945,9 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
                 int nPercentage = pEffect->GetInteger(0);
                 for (int nStat = 0; nStat < STATMODIFY_NUM_STATS; nStat++)
                 {
-                    int bModify = 0;
+                    BOOL bModify = FALSE;
                     pStatModify->GetINTEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &bModify);
-                    if (bModify != 0)
+                    if (bModify != FALSE)
                     {
                         int nAmount = 0;
                         switch (nStat)

@@ -1142,11 +1142,11 @@ void CVisualEffect::RestoreObjectPosition()
     }
 }
 
-void CVisualEffect::EnableHardCodedEffectShadow(int bEnable)
+void CVisualEffect::EnableHardCodedEffectShadow(BOOL bEnable)
 {
     if (m_pEffectModel)
     {
-        m_nReserved128 = bEnable != 0;
+        m_nReserved128 = bEnable != FALSE;
     }
 }
 

@@ -1071,7 +1071,7 @@ void CMiniGame::Update()
 
         if (m_nEnemiesToEnd != -1 && m_nEnemyPoints >= m_nEnemiesToEnd)
         {
-            m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, 0);
+            m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, false);
             FadeOut(fDeltaTime);
             m_bStopping = true;
         }

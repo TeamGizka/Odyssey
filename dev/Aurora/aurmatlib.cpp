@@ -7,7 +7,7 @@
 #include "aurio.h"
 #define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
 
-CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = 0;
+CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = NULL;
 
 CAurMaterialLibrary* g_pMaterialLibrary = CAurMaterialLibrary::CreateCAurMaterialLibrary();
 
@@ -139,7 +139,7 @@ void GetMaterialIDDependancies(List<int>* plstMaterialIDs, MdlNode* pNode)
 // PC 0x005D8990
 CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
 {
-    if (MaterialLibraryInstance == 0)
+    if (MaterialLibraryInstance == NULL)
     {
         MaterialLibraryInstance = new CAurMaterialLibrary;
     }
@@ -148,7 +148,7 @@ CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
 
 CAurMaterialLibrary* NewCAurMaterialLibrary()
 {
-    if (CAurMaterialLibrary::MaterialLibraryInstance == 0)
+    if (CAurMaterialLibrary::MaterialLibraryInstance == NULL)
     {
         CAurMaterialLibrary::MaterialLibraryInstance = new CAurMaterialLibrary;
     }
@@ -339,7 +339,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
         {
             char sName[32];
             safesprintf(sName, 32, "%d", nID);
-            void* pResource = AurResGet(sName, ".mab", 0, true);
+            void* pResource = AurResGet(sName, ".mab", NULL, true);
             if (pResource == NULL)
                 return NULL;
             unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
@@ -707,7 +707,7 @@ void TestExport()
 CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
 {
     CNodeMaterial* pMaterial = 0;
-    void* pResource = AurResGet(sName, ".mab", 0, true);
+    void* pResource = AurResGet(sName, ".mab", NULL, true);
     if (pResource == NULL)
         return LoadLocalASCIIMaterial(sName);
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
@@ -744,7 +744,7 @@ CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
 // PC 0x005D8270
 CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
 {
-    void* pResource = AurResGet(sName, ".mat", 0, true);
+    void* pResource = AurResGet(sName, ".mat", NULL, true);
     if (pResource == NULL)
         return NULL;
     CNodeMaterial* pMaterial = new CNodeMaterial;

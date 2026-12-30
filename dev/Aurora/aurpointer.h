@@ -7,7 +7,7 @@ template <class T> class SafePointer
 {
 public:
     SafePointer()  // PC 0x004204E0  Xbox 0x0027F830
-        : m_pObject(0)
+        : m_pObject(NULL)
     {
     }
 
@@ -38,7 +38,7 @@ public:
 
     void Clear()
     {
-        m_pObject = 0;
+        m_pObject = NULL;
     }
 
 

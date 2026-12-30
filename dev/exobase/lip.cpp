@@ -161,7 +161,7 @@ char* lip(char* sArguments)
     if (sArguments == NULL || *sArguments == 0)
         return "lip <gobname> <lip> <audio> <emotion> <shout (1/0)>";
     int nEmotion = 0;
-    int bShout = 0;
+    BOOL bShout = FALSE;
     if (sscanf(sArguments, "%s%s%s%s%d%d", sGob, sLip, sSoundBank, sVoiceOver, &nEmotion, &bShout) != 6)
         return "lip <gobname> <lip> <bank> <audio> <emotion> <shout (1/0)>";
     CExoString sLipName(sLip);

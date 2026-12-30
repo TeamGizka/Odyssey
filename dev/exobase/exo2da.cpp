@@ -2082,7 +2082,7 @@ BOOL C2DA::SaveBinary2da(char* sFileName)
     return TRUE;
 }
 
-int C2DA::GetVOIDEntry(int nRow, int nColumn, void* pValue, int nType) const
+BOOL C2DA::GetVOIDEntry(int nRow, int nColumn, void* pValue, int nType) const
 {
     switch (nType)
     {

@@ -293,7 +293,7 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
     for (unsigned int i = 0; i < nCount; i++)
     {
         IDirect3DBaseTexture9* pTexture = cm_listTextureList[pTextures[i]];
-        cm_listTextureList[pTextures[i]] = 0;
+        cm_listTextureList[pTextures[i]] = NULL;
         if (pTexture != NULL)
         {
             for (int nStage = 0; nStage < 4; nStage++)
@@ -304,7 +304,7 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
                 {
                     if (pBound == pTexture)
                     {
-                        cm_lpd3dDevice->SetTexture(nStage, 0);
+                        cm_lpd3dDevice->SetTexture(nStage, NULL);
                         cm_nD3DCurrentTID[nStage] = 0;
                     }
                     pBound->Release();
@@ -312,10 +312,10 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
             }
             pTexture->Release();
         }
-        if (cm_listTextureInfo[pTextures[i]] != 0)
+        if (cm_listTextureInfo[pTextures[i]] != NULL)
         {
             delete cm_listTextureInfo[pTextures[i]];
-            cm_listTextureInfo[pTextures[i]] = 0;
+            cm_listTextureInfo[pTextures[i]] = NULL;
         }
     }
 }
@@ -1816,9 +1816,9 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()
     m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
-    m_bMipMap = 1;
+    m_bMipMap = true;
     m_nFilter = 1;
-    m_bCubeMap = 1;
+    m_bCubeMap = true;
     m_nWidth = 64;
     m_nHeight = 384;
     if (m_pTextureIDs == NULL)

@@ -60,7 +60,7 @@ public:
         m_nIntersectionType = 0;
         m_nFace = -1;
         m_oidBlocker = 0xFFFFFFFF;
-        m_bIgnoreHeight = 0;
+        m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
         m_nReserved100 = 0;
@@ -88,7 +88,7 @@ public:
         m_nIntersectionType = 0;
         m_nFace = -1;
         m_oidBlocker = 0xFFFFFFFF;
-        m_bIgnoreHeight = 0;
+        m_bIgnoreHeight = FALSE;
         m_fHitDistance = FLT_MAX;
         m_nCheckType = -1;
         m_nReserved100 = 0;
@@ -112,10 +112,10 @@ public:
     // PC 0x00403180
     virtual void SetAurRoom(CAurRoom* pAurRoom) { m_pAurRoom = pAurRoom; }
     virtual void ComputeMeshNormals();
-    virtual int GetMeshBoundingBox(Vector& vMin, Vector& vMax);
-    virtual int GetMeshLocalCenter(Vector& vCenter);
-    virtual int GetMeshRadius(float& fRadius);
-    virtual int GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
+    virtual BOOL GetMeshBoundingBox(Vector& vMin, Vector& vMax);
+    virtual BOOL GetMeshLocalCenter(Vector& vCenter);
+    virtual BOOL GetMeshRadius(float& fRadius);
+    virtual BOOL GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax);
     // PC 0x00403190
     virtual void InvalidateBoundingBox()
     {
@@ -167,8 +167,8 @@ public:
     // PC 0x00403200
     virtual int GetAllMaterialsMask() { return m_nAllMaterialsMask; }
     virtual int GetTriangleMaterial(int nTriangle);
-    virtual int TriangleIsWalkable(int nTriangle);
-    virtual int TriangleIsDrivable(int nTriangle);
+    virtual BOOL TriangleIsWalkable(int nTriangle);
+    virtual BOOL TriangleIsDrivable(int nTriangle);
     virtual float GetTriangleDistance(int nTriangle);
     virtual float GetWaterPlaneHeight(int nTriangle);
     // PC 0x004314F0
@@ -184,28 +184,28 @@ public:
     virtual float ZLocalToZWorld(float fZ);
     virtual void SetTriangleCount(int nCount);
     virtual int LoadMeshBinary(CResWOK* pMesh);
-    virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
+    virtual BOOL LoadMeshText(unsigned char* pData, unsigned long nDataSize);
     virtual void SetWaterPlaneHeightCount(int nCount);
     virtual void SetVertexCount(int nCount);
 
     BOOL TriangleInAxisCube(Vector* pTriangle, const Vector& vMin, const Vector& vMax);
     BOOL TriangleInAxisRect(Vector* pTriangle, const Vector& vMin, const Vector& vMax);
     BOOL SameSide(const Vector& vFirst, const Vector& vSecond, const Vector& vA, const Vector& vB);
-    int PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint);
+    BOOL PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint);
     float DistTrianglePoint(Vector* pTriangle, const Vector& vNormal, const Vector& vPoint, Vector* pvClosest);
-    int MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNormal, Vector& vStart,
+    BOOL MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNormal, Vector& vStart,
                                              float fRadius, float fLength, Vector& vDirection,
                                              float& fT, Vector* pvNormal, Vector* pvPoint);
 
     int LoadMesh(int nType);
     CResRef GetTriangleFootstepVisualEffect(int nTriangle);
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
-                       const Vector& vMax, float fRadius, CWalkHitInfo* pHitInfo);
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
-                       float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
+                        const Vector& vMax, float fRadius, CWalkHitInfo* pHitInfo);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
+                        float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
     void CreateNewMaterialIDs();
-    int NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
-                           CWalkHitInfo* pHitInfo);
+    BOOL NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
+                            CWalkHitInfo* pHitInfo);
     static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
     static BOOL ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory);
     BOOL GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth);

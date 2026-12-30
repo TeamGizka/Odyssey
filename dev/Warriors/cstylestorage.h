@@ -74,7 +74,7 @@ public:
     CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSoundSet);
     ~CStyleStorage();
 
-    int LoadMoveArrayImage(unsigned char* pImage);
+    BOOL LoadMoveArrayImage(unsigned char* pImage);
     BOOL GetMoveExists(int nMove);
     BOOL CalculateComboDescriptionWithPrerequisites(int);
     BOOL CalculateExistentComboDescriptionWithPrerequisites(int);

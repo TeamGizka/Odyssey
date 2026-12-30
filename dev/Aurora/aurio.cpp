@@ -126,7 +126,7 @@ void Input::InputBinary::ResetDanglyBone(MdlNodeDanglyBone* pNode,
     }
     else
     {
-        pNode->m_lCollisionVolumes.m_pList = 0;
+        pNode->m_lCollisionVolumes.m_pList = NULL;
     }
 }
 
@@ -143,7 +143,7 @@ void Input::InputBinary::ResetEmitter(MdlNodeEmitter* pNode,
     }
     else
     {
-        pNode->m_lstBatchPositions.m_pList = 0;
+        pNode->m_lstBatchPositions.m_pList = NULL;
     }
 }
 
@@ -159,7 +159,7 @@ void Input::InputBinary::ResetAnim(MdlNodeAnim* pNode,
     }
     else
     {
-        pNode->m_lControllers.m_pList = 0;
+        pNode->m_lControllers.m_pList = NULL;
     }
     if (pNode->m_lControllerKeys.m_nCount != 0)
     {
@@ -168,7 +168,7 @@ void Input::InputBinary::ResetAnim(MdlNodeAnim* pNode,
     }
     else
     {
-        pNode->m_lControllerKeys.m_pList = 0;
+        pNode->m_lControllerKeys.m_pList = NULL;
     }
     if (pNode->m_lControllerData.m_nCount != 0)
     {
@@ -177,7 +177,7 @@ void Input::InputBinary::ResetAnim(MdlNodeAnim* pNode,
     }
     else
     {
-        pNode->m_lControllerData.m_pList = 0;
+        pNode->m_lControllerData.m_pList = NULL;
     }
     ResetMdlNodeParts(pNode, pModelData, pVertexData);
 }
@@ -340,7 +340,7 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
     }
     else
     {
-        pNode->m_pnBoneMap = 0;
+        pNode->m_pnBoneMap = NULL;
     }
     if (pNode->m_lstQBoneRefInv.m_nCount != 0)
     {
@@ -349,7 +349,7 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
     }
     else
     {
-        pNode->m_lstQBoneRefInv.m_pList = 0;
+        pNode->m_lstQBoneRefInv.m_pList = NULL;
     }
     if (pNode->m_lstTBoneRefInv.m_nCount != 0)
     {
@@ -358,7 +358,7 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
     }
     else
     {
-        pNode->m_lstTBoneRefInv.m_pList = 0;
+        pNode->m_lstTBoneRefInv.m_pList = NULL;
     }
     if (pNode->m_lstBoneConstantIndices.m_nCount != 0)
     {
@@ -367,13 +367,13 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
     }
     else
     {
-        pNode->m_lstBoneConstantIndices.m_pList = 0;
+        pNode->m_lstBoneConstantIndices.m_pList = NULL;
     }
 }
 
 }
 
-static IODispatcher* g_pIODispatcher = 0;
+static IODispatcher* g_pIODispatcher = NULL;
 
 IODispatcher::IODispatcher() : m_lDispatchEntries(0)
 {
@@ -396,7 +396,7 @@ IODispatcher::~IODispatcher()
 // PC 0x006281F0
 IODispatcher* IODispatcher::GetRef()
 {
-    if (g_pIODispatcher == 0)
+    if (g_pIODispatcher == NULL)
     {
         g_pIODispatcher = new IODispatcher;
     }
@@ -435,7 +435,7 @@ MaxTree* IODispatcher::ReadSync(char* sFileName)
 {
     Input input;
 
-    input.m_pResource = 0;
+    input.m_pResource = NULL;
     return input.Read(sFileName);
 }
 
@@ -444,14 +444,14 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMate
 {
     Input input;
 
-    input.m_pResource = 0;
+    input.m_pResource = NULL;
     return input.Read(pModelFile, pVertexFile, pMaterialFile);
 }
 
 void* IODispatcher::PreSpawnAsync(char* sFileName)
 {
     Input* pInput = new Input;
-    pInput->m_pResource = 0;
+    pInput->m_pResource = NULL;
     m_lDispatchEntries.Add(pInput);
     return pInput;
 }
@@ -468,7 +468,7 @@ MaxTree* IODispatcher::RetreiveAsync(void* pRequest)
 // PC 0x00628860
 void IODispatcher::Clean()
 {
-    if (g_pIODispatcher != 0)
+    if (g_pIODispatcher != NULL)
     {
         delete g_pIODispatcher;
         g_pIODispatcher = NULL;
@@ -519,7 +519,7 @@ void Input::InputBinary::ResetAnimation(Animation* pAnimation,
     }
     else
     {
-        pAnimation->m_lEvents.m_pList = 0;
+        pAnimation->m_lEvents.m_pList = NULL;
     }
 
     pAnimation->m_pRootNode =
@@ -550,7 +550,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     else
     {
-        pModel->m_pSupermodel = 0;
+        pModel->m_pSupermodel = NULL;
     }
     pModel->ResetFreeLists();
 
@@ -562,7 +562,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
         {
             g_modelVertexDataSize[i][j] = 0;
             g_modelVertexDataCopied[i][j] = 0;
-            g_modelVertexDataPtr[i][j] = 0;
+            g_modelVertexDataPtr[i][j] = NULL;
         }
     }
 
@@ -573,7 +573,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     else
     {
-        pModel->m_lNames.m_pList = 0;
+        pModel->m_lNames.m_pList = NULL;
     }
     for (i = 0; i < pModel->m_lNames.m_nCount; i++)
     {
@@ -604,7 +604,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     else
     {
-        pModel->m_lTransitionSnaps.m_pList = 0;
+        pModel->m_lTransitionSnaps.m_pList = NULL;
     }
     for (i = 0; i < pModel->m_lTransitionSnaps.m_nCount; ++i)
     {
@@ -613,7 +613,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
         snap.m_pSecondNode = (MdlNode*)(pModelData + (unsigned int)snap.m_pSecondNode);
     }
 
-    if (pModel->m_pBinaryData != 0)
+    if (pModel->m_pBinaryData != NULL)
     {
         pModel->m_pBinaryData = pModelData + (unsigned int)pModel->m_pBinaryData;
     }
@@ -633,7 +633,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
             if (g_modelVertexDataSize[i][j] == 0)
             {
                 pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j] = D3DRender::INVALID_POOL;
-                g_modelVertexDataPtr[i][j] = 0;
+                g_modelVertexDataPtr[i][j] = NULL;
             }
             else
             {
@@ -683,7 +683,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     }
     else
     {
-        pModel->m_pSupermodel = 0;
+        pModel->m_pSupermodel = NULL;
     }
     pModel->ResetFreeLists();
     for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
@@ -711,9 +711,9 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
                                   bool bLite, const char* sName)
 {
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    if (pData == 0)
+    if (pData == NULL)
     {
-        return 0;
+        return NULL;
     }
     m_nModelDataSize = *(unsigned int*)pData;
     AurResFreeDataBytes(pModelResource, pData);
@@ -726,10 +726,10 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     memcpy(pModelData, pData, m_nModelDataSize);
     AurResFreeDataBytes(pModelResource, pData);
 
-    if (m_nVertexDataSize + m_nPushBufferDataSize > 0 && pVertexResource == 0)
+    if (m_nVertexDataSize + m_nPushBufferDataSize > 0 && pVertexResource == NULL)
     {
         char sError[512];
-        if (sName != 0)
+        if (sName != NULL)
         {
             safesprintf(sError, 512, "Missing resource %s.mdx.  (Note, the .mdl is present; it's the .mdx that's missing.)", sName);
         }
@@ -738,7 +738,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
             safesprintf(sError, 512, "Missing a .mdx, but we don't have the filename.  Talk to a graphics programmer.");
         }
         delete[] pModelData;
-        return 0;
+        return NULL;
     }
     if (m_nVertexDataSize + m_nPushBufferDataSize > 0)
     {
@@ -746,7 +746,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     }
     else
     {
-        pData = 0;
+        pData = NULL;
     }
     unsigned char* pVertexData = 0;
     if (m_nVertexDataSize + m_nPushBufferDataSize != 0)
@@ -777,20 +777,20 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
 MaxTree* Input::Read(char* sFileName)
 {
     ++g_nModelsRead;
-    void* pModelResource = AurResGet(sFileName, ".mdl", 0, true);
-    void* pVertexResource = AurResGet(sFileName, ".mdx", 0, true);
-    if (pVertexResource == 0)
+    void* pModelResource = AurResGet(sFileName, ".mdl", NULL, true);
+    void* pVertexResource = AurResGet(sFileName, ".mdx", NULL, true);
+    if (pVertexResource == NULL)
     {
-        AurResGet(sFileName, ".mdx", 0, true);
+        AurResGet(sFileName, ".mdx", NULL, true);
     }
-    if (pModelResource == 0)
+    if (pModelResource == NULL)
     {
-        return 0;
+        return NULL;
     }
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    if (pData == 0)
+    if (pData == NULL)
     {
-        return 0;
+        return NULL;
     }
     if (*pData == 0)
     {
@@ -811,9 +811,9 @@ MaxTree* Input::Read(char* sFileName)
         }
         AurResFreeDataBytes(pModelResource, pData);
         MaxTree* pTree = m_InputBinary.Read(pModelResource, pVertexResource, false, sFileName);
-        if (pTree == 0)
+        if (pTree == NULL)
         {
-            return 0;
+            return NULL;
         }
         Model* pModel = pTree->AsModel();
         char sAnimationModel[32];
@@ -822,7 +822,7 @@ MaxTree* Input::Read(char* sFileName)
         AurResRemove(pModelResource);
         return pModel;
     }
-    if (pVertexResource != 0)
+    if (pVertexResource != NULL)
     {
         AurResFree(pVertexResource, 0);
     }
@@ -843,29 +843,29 @@ MaxTree* Input::Read(char* sFileName)
 MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
 {
     void* pModelResource = AurResGet(pModelFile);
-    if (pModelResource == 0)
+    if (pModelResource == NULL)
     {
-        return 0;
+        return NULL;
     }
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    if (pData == 0)
+    if (pData == NULL)
     {
-        return 0;
+        return NULL;
     }
     if (*pData == 0)
     {
         AurResFreeDataBytes(pModelResource, pData);
         void* pVertexResource = AurResGet(pVertexFile);
-        return m_InputBinary.Read(pModelResource, pVertexResource, false, 0);
+        return m_InputBinary.Read(pModelResource, pVertexResource, false, NULL);
     }
     g_pMaterialLibrary->AddASCIIList();
-    if (pMaterialFile != 0)
+    if (pMaterialFile != NULL)
     {
         void* pMaterialResource = AurResGet(pMaterialFile);
         for (;;)
         {
             char* pLine = AurResGetNextLine();
-            if (pLine == 0)
+            if (pLine == NULL)
             {
                 break;
             }
@@ -892,7 +892,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
     for (;;)
     {
         char* pLine = AurResGetNextLine();
-        if (pLine == 0)
+        if (pLine == NULL)
         {
             break;
         }
@@ -1012,14 +1012,14 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
     MdlNode* pParentNode = pNode->m_pParentNode;
     int i = 0;
     pNode->m_pModel = (MaxTree*)(pModelData + (unsigned int)pNode->m_pModel);
-    if (pParentNode != 0)
+    if (pParentNode != NULL)
     {
         pNode->m_pParentNode =
             (MdlNode*)((unsigned char*)pParentNode + (unsigned int)pModelData);
     }
     else
     {
-        pNode->m_pParentNode = 0;
+        pNode->m_pParentNode = NULL;
     }
 
     if (pNode->m_lChildren.m_nCount != 0)
@@ -1035,7 +1035,7 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
     }
     else
     {
-        pNode->m_lChildren.m_pList = 0;
+        pNode->m_lChildren.m_pList = NULL;
     }
 }
 
@@ -1064,7 +1064,7 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
     }
     else
     {
-        pNode->m_lVertices.m_pList = 0;
+        pNode->m_lVertices.m_pList = NULL;
     }
     if (pNode->m_lTextureCoordinates.m_nCount != 0)
     {
@@ -1073,7 +1073,7 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
     }
     else
     {
-        pNode->m_lTextureCoordinates.m_pList = 0;
+        pNode->m_lTextureCoordinates.m_pList = NULL;
     }
     if (pNode->m_lPuddleFaces.m_nCount != 0)
     {
@@ -1082,7 +1082,7 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
     }
     else
     {
-        pNode->m_lPuddleFaces.m_pList = 0;
+        pNode->m_lPuddleFaces.m_pList = NULL;
     }
     pNode->m_pAABBTree = (AABB*)(pModelData + (unsigned int)pNode->m_pAABBTree);
     ResetAABBTree(pNode->m_pAABBTree, pModelData, pVertexData);
@@ -1113,7 +1113,7 @@ static void writePcModelVertexData(MdlNode* pNode, const unsigned char* pVertexD
         writePcModelVertexData(pNode->m_lChildren.m_pList[i], pVertexData);
     }
     MdlNodeTriMesh* pTriMesh = pNode->AsMdlNodeTriMesh();
-    if (pTriMesh != 0 && pTriMesh->m_nVertexCount > 0 && pTriMesh->m_nVertexStride > 0)
+    if (pTriMesh != NULL && pTriMesh->m_nVertexCount > 0 && pTriMesh->m_nVertexStride > 0)
     {
         GenericVertexConv(pVertexData + pTriMesh->m_nVertexOffset, pTriMesh);
     }
@@ -1137,7 +1137,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     }
     else
     {
-        pNode->m_lstTextureNames.m_pList = 0;
+        pNode->m_lstTextureNames.m_pList = NULL;
     }
     if (pNode->m_lstFlareSizes.m_nCount != 0)
     {
@@ -1146,7 +1146,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     }
     else
     {
-        pNode->m_lstFlareSizes.m_pList = 0;
+        pNode->m_lstFlareSizes.m_pList = NULL;
     }
     if (pNode->m_lstFlarePositions.m_nCount != 0)
     {
@@ -1155,7 +1155,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     }
     else
     {
-        pNode->m_lstFlarePositions.m_pList = 0;
+        pNode->m_lstFlarePositions.m_pList = NULL;
     }
     if (pNode->m_lstFlareColorShifts.m_nCount != 0)
     {
@@ -1164,7 +1164,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     }
     else
     {
-        pNode->m_lstFlareColorShifts.m_pList = 0;
+        pNode->m_lstFlareColorShifts.m_pList = NULL;
     }
     if (pNode->m_lstTextures.m_nCount != 0)
     {
@@ -1173,7 +1173,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     }
     else
     {
-        pNode->m_lstTextures.m_pList = 0;
+        pNode->m_lstTextures.m_pList = NULL;
     }
     int nTextures = pNode->m_lstTextureNames.m_nCount;
     while (nTextures != 0)
@@ -1218,7 +1218,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lMovableConstraints.m_pList = 0;
+        pNode->m_lMovableConstraints.m_pList = NULL;
     }
     if (pNode->m_lAttachments.GetSize() != 0)
     {
@@ -1227,7 +1227,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lAttachments.m_pList = 0;
+        pNode->m_lAttachments.m_pList = NULL;
     }
     if (pNode->m_lFixedConstraints.GetSize() != 0)
     {
@@ -1236,7 +1236,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lFixedConstraints.m_pList = 0;
+        pNode->m_lFixedConstraints.m_pList = NULL;
     }
     if (pNode->m_lCollisionVolumes.GetSize() != 0)
     {
@@ -1245,7 +1245,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lCollisionVolumes.m_pList = 0;
+        pNode->m_lCollisionVolumes.m_pList = NULL;
     }
     if (pNode->m_lNormalCalcs.GetSize() != 0)
     {
@@ -1254,7 +1254,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lNormalCalcs.m_pList = 0;
+        pNode->m_lNormalCalcs.m_pList = NULL;
     }
     if (pNode->m_lPreviousPositions.GetSize() != 0)
     {
@@ -1262,7 +1262,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lPreviousPositions.m_pList = 0;
+        pNode->m_lPreviousPositions.m_pList = NULL;
     }
     if (pNode->m_nVertexCount > 0)
     {
@@ -1276,7 +1276,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lBoundsVertices.m_pList = 0;
+        pNode->m_lBoundsVertices.m_pList = NULL;
     }
     if (pNode->m_lVertexFaces.GetSize() != 0)
     {
@@ -1285,7 +1285,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     }
     else
     {
-        pNode->m_lVertexFaces.m_pList = 0;
+        pNode->m_lVertexFaces.m_pList = NULL;
     }
     for (int i = 0; i < pNode->m_lVertexFaces.m_nCount; i++)
     {
@@ -1296,7 +1296,7 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
         }
         else
         {
-            lFaces.m_pList = 0;
+            lFaces.m_pList = NULL;
         }
     }
     pNode->m_bReserved1A0 = 0;
@@ -1315,7 +1315,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     }
     else
     {
-        pNode->m_lFaces.m_pList = 0;
+        pNode->m_lFaces.m_pList = NULL;
     }
     if (pNode->m_nIndexCount > 0 && pNode->m_nIndexPool == D3DRender::INVALID_POOL)
     {
@@ -1347,13 +1347,13 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     }
     if (pNode->m_nMaterialID != 0xFFFFFFFF)
     {
-        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(0, pNode->m_nMaterialID);
+        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(NULL, pNode->m_nMaterialID);
     }
     else
     {
-        pNode->m_pNodeMaterial = 0;
+        pNode->m_pNodeMaterial = NULL;
     }
-    pNode->m_pVertexData = 0;
+    pNode->m_pVertexData = NULL;
     if (pNode->m_nVertexCount > 0 && pNode->m_nVertexStride > 0)
     {
         pNode->m_pVertexData = new VertexStreams;
@@ -1422,7 +1422,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     }
     if (pNode->m_nMaterialID != 0xFFFFFFFF)
     {
-        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(0, pNode->m_nMaterialID);
+        pNode->m_pNodeMaterial = g_pMaterialLibrary->AddByID(NULL, pNode->m_nMaterialID);
     }
 }
 

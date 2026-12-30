@@ -115,7 +115,7 @@ BOOL CStyleStorage::DumpMoveArrayImage(const char* szFile)
 //
 
 // PC 0x0046DEF0
-int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
+BOOL CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
 {
     m_nNumMoves = *(int*)pImage;
     pImage += sizeof(int);

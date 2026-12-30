@@ -26,7 +26,7 @@
 #define LIP_NUM_RAW_MOVES       11
 
 // PC 0x00475640
-int CLipParser::LoadBinaryLipFile(char* pData)
+BOOL CLipParser::LoadBinaryLipFile(char* pData)
 {
     m_fLength = *(float*)pData;
     pData += sizeof(float);
@@ -48,7 +48,7 @@ int CLipParser::LoadBinaryLipFile(char* pData)
 }
 
 // PC 0x004758C0
-int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
+BOOL CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
 {
     int nLength = 0;
     int nFrame;

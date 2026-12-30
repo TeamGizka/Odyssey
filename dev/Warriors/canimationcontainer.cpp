@@ -399,7 +399,7 @@ int CAnimationContainer::GetPriorityType(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x004051A0
-int CAnimationContainer::GetLooping(int nAnimation, CCreature* pCreature)
+BOOL CAnimationContainer::GetLooping(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
     if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
@@ -410,7 +410,7 @@ int CAnimationContainer::GetLooping(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x004051E0
-int CAnimationContainer::GetNoLookAt(int nAnimation, CCreature* pCreature)
+BOOL CAnimationContainer::GetNoLookAt(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
     if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
@@ -421,7 +421,7 @@ int CAnimationContainer::GetNoLookAt(int nAnimation, CCreature* pCreature)
 }
 
 // PC 0x00405220
-int CAnimationContainer::GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature)
+BOOL CAnimationContainer::GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
     if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
@@ -431,7 +431,7 @@ int CAnimationContainer::GetIgnoreWalkmesh(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_bIgnoreWalkmesh;
 }
 
-int CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
+BOOL CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
     if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
@@ -441,7 +441,7 @@ int CAnimationContainer::GetMale(int nAnimation, CCreature* pCreature)
     return m_pAnimations[0].m_bMale;
 }
 
-int CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
+BOOL CAnimationContainer::GetFemale(int nAnimation, CCreature* pCreature)
 {
     nAnimation = ConvertAnimVersion(nAnimation, pCreature);
     if (nAnimation >= 0 && nAnimation < m_nNumAnimations)
@@ -606,7 +606,7 @@ float CAnimationContainer::GetTwitchWeight(int nAnimation, CCreature* pCreature)
 //
 
 // PC 0x00404E80
-int CAnimationContainer::GetTwitchOverplayed(int nAnimation)
+BOOL CAnimationContainer::GetTwitchOverplayed(int nAnimation)
 {
     EXOASSERT(nAnimation >= 0 && nAnimation < m_nNumAnimations);
     return m_pAnimations[nAnimation].m_bTwitchOverplayed;

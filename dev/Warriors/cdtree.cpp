@@ -75,7 +75,7 @@ CCdTree::~CCdTree()
 }
 
 // PC 0x004540E0
-int CCdTree::Build(CAnimBase* pAnimBase)
+BOOL CCdTree::Build(CAnimBase* pAnimBase)
 {
     BOOL bSuccess = TRUE;
     Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
@@ -150,7 +150,7 @@ BOOL CCdTree::BuildUnknownOnePart(PartCollision* pPart)
 //
 
 // PC 0x00453D00
-int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
+BOOL CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 {
     BOOL bFound = TRUE;
     BOOL bSuccess;
@@ -208,7 +208,7 @@ int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 //
 
 // PC 0x00453E00
-int CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
+BOOL CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
 {
     Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     if (pModel)

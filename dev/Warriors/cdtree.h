@@ -27,10 +27,10 @@ public:
 
     virtual void SetIdle();
 
-    int Build(CAnimBase* pAnimBase);
+    BOOL Build(CAnimBase* pAnimBase);
     BOOL BuildUnknownOnePart(PartCollision* pPart);
-    int BuildUnknown(Gob* pModel, BOOL bSort);
-    int BuildUnknown(CAnimBase* pAnimBase, BOOL bSort);
+    BOOL BuildUnknown(Gob* pModel, BOOL bSort);
+    BOOL BuildUnknown(CAnimBase* pAnimBase, BOOL bSort);
     void FreeWeapons();
     // PC 0x004539B0
     void SetAppendages(CCdTree* pTrees, int nTrees)

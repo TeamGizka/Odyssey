@@ -12,7 +12,7 @@ const char* CTlkFile::TLK_FILE_VERSION = "V4.0";
 //
 //
 const int CTlkTable::CUSTOMTOKEN_RESERVED_END = 9;
-int CTlkTable::STRREF_ON = FALSE;
+BOOL CTlkTable::STRREF_ON = FALSE;
 
 // The string the key of the evade command reads; its text depends on the evade setting.
 #define TLK_STRREF_EVADE_KEY 95746

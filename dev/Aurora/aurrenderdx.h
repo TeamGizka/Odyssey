@@ -207,7 +207,7 @@ struct TextureInfo
         m_nComponents = 0;
         m_nType = 0;
         m_nTarget = 0;
-        m_bVolume = 0;
+        m_bVolume = FALSE;
         m_nWrapS = Aurora::TEXPARAM_REPEAT;
         m_nWrapT = Aurora::TEXPARAM_REPEAT;
         m_nWrapR = Aurora::TEXPARAM_REPEAT;

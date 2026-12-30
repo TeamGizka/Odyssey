@@ -753,7 +753,7 @@ unsigned long CExoFile::Read(CExoString& sText, unsigned long nCount)
 }
 
 // PC 0x0065B7D0
-int CExoFile::CloseAsync()
+BOOL CExoFile::CloseAsync()
 {
     if (m_pAsyncData != NULL)
     {

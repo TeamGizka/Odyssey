@@ -464,7 +464,7 @@ void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
         EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
         pEffect->SetCreator(pPlayer->GetId());
         pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
-        pPlayer->ApplyEffect(pEffect, 0, 0);
+        pPlayer->ApplyEffect(pEffect, FALSE, FALSE);
     }
 }
 
@@ -497,7 +497,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
             CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
             EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
             pEffect->SetCreator(pPlayer->GetId());
-            pPlayer->ApplyEffect(pEffect, 0, 0);
+            pPlayer->ApplyEffect(pEffect, FALSE, FALSE);
         }
         // permanent effects are removed
         else if (nDurationType == 2)

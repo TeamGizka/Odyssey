@@ -223,16 +223,16 @@ CGuiBorderParams::CGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
     m_nBorderDim = nBorderDim;
     m_nFillStyle = nFillMode;
     m_fHilightAlpha = fAlpha;
-    m_bPulsing = 0;
+    m_bPulsing = FALSE;
     m_vColor = vColor;
-    m_bLowAlpha = 0;
-    m_bHighAlpha = 0;
-    m_bRoundTilesX = 1;
+    m_bLowAlpha = FALSE;
+    m_bHighAlpha = FALSE;
+    m_bRoundTilesX = TRUE;
     m_pBorder = NULL;
-    m_bRoundTilesY = 1;
+    m_bRoundTilesY = TRUE;
     m_fRotation = 0.0f;
     m_nInnerOffset = nInnerOffset;
-    m_b6VertexPoly = 0;
+    m_b6VertexPoly = FALSE;
 }
 // PC 0x005283D0
 CGuiBorderParams::CGuiBorderParams(const CGuiBorderParams& cParams)
@@ -368,9 +368,9 @@ void CGuiBorderParams::SetBorder(CGuiBorder* pBorder)
     m_pBorder = pBorder;
     if (pBorder != NULL)
     {
-        SetCornerImage(m_cCornerImage, 1);
-        SetEdgeImage(m_cEdgeImage, 1);
-        SetFillImage(m_cFillImage, 1);
+        SetCornerImage(m_cCornerImage, TRUE);
+        SetEdgeImage(m_cEdgeImage, TRUE);
+        SetFillImage(m_cFillImage, TRUE);
     }
 }
 
@@ -603,7 +603,7 @@ void CGuiBorder::Draw(float fElapsed)
             }
             cData.SetTransforms(0, m_cParams.m_fRotation, m_bRotateCentered);
             cData.SetColor(m_cParams.m_vColor, fFillAlpha);
-            cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
+            cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
             m_pFillImage->Draw(cData);
             break;
         }
@@ -690,7 +690,7 @@ void CGuiBorder::Draw(float fElapsed)
 
         AurGUIDrawData cData;
         cData.SetColor(m_cParams.m_vColor, fEdgeAlpha);
-        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
+        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
         cData.m_bBuffered = true;
         cData.m_fRotation = 0.0f;
         cData.m_bRotateCentered = false;
@@ -789,7 +789,7 @@ void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
         cData.SetTiles(fTilesX, fTilesY);
         cData.SetTransforms(0, m_cParams.m_fRotation, bRotateCentered);
         cData.SetColor(vColor, fAlpha);
-        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
+        cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
         cData.m_bBuffered = true;
         m_pFillImage->Draw(cData);
     }
@@ -806,7 +806,7 @@ void CGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     AurGUIDrawData cData;
     cData.SetTransforms(0, fRotation, bRotateCentered);
     cData.SetColor(vColor, fAlpha);
-    cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
+    cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != FALSE;
     if (nImageWidth < nWidth)
     {
         if (nImageHeight < nHeight)
@@ -840,7 +840,7 @@ CGuiImageParams::CGuiImageParams(const CResRef& cImage, BOOL bTiled,
     m_cImage = cImage;
     m_fRotation = fRotation;
     m_fAlpha = fAlpha;
-    m_bPulsing = 0;
+    m_bPulsing = FALSE;
     m_bTiled = bTiled;
     m_nFlipStyle = nFlipStyle;
     m_nAlignment = nAlignment;
@@ -927,7 +927,7 @@ void CGuiImageParams::SetImageObject(CGuiImage* pImage)
     m_pImage = pImage;
     if (m_pImage != NULL)
     {
-        SetImage(m_cImage, 1);
+        SetImage(m_cImage, TRUE);
         SetAlignment(m_nAlignment);
         SetDrawStyle(m_bTiled);
     }
@@ -1062,7 +1062,7 @@ void CGuiImage::Draw(float fElapsed)
         m_cExtent.m_nHeight != 0)
     {
         float fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bPulsing != 0)
+        if (m_cParams.m_bPulsing != FALSE)
         {
             fAlpha = m_fPulsingAlpha;
         }
@@ -1082,7 +1082,7 @@ CGuiTextParams::CGuiTextParams()
     m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_pText = NULL;
     m_nAlignment = GUI_TEXT_ALIGNMENT_DEFAULT;
-    m_bHilightText = 0;
+    m_bHilightText = FALSE;
     m_nStrRef = STRREF_INVALID;
     m_fAlpha = 1.0f;
 }
@@ -1108,7 +1108,7 @@ CGuiTextParams::CGuiTextParams(const CExoString& sText, const CResRef& cFont, co
     SetFont(cFont);
     m_vColor = vColor;
     m_nAlignment = nAlignment;
-    m_bHilightText = 0;
+    m_bHilightText = FALSE;
     m_fAlpha = fAlpha;
 }
 
@@ -1119,7 +1119,7 @@ CGuiTextParams::CGuiTextParams(unsigned int nStrRef, const CResRef& cFont, const
     SetFont(cFont);
     m_vColor = vColor;
     m_nAlignment = nAlignment;
-    m_bHilightText = 0;
+    m_bHilightText = FALSE;
     m_fAlpha = fAlpha;
 }
 
@@ -1327,7 +1327,7 @@ void CGuiText::Draw(float fElapsed)
     if (m_pString != NULL)
     {
         float fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bHilightText != 0)
+        if (m_cParams.m_bHilightText != FALSE)
         {
             fAlpha = m_fPulsingAlpha;
         }
@@ -1875,9 +1875,9 @@ void CGuiIndicatorParams::SetIndicator(CGuiIndicator* pIndicator)
     m_pIndicator = pIndicator;
     if (m_pIndicator != NULL)
     {
-        SetCornerImage(m_cCornerImage, 1);
-        SetEdgeImage(m_cEdgeImage, 1);
-        SetTerminatorImage(m_cTerminatorImage, 1);
+        SetCornerImage(m_cCornerImage, TRUE);
+        SetEdgeImage(m_cEdgeImage, TRUE);
+        SetTerminatorImage(m_cTerminatorImage, TRUE);
     }
 }
 
@@ -2843,7 +2843,7 @@ BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nModel < 0 || nModel >= m_lModels.num)
@@ -2860,7 +2860,7 @@ BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
         pModel->AttachToScene(m_pScene, 3);
     }
 
-    return 1;
+    return TRUE;
 }
 
 // PC 0x00529970
@@ -3137,7 +3137,7 @@ void CGuiScene::DereferenceLayout(CExoString& sLayout)
 //
 
 // PC 0x00527D20
-int CGuiScene::LoadLayout(CExoString& sLayout)
+BOOL CGuiScene::LoadLayout(CExoString& sLayout)
 {
     m_sLayout = sLayout;
     ReferenceLayout(m_sLayout);

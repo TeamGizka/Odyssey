@@ -325,7 +325,7 @@ void CPanelLoadingScreen::SetScreenIndex(int nScreenIndex)
 }
 
 // PC 0x0055B1B0
-void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, int bThreaded)
+void CPanelLoadingScreen::SetMovieIndex(int nMovieIndex, BOOL bThreaded)
 {
     C2DA* pMovies = GetMovie2DA();
     if (pMovies != NULL)
@@ -427,7 +427,7 @@ void CPanelLoadingScreen::SetBackground(CExoString& sImage)
 }
 
 // PC 0x0055A130
-int CPanelLoadingScreen::GetNextLoadScreenHint(int bTechnical)
+int CPanelLoadingScreen::GetNextLoadScreenHint(BOOL bTechnical)
 {
     int nHint = 0;
     int nResult = 0;
@@ -507,7 +507,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(int bTechnical)
 }
 
 // PC 0x0055A490
-void CPanelLoadingScreen::UpdateLabel(unsigned long nStrRef, int bTechnical)
+void CPanelLoadingScreen::UpdateLabel(unsigned long nStrRef, BOOL bTechnical)
 {
     m_lblLoading.m_bEnabled = FALSE;
     if (nStrRef == (unsigned int)-1)

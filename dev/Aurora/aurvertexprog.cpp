@@ -2495,7 +2495,7 @@ void D3DRender::GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
         int nProgram;
         for (nProgram = 1; nProgram < cm_listShaderObjects.m_nCount; nProgram++)
         {
-            if (cm_listShaderObjects[nProgram] == 0)
+            if (cm_listShaderObjects[nProgram] == NULL)
             {
                 pnPrograms[i] = nProgram;
                 cm_listShaderObjects[nProgram] = new AuroraShaderObject;
@@ -2602,25 +2602,25 @@ void VertexProgram::FindNumberOfAllowedLights(bool bFixedFunction)
 void VertexProgram::EnableCache(bool bEnable)
 {
     cm_bAllowVertexProgramCaching = bEnable;
-    cm_pLastProg = 0;
+    cm_pLastProg = NULL;
 }
 
 // PC 0x0063E490
 void VertexProgram::SetCacheDirty()
 {
-    cm_pLastProg = 0;
+    cm_pLastProg = NULL;
 }
 
 // PC 0x0063E4A0
 void VertexProgram::EnableNullShader()
 {
-    cm_pLastProg = 0;
+    cm_pLastProg = NULL;
     D3DRender::BindVertexProgram(0);
 }
 
 void VertexProgram::CreateDeviceShaderFromAscii()
 {
-    if (!m_bLoaded && m_sProgram != 0 && *m_sProgram != 0)
+    if (!m_bLoaded && m_sProgram != NULL && *m_sProgram != 0)
     {
         D3DRender::GenProgramsNV(1, &m_nProgram);
         D3DRender::BindVertexProgram(m_nProgram);
@@ -2719,7 +2719,7 @@ void VertexProgram::Enable()
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
     }
     if (!cm_bAllowVertexProgramCaching || cm_pLastProg != this ||
-        (currentscene != 0 && currentscene->m_pLightManager->GetAndSetIsChanged()))
+        (currentscene != NULL && currentscene->m_pLightManager->GetAndSetIsChanged()))
     {
         cm_pLastProg = this;
         if (m_bLighting)
@@ -2886,7 +2886,7 @@ void VertexProgramManager::Initialize()
         m_lPrograms.Add(m_apPrograms[VERTEX_PROGRAM_FF_DIFFUSE_TEX4]);
         m_apPrograms[VERTEX_PROGRAM_FF_LIT] = new VertexProgram(cFFLitVP, cFFLitVPDeclaration, "FFLitVP", true, false, true);
         m_lPrograms.Add(m_apPrograms[VERTEX_PROGRAM_FF_LIT]);
-        m_apPrograms[VERTEX_PROGRAM_HEAT_DISTORTION] = new VertexProgram(0, cHeatDistortionDeclaration, "HeatDistortionVP", false, false, false);
+        m_apPrograms[VERTEX_PROGRAM_HEAT_DISTORTION] = new VertexProgram(NULL, cHeatDistortionDeclaration, "HeatDistortionVP", false, false, false);
         m_lPrograms.Add(m_apPrograms[VERTEX_PROGRAM_HEAT_DISTORTION]);
         m_apPrograms[VERTEX_PROGRAM_FF_TEX4_PASS] = new VertexProgram("", cFFTex4VPDeclaration, "FFTex4VPass", false, false, true);
         m_lPrograms.Add(m_apPrograms[VERTEX_PROGRAM_FF_TEX4_PASS]);
@@ -2902,7 +2902,7 @@ void VertexProgramManager::Initialize()
         {
             sprintf(sFileName, "shaderpc\\%s.vso", ppPrograms[i]->m_sName);
             FILE* pFile = fopen(sFileName, "rb");
-            if (pFile == 0)
+            if (pFile == NULL)
             {
                 OutputDebugString("VertexProgramManager::Initialize(): Can't open shader file: ");
                 OutputDebugString(sFileName);
@@ -2913,7 +2913,7 @@ void VertexProgramManager::Initialize()
             int nSize = ftell(pFile);
             fseek(pFile, 0, SEEK_SET);
             void* pData = new char[nSize];
-            if (pData == 0)
+            if (pData == NULL)
             {
                 OutputDebugString("Out of memory allocating buffer for shader: ");
                 OutputDebugString(sFileName);
@@ -2939,15 +2939,15 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNod
     int nTextures = ((nFormat & VERTEX_FORMAT_TEXCOORD3) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD2) != 0) +
                     ((nFormat & VERTEX_FORMAT_TEXCOORD1) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD0) != 0);
     if (nFormat & VERTEX_FORMAT_TANGENT_SPACE)
-        return 0;
+        return NULL;
     if (nFormat & 0x100)
-        return 0;
+        return NULL;
     if (nFormat & 0x200)
-        return 0;
+        return NULL;
     if (nFormat & 0x400)
-        return 0;
+        return NULL;
     if (nFormat & VERTEX_FORMAT_ALPHA)
-        return 0;
+        return NULL;
     unsigned int nFlags = 0;
     if (pNode->m_nVertexFormat & VERTEX_FORMAT_POSITION)
     {
@@ -2987,7 +2987,7 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned long nFlags
 {
     if (!(nFlags & FIXED_FUNCTION_POSITION))
     {
-        return 0;
+        return NULL;
     }
     if (nFlags & FIXED_FUNCTION_LIT)
     {
@@ -2995,7 +2995,7 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned long nFlags
         {
             return m_apPrograms[VERTEX_PROGRAM_FF_LIT];
         }
-        return 0;
+        return NULL;
     }
     if (nFlags & FIXED_FUNCTION_DIFFUSE)
     {

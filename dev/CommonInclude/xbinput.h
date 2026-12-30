@@ -104,7 +104,7 @@ class CXbGamepad
 {
 public:
     void Init();
-    int GetState(int nPort, bool bGUI);
+    BOOL GetState(int nPort, bool bGUI);
     void SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration);
     void DoRumble();
     void StopRumble();
@@ -144,13 +144,13 @@ public:
     CXbInput();
     ~CXbInput();
 
-    int OpenGamepad(int nPort);
+    BOOL OpenGamepad(int nPort);
     void CloseGamepad(int nPort);
     void SetActiveGamepad(int nGamepad, int nPlayer);
     int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }  // name inferred: the getter beside SetActiveGamepad
-    int UpdateGamepads();
+    BOOL UpdateGamepads();
     unsigned char GetControllerType(int nGamepad);
-    int SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
+    BOOL SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
 
     const CActionTrigger* GetGUIInput(int nPort);
     CActionTrigger* GetMovieInput();

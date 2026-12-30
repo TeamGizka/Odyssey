@@ -279,7 +279,7 @@ public:
     {
         return m_nIntimidate + (int)ceil((GetBody() + GetSpirit()) * 0.5f);
     }
-    virtual void Transform(int nAppearance, BOOL bInstant);
+    virtual void Transform(int nAppearance, int nHeadType);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, BOOL bForce);
     virtual void SetCombatState(int nCombatState);
@@ -326,7 +326,7 @@ public:
     BOOL IsLevelUpPending();
     CExoString GetHenchmanBaseResref(int nHenchman);
     CExoString GetHenchmanResref(int nHenchman);
-    int GetHenchmanAvailable(int, int);
+    BOOL GetHenchmanAvailable(int, int);
     void SetHenchmanLockStrRef(int nHenchman, unsigned long nStrRef);
     unsigned char GetHenchmanState(int, int);
     CExoString& GetHenchmanQuote(int nHenchman, BOOL bAlternate);
@@ -335,7 +335,7 @@ public:
     int GetHenchmanCombatModeType(int);
     int GetHenchmanCombatMode(int);
     void SetHenchmanFollowPlayer(int nHenchman, BOOL bFollow);
-    int GetHenchmanFollowPlayer(int);
+    BOOL GetHenchmanFollowPlayer(int);
     void PlayHenchmanSupportTransitionAnimation(BOOL bEnter, CCreature* pHenchman);
     CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
     unsigned char GetCurrentHenchmanSubtype()
@@ -347,7 +347,7 @@ public:
         return 0;
     }
     // PC 0x004E6010
-    int IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
+    BOOL IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
     int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
     void SetHenchmanPortraitType(int nHenchman, int nType);
@@ -374,7 +374,7 @@ public:
     void StopHeartbeatFeedback();
     void LockCurrentHenchman(BOOL bLock);
     // PC 0x0043F7A0
-    int GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != 255 ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
+    BOOL GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != 255 ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
     // PC 0x0043F7D0
     void SetHenchmanLevelDataPending(int nHenchman, BOOL bPending)
     {
@@ -400,7 +400,7 @@ public:
     BOOL CanEquipGem(int);
     int GetGemAlignmentStrRef(int);
     void InitHenchmen();
-    void LoadHenchmanLevelData(int, CCreature*, int);
+    void LoadHenchmanLevelData(int, CCreature*, BOOL);
     void SetHenchmanLevel(int nHenchman, int nLevel, BOOL bFeedback);
     void RestoreHenchmanStats(int nHenchman);
     void SetHenchmanLocationOnConversation(CObjectId oidSpeaker);
@@ -436,7 +436,7 @@ public:
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
     int RestoreDefRoomCameraBehavior();
-    void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int);
+    void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, BOOL);
     void Activate(CExoString const&);
     void MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, BOOL bResetCamera);
     void HandleInputEvent(CActionTrigger* pTrigger);
@@ -521,7 +521,7 @@ public:
     CExoString m_sSoundSet;             // +2404
     int m_nExploreCombatState;          // +2416
     BOOL m_bTargetLock;                      // +2420
-    int GetTargetLock() const { return m_bTargetLock; }
+    BOOL GetTargetLock() const { return m_bTargetLock; }
     unsigned int m_nTargetFloaty;           // +2424
     unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }
     int m_nReserved2428;                    // +2428, not named yet

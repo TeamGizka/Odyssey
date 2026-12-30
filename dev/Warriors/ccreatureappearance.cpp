@@ -79,7 +79,7 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_nSkeletonRow = 0;
     m_bCanSkipBlock = FALSE;
     m_bFullShadows = TRUE;
-    m_bKnockbackValid = 1;
+    m_bKnockbackValid = TRUE;
     m_pAnimBase = pAnimBase;
     m_nSpawnCrust = -1;
 }
@@ -110,7 +110,7 @@ BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
 }
 
 // PC 0x00450880
-int CCreatureAppearance::InitShadowSets(int nAppearance)
+BOOL CCreatureAppearance::InitShadowSets(int nAppearance)
 {
     Gob* pModel = m_pAnimBase->GetModel(255);
     if (!pModel)
@@ -137,7 +137,7 @@ int CCreatureAppearance::InitShadowSets(int nAppearance)
 }
 
 // PC 0x00450310
-int CCreatureAppearance::EnableHalfShadows()
+BOOL CCreatureAppearance::EnableHalfShadows()
 {
     if (m_bFullShadows)
     {
@@ -153,7 +153,7 @@ int CCreatureAppearance::EnableHalfShadows()
 }
 
 // PC 0x00450340
-int CCreatureAppearance::EnableFullShadows()
+BOOL CCreatureAppearance::EnableFullShadows()
 {
     if (m_bFullShadows != TRUE)
     {
@@ -299,7 +299,7 @@ int CCreatureAppearance::EnableFullShadows()
 //
 
 // PC 0x00450A40
-int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
+BOOL CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 {
     CExoString sSkeleton;
     CResRef cModel;
@@ -361,7 +361,7 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     float fPersonalSpace;
     pTable->GetFLOATEntry(nAppearance, "PERSPACE", &fPersonalSpace);
     GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
-    int bPlayDamageAnimations = TRUE;
+    BOOL bPlayDamageAnimations = TRUE;
     pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
     m_bKnockbackValid = bPlayDamageAnimations;
     pTable->GetCExoStringEntry(nAppearance, "FloatyHook", &m_sFloatyHook);
@@ -417,7 +417,7 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 //
 
 // PC 0x00451120
-int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
+BOOL CCreatureAppearance::CreateHeadAppearance(int nHead, BOOL bRandom)
 {
     CResRef cModel;
     char szMessage[512];

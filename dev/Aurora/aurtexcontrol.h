@@ -16,7 +16,7 @@ public:
     virtual void Control() = 0;
     virtual void Init() = 0;
     virtual void ParseField(char* sField);
-    virtual bool IsLinear() { return 0; }
+    virtual bool IsLinear() { return false; }
     virtual unsigned char* Distort(unsigned char* pImage);
     virtual void SetImage();
 
@@ -145,7 +145,7 @@ public:
     virtual void Init();
     virtual bool IsLinear()
     {
-        return 1;
+        return true;
     }
 
     unsigned char* m_pRingImage;
@@ -169,7 +169,7 @@ public:
     virtual void Init();
     virtual bool IsLinear()
     {
-        return 1;
+        return true;
     }
 
     unsigned char* m_pHeatImage;
@@ -279,7 +279,7 @@ public:
     virtual void Init() {}
     virtual bool IsLinear()
     {
-        return 0;
+        return false;
     }
     virtual void ParseField(char* sField);
 

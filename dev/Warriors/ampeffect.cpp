@@ -20,7 +20,7 @@ CInterpNodeBase* CAmpEffect::m_pInterpOff = NULL;
 CResRef CAmpEffect::m_rrEffectStack[AMPEFFECT_MAX_EFFECTS];
 
 // PC 0x00501620
-int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
+BOOL CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
 {
     unsigned char nRed[AMP_CURVE_SIZE];
     unsigned char nGreen[AMP_CURVE_SIZE];
@@ -127,7 +127,7 @@ void CAmpEffect::Remove(CResRef& cResRef)
 }
 
 // PC 0x005012E0
-int CAmpEffect::LoadAmpFileToArrays(const CResRef& cResRef, unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue)
+BOOL CAmpEffect::LoadAmpFileToArrays(const CResRef& cResRef, unsigned char* pRed, unsigned char* pGreen, unsigned char* pBlue)
 {
     if (!pRed || !pGreen || !pBlue || !cResRef.IsValid())
     {

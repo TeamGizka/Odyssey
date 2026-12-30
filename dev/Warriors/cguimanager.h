@@ -209,7 +209,7 @@ public:
     ePanelTypes GetPanelType(CGuiPanel* pPanel);
     void ClearPanelsTransition();
     void SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
-    int IsFadeDone();
+    BOOL IsFadeDone();
     void EndFade();
     void SaveGameScene();
     void RestoreGameScene();
@@ -287,7 +287,7 @@ public:
     CGuiPanel* m_pPanel124;                 // +124, not named yet
     CGuiPanel* m_pMGMultiplayer;            // +128, a CPanelMGMultiplayer
     CGuiPanel* m_pPanel132;                 // +132, not named yet
-    int IsGameSceneSaved() { return m_bGameSceneSaved; }
+    BOOL IsGameSceneSaved() { return m_bGameSceneSaved; }
     CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; }
     CPanelCombatHealth* GetCombatHealthPanel() { return (CPanelCombatHealth*)m_pPanels[PANEL_COMBAT_HEALTH]; }
     CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; }

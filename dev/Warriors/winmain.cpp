@@ -81,7 +81,7 @@ int AurWindowUp();
 void AllowAccessibilityShortcutKeys(bool bAllow);
 void PlayGame();
 void SetDebugObjects(const SafePointer<CAurObject>& pCharacter, const SafePointer<CAurObject>& pSelected);
-extern const int RenderHexGrid;
+extern const BOOL RenderHexGrid;
 extern float g_fFontScale;
 extern float FPS;
 extern float memoryfree;
@@ -105,7 +105,7 @@ float g_ScrXScale = 1.0f;
 float g_ScrYScale = 1.0f;
 int g_nBitsPerPixel = 32;
 bool g_LogRenderPathsNextFrame = false;
-int g_bDrawThisFrame = 1;
+BOOL g_bDrawThisFrame = TRUE;
 int g_MemWarningThreshold = 9999;
 LtiDebugMemDeltaEntry g_DbgDeltaEntries[2] = { { 704, -1, 0 }, { 192, 1, 0 } };
 LtiDebugMemDelta g_DbgDelta = { 2, g_DbgDeltaEntries, 0, 240000, 260000, 0 };
@@ -115,7 +115,7 @@ CRules* g_pRules = NULL;
 CExoString g_strArtOverrideINI("HD0:art");
 CExoSound* g_pExoSound = NULL;
 HHOOK g_hKeyboardHook = NULL;
-int g_bBeginScene = 0;
+BOOL g_bBeginScene = FALSE;
 int g_nUseBigMusicPackets = FALSE;
 static SafePointer<CAurObject> character;
 static SafePointer<CAurObject> selected;
@@ -356,7 +356,7 @@ Failed:
     CExoString sArea;
     char szSection[] = "Autoload";
     char szEntry[] = "Area";
-    if (CExoIni::ReadIniEntry(sArea, g_strArtOverrideINI.CStr(), szSection, szEntry, NULL) == 1)
+    if (CExoIni::ReadIniEntry(sArea, g_strArtOverrideINI.CStr(), szSection, szEntry, FALSE) == TRUE)
     {
         g_cOverrideLayout = sArea;
         g_bArtistOverride = TRUE;
@@ -587,7 +587,7 @@ Failed:
             unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             if (nTime - g_pAppBase->GetFadeEndTime() >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
                 g_pAppBase->ActivateAttractMode();
-            BOOL bDraw = bDrawScene != 0;
+            BOOL bDraw = bDrawScene != FALSE;
             g_pAppBase->Update(bDraw);
             ++g_nCurrentUpdate;
         }
@@ -789,12 +789,12 @@ Failed:
 }
 
 // PC 0x004A34D0
-void UpdateScreen(int bClear, int bPresent)
+void UpdateScreen(BOOL bClear, BOOL bPresent)
 {
-    if (bClear || g_pAppBase->m_bThreadedMovie == 0)
+    if (bClear || g_pAppBase->m_bThreadedMovie == FALSE)
     {
         AurIncrementGlobalFrameCounter();
-        CExoMoviePlayer::m_bRenderedFrame = 0;
+        CExoMoviePlayer::m_bRenderedFrame = FALSE;
         D3DRender::BeginScene();
         if (bInD3dScene)
         {
@@ -819,7 +819,7 @@ void UpdateScreen(int bClear, int bPresent)
             AurRenderStrings();
             AurStringsRenderBuffer();
             D3DRender::EndScene(TRUE);
-            if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
+            if (g_pAppBase->m_bThreadedMovie == FALSE || CExoMoviePlayer::m_bRenderedFrame != FALSE)
                 D3DRender::SwapBuffers(NULL);
         }
     }

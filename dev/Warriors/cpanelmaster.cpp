@@ -144,7 +144,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     CResStruct cFocus;
     CExoString sFileName;
     CExoString sText;
-    int bSuccess;
+    BOOL bSuccess;
     int nPercent;
     if (CCampaign::CopyToInProgress(pButton->m_sSaveName, TRUE))
     {

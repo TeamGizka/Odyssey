@@ -15,7 +15,7 @@ CResLIP::~CResLIP()
 
 BOOL CResLIP::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     m_nLIPSize = 0;
     m_pLIPData = NULL;
     return TRUE;
@@ -32,21 +32,21 @@ BOOL CResLIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != 0)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nLIPSize = m_nSize;
     m_pLIPData = pData;
-    m_bLoaded = 1;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 
 // PC 0x00664E00
 CResBIP::CResBIP()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nBIPSize = 0;
     m_pBIPData = NULL;
 }
@@ -68,7 +68,7 @@ unsigned long CResBIP::GetLIPSize()
 
 BOOL CResBIP::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nBIPSize = 0;
     m_pBIPData = NULL;
     return TRUE;
@@ -84,13 +84,13 @@ BOOL CResBIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return TRUE;
     }
 
     m_nBIPSize = m_nSize;
     m_pBIPData = pData;
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return TRUE;
 }

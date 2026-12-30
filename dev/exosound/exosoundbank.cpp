@@ -1724,7 +1724,7 @@ void CWaveBank::ShutDown()
 }
 
 // PC 0x00678A40
-BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
+BOOL CWaveBank::Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOver)
 {
     if (!sPath.IsEmpty())
         SoundLog("WaveBank - %s%s\n", sPath.CStr(), m_sName.CStr());
@@ -1959,7 +1959,7 @@ void CSoundBank::ShutDown()
         }
         bDontFreePCSoundCue = false;
         m_pData->m_bReserved80 = false;
-        if (m_bVoiceOver != 0)
+        if (m_bVoiceOver != FALSE)
         {
             m_pData->m_bReserved81 = false;
         }
@@ -2051,7 +2051,7 @@ void CSoundBank::AddCue(CSoundCueBank* pCueBank)
 }
 
 // PC 0x0067C000
-BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
+BOOL CSoundBank::Activate(const CExoString& sPath, BOOL bVoiceOver)
 {
     m_bVoiceOver = bVoiceOver;
     if (!g_pExoSound->IsAudioStarted())
@@ -2723,7 +2723,7 @@ void CSoundBank::UnRegisterCutsceneNotification(unsigned long nCue)
 }
 
 // PC 0x00679990
-BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned long& nResult)
+BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned long nCue, _PCSoundCue** ppCue, BOOL bMusic, BOOL bSlowMode, unsigned long& nResult)
 {
     nResult = 0;
     if (!g_pExoSound->m_bAudioStarted)
@@ -4182,7 +4182,7 @@ SecondCueFailed:
 // NOTE: DEBT: which cleanup each failure uses is read from the code; the two labels, their
 // names (as in PlayCue) and their place at the end are inferred.
 // PC 0x0067AB50
-BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsigned long nVariation, int bSlowMode, unsigned long& nResult)
+BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned long nCue, unsigned long nVariation, BOOL bSlowMode, unsigned long& nResult)
 {
     if (m_pData == NULL)
         return FALSE;

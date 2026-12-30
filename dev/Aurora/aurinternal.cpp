@@ -45,8 +45,8 @@ CAurInternal* CAurInternal::NewCAuroraInstance()
 CAurInternal::CAurInternal()
 {
     m_fGamma = 1.0f;
-    m_bDisplayModeChanged = 0;
-    m_bFullScreen = 0;
+    m_bDisplayModeChanged = FALSE;
+    m_bFullScreen = FALSE;
     m_nColorDepth = 0;
 }
 
@@ -152,10 +152,10 @@ void CAurInternal::RestoreAuroraDisplayMode()
 
 void CAurInternal::DestroyCAuroraInstance()
 {
-    if (AuroraInstance != 0 && --AuroraCount == 0)
+    if (AuroraInstance != NULL && --AuroraCount == 0)
     {
         delete AuroraInstance;
-        AuroraInstance = 0;
+        AuroraInstance = NULL;
     }
 }
 
@@ -168,7 +168,7 @@ void CAurInternalDX::SwapBuffers()
 // PC 0x005FF7D0
 CAurInternalDX* CAurInternalDX::NewCAuroraInstance()
 {
-    if (AuroraInstance == 0)
+    if (AuroraInstance == NULL)
     {
         AuroraInstance = new CAurInternalDX;
     }

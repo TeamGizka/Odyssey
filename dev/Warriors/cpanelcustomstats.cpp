@@ -264,7 +264,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
 
     m_pCustomData = NULL;
     CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
-    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, FALSE);
+    m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, 0);
 
     StartLoadFromLayout("lti_customstats");
     InitControl(m_btnAccept, "ButtonAccept", TRUE);

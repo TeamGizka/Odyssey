@@ -134,13 +134,13 @@ public:
     BOOL ClearAction(CAIActionNode* pNode, BOOL bForceClear);
     void ClearAllActions();
     BOOL CancelAction(unsigned short nGroupId);
-    int TerminateAISliceAfterAction(unsigned long nAction);
+    BOOL TerminateAISliceAfterAction(unsigned long nAction);
     void TestActionList();
     void RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable);
     BOOL AIUpdate();
     void ActivateAI();
     void DeactivateAI();
-    void UpdateObjectState(int nState, BOOL bForce);
+    void UpdateObjectState(int nState, int nNewFaction);
     // PC 0x004799D0
     CExoString GetCameraTagEntry()
     {
@@ -271,7 +271,7 @@ public:
         }
         else
         {
-            m_bInConversation = 0;
+            m_bInConversation = FALSE;
         }
     }
     BOOL UpdateConversation();

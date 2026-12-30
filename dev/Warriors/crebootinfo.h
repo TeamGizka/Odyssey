@@ -75,7 +75,7 @@ public:
     CRebootInfoEndGame()
     {
         m_nType = REBOOT_TYPE_END_GAME;
-        m_bFromMiniGame = 0;
+        m_bFromMiniGame = FALSE;
         m_nReserved104 = 0;
     }
 

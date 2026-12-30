@@ -311,11 +311,11 @@ public:
     // PC 0x005EF3B0
     virtual void GetOceanBounds(Vector* pMinimum, Vector* pMaximum)
     {
-        if (pMinimum != 0)
+        if (pMinimum != NULL)
         {
             *pMinimum = m_vOceanMinimum;
         }
-        if (pMaximum != 0)
+        if (pMaximum != NULL)
         {
             *pMaximum = m_vOceanMaximum;
         }
@@ -385,7 +385,7 @@ public:
     // PC 0x005EF5B0
     virtual void SetOceanMaterial(CBaseMaterial* pMaterial)
     {
-        if (m_pOceanMaterial != 0)
+        if (m_pOceanMaterial != NULL)
         {
             delete m_pOceanMaterial;
         }

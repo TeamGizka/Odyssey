@@ -215,7 +215,7 @@ BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bFo
     if (!m_bMovieRumble)
     {
         if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() == 0 && !bForce)
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() == FALSE && !bForce)
         {
             return FALSE;
         }
@@ -330,7 +330,7 @@ void CControllerRumble::Disable(bool bKeepRumble)
     m_bEnabled = FALSE;
 }
 
-void CControllerRumble::PerformRumbleWithCutOff(int nPattern, float fCutOff, const Vector& vPosition, int bRealTime)
+void CControllerRumble::PerformRumbleWithCutOff(int nPattern, float fCutOff, const Vector& vPosition, BOOL bRealTime)
 {
     if (m_bEnabled && !m_bMovieRumble && nPattern < m_nNumGamePatterns)
     {

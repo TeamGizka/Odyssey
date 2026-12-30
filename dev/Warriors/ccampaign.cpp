@@ -6113,7 +6113,7 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
 //
 
 // PC 0x0042D530
-int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
+BOOL CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 {
     if (nHenchman == -1)
     {
@@ -6372,18 +6372,18 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
             BOOL bDead = pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN);
             if (!bDead)
             {
-                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, 0); }
+                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, NULL); }
             pSpeaker->AsCCreature()->StopLipSync();
             if (!bDead)
             {
                 if (pSpeaker->GetConversationOwner() == OBJECT_INVALID && pSpeaker->GetTag() == "j00h_wflower")
                 {
-                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)0, 0, 0.0f);
+                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)0, FALSE, 0.0f);
                 }
                 else
                 {
                     ECreatureEmotions nEmotion = (ECreatureEmotions)pSpeaker->AsCCreature()->m_nReserved1840;
-                    pSpeaker->AsCCreature()->SetEmotion(nEmotion, 0, 0.0f);
+                    pSpeaker->AsCCreature()->SetEmotion(nEmotion, FALSE, 0.0f);
                 }
             }
         }

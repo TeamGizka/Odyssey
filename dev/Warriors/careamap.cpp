@@ -275,7 +275,7 @@ void CPanelAreaMap::Draw(float fElapsed)
 }
 
 // PC 0x005161A0
-void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
+void CPanelAreaMap::SetMiniMapMode(BOOL bMiniMap)
 {
     CGuiExtent cExtent = m_lblMapImage.m_cExtent;
     m_bMiniMap = bMiniMap;
@@ -308,7 +308,7 @@ void CPanelAreaMap::SetMiniMapMode(int bMiniMap)
 }
 
 // PC 0x00514A30
-void CPanelAreaMap::WayPointUpdate(int bFillList)
+void CPanelAreaMap::WayPointUpdate(BOOL bFillList)
 {
     CGuiExtent cItem;
     CGuiExtent cPoint;
@@ -1327,7 +1327,7 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
 }
 
 // PC 0x00514980
-void CPanelAreaMiniMap::HideMapNotes(int bShow, float fDelay)
+void CPanelAreaMiniMap::HideMapNotes(BOOL bShow, float fDelay)
 {
     int nNotes = m_lMapNotes.num;
     for (int i = 0; i < nNotes; i++)

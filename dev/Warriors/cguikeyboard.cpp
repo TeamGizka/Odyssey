@@ -148,7 +148,7 @@ CExoString CGuiKeyBoard::GetRandomName()
         }
         sName.SetStringRef(nStrRef);
     }
-    return sName.GetString(m_bFemale != 0);
+    return sName.GetString(m_bFemale != FALSE);
 }
 
 // PC 0x0052F960

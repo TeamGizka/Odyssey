@@ -33,15 +33,15 @@ public:
     CCreatureAppearance(CAnimBaseHead* pAnimBase);
     ~CCreatureAppearance() {}
 
-    int EnableHalfShadows();
-    int EnableFullShadows();
+    BOOL EnableHalfShadows();
+    BOOL EnableFullShadows();
     CAurObject* GetCameraFollowPart();
     float GetHeight();
     void SetSkeletonType(const CExoString& sSkeleton);
-    BOOL CreateSpawnCrust(BOOL bCreate);
-    int InitShadowSets(BOOL bFull);
-    int CreateBodyAppearance(int nAppearance);
-    int CreateHeadAppearance(int nHead, BOOL bRandom);
+    BOOL CreateSpawnCrust(int nAppearance);
+    BOOL InitShadowSets(int nAppearance);
+    BOOL CreateBodyAppearance(int nAppearance);
+    BOOL CreateHeadAppearance(int nHead, BOOL bRandom);
     float GetHeadHeightOffset();
     CAnimBaseHead* GetAnimBase() { return m_pAnimBase; }
     int GetAppearance() { return m_nAppearance; }

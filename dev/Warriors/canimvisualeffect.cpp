@@ -32,7 +32,7 @@ BOOL CAnimBaseVisualEffect::LoadModel(CResRef cResRef, unsigned char nType)
     char szModel[20];
 
     cResRef.CopyToString(szModel);
-    m_pModel = (Gob*)NewCAurObject(szModel, "visualeffect", NULL, 0, 0);
+    m_pModel = (Gob*)NewCAurObject(szModel, "visualeffect", NULL, NULL, NULL);
     if (m_pModel == NULL)
     {
         return FALSE;

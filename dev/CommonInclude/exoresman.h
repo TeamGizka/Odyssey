@@ -256,11 +256,11 @@ public:
     }
     virtual BOOL OnResourceFreed()
     {
-        return 1;
+        return TRUE;
     }
     virtual BOOL OnResourceServiced()
     {
-        return 1;
+        return TRUE;
     }
     virtual int Release();
 
@@ -383,7 +383,7 @@ public:
     CResBIP();
     ~CResBIP();
     virtual BOOL OnResourceFreed();
-    int IsLoaded()
+    BOOL IsLoaded()
     {
         return m_bServiced;
     }
@@ -625,18 +625,18 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    int GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
-                     int* pnCompressedSize, int* pnUncompressedSize,
-                     int* pnRemainingSize, int* pnTextureType,
-                     float* pfAlphaBlending, float* pfBumpMapScale,
-                     char* pnMipMapCount);
+    BOOL GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
+                      int* pnCompressedSize, int* pnUncompressedSize,
+                      int* pnRemainingSize, int* pnTextureType,
+                      float* pfAlphaBlending, float* pfBumpMapScale,
+                      char* pnMipMapCount);
     unsigned char* GetTXBDataPtr();
     TXBHeader* GetTXBHeaderPtr();
     int GetTXBSize();
     unsigned char* GetTXBTXIPtr();
     int GetTXBTXISize();
-    int IsCompressed();
-    int IsLoaded();
+    BOOL IsCompressed();
+    BOOL IsLoaded();
 
     BOOL m_bCompressed;
     BOOL m_bServiced;
@@ -808,7 +808,7 @@ public:
 
     unsigned char* GetMATDataPtr();
     unsigned int GetMATSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
     BOOL m_bServiced;
     unsigned int m_nMATSize;
@@ -1143,7 +1143,7 @@ public:
     unsigned int Hash(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* AllocateTable(unsigned long nSize);
     CKeyTableEntry* AddKey(const CResRef& resRef, unsigned short nType,
-                           unsigned long nResId, int);
+                           unsigned long nResId, BOOL);
     CKeyTableEntry* FindKey(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* FindKey(CRes* pRes);
     CExoStringList* GetKeysOfType(RESTYPE nType);
@@ -1282,10 +1282,10 @@ public:
                                    unsigned long nSize, unsigned long nOffset);
     virtual BOOL LoadHeader();
     virtual BOOL UnloadHeader();
-    virtual int OpenFileBackgroundLoad(BOOL bFlag);
-    virtual int CompleteBackgroundLoad();
+    virtual BOOL OpenFileBackgroundLoad(BOOL bFlag);
+    virtual BOOL CompleteBackgroundLoad();
     // PC 0x00661C20
-    virtual int IsBackgroundLoadComplete()
+    virtual BOOL IsBackgroundLoadComplete()
     {
         if (m_pExoFile == NULL)
         {
@@ -1387,9 +1387,9 @@ public:
                      BOOL bBackgroundLoad, unsigned long nPriority,
                      BOOL bAutoRemove, BOOL bReserved);
     void AddResourceDirectory(const CExoString& sFileName);
-    int AddResourceImageFile(const CExoString& sFileName, BOOL bBackgroundLoad,
-                             BOOL bAutoRemove, BOOL bReserved);
-    int AddFakeResourceReference(const CExoString& sFileName);
+    BOOL AddResourceImageFile(const CExoString& sFileName, BOOL bBackgroundLoad,
+                              BOOL bAutoRemove, BOOL bReserved);
+    BOOL AddFakeResourceReference(const CExoString& sFileName);
     void AddResourceImageFilesAsync(const CExoString& sModuleName,
                                     BOOL bIsModule, BOOL bFromCurrentGame);
     void AsyncLoad();
@@ -1485,13 +1485,13 @@ public:
     BOOL RemoveKeyTable(const CExoString& sFileName, unsigned long nType);
     BOOL RemoveResourceDirectory(const CExoString& sFileName);
     int RemoveResourceImageFile(const CExoString& sFileName);
-    int RemoveFakeResourceReference(const CExoString& sFileName);
+    BOOL RemoveFakeResourceReference(const CExoString& sFileName);
     void RemoveRimsToBeRemoved();
     void AddRimToBeRemoved(const CExoString& sFileName);
     CExoKeyTable* GetRimKeyTable(const CExoString& sFileName);
     int GetResourceImageFileState(const CExoString& sFileName);
     unsigned int GetResourceImageFileSize(const CExoString& sFileName);
-    int ResourceImageFileExists(CExoString& sFileName);
+    BOOL ResourceImageFileExists(CExoString& sFileName);
     void ResumeServicing();
 
     BOOL Request(CRes* pRes);
@@ -1559,7 +1559,7 @@ public:
     BOOL m_bUpdateDisabled;
     CExoArrayList<CExoString> m_aRimsToBeRemoved;
     CExoString m_sResourceImagePath;
-    static int m_sbSupressMissingResources;
+    static BOOL m_sbSupressMissingResources;
     int m_nFakeReferences;
 };
 

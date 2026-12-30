@@ -60,47 +60,47 @@ void CCollisionMesh::ComputeMeshNormals()
 }
 
 // PC 0x0042FCF0
-int CCollisionMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
+BOOL CCollisionMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
 {
     if (m_pAurRoom)
     {
         vMin = m_pAurRoom->m_vMinimum;
         vMax = m_pAurRoom->m_vMaximum;
-        return 1;
+        return TRUE;
     }
     vMin = Vector(0.0f, 0.0f, 0.0f);
     vMax = Vector(0.0f, 0.0f, 0.0f);
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0042FDA0
-int CCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
+BOOL CCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
 {
     if (GetMeshBoundingBoxLocal(vMin, vMax))
     {
         vMin = LocalToWorld(vMin);
         vMax = LocalToWorld(vMax);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0042FE10
-int CCollisionMesh::GetMeshLocalCenter(Vector& vCenter)
+BOOL CCollisionMesh::GetMeshLocalCenter(Vector& vCenter)
 {
     if (m_pAurRoom)
     {
         vCenter = (m_pAurRoom->m_vMinimum + m_pAurRoom->m_vMaximum) * 0.5f;
-        return 1;
+        return TRUE;
     }
     vCenter.m_fX = 0.0f;
     vCenter.m_fY = 0.0f;
     vCenter.m_fZ = 0.0f;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0042FE90
-int CCollisionMesh::GetMeshRadius(float& fRadius)
+BOOL CCollisionMesh::GetMeshRadius(float& fRadius)
 {
     if (m_pAurRoom)
     {
@@ -112,10 +112,10 @@ int CCollisionMesh::GetMeshRadius(float& fRadius)
             rcpss xmm0, xmm0
             movss fRadius, xmm0
         }
-        return 1;
+        return TRUE;
     }
     fRadius = 0.0f;
-    return 0;
+    return FALSE;
 }
 
 BOOL CCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird, Vector& vFourth)
@@ -239,10 +239,10 @@ int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 }
 
 // PC 0x004300F0
-int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nDataSize)
+BOOL CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nDataSize)
 {
     m_bBinary = FALSE;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0041FE70
@@ -274,12 +274,12 @@ BOOL CCollisionMesh::LoadMeshString(unsigned char** ppData, unsigned long* pnDat
 }
 
 // PC 0x00430100
-int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
+BOOL GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
 {
     float fDeterminant = fB * fB - 4.0f * fA * fC;
     if (fDeterminant < 0.0f)
     {
-        return 0;
+        return FALSE;
     }
 
     float fInverse = 1.0f / (fA + fA);
@@ -299,7 +299,7 @@ int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
         {
             *pfRoot = fRoot1;
         }
-        return 0;
+        return FALSE;
     }
 
     if (fRoot1 >= 0.0f)
@@ -308,7 +308,7 @@ int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
         {
             *pfRoot = fRoot1;
         }
-        return 1;
+        return TRUE;
     }
 
     if (fRoot2 < fMaxRoot)
@@ -317,9 +317,9 @@ int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
         {
             *pfRoot = fRoot2;
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x004315A0
@@ -357,9 +357,9 @@ static float FastAbs(float fValue)
 }
 
 // PC 0x00431720
-int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNormal, Vector& vStart,
-                                                  float fRadius, float fLength, Vector& vDirection,
-                                                  float& fT, Vector* pvNormal, Vector* pvPoint)
+BOOL CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNormal, Vector& vStart,
+                                                   float fRadius, float fLength, Vector& vDirection,
+                                                   float& fT, Vector* pvNormal, Vector* pvPoint)
 {
     Vector vVelocity = vDirection * fLength;
     float fFoundT = 1.0f;
@@ -372,7 +372,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     {
         if (FastAbs(fSignedDistance) >= fRadius)
         {
-            return 0;
+            return FALSE;
         }
         fT0 = 0.0f;
     }
@@ -389,7 +389,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
         }
         if (fT0 > 1.0f || fT1 < 0.0f)
         {
-            return 0;
+            return FALSE;
         }
         if (fT0 > 1.0f)
         {
@@ -402,7 +402,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     }
 
     Vector vCollision(0.0f, 0.0f, 0.0f);
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     if (fT0 == 0.0f)
     {
         float fDistance = DistTrianglePoint(pTriangle, vNormal, vStart, &vCollision);
@@ -416,7 +416,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     {
         Vector vPlanePoint = vStart + vVelocity * fT0;
         vPlanePoint -= vNormal * fRadius;
-        int bInside = PointInTriangle(pTriangle, vNormal, vPlanePoint);
+        BOOL bInside = PointInTriangle(pTriangle, vNormal, vPlanePoint);
         if (bInside)
         {
             fFoundT = fT0;
@@ -440,7 +440,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             float fDistanceSquared = vToStart * vToStart;
             float fC = fDistanceSquared - fRadiusSquared;
             float fB = 2.0f * (vToStart * vVelocity);
-            int bRoot = GetLowestRoot(fA, fB, fC, fFoundT, &fNewT);
+            BOOL bRoot = GetLowestRoot(fA, fB, fC, fFoundT, &fNewT);
             if (bRoot)
             {
                 fFoundT = fNewT;
@@ -508,7 +508,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
     if (!bFound)
     {
-        return 0;
+        return FALSE;
     }
     fT = fFoundT * fLength;
     if (pvPoint)
@@ -517,10 +517,10 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     }
     if (!pvNormal)
     {
-        return 1;
+        return TRUE;
     }
     *pvNormal = fastnormalize(vStart + vDirection * fT - vCollision);
-    return 1;
+    return TRUE;
 }
 
 // PC 0x004301F0
@@ -584,7 +584,7 @@ BOOL CCollisionMesh::SameSide(const Vector& vFirst, const Vector& vSecond, const
 }
 
 // PC 0x004304A0
-int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoint)
+BOOL PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoint)
 {
     float fLength = magnitude(vEnd - vStart);
     if (fLength == 0.0f)
@@ -596,11 +596,11 @@ int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoin
     float fT = ((vPoint - vStart) * vSegment) / fLength;
     if (fT < 0.0f)
     {
-        return 0;
+        return FALSE;
     }
     if (1.0f < fT)
     {
-        return 0;
+        return FALSE;
     }
 
     Vector vClosest = vSegment * fT * fLength + vStart;
@@ -614,7 +614,7 @@ int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoin
 }
 
 // PC 0x00430640
-int PointInDegenerateTriangle(const Vector* pTriangle, Vector& vPoint)
+BOOL PointInDegenerateTriangle(const Vector* pTriangle, Vector& vPoint)
 {
     Vector vCenter = (pTriangle[0] + pTriangle[1] + pTriangle[2]) / 3.0f;
     float afDistance[3];
@@ -635,7 +635,7 @@ int PointInDegenerateTriangle(const Vector* pTriangle, Vector& vPoint)
 }
 
 // PC 0x00430760
-int CCollisionMesh::PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint)
+BOOL CCollisionMesh::PointInTriangle(const Vector* pTriangle, const Vector& vNormal, Vector& vPoint)
 {
     Vector vCross = cross(pTriangle[1] - pTriangle[0], pTriangle[2] - pTriangle[0]);
     if (magnitudesqr(vCross) < 1.0e-10f)
@@ -648,7 +648,7 @@ int CCollisionMesh::PointInTriangle(const Vector* pTriangle, const Vector& vNorm
 }
 
 // PC 0x00430850
-int CCollisionMesh::TriangleIsWalkable(int nTriangle)
+BOOL CCollisionMesh::TriangleIsWalkable(int nTriangle)
 {
     BOOL bWalkable = FALSE;
     if (nTriangle >= 0 && nTriangle < GetNumTriangles())
@@ -663,7 +663,7 @@ int CCollisionMesh::TriangleIsWalkable(int nTriangle)
 }
 
 // PC 0x00430890
-int CCollisionMesh::TriangleIsDrivable(int nTriangle)
+BOOL CCollisionMesh::TriangleIsDrivable(int nTriangle)
 {
     BOOL bDrivable = FALSE;
     if (nTriangle >= 0 && nTriangle < GetNumTriangles())
@@ -710,8 +710,8 @@ int CCollisionMesh::GetTriangleMaterial(int nTriangle)
 }
 
 // PC 0x00432170
-int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
-                                   const Vector& vMax, float fRadius, CWalkHitInfo* pHitInfo)
+BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
+                                    const Vector& vMax, float fRadius, CWalkHitInfo* pHitInfo)
 {
     Vector vLocalStart = WorldToLocal(vStart);
     Vector vLocalEnd = WorldToLocal(vEnd);
@@ -738,7 +738,7 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
         vDirection /= fLength;
     }
 
-    int bMatchMask = TRUE;
+    BOOL bMatchMask = TRUE;
     int nLOSMask = GetLOSMaterialMask();
     int nWalkCheckMask = GetWalkCheckMaterialMask();
     if (pHitInfo)
@@ -798,7 +798,7 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
             nLastFace = GetNumTriangles();
             break;
         default:
-            return 1;
+            return TRUE;
         }
     }
 
@@ -807,7 +807,7 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
     float fT = fClosest;
     if (nFirstFace < 0 || nFirstFace >= nLastFace)
     {
-        return 1;
+        return TRUE;
     }
 
     for (int nFace = nFirstFace; nFace < nLastFace; nFace++)
@@ -877,7 +877,7 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
 
     if (nIntersectionType == 0)
     {
-        return 1;
+        return TRUE;
     }
 
     if (pHitInfo)
@@ -890,12 +890,12 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
         pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHitPosition, vHitNormal, vStart, vEnd,
                              CWalkHitInfo::INTERSECTION_LINE, NormalLocalToWorld(GetTriangleNormal(nHitFace)));
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00433000
-int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
-                                       CWalkHitInfo* pHitInfo)
+BOOL CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd, float fRadius,
+                                        CWalkHitInfo* pHitInfo)
 {
     Vector vLocalStart = WorldToLocal(vStart);
     Vector vLocalEnd = WorldToLocal(vEnd);
@@ -908,7 +908,7 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
     Vector vNormal;
     Vector vHitNormal;
     List<int> lstTriangles;
-    int bMatchMask = TRUE;
+    BOOL bMatchMask = TRUE;
 
     if (pHitInfo && pHitInfo->m_bIgnoreHeight)
     {
@@ -952,7 +952,7 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             nMask = m_nAllMaterialsMask;
             break;
         default:
-            return 1;
+            return TRUE;
         }
     }
 
@@ -962,7 +962,7 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
     PartAABB* pWalkMesh = GetWalkMesh();
     if (pWalkMesh == NULL)
     {
-        return 1;
+        return TRUE;
     }
     pWalkMesh->GetTrianglesInCapsule(vLocalStart, vLocalEnd, fRadius, lstTriangles);
 
@@ -1039,14 +1039,14 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHitPosition, vHitNormal, vStart, vEnd,
                                  CWalkHitInfo::INTERSECTION_LINE, NormalLocalToWorld(GetTriangleNormal(nHitFace)));
         }
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 
 // PC 0x004327F0
-int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
-                                   float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo)
+BOOL CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
+                                    float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo)
 {
     Vector vLocalStart = WorldToLocal(vStart);
     Vector vLocalEnd = WorldToLocal(vEnd);

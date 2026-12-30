@@ -92,7 +92,7 @@ void CPanelMappingCross::PerformAction(unsigned char nSlot)
             int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
             if (nStyle != -1)
             {
-                pPlayer->StartStyleSwitch(nStyle, 0, TRUE);
+                pPlayer->StartStyleSwitch(nStyle, FALSE, TRUE);
             }
             SetupIcons();
         }

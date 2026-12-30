@@ -221,12 +221,12 @@ static SoundNotification* s_pNotifications = NULL;
 static HSample s_aDuplicates[MAX_SOUNDS] = { 0 };
 static HStream s_aStreams[MAX_SOUNDS] = { 0 };
 static IDirectSoundBuffer* s_pPrimaryBuffer = NULL;
-int g_bNoSound = FALSE;
+BOOL g_bNoSound = FALSE;
 static IDirectSound8* s_pDirectSound = NULL;
 static DWORD s_nSpeakerConfig = 0;
 static unsigned long s_nLoadSoundFlags = 0;
 static int s_nLoadSoundDelay = 0;
-static int s_bPaused = FALSE;
+static BOOL s_bPaused = FALSE;
 static long s_nOggStart = 0;
 static long s_nOggEnd = 0;
 static int s_nOggReserved = 0;
@@ -949,7 +949,7 @@ static bool FillBuffer(IDirectSoundBuffer8* pBuffer, DWORD nOffset, char* pData,
 }
 
 // PC 0x00670D10
-void SOUNDAPI_SetNoSound(int bNoSound)
+void SOUNDAPI_SetNoSound(BOOL bNoSound)
 {
     g_bNoSound = bNoSound;
 }

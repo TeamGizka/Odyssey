@@ -44,7 +44,7 @@ public:
     void NextPanel();
     void ShowESRB();
     void ShowMGS();
-    void ShowScrollingLabel(int);
+    void ShowScrollingLabel(BOOL);
 
     int m_nPanel;                           // +212, the panel shown now (ESRB_PANEL_)
     CGuiLabelScrolling* m_pScrollingLabel;  // +216

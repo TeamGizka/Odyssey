@@ -36,7 +36,7 @@ public:
     {
         return FALSE;
     }
-    virtual int SetSpeedOrAccel(int nType, float fValue);
+    virtual BOOL SetSpeedOrAccel(int nType, float fValue);
 
     float m_fReserved88;                    // +88, not named yet
     float m_fReserved92;                    // +92, not named yet

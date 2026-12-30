@@ -14,7 +14,7 @@
 #include "cgameeffect.h"
 
 int CFocusRules::m_nMaxPackets = 0;
-int g_boForceAllowEffects = FALSE;
+BOOL g_boForceAllowEffects = FALSE;
 
 CExoArrayList<CFocusEffect> CFocusRules::m_aEffects;
 

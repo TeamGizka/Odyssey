@@ -79,7 +79,7 @@ public:
     void StopVisualEffect(BOOL bRemoveAll);
     void KillVisualEffect();
     void Update();
-    void EnableHardCodedEffectShadow(int);
+    void EnableHardCodedEffectShadow(BOOL);
     int GetHardCodedCessationLength();
     int GetHardCodedImpactLength();
     CGameObject* GetSourceGameObject();

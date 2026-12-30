@@ -47,7 +47,7 @@ void CScriptCompiler::PushSRStack(int nState, int nRule, int nTerm,
     }
 }
 
-int CScriptCompiler::PopSRStack(int* nState, int* nRule, int* nTerm,
+BOOL CScriptCompiler::PopSRStack(int* nState, int* nRule, int* nTerm,
                                     CScriptParseTreeNode** ppCurrentTree,
                                     CScriptParseTreeNode** ppReturnTree)
 {

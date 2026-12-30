@@ -69,7 +69,7 @@ static unsigned char GetKeyDown(int nKey)
 }
 
 // PC 0x006678E0
-int CXbGamepad::GetState(int nPort, bool bGUI)
+BOOL CXbGamepad::GetState(int nPort, bool bGUI)
 {
     if (m_pKeyboard)
     {
